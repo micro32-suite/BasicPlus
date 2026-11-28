@@ -82,9 +82,10 @@ en §ABIERTAS, en el bloque de V9:
 
 | hito | qué | estado |
 |---|---|---|
-| **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ⏳ abierto el 22-nov; los diez apartados, hechos el 25-nov, y la prueba de la base de datos; la prueba final, la de una IA sin contexto con el ZIP nuevo, hecha el 25-nov (los seis puntos; lo que encontró, `#902` a `#911`); a falta de que Eduardo vea los últimos y de preguntar a las placas que no estaban (`#861`) |
+| **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1 |
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, analizado |
+| **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ⏳ abierto el 28-nov (Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*) |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -11055,7 +11056,7 @@ Lo dice el propio emisor (`MivmEmitter`, el `+=` de un elemento y el de un miemb
 side-effects (lo habitual)»*. Emite dos veces `ix.target` y `ix.index`, o `ma.target`: igual con `obj().n += 1` y con
 una propiedad. El AOT, por mirar. Va con `#747`: los compuestos nuevos comparten ese código.
 
-#### 🧬 `#745` — JC frente a las pruebas de C# de Mono: qué le falta a JC y cuántas pruebas desbloquea cada cosa (abierta el 31-oct; **sólo análisis** · **a V9 el 14-nov**: una segunda fase)
+#### 🧬 `#745` — JC frente a las pruebas de C# de Mono: qué le falta a JC y cuántas pruebas desbloquea cada cosa (abierta el 31-oct; **sólo análisis** · **a V9 el 14-nov**: una segunda fase · **el H4 de V9 el 28-nov**)
 
 Eduardo (31-oct): *«Hay un standard para C#. Hay algun paquete para verificar el compilador ( y el intérprete ) ? […]
 igual lo podíamos aprovechar para verificar el compilador JC»*; y después: *«Mira de momento lo que podemos mirar es lo
@@ -13864,7 +13865,7 @@ contra qué compararse.
 > Lo que se abre en V9, aquí, por hitos; lo que V8 le pasa sigue en su bloque, arriba (con la primera tanda de V9,
 > `#845`–`#851`, cerrada el 22-nov). Los hitos los nombra Eduardo; su tabla, en el registro de V9, arriba del todo.
 
-#### 🧩 H1 — una IA trabaja con BasicPlus: lo que les falta a las herramientas (abierto el 22-nov; Eduardo: *«OK, puede ser el hito 1»*)
+#### 🧩 H1 — una IA trabaja con BasicPlus: lo que les falta a las herramientas (abierto el 22-nov; Eduardo: *«OK, puede ser el hito 1»*) · ✅ **CERRADO el 28-nov**
 
 Eduardo, 22-nov: *«Le he pedido a Claude Code en otra sesión que probase a hacer una aplicación con BasicPlus para ver
 cómo sería el desarrollo de una aplicación con la IA y que lo analizase. […] Lo que veas que se puede aprovechar
@@ -13893,13 +13894,13 @@ el IDE, que es el H2 (abajo).
 | **H1.1** | el clic inyectado tras `Gui.start()` se pierde sin ventana | `#852` | F-1 | ✅ 22-nov, `333c8f0d` |
 | **H1.2** | lo que la documentación manda teclear, en el ZIP | `#853` | F-3, F-4, M-1, H-002 | ✅ 23-nov, `1ae25d98`: `bp` (*«Uno: `bp`, con órdenes»*), el ZIP con la VM-C y la documentación; probado por Eduardo (*«todo OK»*) |
 | **H1.3** | la guía para IA, en el ZIP y en cada proyecto nuevo | `#854` | M-2 | ✅ 23-nov: `AGENTS.md` (*«Sólo inglés»*) con su `CLAUDE.md`, en el ZIP, en cada proyecto nuevo y en la carpeta de la IA; probada por una IA sin contexto (tres programas a la primera) |
-| **H1.4** | las VMs, conducidas por un programa | `#855` | F-2, F-5, M-7, M-8 | 🧬 hecho el 23-nov (Eduardo: la salida estándar de las VMs, *«tal cual»*; la traza, *«Un traductor, en Java»*); la red, VERDE, también sin su filtro; visto por Eduardo en el IDE: la traza salía dos veces, arreglado (`bf659ec`); por decidir, lo de `ERROR DE LINK` |
+| **H1.4** | las VMs, conducidas por un programa | `#855` | F-2, F-5, M-7, M-8 | ✅ cerrada el 27-nov (vista por Eduardo con el ZIP de prueba de la V8.5) · hecho el 23-nov (Eduardo: la salida estándar de las VMs, *«tal cual»*; la traza, *«Un traductor, en Java»*); la red, VERDE, también sin su filtro; visto por Eduardo en el IDE: la traza salía dos veces, arreglado (`bf659ec`); por decidir, lo de `ERROR DE LINK` |
 | **H1.5** | los diagnósticos del compilador, para una máquina | `#856` | M-4, M-5, M-6 | ✅ 23-nov, `be0311be` (Eduardo: *«El fichero delante, siempre»*; *«Sólo los errores, y bp lo usa»*); y un fallo de paso: los errores de un módulo importado no salían; probado por Eduardo en el IDE (*«la primera parte salió bien»*) |
 | **H1.6** | el cable, por línea de órdenes | `#857` | M-14, M-15 | ✅ 23-nov, `b79c4a13` (Eduardo: *«Java, en bp, sobre lo del IDE»*; *«Sacarla a una clase común»*; *«El mismo del IDE»*): `bp run --placa/--sim` y `bp placa`, probados en las cuatro placas y en el simulado; la subida del IDE, la misma, probada por Eduardo con la P4; sin `pack`, para más adelante (`#875`) |
-| **H1.7** | lo que una IA lee | `#858` | M-3, M-10, M-11, M-18, M-19 | 🧬 hecho el 23-nov, a falta de verlo Eduardo: (a) `bp api` (`7cee427`; *«Si»*), (b) la documentación en Markdown y (d) `llms.txt`, sacados del HTML por `docs_md.py` (*«OK, sigue con b»*); (c) y (e), no; y una idea de Eduardo, `#879` |
-| **H1.8** | probar un programa sin nadie delante | `#859` | M-12, M-13, H-011, H-012 | 🧬 (a) y (b), hechas el 23-nov, a falta de verlas Eduardo (*«1 y 2 si»*): `bp test`, `Assert` y `Gui.click`/`change`/`dumpTree`; (c), (d) y (e), aplazadas (*«3 lo aplazamos»*): `#880` |
-| **H1.9** | los mensajes que enseñan | `#860` | M-9, M-16, M-17 | 🧬 hecho el 25-nov, a falta de verlo Eduardo: (a), (b) y (c), los errores de JC de una vez, diez como mucho (*«Una lista corta de no mas de 10 errores»*) |
-| **H1.10** | las placas, descritas para leer | `#861` | su pregunta abierta | 🧬 hecho el 25-nov (`docs/PLACAS.md`, sacado de lo que contesta cada placa, con los enlaces: *«podemos incluir los enlaces de Internet de su documentación»*); a falta de preguntar a las placas que no estaban conectadas y de verlo Eduardo |
+| **H1.7** | lo que una IA lee | `#858` | M-3, M-10, M-11, M-18, M-19 | ✅ cerrada el 27-nov (vista por Eduardo con el ZIP de prueba de la V8.5) · hecho el 23-nov, a falta de verlo Eduardo: (a) `bp api` (`7cee427`; *«Si»*), (b) la documentación en Markdown y (d) `llms.txt`, sacados del HTML por `docs_md.py` (*«OK, sigue con b»*); (c) y (e), no; y una idea de Eduardo, `#879` |
+| **H1.8** | probar un programa sin nadie delante | `#859` | M-12, M-13, H-011, H-012 | ✅ cerrada el 27-nov (vista por Eduardo con el ZIP de prueba de la V8.5) · (a) y (b), hechas el 23-nov, a falta de verlas Eduardo (*«1 y 2 si»*): `bp test`, `Assert` y `Gui.click`/`change`/`dumpTree`; (c), (d) y (e), aplazadas (*«3 lo aplazamos»*): `#880` |
+| **H1.9** | los mensajes que enseñan | `#860` | M-9, M-16, M-17 | ✅ cerrada el 27-nov (vista por Eduardo con el ZIP de prueba de la V8.5) · hecho el 25-nov, a falta de verlo Eduardo: (a), (b) y (c), los errores de JC de una vez, diez como mucho (*«Una lista corta de no mas de 10 errores»*) |
+| **H1.10** | las placas, descritas para leer | `#861` | su pregunta abierta | ✅ cerrada el 27-nov (las seis placas que faltaban, preguntadas en el lote de la V8.5) · hecho el 25-nov (`docs/PLACAS.md`, sacado de lo que contesta cada placa, con los enlaces: *«podemos incluir los enlaces de Internet de su documentación»*); a falta de preguntar a las placas que no estaban conectadas y de verlo Eduardo |
 
 **El orden**, el del análisis, que es bueno: H1.1 lo primero (es un fallo, y silencioso); después lo barato que se nota
 desde el primer día (H1.2, H1.3); lo que necesita cada vuelta de corrección (H1.4, H1.5); el cable (H1.6); y lo demás. Su
@@ -14586,7 +14587,7 @@ hace falta para decir qué recibe una librería.
 |---|---|---|---|
 | **H3.1** | el I2C: la base `I2C`, `HardI2C` y, en su módulo, `SoftI2C` | `#881`, `#888`, `#889` | ✅ 24-nov: las dos VMs y, con un sensor, la Nucleo, la Metro y la S3 |
 | **H3.2** | el colector abierto donde falta o falla: la RP2350, las ESP32 y el PC | `#882` | ✅ 24-nov: visto en la Nucleo, la Metro y la S3 |
-| **H3.3** | las librerías de los dispositivos I2C, con el bus como objeto | `#883` | 🧬 hecho el 24-nov; `Bmp280`, probada en la Nucleo, la Metro y la S3; las otras tres, sin su chip |
+| **H3.3** | las librerías de los dispositivos I2C, con el bus como objeto | `#883` | ✅ cerrada el 27-nov (visto en la Nucleo con el BME280) · hecho el 24-nov; `Bmp280`, probada en la Nucleo, la Metro y la S3; las otras tres, sin su chip |
 | **H3.4** | el SPI: el análisis, y la base, la del periférico y la de software | `#884` | ⬜ analizado (`notas/V9_SPI_software.md`), por decidir |
 | **H3.5** | la Pico 2 y la Metro, por la PIO | — | para más adelante (Eduardo) |
 
