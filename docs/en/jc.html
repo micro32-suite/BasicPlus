@@ -969,7 +969,7 @@ uno+dos</code></pre>
   <li>concatenating it and writing it out is like with <code>""</code>: <code>"x" + s + "y"</code> gives <code>"xy"</code>;</li>
   <li><code>==</code> and <code>!=</code>: <code>null</code> is only equal to <code>null</code> (<code>s == ""</code> is
       <code>false</code>);</li>
-  <li>a <code>switch</code> on it goes to the <code>default</code>;</li>
+  <li>a <code>switch</code> on it goes to its <code>case null</code> or, if there is none, to the <code>default</code>;</li>
   <li>whatever needs a string —<code>len</code>, <code>upper</code>, <code>&lt;</code>, files, a key of a
       <code>Map</code>…— throws a <code>RuntimeError</code>: «referencia nula: <code>upper</code> de un string null»
       (null reference: upper of a null string).</li>
@@ -1419,7 +1419,9 @@ uno
   C#'s form with BP's meaning: <code>case 1, 2:</code> with several values, and the <code>default</code> at the
   end. <strong>It does not fall through from one case to the next</strong>, so <code>break</code> is not needed; if it is
   written, it leaves the <code>switch</code>. The subject is an integer, a <code>bool</code>, an enum or a string, which is
-  compared by its text; not a real or an object.
+  compared by its text; not a real or an object. With a string, a <code>case</code> may be <code>null</code>, alone or
+  with other values (<code>case "ho", null:</code>): a null string goes to it or, if there is none, to the
+  <code>default</code>.
 </p>
 <pre data-bp="jc"><code><span class="kw">module</span> Ordenes
 {

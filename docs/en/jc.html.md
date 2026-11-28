@@ -643,7 +643,7 @@ uno+dos
 
 - concatenating it and writing it out is like with `""`: `"x" + s + "y"` gives `"xy"`;
 - `==` and `!=`: `null` is only equal to `null` (`s == ""` is `false`);
-- a `switch` on it goes to the `default`;
+- a `switch` on it goes to its `case null` or, if there is none, to the `default`;
 - whatever needs a string —`len`, `upper`, `<`, files, a key of a `Map`…— throws a `RuntimeError`: «referencia nula: `upper` de un string null» (null reference: upper of a null string).
 
 A `string` field, property or module variable without a value starts out as `""`, not `null`; a local without a value cannot be read (§6.2). And a `const string` cannot be `null`: it is a value, not a variable.
@@ -1101,7 +1101,7 @@ uno
 <a id="switch"></a>
 ### 8.4 `switch`
 
-C#'s form with BP's meaning: `case 1, 2:` with several values, and the `default` at the end. **It does not fall through from one case to the next**, so `break` is not needed; if it is written, it leaves the `switch`. The subject is an integer, a `bool`, an enum or a string, which is compared by its text; not a real or an object.
+C#'s form with BP's meaning: `case 1, 2:` with several values, and the `default` at the end. **It does not fall through from one case to the next**, so `break` is not needed; if it is written, it leaves the `switch`. The subject is an integer, a `bool`, an enum or a string, which is compared by its text; not a real or an object. With a string, a `case` may be `null`, alone or with other values (`case "ho", null:`): a null string goes to it or, if there is none, to the `default`.
 
 ```jc
 module Ordenes

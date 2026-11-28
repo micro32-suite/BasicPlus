@@ -864,7 +864,7 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
       <code>print s</code> escribe una línea vacía;</li>
   <li><code>==</code> y <code>!=</code>: <code>null</code> sólo es igual a <code>null</code> (<code>s == null</code>,
       <code>true</code>; <code>s == ""</code>, <code>false</code>);</li>
-  <li>un <code>switch</code> sobre ella va al <code>default</code>;</li>
+  <li>un <code>switch</code> sobre ella va a su <code>case null</code> y, si no lo hay, al <code>default</code>;</li>
   <li>lo que pide una cadena —<code>len</code>, <code>upper</code>, <code>charAt</code>, <code>substring</code>,
       <code>contains</code>, <code>&lt;</code> y los demás de orden, <code>Str.compare</code>, los ficheros, la red, la
       GUI…— lanza un <code>RuntimeError</code> atrapable, «referencia nula: <code>len</code> de un string null» (con
@@ -1112,7 +1112,9 @@ l.add(<span class="num">2</span>)
   <em>contenido</em>. Un <code>case</code> puede listar varios valores, y cada uno es su propio bloque:
   no hay caída al siguiente. Un real (<code>float</code>/<code>double</code>) o un objeto como sujeto es
   un error de compilación —la igualdad exacta de reales es una trampa, y comparar referencias es cosa de
-  <code>if</code>— (<code>#546</code>, V7).
+  <code>if</code>— (<code>#546</code>, V7). Con un <code>string</code>, un <code>case</code> puede ser <code>null</code>,
+  solo o con otros valores (<code>case "ho", null</code>): una cadena null va a él y, si no lo hay, al
+  <code>default</code>.
 </p>
 <pre><code><span class="kw">switch</span> orden
   <span class="kw">case</span> <span class="str">"ls"</span>, <span class="str">"dir"</span>

@@ -1,0 +1,181 @@
+module CsSwitchNull
+{
+   import CsSystem;
+
+   class Programa
+   {
+      private static Object Nada = null;
+      private static int llamadas;
+      private static function int PorCadena(string s)
+      {
+         switch (s)
+         {
+            case "uno":
+               return 1;
+            case "dos", null:
+               return 2;
+            default:
+               return 9;
+         }
+      }
+      private static function int SoloNull(string s)
+      {
+         switch (s)
+         {
+            case null:
+               return 0;
+            case "x":
+               return 1;
+         }
+         return 5;
+      }
+      private static function int PorEntero(Integer a)
+      {
+         int r = 0;
+         if (a == null)
+         {
+            r = 11;
+         }
+         else
+         {
+            switch (a.value())
+            {
+               case 0:
+                  r = 10;
+                  break;
+               case 1:
+                  r = 11;
+                  break;
+               default:
+                  r = 12;
+                  break;
+            }
+         }
+         return r;
+      }
+      private static function int SinCaseNull(Integer a)
+      {
+         if (a == null)
+         {
+            return -1;
+         }
+         else
+         {
+            switch (a.value())
+            {
+               case 3:
+                  return 3;
+               default:
+                  return -1;
+            }
+         }
+      }
+      private static function Long Valor()
+      {
+         Programa.llamadas++;
+         return new Long(7L);
+      }
+      private static function int PorLlamada()
+      {
+         Long valor_s1 = Programa.Valor();
+         if (valor_s1 == null)
+         {
+            return -2;
+         }
+         else
+         {
+            switch (valor_s1.value())
+            {
+               case 7L:
+                  return 7;
+            }
+         }
+         return -3;
+      }
+      private static function int PorBool(Boolean b)
+      {
+         if (b == null)
+         {
+            return -1;
+         }
+         else
+         {
+            switch (b.value())
+            {
+               case true:
+                  return 1;
+               case false:
+                  return 0;
+               default:
+                  return -1;
+            }
+         }
+      }
+      private static function int Suma(Integer[] xs)
+      {
+         int s = 0;
+         foreach (var x in xs)
+         {
+            if (x == null)
+            {
+               continue;
+            }
+            else
+            {
+               switch (x.value())
+               {
+                  case 2:
+                     s += 20;
+                     break;
+                  default:
+                     s += CsSystem.Nullable_Value(x);
+                     break;
+               }
+            }
+         }
+         return s;
+      }
+      public static function int Main()
+      {
+         if (Programa.PorCadena("uno") != 1 || Programa.PorCadena("dos") != 2 || Programa.PorCadena(null) != 2 || Programa.PorCadena("tres") != 9)
+         {
+            return 1;
+         }
+         if (Programa.SoloNull(null) != 0 || Programa.SoloNull("x") != 1 || Programa.SoloNull("y") != 5)
+         {
+            return 2;
+         }
+         if (Programa.PorEntero(new Integer(0)) != 10 || Programa.PorEntero(new Integer(1)) != 11 || Programa.PorEntero(null) != 11 || Programa.PorEntero(new Integer(5)) != 12)
+         {
+            return 3;
+         }
+         if (Programa.SinCaseNull(new Integer(3)) != 3 || Programa.SinCaseNull(null) != -1 || Programa.SinCaseNull(new Integer(4)) != -1)
+         {
+            return 4;
+         }
+         if (Programa.PorLlamada() != 7 || Programa.llamadas != 1)
+         {
+            return 5;
+         }
+         if (Programa.PorBool(new Boolean(true)) != 1 || Programa.PorBool(new Boolean(false)) != 0 || Programa.PorBool(null) != -1)
+         {
+            return 6;
+         }
+         if (Programa.Suma([new Integer(1), null, new Integer(2), null, new Integer(4)]) != 25)
+         {
+            return 7;
+         }
+         println("switch con null, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

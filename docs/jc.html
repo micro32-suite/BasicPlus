@@ -968,7 +968,7 @@ uno+dos</code></pre>
   <li>concatenarla y escribirla es como con <code>""</code>: <code>"x" + s + "y"</code> da <code>"xy"</code>;</li>
   <li><code>==</code> y <code>!=</code>: <code>null</code> sólo es igual a <code>null</code> (<code>s == ""</code> es
       <code>false</code>);</li>
-  <li>un <code>switch</code> sobre ella va al <code>default</code>;</li>
+  <li>un <code>switch</code> sobre ella va a su <code>case null</code> y, si no lo hay, al <code>default</code>;</li>
   <li>lo que pide una cadena —<code>len</code>, <code>upper</code>, <code>&lt;</code>, los ficheros, una clave de un
       <code>Map</code>…— lanza un <code>RuntimeError</code>: «referencia nula: <code>upper</code> de un string null».</li>
 </ul>
@@ -1416,7 +1416,8 @@ uno
   La forma de C# con el significado de BP: <code>case 1, 2:</code> con varios valores, y el <code>default</code> al
   final. <strong>No cae de un caso al siguiente</strong>, así que no hace falta <code>break</code>; si se escribe, sale
   del <code>switch</code>. El sujeto es un entero, un <code>bool</code>, un enum o una cadena, que se compara por su
-  texto; un real o un objeto, no.
+  texto; un real o un objeto, no. Con una cadena, un <code>case</code> puede ser <code>null</code>, solo o con otros
+  valores (<code>case "ho", null:</code>): una cadena null va a él y, si no lo hay, al <code>default</code>.
 </p>
 <pre data-bp="jc"><code><span class="kw">module</span> Ordenes
 {

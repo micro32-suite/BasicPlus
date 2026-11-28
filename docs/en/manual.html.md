@@ -393,7 +393,7 @@ A global `string`, a `string` field or a `string` property with no value —that
 
 - concatenating it and writing it, as `""`: `"x" + s + "y"` is `"xy"`, and `print s` writes an empty line;
 - `==` and `!=`: `null` is only equal to `null` (`s == null`, `true`; `s == ""`, `false`);
-- a `switch` on it goes to the `default`;
+- a `switch` on it goes to its `case null` or, if there is none, to the `default`;
 - what needs a string —`len`, `upper`, `charAt`, `substring`, `contains`, `<` and the other ordering operators, `Str.compare`, files, the network, the GUI…— throws a catchable `RuntimeError`, «referencia nula: `len` de un string null» (with the name of the primitive), like a `null` object; and a `null` key in a `Map`, «referencia nula: Map.put con una clave null».
 
 A *local* `string` with no value is neither `null` nor `""`: it is indeterminate, and reading it before giving it a value is a compile error (below). And the literal `null` written as is in a concatenation (`"x" + null`) is still a compile error.
@@ -583,7 +583,7 @@ switch dia
 endsw
 ```
 
-The subject is an **integer** (`integer`, `long`, `byte`…), a `boolean`, an **enum** or a **string**, which is compared by its *content*. A `case` may list several values, and each one is its own block: there is no fall-through. A real (`float`/`double`) or an object as the subject is a compile error —exact equality of reals is a trap, and comparing references is a job for `if`— (`#546`, V7).
+The subject is an **integer** (`integer`, `long`, `byte`…), a `boolean`, an **enum** or a **string**, which is compared by its *content*. A `case` may list several values, and each one is its own block: there is no fall-through. A real (`float`/`double`) or an object as the subject is a compile error —exact equality of reals is a trap, and comparing references is a job for `if`— (`#546`, V7). With a `string`, a `case` may be `null`, alone or with other values (`case "ho", null`): a null string goes to it or, if there is none, to the `default`.
 
 ```
 switch command

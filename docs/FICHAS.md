@@ -83,9 +83,9 @@ en §ABIERTAS, en el bloque de V9:
 | hito | qué | estado |
 |---|---|---|
 | **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
-| **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1 |
+| **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo) |
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, analizado |
-| **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ⏳ abierto el 28-nov (Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*) |
+| **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ⏳ abierto el 28-nov (Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11, cerrados el 28-nov; en el lote, 852 (eran 848) |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -14474,6 +14474,17 @@ línea de órdenes, `#857`) no hace falta para empezar: los comandos usan el `Bp
 micro simulado y en una placa, y lee la consola con su código de salida; y después, depura: para en un punto, lee las
 variables y sigue.
 
+**Para cuando se retome** (Eduardo, 28-nov: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos
+con los comandos de debug y en principio nada mas que yo recuerde»*): el H2.4. Y lo que salió en el rodaje (*«las cosas
+nuevas necesitan un rodaje donde se ven cosas que salen en el día a dia y que en las pruebas a veces no se ven»*), al
+grabar los packs de las once placas por la IA en el lote de la V8.5 (27-nov), tres detalles, sin hacer:
+- `placa_conectar` a otro puerto, estando conectado a uno, contesta «ya conectado a COM4» con `ok: true` y no cambia: es
+  verdad, pero una IA puede creer que está en la otra (desconectar antes, o que cambie, o que lo diga como un no);
+- conectarse a una placa con un programa en marcha da la arquitectura vacía (`"arquitectura": ""`): el INFO contesta
+  «ocupada» (`#825`, el PING de antes);
+- el IDE que se abre minimizado para la IA esconde sus preguntas (formatear la zona de packs): el guion espera y nadie lo
+  ve en la barra de tareas.
+
 #### ✅ `#862` — tras depurar en la placa, el IDE no dejaba ejecutar nada más: nadie soltaba la sesión al acabar el programa (abierta y **CERRADA el 22-nov**, `a1ae7cb` en `toolchain`; salió al pasar el depurador a comandos, H2.2)
 
 - **Lo que pasaba:** al depurar en la placa, la sesión de depuración se engancha al cliente del explorador, y al acabar
@@ -14747,6 +14758,32 @@ lo mismo con el SPI.
   después. Antes, 1307–1314 ms se pidiera lo que se pidiera; después, 100 kHz, 1306 ms; 400 kHz, 389; 1 MHz, 202; y 50 kHz,
   2544 (lo que no son bits del cable, unos 0,15 ms por lectura, lo pone el programa). 2000 lecturas, ninguna mal. El
   contrato del H3, 43 iguales y ninguna distinta.
+
+#### 🧩 H4 — Mono, la 2ª parte (`#745`) (abierto el 28-nov; Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*)
+
+Del alcance de V9 (*«También tenemos la 2ª parte de las pruebas de Mono»*): los temas de la tabla de H8 que quedaron en
+V8 (se revisaron del 1 al 11), del 12, el `switch`, al 22, los genéricos. El método, el de V8 (`V8_IDEAS`, «H8, tema a
+tema»): la cuenta de cada tema con el lote del traductor; lo que pueden el traductor y `CsSystem`, con su caso en
+`compat/csharp/casos`; y del lenguaje, sólo los ajustes pequeños que decida Eduardo. Con qué ánimo (28-nov): *«el H4 es
+un poco por compromiso. Ya que habiamos empezado en V8, pues lo acabamos. Y si de paso podemos mejorar algún punto pues
+mejor.»* O sea, por tema, la cuenta y lo barato; lo grande del lenguaje (`struct`, los delegados, los genéricos, la
+sobrecarga de operadores) se queda fuera. El detalle de cada tema y sus herramientas (el censo y los scripts, sacados de
+la carpeta temporal), en `notas/V9_H4_mono.md`.
+
+**El punto de partida** (28-nov, el lote con el traductor de la V8.5): de las 2322 pruebas válidas, 848 funcionan y 6
+fallan, las de siempre (su `Main` devuelve otra cosa).
+
+| tema | válidas | funcionan | qué se hizo | estado |
+|---|---|---|---|---|
+| **12, el `switch`** | 22 | **19** (eran 16) | (1) `case null` en un `switch` de cadenas (Eduardo: *«1) OK»*): el lenguaje ya lo hacía, desde `#774`, sin decirlo en ningún sitio; ahora lo dicen el manual y JC, en los dos idiomas, el compilador da por error el repetido, y lo prueban el compilador (`SwitchSujetoTest`), las dos VMs (`SwitchTipos`) y el AOT (`NatSwitch`; `test-aotswitch`, 49); el traductor lo pasa; (2) el `switch` sobre un `T?`, en el traductor (Eduardo: *«en el traductor se puede poner if i==null ... else switch i.getInteger ...»*): el null, delante, con un `if` —lo de su `case null` o, si no lo hay, lo del `default`— y, si no, el `switch` sobre su valor (su caso, `SwitchNull`). Las 3 que quedan, fuera: un `goto` y las fechas de .NET (`gtest-335`), y dos que convierten un entero en un enum (`#522`) | ✅ 28-nov |
+| **13, los bucles** | 11 | 11 | nada: ya iban todas | ✅ 28-nov, sin cambios (Eduardo: *«OK, cierra el 13»*) |
+| **14, los inicializadores** | 14 | 6 | | ⬜ al acabar las pruebas (Eduardo: *«El tema 14 cuando terminemos las pruebas»*) |
+| 15 a 22 | | | | ⬜ |
+
+**El lote, con lo del tema 12** (28-nov): 852 funcionan (eran 848: las tres del tema y `test-49`, de los enums, que tenía
+`case null`), fallan las mismas 6 y ninguna de las que funcionaban ha dejado de hacerlo; los casos del traductor, 53 bien;
+la suite del compilador, 464. La red, tras el cambio del compilador: la paridad, 221 de 221; MOD8, 212 y los 9 de
+siempre; dos workers, 221; las pruebas de C, 116 de 117, por un sabotaje de `test-cola` que no llegó a arrancar (`#918`).
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
@@ -15390,6 +15427,23 @@ mantiene sola.»*
 - **A quién le pasa:** a quien actualice con proyectos compilados por una versión de otro formato; el ZIP no trae `out/`.
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
+
+#### 🔵 `#918` — en la red, un sabotaje de `test-cola` no llegó a arrancar (salida 127) y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · **esporádico, una vez: apuntado, con su rastro puesto**)
+
+- **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
+  --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
+  (`build/test_cola.exe`).
+- **Lo que dice el 127:** no es un veredicto (`test_cola.c` sólo devuelve 0, 1 o 2): el programa no llegó a correr.
+  `timeout` da 127 cuando no puede lanzarlo, y en el bash de Git también sale 127 si al arrancar le falta una DLL. O sea,
+  algo del entorno en ese momento, no de la cola.
+- **Repetida enseguida** (`make test-cola`, sola): PASS, y sus veintiún sabotajes, rojos.
+- **La clase:** esporádica, una vez (no se le conocen condiciones que la provoquen): se apunta; si vuelve, hay un problema
+  de verdad y se busca. No se cierra por no repetirse.
+- **El rastro, puesto** (el `Makefile` del runtime): la pasada buena y los sabotajes, menos el primero, tiraban su stderr
+  (`2>/dev/null`), y con un 127 el porqué se perdía. Ahora lo guardan (`build/cola.err`, `build/cola_sabN.err`) y, si la
+  prueba sale roja, enseña sus tres últimas líneas con la marca «FAIL», que es lo que la red (`compat.sh`) enseña de una
+  prueba roja. Comprobado con un ejecutable que no existe: «FAIL     stderr: timeout: failed to run command
+  './no_existe.exe': No such file or directory». Y `make test-cola`, con el cambio: PASS, con sus veintiún sabotajes rojos.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

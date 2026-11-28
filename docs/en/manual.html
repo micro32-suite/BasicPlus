@@ -866,7 +866,7 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
       <code>print s</code> writes an empty line;</li>
   <li><code>==</code> and <code>!=</code>: <code>null</code> is only equal to <code>null</code> (<code>s == null</code>,
       <code>true</code>; <code>s == ""</code>, <code>false</code>);</li>
-  <li>a <code>switch</code> on it goes to the <code>default</code>;</li>
+  <li>a <code>switch</code> on it goes to its <code>case null</code> or, if there is none, to the <code>default</code>;</li>
   <li>what needs a string —<code>len</code>, <code>upper</code>, <code>charAt</code>, <code>substring</code>,
       <code>contains</code>, <code>&lt;</code> and the other ordering operators, <code>Str.compare</code>, files, the
       network, the GUI…— throws a catchable <code>RuntimeError</code>, «referencia nula: <code>len</code> de un string
@@ -1115,7 +1115,9 @@ l.add(<span class="num">2</span>)
   <em>content</em>. A <code>case</code> may list several values, and each one is its own block: there is
   no fall-through. A real (<code>float</code>/<code>double</code>) or an object as the subject is a compile
   error —exact equality of reals is a trap, and comparing references is a job for <code>if</code>—
-  (<code>#546</code>, V7).
+  (<code>#546</code>, V7). With a <code>string</code>, a <code>case</code> may be <code>null</code>, alone or with
+  other values (<code>case "ho", null</code>): a null string goes to it or, if there is none, to the
+  <code>default</code>.
 </p>
 <pre><code><span class="kw">switch</span> command
   <span class="kw">case</span> <span class="str">"ls"</span>, <span class="str">"dir"</span>

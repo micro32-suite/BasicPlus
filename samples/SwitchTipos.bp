@@ -1,7 +1,8 @@
 // SwitchTipos.bp — el switch con cada sujeto que admite (#546, V7): string (por CONTENIDO), long,
 // integer, enum y boolean; varios valores en un case; un case long con un sujeto integer (se compara
 // en 64 bits); `break` dentro de un case sale del SWITCH y no del bucle (manual §7.5), y `continue`
-// es del bucle; un switch sin bucle alrededor, con `break`; un switch dentro de otro.
+// es del bucle; un switch sin bucle alrededor, con `break`; un switch dentro de otro; y `case null` en uno de
+// strings (V9 H4, #745).
 //
 // Hasta #546 un sujeto de 8 B (string, long) no casaba NUNCA —siempre al default— y un `break`
 // salía del bucle entero: las dos VMs igual de mal, así que la paridad no lo veía. Por eso este
@@ -47,6 +48,28 @@ module SwitchTipos
     endsw
     return r
   end porString
+
+  // V9 H4 (#745): `case null`, solo o con otros valores. Una cadena null va a su `case null`; sin él, al default
+  // (porString(nulo()), arriba: #774)
+  function porStringNull(s: string): string
+    var r: string := "?"
+    switch s
+      case "hola"
+        r := "saludo"
+      case "ho", null
+        r := "corto o nada"
+      default
+        r := "otro"
+    endsw
+    return r
+  end porStringNull
+
+  // una cadena null hecha en ejecución, no el literal
+  function nulo(): string
+    var s: string := "x"
+    s := null
+    return s
+  end nulo
 
   function porLong(x: long): string
     var r: string := "?"
@@ -160,6 +183,11 @@ module SwitchTipos
     mira("string ho", porString(nombre(1)), "corto")
     mira("string ha", porString("h" + "a"), "corto")
     mira("string otro", porString("adios"), "otro")
+    mira("string null, sin case null", porString(nulo()), "otro")
+    mira("string null, case null", porStringNull(nulo()), "corto o nada")
+    mira("string ho, con un case null", porStringNull(nombre(1)), "corto o nada")
+    mira("string hola, con un case null", porStringNull(nombre(2)), "saludo")
+    mira("string otro, con un case null", porStringNull("adios"), "otro")
     mira("long 5e9", porLong(5000000000L), "cinco mil millones")
     mira("long 7", porLong(7L), "siete")
     mira("long otro", porLong(8L), "otro")

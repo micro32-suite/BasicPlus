@@ -490,8 +490,12 @@ namespace Cs2Jc
 
         void Switch(SwitchStatementSyntax sw)
         {
-            // sobre un T?, un null va al default: el switch de JC no lo hace solo
-            if (EsNullable(m.GetTypeInfo(sw.Expression).Type)) { Rechaza(sw.Expression, Porque.Pendiente("switch sobre un T?")); return; }
+            // sobre un T? (V9 H4, #745): el null, con un `if` delante (SwitchNullable); con saltos, o un T? que no sea un
+            // int, un long o un bool, todavía no
+            var tipo = m.GetTypeInfo(sw.Expression).Type;
+            bool nullable = EsNullable(tipo);
+            if (nullable && (SwitchConSaltos(sw) || CajaDeSwitch(DeNullable(tipo)) == null))
+            { Rechaza(sw.Expression, Porque.Pendiente("switch sobre un T?")); return; }
             if (SwitchConSaltos(sw)) { EmiteSwitchConSaltos(sw); return; }             // con etiquetas o `goto case` (Saltos.cs)
             // el de JC: `case 1, 2:`, sin caer de un caso al siguiente (C# tampoco), y el `default` al final (en C# el
             // orden no cambia nada, porque no se cae)
@@ -513,7 +517,78 @@ namespace Cs2Jc
             // reusarlo en un bloque hermano); no dentro de un `if (true)`: JC no ve que se entra, y una variable que el
             // switch asigna en todos sus casos le parecería sin valor (la diferencia de test-901)
             foreach (var l in antes) IzaLocal(l);
-            SwitchDentro(sw);
+            if (nullable) SwitchNullable(sw, tipo);
+            else SwitchDentro(sw);
+        }
+
+        /// V9 H4 (#745; Eduardo, 28-nov: «en el traductor se puede poner if i==null ... else switch i.getInteger ...»): un
+        /// switch sobre un T? —en JC, una caja, que no puede ser el sujeto de un switch (#546)—. El null, delante, con un
+        /// `if`: lo de su `case null` o, si no lo hay, lo del default (como en C#); y si no, el switch sobre su valor, sin
+        /// el `case null`. El sujeto se calcula una vez: si no es una variable, en una temporal.
+        void SwitchNullable(SwitchStatementSyntax sw, ITypeSymbol tipo)
+        {
+            var delNull = sw.Sections.FirstOrDefault(s => s.Labels.OfType<CaseSwitchLabelSyntax>().Any(l => EsNullConstante(l.Value)))
+                          ?? sw.Sections.FirstOrDefault(s => s.Labels.Any(l => l is DefaultSwitchLabelSyntax));
+            // lo del null va en un `if`: un `break` del switch que no sea el último, no se puede llevar
+            if (delNull != null && !CuerpoParaElIf(delNull, sw))
+            { Rechaza(sw.Expression, Porque.Pendiente("switch sobre un T?, con un break en medio del caso del null")); return; }
+            var (que, antes) = Condicion(sw.Expression);
+            foreach (var l in antes) Linea(l);
+            string x = que;
+            if (!(sw.Expression is IdentifierNameSyntax))
+            {
+                x = Temporal();
+                Linea(Tipo(tipo, sw.Expression) + " " + x + " = " + que + ";");
+            }
+            Linea("if (" + x + " == null)");
+            Linea("{");
+            sangria++;
+            if (delNull != null)
+            {
+                int n = delNull.Statements.Count - (delNull.Statements.LastOrDefault() is BreakStatementSyntax ? 1 : 0);
+                foreach (var s in delNull.Statements.Take(n)) Sentencia(s);
+            }
+            sangria--;
+            Linea("}");
+            Linea("else");
+            Linea("{");
+            sangria++;
+            SwitchCuerpo(sw, x + ".value()", true);
+            sangria--;
+            Linea("}");
+        }
+
+        /// La caja de un T? que vale para un switch: la de un int, un long o un bool (su `value()` es el sujeto); null si no.
+        static string CajaDeSwitch(ITypeSymbol u)
+        {
+            switch (u?.SpecialType)
+            {
+                case SpecialType.System_Int32: return "Integer";
+                case SpecialType.System_Int64: return "Long";
+                case SpecialType.System_Boolean: return "Boolean";
+                default: return null;
+            }
+        }
+
+        bool EsNullConstante(ExpressionSyntax e)
+        {
+            var cv = m.GetConstantValue(e);
+            return cv.HasValue && cv.Value == null;
+        }
+
+        /// ¿Se puede llevar lo de esta sección a un `if`? Sí, si ningún `break` del switch está en medio (el último se quita;
+        /// el de un bucle o un switch de dentro de la sección es suyo).
+        static bool CuerpoParaElIf(SwitchSectionSyntax sec, SwitchStatementSyntax sw)
+        {
+            var ultimo = sec.Statements.LastOrDefault();
+            foreach (var b in sec.DescendantNodes().OfType<BreakStatementSyntax>())
+            {
+                if (b == ultimo) continue;
+                var duenno = b.Ancestors().FirstOrDefault(a => a is ForStatementSyntax || a is ForEachStatementSyntax || a is WhileStatementSyntax
+                                                               || a is DoStatementSyntax || a is SwitchStatementSyntax);
+                if (duenno == sw) return false;
+            }
+            return true;
         }
 
         /// Una local declarada antes de tiempo, con su nombre propio; en su sitio, su declaración es una asignación (Local).
@@ -531,6 +606,12 @@ namespace Cs2Jc
         {
             var (que, antes) = Condicion(sw.Expression);
             foreach (var l in antes) Linea(l);
+            SwitchCuerpo(sw, que, false);
+        }
+
+        /// El switch de JC sobre `que`; con `sinNull`, sin los `case null` (los de un T?, que van en el `if` de delante).
+        void SwitchCuerpo(SwitchStatementSyntax sw, string que, bool sinNull)
+        {
             Linea("switch (" + que + ")");
             Linea("{");
             sangria++;
@@ -540,7 +621,9 @@ namespace Cs2Jc
                 foreach (var l in sec.Labels.Where(l => !(l is CaseSwitchLabelSyntax) && !(l is DefaultSwitchLabelSyntax)))
                     RechazaNodo(l);                                           // los patrones, de H7
                 if (sec.Labels.Any(l => l is DefaultSwitchLabelSyntax)) { porDefecto = sec; continue; }   // `case 1: default:` es default
-                Linea("case " + string.Join(", ", sec.Labels.OfType<CaseSwitchLabelSyntax>().Select(l => ValorDeCase(l.Value))) + ":");
+                var valores = sec.Labels.OfType<CaseSwitchLabelSyntax>().Where(l => !sinNull || !EsNullConstante(l.Value)).ToList();
+                if (valores.Count == 0) continue;                             // sólo `case null`: ya está en el `if`
+                Linea("case " + string.Join(", ", valores.Select(l => ValorDeCase(l.Value))) + ":");
                 SentenciasDeCase(sec);
             }
             if (porDefecto != null)
@@ -566,10 +649,13 @@ namespace Cs2Jc
             if (EsEnum(t) || EsEnumEntero(t)) return Expr(e);
             var cv = m.GetConstantValue(e);
             if (!cv.HasValue) return Rechaza(e, Porque.Pendiente("un case que no es constante"));
-            // `case null:` (en JC, un switch sobre un null va al default: #774) pediría partir el switch con un if delante
-            if (cv.Value == null) return Rechaza(e, Porque.Pendiente("case null"));
-            // el de un switch sobre un uint (en JC, un long): su valor, como long
             var sw = e.Ancestors().OfType<SwitchStatementSyntax>().FirstOrDefault();
+            // `case null:` (también `case (string) o:`, con `o` una constante null): en un switch de strings, JC lo tiene (V9 H4,
+            // #745: una cadena null va a su `case null`; sin él, al default); con otro sujeto, todavía no
+            if (cv.Value == null)
+                return sw != null && m.GetTypeInfo(sw.Expression).Type?.SpecialType == SpecialType.System_String
+                    ? "null" : Rechaza(e, Porque.Pendiente("case null"));
+            // el de un switch sobre un uint (en JC, un long): su valor, como long
             if (sw != null && EsUInt(m.GetTypeInfo(sw.Expression).Type))
                 return System.Convert.ToInt64(cv.Value).ToString(System.Globalization.CultureInfo.InvariantCulture) + "L";
             // y sobre un ulong, sus 64 bits (SinSigno.cs)
