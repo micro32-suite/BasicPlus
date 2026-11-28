@@ -311,7 +311,13 @@ namespace Cs2Jc
                     if (objeto != null) return "(" + Expr(objeto.Expression) + " ? \"True\" : \"False\")";
                     break;
                 case "System.String.ToString()":
-                    if (objeto != null) return Expr(objeto.Expression);
+                    // ella misma; si puede ser null, lanza como en C# (CsSystem.String_ToString; V9 H4, el tema 18)
+                    if (objeto != null)
+                    {
+                        if (NoPuedeSerNull(objeto.Expression)) return Expr(objeto.Expression);
+                        imports.Add("CsSystem");
+                        return "CsSystem.String_ToString(" + Expr(objeto.Expression) + ")";
+                    }
                     break;
                 // el de un char: su carácter (en JC, el char es su código)
                 case "System.Char.ToString()":

@@ -18,6 +18,11 @@ namespace Cs2Jc
         {
             var conv = m.GetConversion(e);
             if (conv.IsBoxing) return Caja(e, m.GetTypeInfo(e).Type, m.GetTypeInfo(e).ConvertedType);
+            // un array donde va un object: en JC un array no es un objeto (V9 H4; test-null-operator-07). A una interfaz (el
+            // IEnumerable de un foreach), no: eso lo escribe quien la usa
+            if (conv.IsReference && m.GetTypeInfo(e).Type is IArrayTypeSymbol && m.GetTypeInfo(e).ConvertedType?.SpecialType == SpecialType.System_Object
+                && !(e.Parent is BinaryExpressionSyntax be && (be.IsKind(SyntaxKind.EqualsExpression) || be.IsKind(SyntaxKind.NotEqualsExpression))))
+                return Rechaza(e, Porque.Pendiente(ArrayComoObjeto));                 // (`args == null`, sí: lo compara JC)
             if (conv.IsUnboxing) return Rechaza(e, Porque.Pendiente("sacar de una caja sin conversión"));
             if (conv.IsUserDefined) return ConversionPropia(e, conv.MethodSymbol);   // la del operador (Operadores.cs; el tema 16)
             if (conv.IsNullable) return ConversionNullable(e, m.GetTypeInfo(e).Type, m.GetTypeInfo(e).ConvertedType);   // un T?
@@ -276,6 +281,10 @@ namespace Cs2Jc
                     return Sacado(po);                                     // partido en dos, si se puede (Sacar.cs)
                 case ParenthesizedExpressionSyntax p: return "(" + Expr(p.Expression) + ")";
                 case TupleExpressionSyntax tu: return TuplaEscrita(tu);              // `(a, b)` (Tuplas.cs; V9 H4, el tema 15)
+                // `x?.W`, y su `.B` o su `[i]` (Interrogacion.cs; V9 H4, el tema 18: en el traductor, no en el lenguaje)
+                case ConditionalAccessExpressionSyntax ca: return AccesoCondicional(ca);
+                case MemberBindingExpressionSyntax mb: return MiembroEnlazado(mb);
+                case ElementBindingExpressionSyntax eb: return ElementoEnlazado(eb);
                 case CastExpressionSyntax c: return Conversion(c);
                 case ConditionalExpressionSyntax c: return CondicionPropia(c.Condition, Expr(c.Condition)) + " ? " + Expr(c.WhenTrue) + " : " + Expr(c.WhenFalse);
                 case AssignmentExpressionSyntax a: return Sacado(a);              // partido en dos, si se puede (Sacar.cs)
@@ -577,6 +586,7 @@ namespace Cs2Jc
 
         string Llamada(InvocationExpressionSyntax inv)
         {
+            if (inv.Expression is MemberBindingExpressionSyntax) return LlamadaEnlazada(inv);   // `x?.M()` (Interrogacion.cs)
             var ms = m.GetSymbolInfo(inv).Symbol as IMethodSymbol;
             if (ms == null)
             {
@@ -596,6 +606,8 @@ namespace Cs2Jc
             {
                 // `x.Doble(a)`, un método de extensión: la llamada estática que es, `Ext.Doble(x, a)` (en el mismo orden)
                 if (!(inv.Expression is MemberAccessExpressionSyntax mx)) return Rechaza(inv, Porque.Pendiente("un método de extensión sin receptor"));
+                if (ArrayDondeVaUnObjeto(m.GetTypeInfo(mx.Expression).Type, ms.ReducedFrom.Parameters[0].Type))
+                    return Rechaza(inv, Porque.Pendiente(ArrayComoObjeto));    // (V9 H4, el tema 18)
                 string resto = Argumentos(inv.ArgumentList, ms);
                 return Receptor(ms.ContainingType, inv) + "." + NombreDe(ms.ReducedFrom) + "(" + Expr(mx.Expression)
                        + (resto.Length > 0 ? ", " + resto : "") + ")";

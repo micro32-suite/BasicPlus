@@ -121,6 +121,8 @@ namespace Cs2Jc
                 if (p is BinaryExpressionSyntax b && b.Right == h && (b.IsKind(SyntaxKind.LogicalAndExpression)
                     || b.IsKind(SyntaxKind.LogicalOrExpression) || b.IsKind(SyntaxKind.CoalesceExpression))) return true;
                 if (p is ConditionalExpressionSyntax c && (c.WhenTrue == h || c.WhenFalse == h)) return true;
+                // lo de detrás de un `?` (`x?.W`): sólo se calcula si `x` no es null (V9 H4, el tema 18)
+                if (p is ConditionalAccessExpressionSyntax ca && ca.WhenNotNull == h) return true;
             }
             return false;
         }

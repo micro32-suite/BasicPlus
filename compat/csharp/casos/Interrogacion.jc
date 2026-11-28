@@ -1,0 +1,120 @@
+module CsInterrogacion
+{
+   import CsSystem;
+
+   class Nodo
+   {
+      public int Valor { get; set; }
+      public Nodo Siguiente { get; set; }
+      public string Nombre { get; set; } = null;
+      public int[] Datos { get; set; } = [10, 20, 30];
+      public function int get(int i)
+      {
+         return this.Valor + i;
+      }
+      public function int Doble()
+      {
+         return this.Valor * 2;
+      }
+      public function void Apunta()
+      {
+         Programa.orden += "A" + this.Valor;
+      }
+   }
+
+   class Ext
+   {
+      public static function string Marca(Nodo n)
+      {
+         return "<" + n.Valor + ">";
+      }
+   }
+
+   class Programa
+   {
+      public static string orden { get; set; } = "";
+      private static int llamadas;
+      private static function Nodo Dame(Nodo n)
+      {
+         Programa.llamadas++;
+         return n;
+      }
+      public static function int Main()
+      {
+         Nodo nulo = null;
+         Nodo n = new Nodo();
+         n.Valor = 3;
+         n.Nombre = "tres";
+         Nodo valor_s1 = new Nodo();
+         valor_s1.Valor = 4;
+         n.Siguiente = valor_s1;
+         if (!CsSystem.Nullable_Igual((n != null ? new Integer(n.Valor) : null), new Integer(3)) || ((nulo != null ? new Integer(nulo.Valor) : null)) != null)
+         {
+            return 1;
+         }
+         if ((n != null ? n.Nombre : null) != "tres" || (nulo != null ? nulo.Nombre : null) != null)
+         {
+            return 2;
+         }
+         if (!CsSystem.Nullable_Igual((n != null ? new Integer(n.Doble()) : null), new Integer(6)) || ((nulo != null ? new Integer(nulo.Doble()) : null)) != null)
+         {
+            return 3;
+         }
+         if ((n != null ? Ext.Marca(n) : null) != "<3>" || (nulo != null ? Ext.Marca(nulo) : null) != null)
+         {
+            return 4;
+         }
+         if (!CsSystem.Nullable_Igual((n != null ? (n.Siguiente != null ? new Integer(n.Siguiente.Valor) : null) : null), new Integer(4)) || ((n != null ? (n.Siguiente != null ? (n.Siguiente.Siguiente != null ? new Integer(n.Siguiente.Siguiente.Valor) : null) : null) : null)) != null || ((nulo != null ? (nulo.Siguiente != null ? new Integer(nulo.Siguiente.Valor) : null) : null)) != null)
+         {
+            return 5;
+         }
+         string s = null;
+         string valor_s2 = (s != null ? upper(s) : null);
+         if (((valor_s2 != null ? valor_s2 : "nada")) != "nada" || (n != null ? (n.Nombre != null ? upper(n.Nombre) : null) : null) != "TRES" || !CsSystem.Nullable_Igual((n != null ? (n.Nombre != null ? new Integer(strlen(n.Nombre)) : null) : null), new Integer(4)))
+         {
+            return 6;
+         }
+         Programa.llamadas = 0;
+         Nodo valor_s3 = Programa.Dame(n);
+         if (!CsSystem.Nullable_Igual((valor_s3 != null ? new Integer(valor_s3.Valor) : null), new Integer(3)) || Programa.llamadas != 1)
+         {
+            return 7;
+         }
+         if (!CsSystem.Nullable_Igual((n != null ? (n.Datos != null ? new Integer(n.Datos[1]) : null) : null), new Integer(20)) || !CsSystem.Nullable_Igual((n != null ? new Integer(n[2]) : null), new Integer(5)) || ((nulo != null ? new Integer(nulo[2]) : null)) != null)
+         {
+            return 8;
+         }
+         Programa.orden = "";
+         if (n != null)
+         {
+            n.Apunta();
+         }
+         if (nulo != null)
+         {
+            nulo.Apunta();
+         }
+         if (n != null)
+         {
+            if (n.Siguiente != null)
+            {
+               n.Siguiente.Apunta();
+            }
+         }
+         if (Programa.orden != "A3A4")
+         {
+            return 9;
+         }
+         println("interrogación, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

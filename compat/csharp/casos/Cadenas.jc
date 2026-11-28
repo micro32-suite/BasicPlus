@@ -55,7 +55,7 @@ module CsCadenas
          {
             return 11;
          }
-         if (t != t)
+         if (CsSystem.String_ToString(t) != t)
          {
             return 12;
          }

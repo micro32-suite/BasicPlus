@@ -63,6 +63,8 @@ namespace Cs2Jc
                 case ExpressionStatementSyntax es when es.Expression is ObjectCreationExpressionSyntax nuevo && nuevo.Initializer != null:
                     EmiteConSacar(es, true, () => { Expr(nuevo); Linea("// un new con su inicializador, que nadie guarda"); });
                     break;
+                // `x?.M();`: `if (x != null) { x.M(); }` (Interrogacion.cs; V9 H4, el tema 18)
+                case ExpressionStatementSyntax es when es.Expression is ConditionalAccessExpressionSyntax ca: SentenciaCondicional(es, ca); break;
                 case ExpressionStatementSyntax es: EmiteConSacar(es, true, () => Linea(ExprSentencia(es.Expression) + ";")); break;
                 case IfStatementSyntax i: If(i); break;
                 case WhileStatementSyntax w: While(w); break;

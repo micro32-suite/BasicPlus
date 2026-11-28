@@ -103,6 +103,13 @@ module CsSystem
       return true;
    }
 
+   /// `s.ToString()` de una cadena: ella misma; de una null, lanza, como en C# (V9 H4, el tema 18: test-null-operator-23).
+   public function string String_ToString(string s)
+   {
+      if (s == null) throw new NullReferenceError("Object reference not set to an instance of an object.");
+      return s;
+   }
+
    /// `a.GetType() == b.GetType()`, cuando sólo se sabe al ejecutar.
    public function bool Type_Misma(Object a, Object b)
    {
