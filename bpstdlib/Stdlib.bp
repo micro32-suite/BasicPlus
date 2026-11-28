@@ -57,6 +57,7 @@ module Stdlib
   import Mice             // V8/H2, paso 3 — el ratón: Mice.Mouse
   import Spi
   import Uart
+  import modPcUart           // V9 H5 — la UART del PC (un puerto serie del sistema, por su nombre)
   import Wdt
 
 end Stdlib

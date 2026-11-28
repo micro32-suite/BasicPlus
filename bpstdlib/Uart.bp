@@ -26,8 +26,10 @@
 //     OJO: el firmware del bpvm_pico habilita stdio_usb (USB CDC)
 //     y deshabilita stdio_uart, así que GP0/GP1 están libres para
 //     que tú los uses como UART de usuario.
-//   - PC (Java/host C): stub con logging por stdout — útil para
-//     desarrollar sin HW.
+//   - PC (Java/host C): Uart.HardUART (y Uart.Port) se SIMULA —escribe
+//     por stdout lo que se manda y lee ceros—, útil para desarrollar sin
+//     HW. Para un puerto serie DEL PC (COM40, /dev/ttyUSB0), la clase
+//     modPcUart.PcUART (V9 H5), con los mismos métodos.
 //
 // Convención de buffers: como en I2c/Spi, los datos van en un
 // integer[] donde cada slot transporta un byte (low 8 bits).
@@ -40,11 +42,15 @@
 //        Uart.init(0, 0, 1, 115200, 8, 1, Uart.PARITY_NONE())
 //        Uart.write(0, [0x41,0x54,0x0D,0x0A], 4)   // "AT\r\n"
 //
-//   B) Clase Port (forma OO recomendada):
+//   B) Las clases (forma OO recomendada; V9 H5, como el I2C del H3):
+//      Uart.UART, la base, con los métodos del programa; Uart.HardUART,
+//      la del micro (su número y sus pines); y modPcUart.PcUART, la del
+//      PC (el nombre del puerto). Se cambia el constructor y nada más.
+//      Uart.Port es HardUART con el nombre de siempre.
 //
 //        import Uart
-//        var port: Uart.Port := Uart.Port(0, 0, 1, 115200,
-//                                          8, 1, Uart.Port.PARITY_NONE)
+//        var port: Uart.UART := Uart.HardUART(0, 0, 1, 115200,
+//                                             8, 1, Uart.UART.PARITY_NONE)
 //        port.write([0x41,0x54,0x0D,0x0A], 4)
 // ============================================================
 module Uart
@@ -133,45 +139,105 @@ module Uart
   end BAUD_921600
 
   // ============================================================
-  // Clase Port — wrapper OO sobre los intrínsecos de UART.
+  // Clase UART — una UART: la base de HardUART (la del micro) y de modPcUart.PcUART (un puerto
+  // serie del PC) (V9 H5, como el I2C del H3). Como si fuera abstracta: lo que toca el cable lo
+  // pone cada UART. Una clase propia también puede ser una UART (una simulada para una prueba):
+  // hereda de ésta y pone los suyos.
   //
-  // Una instancia representa un UART HW configurado con sus pines
-  // TX/RX, baudrate y formato de carácter.
+  // Los PLAZOS no lanzan (Eduardo, 28-nov): read devuelve los que ha leído, y available() dice
+  // cuántos esperan, sin bloquear; con un plazo 0, read no espera.
   //
-  // Uso típico (eco de un módulo AT):
+  // Uso típico (el mismo programa en la placa y en el PC: sólo cambia el constructor):
   //
   //   import Uart
-  //   var port: Uart.Port := Uart.Port(0, 0, 1, Uart.BAUD_115200(),
-  //                                     8, 1, Uart.Port.PARITY_NONE)
-  //   var tx: integer[] := [0x41, 0x54, 0x0D, 0x0A]   // "AT\r\n"
-  //   port.write(tx, 4)
+  //   var p: Uart.UART := Uart.HardUART(0, 0, 1, Uart.BAUD_115200(),
+  //                                     8, 1, Uart.UART.PARITY_NONE)
+  //   // en el PC:  import modPcUart  ·  modPcUart.PcUART("COM40", 115200)
+  //   p.write([0x41, 0x54, 0x0D, 0x0A], 4)        // "AT\r\n"
   //   var rx: integer[] := newIntArray(64)
-  //   var n: integer := port.read(rx, 64, 1000)
-  //   print "RX bytes:", n
+  //   var n: integer := p.read(rx, 64, 1000)      // hasta 64, esperando hasta 1 s
+  //   if p.available() > 0 then n := p.read(rx, 64, 0)   // lo que haya, sin esperar
   // ============================================================
-  public class Port
+  public class UART
 
-    // Static consts dentro de la clase para no obligar a importar
-    // las top-level. Accesibles como Uart.Port.PARITY_NONE.
-    public const Port.PARITY_NONE: integer := 0
-    public const Port.PARITY_ODD:  integer := 1
-    public const Port.PARITY_EVEN: integer := 2
+    // Static consts para uso sin instanciar: Uart.UART.PARITY_NONE
+    public const UART.PARITY_NONE: integer := 0
+    public const UART.PARITY_ODD:  integer := 1
+    public const UART.PARITY_EVEN: integer := 2
 
-    public property id:       integer    // 0 (uart0) o 1 (uart1)
+    var closed_: boolean       // ya se soltó con release()
+
+    // ---- lo que pone cada UART
+
+    // Escribe `count` bytes de `data` (los 8 bits bajos de cada casilla). Espera a que se
+    // los acepten, sin plazo. Devuelve los escritos.
+    public function write(data: integer[], count: integer): integer
+      throw RuntimeError("UART.write: lo pone cada UART")
+    end write
+
+    // Lee hasta `count` bytes en `data`, esperando hasta `timeoutMs` milisegundos (con 0, no
+    // espera: lo que haya). Devuelve los leídos: menos, o 0, si vence el plazo.
+    public function read(data: integer[], count: integer, timeoutMs: integer): integer
+      throw RuntimeError("UART.read: lo pone cada UART")
+    end read
+
+    // Los bytes que esperan a ser leídos (0 si ninguno), sin bloquear.
+    public function available(): integer
+      throw RuntimeError("UART.available: lo pone cada UART")
+    end available
+
+    // ---- lo que se hace igual en todas
+
+    // Suelta la UART (V7 #667): lo de cada una —apagarla y sus pines, cerrar el puerto—.
+    // Soltarla otra vez no hace nada; usarla después es un error con nombre. Lo llama el
+    // destructor.
+    public function release()
+      if not this.closed_ then
+        this.closed_ := true
+        this.close_()
+      endif
+    end release
+
+    public function ~UART()
+      this.release()
+    end ~UART
+
+    // ---- para las UART (internas): cómo se llama en los textos; soltar sólo lo suyo (lo que
+    // tomó: un objeto cuyo constructor lanzó también se destruye, #668, y no tiene nada); y lo
+    // que se mira antes de cada operación.
+    function name_(): string
+      return "UART"
+    end name_
+
+    function close_()
+    end close_
+
+    function vivo_()
+      if this.closed_ then throw RuntimeError(this.name_() + ": ya se soltó con release()")
+    end vivo_
+
+  end UART
+
+  // ============================================================
+  // Clase HardUART — una UART del micro, con sus pines TX/RX, su velocidad y su formato de
+  // carácter. En el PC, las dos VMs la SIMULAN (escriben lo que se manda y leen ceros); para un
+  // puerto serie del PC, modPcUart.PcUART.
+  // ============================================================
+  public class HardUART extends UART
+
+    public property id:       integer    // el número de la UART: 0 (uart0), 1 (uart1)…
     public property tx:       integer    // pin TX
     public property rx:       integer    // pin RX
     public property baudrate: integer
     public property dataBits: integer    // 5..8 (típico 8)
     public property stopBits: integer    // 1 ó 2
-    public property parity:   integer    // PARITY_NONE/ODD/EVEN
-    // V7 #667: lo que tomó es suyo (se lo dieron: el constructor no lanzó). release() y el destructor sólo
-    // sueltan lo suyo, una vez: un objeto cuyo constructor lanzó también se destruye (#668), y no tiene nada.
+    public property parity:   integer    // UART.PARITY_NONE / ODD / EVEN
+    // V7 #667: lo que tomó es suyo (se lo dieron: el constructor no lanzó).
     var tomado_: boolean
 
-    // Constructor: configura el UART en HW. El backend del host
-    // loguea pero no aborta para mantener la VM-host usable sin
-    // hardware real.
-    public function Port(id: integer, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+    // Constructor: configura la UART. El backend del host loguea pero no aborta, para que la VM
+    // del PC se pueda usar sin hardware.
+    public function HardUART(id: integer, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
       this.id       := id
       this.tx       := tx
       this.rx       := rx
@@ -181,49 +247,58 @@ module Uart
       this.parity   := parity
       initPort(id, tx, rx, baudrate, dataBits, stopBits, parity)
       this.tomado_ := true
-    end Port
+    end HardUART
 
-    // Escribe `count` bytes. Bloquea hasta que el TX FIFO los
-    // acepta. Devuelve bytes escritos, -1 en error.
+    // Bloquea hasta que el FIFO de TX los acepta. Devuelve los escritos, -1 en error.
     public function write(data: integer[], count: integer): integer
       this.vivo_()
       return writePort(this.id, data, count)
     end write
 
-    // Lee hasta `count` bytes con timeout. Ver doc del intrínseco
-    // readPort para semántica exacta de timeoutMs.
+    // El plazo, el de readPort: en tramos de 256 bytes, cada uno con el suyo (#534).
     public function read(data: integer[], count: integer, timeoutMs: integer): integer
       this.vivo_()
       return readPort(this.id, data, count, timeoutMs)
     end read
 
-    // Bytes disponibles para leer sin bloquear (0 si nada todavía,
-    // -1 si el backend no implementa la query).
+    // (-1 si el backend no implementa la consulta)
     public function available(): integer
       this.vivo_()
       return availablePort(this.id)
     end available
 
-    // V7 #667 (8-oct) — SUELTA EL PUERTO: apaga la UART, suelta su búfer de recepción y sus pines vuelven a como
-    // estaban en el reset. Después el Port ya no sirve. Lo llama el destructor.
-    public function release()
+    // Apaga la UART, suelta su búfer de recepción y sus pines vuelven a como estaban en el
+    // reset (V7 #667).
+    function close_()
       if this.tomado_ then
         this.tomado_ := false
         releasePort(this.id, this.tx, this.rx)
       endif
-    end release
+    end close_
 
-    public function ~Port()
-      this.release()
-    end ~Port
+    function name_(): string
+      return "UART " + intToString(this.id)
+    end name_
 
-    // V7 #667 (8-oct) — tras release() el objeto ya no tiene su recurso: usarlo es un error con nombre, no un
-    // silencio (el canal que soltó puede ser ya de otro objeto).
-    function vivo_()
-      if not this.tomado_ then
-        throw RuntimeError("Uart.Port " + intToString(this.id) + ": ya se soltó con release()")
-      endif
-    end vivo_
+  end HardUART
+
+  // Port — HardUART, con el nombre de siempre: lo escrito hasta V8 no cambia (y su constructor,
+  // uno solo: el de un programa ya compilado enlaza por su nombre).
+  public class Port extends HardUART
+
+    // Static consts dentro de la clase para no obligar a importar
+    // las top-level. Accesibles como Uart.Port.PARITY_NONE.
+    public const Port.PARITY_NONE: integer := 0
+    public const Port.PARITY_ODD:  integer := 1
+    public const Port.PARITY_EVEN: integer := 2
+
+    public function Port(id: integer, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      super(id, tx, rx, baudrate, dataBits, stopBits, parity)
+    end Port
+
+    function name_(): string
+      return "Uart.Port " + intToString(this.id)
+    end name_
 
   end Port
 

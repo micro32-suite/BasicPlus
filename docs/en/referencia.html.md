@@ -902,7 +902,7 @@ There are two buses (`0` and `1`) on all five families; which pins each one take
 
 The `bpvm_pico` firmware uses USB CDC as stdio, so GP0/GP1 are free for the user (they do not conflict with `print`).
 
-**Buffered reception (V6).** Each bus has a **512-byte** receive buffer filled by interrupt even while your program is doing something else: what arrives between two `read` calls is not lost past the hardware FIFO (32 B on the RP2350, 8 B on the STM32). If the buffer fills up, the extra bytes are dropped and the log says so («`N bytes descartados, el buffer de 512 se lleno`»). On the PC there is no port: the built-ins write a simulation line and `read` returns zeros.
+**Buffered reception (V6).** Each bus has a **512-byte** receive buffer filled by interrupt even while your program is doing something else: what arrives between two `read` calls is not lost past the hardware FIFO (32 B on the RP2350, 8 B on the STM32). If the buffer fills up, the extra bytes are dropped and the log says so («`N bytes descartados, el buffer de 512 se lleno`»). On the PC there is no port: the built-ins write a simulation line and `read` returns zeros (for a serial port of the PC, `modPcUart.PcUART`, [§14.5.1](#stdlib-pcuart)).
 
 ```
 import Uart
@@ -929,11 +929,11 @@ end main
 
 Constants: `BUS0()`, `BUS1()`, `PARITY_NONE()`, `PARITY_ODD()`, `PARITY_EVEN()`, and baudrate aliases: `BAUD_9600()`, `BAUD_19200()`, `BAUD_38400()`, `BAUD_57600()`, `BAUD_115200()`, `BAUD_230400()`, `BAUD_460800()`, `BAUD_921600()`.
 
-There is also a `Uart.Port` class (recommended) with the same API in OO form — see [§14.1](#stdlib-hw-policy) for the general pattern.
+**A UART is a `Uart.UART`** (V9), the recommended form —see [§14.1](#stdlib-hw-policy) for the general pattern—: the base, with the program's methods. `Uart.HardUART(id, tx, rx, baudrate, dataBits, stopBits, parity)` is the microcontroller's, and `modPcUart.PcUART(name, baudrate)` a serial port of the PC ([§14.5.1](#stdlib-pcuart)). **You switch from one to the other by changing only the constructor**, as with `I2c`. `Uart.Port` is `HardUART` under the name it had up to V8: what is written with it does not change.
 
 ```
-var port: Uart.Port := Uart.Port(0, 0, 1, 115200,
-                                  8, 1, Uart.Port.PARITY_NONE)
+var port: Uart.UART := Uart.HardUART(0, 0, 1, 115200,
+                                     8, 1, Uart.UART.PARITY_NONE)
 port.write(tx, 4)
 var n: integer := port.read(rx, 64, 1000)
 var got: integer := port.available()         // non-blocking poll, same on all five families:
@@ -942,7 +942,35 @@ if got > 0 then                            // read exactly what is there
 endif
 ```
 
-`port.release()` —and `~Port()`, which calls it— turns the UART off, frees its receive buffer and returns its pins to their reset state (`#667`); afterwards, using the `Port` is a `RuntimeError`. A UART opened with `Uart.init`, with no object, is closed by the end of the RUN.
+| Method of a `Uart.UART` | Description |
+|---|---|
+| `write(data, count): integer` | Sends `count` bytes, waiting until they are accepted (no timeout). Returns the bytes written. |
+| `read(data, count, timeoutMs): integer` | Reads up to `count` bytes, waiting up to `timeoutMs` (with `0`, whatever is there). Returns the bytes read: fewer, or 0, if the timeout expires. **The timeout does not throw.** |
+| `available(): integer` | How many are waiting, without blocking: whoever checks it before reading never blocks. |
+| `release()` | Releases it: whatever each one holds (turning the UART and its pins off, closing the port). Again does nothing; using it afterwards is a `RuntimeError` («`UART 0: ya se soltó con release()`»; with a `Uart.Port`, «`Uart.Port 0: …`»). |
+
+On a `HardUART`, `release()` —and the destructor, which calls it— turns the UART off, frees its receive buffer and returns its pins to their reset state (`#667`). A UART opened with `Uart.init`, with no object, is closed by the end of the RUN. And a class of your own can also be a `Uart.UART` —a simulated one for a test—: it inherits from it and provides its `write`, `read` and `available`.
+
+<a id="stdlib-pcuart"></a>
+#### 14.5.1 `modPcUart` — the PC's UART (V9)
+
+`modPcUart.PcUART(name, baudrate)` (8N1), or `PcUART(name, baudrate, dataBits, stopBits, parity)`: a serial port of the PC by its name —`COM40` on Windows, `/dev/ttyUSB0` on Linux—, to talk from a PC program to a board, a module or whatever sits behind a USB-serial adapter. It is a `Uart.UART`: the same methods. Only on the PC VMs: on a board (and on the simulated microcontroller, which plays a board), constructing it is an error («`PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)`»). It lives in its own module so that whoever does not use it does not pay for it.
+
+```
+import Uart
+import modPcUart
+
+function main(arg: string)
+  var p: Uart.UART := modPcUart.PcUART("COM40", 115200)
+  p.write([0x41, 0x54, 0x0D, 0x0A], 4)                 // "AT\r\n"
+  var rx: integer[] := newIntArray(64)
+  var n: integer := p.read(rx, 64, 1000)               // up to 64, waiting up to 1 s
+  print "RX bytes:", n
+  p.release()
+end main
+```
+
+The port belongs to whoever opens it: if it is already open —the IDE connected to that board, a serial monitor, another `PcUART`—, an error says so («`PcUART COM40: está ocupado: ya está abierto (por otro programa, o por éste)`»); and one that does not exist, too («`PcUART COM99: no existe (¿está enchufado? ¿es otro nombre?)`»). No flow control, and DTR and RTS at 1, like the IDE: on an ESP32, another combination resets the board or leaves it waiting to be flashed. If the device goes away (a USB cable unplugged), `write`, `read` and `available` throw `RuntimeError`. The timeout of a `read` is that of the whole read.
 
 <a id="stdlib-pulse"></a>
 ### 14.6 `Pulse`

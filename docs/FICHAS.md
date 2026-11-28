@@ -86,7 +86,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo) |
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, analizado |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
-| **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⬜ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); por analizar al empezarlo (ahora, el H4: *«Ahora seguimos con las pruebas de mono»*); el banco de pruebas, el par COM40 ↔ COM41 |
+| **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -14823,6 +14823,49 @@ del micro y la del PC, casi iguales), con la forma del I2C.
   plazo, soltarlo— y qué pasa con la simulación de hoy; y cómo encaja con los streams (`#723`), que el plan del 14-nov
   ponía debajo de los dispositivos.
 
+**Analizado y decidido el 28-nov** (`notas/V9_H5_uart_pc.md`). Eduardo, al empezarlo: *«Aquí sería interesante ver como
+está hecha la de Java ( creo que es una interfaz que la implementan diferentes librerias ) . Lo que me interesa de la
+versión de Java es que creo que utiliza un InputStream y un OutputStream, así que ahí tenemos un ejemplo real de streams.
+Es por si sirve de inspiración, na hace copiarlo al pie de la letra.»* Lo de Java, mirado en la purejavacomm del IDE (con
+`javap`): la API de `javax.comm`, que traen varias librerías (la de Sun, RXTX, purejavacomm), cada una en su paquete;
+`CommPort` y `SerialPort` son clases abstractas, la interfaz es `CommDriver` (el enchufe de cada librería), y el puerto da
+un `InputStream` y un `OutputStream`. Lo que enseña para los streams (`#723`): el puerto no es un stream, da dos; la
+espera es del puerto; el plazo vencido no puede ser «se acabó» (purejavacomm devuelve -1, y el IDE lo envuelve:
+`SerialBlockingInputStream`); y `read` devuelve lo que hay (`SerialLoQueHay`, `#618`). Decidido (Eduardo: *«OK»*): (1)
+el H5 sin los streams: las clases con los métodos de hoy, y los streams después, encima de la base; (2) los nombres,
+`UART`, `HardUART` y `PcUART`; (3) `PcUART` en una placa (y en el micro simulado), un error, y `HardUART` en el PC, la
+simulación de hoy; (4) en Java, purejavacomm, la del IDE, que pasa a miVM; (5) Linux, después de Windows. De los plazos
+(Eduardo: *«Normalmente se establece una propiedad timeout de escritura y otra de lectura, si se pasa el límite se dispara
+un error ( diría que así es como lo tiene la librería Serial de C# ). Personalmente lo encentro bastante molesto así que
+suelo utilizar IsAvaible() o similar antes de leer para no bloquear el hilo de ejecución.»*): el plazo no lanza —`read`
+devuelve los que ha leído—, `available()` no bloquea y, con plazo 0, `read` no espera, como ya hacía `Uart.Port`. Y
+`PcUART`, en su módulo, `modPcUart`, como `modSoftI2C` (Eduardo: *«No tenemos un módulo IO?»*: `IO` va embebido en las
+imágenes y lo importa cualquier programa con ficheros, y para heredar de `Uart.UART` importaría `Uart`, 3–4 KB más en la
+C3 y la C6; *«OK»*).
+
+- **Hecho** (28-nov): en `Uart`, la base `UART` (como si fuera abstracta, como `I2c.I2C`: `release()` y el destructor, una
+  vez, y cada una suelta lo suyo), `HardUART` (lo de `Port`) y `Port extends HardUART` (un solo constructor: lo ya
+  compilado enlaza). `modPcUart.PcUART`, con dos constructores (8N1, y con el formato), lo que se valida en BP y los textos
+  de los errores (todos en menos de 90 bytes). Cinco builtins, 340–344 (`BUILTINS.md`), que devuelven números —un puerto,
+  lo hecho, o de -1 a -5—: los textos, en BP, iguales en las dos VMs y fuera de las placas. miVM: `PuertosPc`, con
+  purejavacomm (lee lo que hay; DTR y RTS a 1), y la dependencia, en su `pom`. VM-C: `uart_pc_host.c`, con Win32
+  (`CreateFile`, `SetCommState`, `SetCommTimeouts`, `ReadFile`, `WriteFile`, `ClearCommError`) y termios en Linux
+  (`TIOCEXCL`, que se quita al cerrar, y un `flock`; `poll`; `FIONREAD`), que sólo registra el `main` del PC; la fachada, en
+  `uart.c`; y lo que quede abierto, cerrado al final del RUN, y dicho. La pila del `switch` de builtins en la Pico, la
+  misma (2128 B, con `-fstack-usage`). La documentación: la referencia §14.5 y §14.5.1, en las dos lenguas, y sus Markdown.
+- **Probado:** `samples/UartPcPar.bp` (abre los dos extremos del par; fuera de la red): un byte, una línea y 4 KiB con los
+  256 valores en los dos sentidos; `available()`; plazo 0; plazo sin nada; menos de lo pedido; y los errores (no existe,
+  ocupado, un formato no válido, usarla tras `release()`, abrirla otra vez). En Windows, con COM40 ↔ COM41: las dos VMs,
+  igual byte a byte, en MOD9 y en MOD8. En Linux (la Ubuntu de WSL, con dos pseudoterminales unidos por un puente de
+  Python, como com0com): la VM-C, lo mismo salvo el nombre del puerto y el fin de línea; salió que `TIOCEXCL` se queda en
+  el terminal mientras otro lo tenga abierto, y no se podía volver a abrir (arreglado). Los once samples de `Uart.Port`,
+  compilados con la stdlib de antes y con la nueva, y en las dos VMs con las dos: la misma salida (en `BusDosHilos`, de
+  tres hilos, una línea cambia de sitio, igual en las dos VMs: es de orden libre).
+- **La red** (28-nov, tarde): VERDE salvo las pruebas de C, 116 de 117, por `test-cola`, que acabó por el tope de tiempo
+  con el equipo cargado; sola, PASS (`#918`). La paridad, 221; MOD8, 212 y los 9 de siempre; dos workers, 221.
+- **Falta:** la VM-Java en Linux (pide un JDK en la Ubuntu de WSL); ver en una placa que `PcUART` da su error (con las
+  imágenes nuevas, en un lote); y `#919`, la VM-C del PC en Linux, que no compila ni lee rutas del PC tal cual.
+
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
 El análisis, el del 23-nov (`notas/V9_H1_ia.md`, «H1.8»):
@@ -15466,6 +15509,21 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#919` — la VM-C del PC en Linux: no compila tal cual (`CLOCK_MONOTONIC` sin `_GNU_SOURCE`, y sin `-lm`) y con una ruta absoluta del PC no encuentra el programa ni la stdlib (abierta el 28-nov, en el H5, al probar la UART del PC en la Ubuntu de WSL · **por decidir**)
+
+- **Lo que pasó:** compilada en Linux (gcc 13, en WSL), `platform_pthread.c` no compila con `-std=c99`: glibc no declara
+  `CLOCK_MONOTONIC` ni `CLOCK_REALTIME` sin `_POSIX_C_SOURCE` o `_GNU_SOURCE`; y el enlace pide `-lm` (en Windows, las
+  funciones matemáticas vienen solas). Con `make CFLAGS_EXTRA=-D_GNU_SOURCE LDFLAGS="-lpthread -lm"`, sin tocar fuentes,
+  compila y corre.
+- **Y las rutas:** con `bpgenvm-c /mnt/c/…/X.mod`, «no encuentro '/mnt/c/…/X.mod' (buscado en el proyecto, tal cual, en
+  /app, /lib y en la zona de packs)»; y con `--libdir=/mnt/c/…`, no encuentra la stdlib. Con rutas relativas, bien; y en
+  Windows, `C:/…` va bien. Parece que una ruta que empieza por `/` se toma por una de la placa (por mirar en `fs_host.c`).
+- **Por qué importa:** Eduardo, el 7-nov, de la UART del PC: *«serviría para VM que se ejecuten en Windows y Linux»*; y
+  `bp` y el IDE le pasan rutas absolutas.
+- **Por decidir:** lo de compilar es pequeño (`_POSIX_C_SOURCE` en `platform_pthread.c`, o `_GNU_SOURCE` en el `Makefile`
+  fuera de Windows, y `-lm`); lo de las rutas pide una regla, por ejemplo que sea de la placa sólo lo que empieza por sus
+  carpetas (`/app`, `/lib`, `/sys`…) y lo demás, del PC.
+
 #### 🔵 `#918` — en la red, un sabotaje de `test-cola` no llegó a arrancar (salida 127) y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · **esporádico, una vez: apuntado, con su rastro puesto**)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
@@ -15482,6 +15540,14 @@ mantiene sola.»*
   prueba sale roja, enseña sus tres últimas líneas con la marca «FAIL», que es lo que la red (`compat.sh`) enseña de una
   prueba roja. Comprobado con un ejecutable que no existe: «FAIL     stderr: timeout: failed to run command
   './no_existe.exe': No such file or directory». Y `make test-cola`, con el cambio: PASS, con sus veintiún sabotajes rojos.
+- **Otra vez, el 28-nov por la tarde** (la red del H5, que no toca la cola): ahora con salida **124**, el `timeout 240` de
+  la red, ya en los sabotajes (la pasada buena, OK; los sabotajes 3 y 4, rojos como deben, y ahí se cortó). La red entera
+  fue más lenta que nunca (20:55, frente a unos 13 minutos), con el equipo cargado: por mí (arranqué la Ubuntu de WSL y
+  compilé `builtins.c` para ARM mientras corría) y por otros procesos (`wgc_renderer_host`, con mucha CPU). Sola,
+  enseguida: PASS, con sus veintiún sabotajes rojos, pero en **4:54**, más que los 240 s del tope (lo de siempre, unos
+  3:15). **Por mirar en la próxima red, con el equipo tranquilo:** lo que tarda sola y en la red; si no cabe en el tope
+  sin carga, puede que sea la prueba la que ha crecido: los 3:15 son del 23-oct, y sus sabotajes 21 a 24 (`#762`,
+  `#829`, `#830` y `#831`), de noviembre.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

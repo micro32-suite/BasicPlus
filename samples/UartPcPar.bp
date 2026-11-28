@@ -1,0 +1,132 @@
+// UartPcPar.bp — V9 H5: la UART del PC (modPcUart.PcUART) con un PAR de puertos unidos como por un cable null-modem
+// (en el PC de Eduardo, los virtuales de com0com: COM40 ↔ COM41). El programa abre los DOS extremos: lo que escribe por
+// uno lo lee por el otro, así que su salida no depende de nada de fuera y las dos VMs se comparan byte a byte. No va en
+// la red: sin el par no hay nada que abrir.
+//
+//   java -jar toolchain/miVM/target/bpgenvm-1.0.jar samples/out/UartPcPar.mod COM40,COM41
+//   bpgenvm-c/build/bpgenvm-c --libdir=bpstdlib samples/out/UartPcPar.mod COM40,COM41
+//
+// Lo que prueba: un byte, una línea y 4 KiB con los 256 valores, en los dos sentidos; available() con lo que ha llegado;
+// leer con plazo 0 y con plazo sin nada que leer, y con menos de lo pedido; y los errores: un puerto que no existe, uno
+// ocupado, un formato no válido y usarlo tras release(). Todo por Uart.UART: el mismo código serviría con la del micro.
+module UartPcPar
+
+  import Core
+  import Uart
+  import modPcUart
+
+  // Uno de los dos nombres de «A,B».
+  function nombre(par: string, cual: integer): string
+    var i: integer := indexOf(par, ",")
+    if i < 0 then throw RuntimeError("el argumento: los dos puertos del par, como «COM40,COM41»")
+    if cual == 0 then return substring(par, 0, i)
+    return substring(par, i + 1, len(par))
+  end nombre
+
+  // `n` bytes que empiezan en `desde` y dan la vuelta en 255.
+  function bytes(n: integer, desde: integer): integer[]
+    var a: integer[] := newIntArray(n)
+    var i: integer := 0
+    while i < n do
+      a[i] := (desde + i) & 255
+      i := i + 1
+    endwh
+    return a
+  end bytes
+
+  function iguales(a: integer[], b: integer[], n: integer): boolean
+    var i: integer := 0
+    while i < n do
+      if a[i] != b[i] then return false
+      i := i + 1
+    endwh
+    return true
+  end iguales
+
+  // Escribe `tx` por `de` y lo lee por `a`, con un plazo holgado.
+  function pasa(de: Uart.UART, a: Uart.UART, tx: integer[], n: integer): string
+    var rx: integer[] := newIntArray(n)
+    var w: integer := de.write(tx, n)
+    if w != n then return "escritos " + intToString(w) + " de " + intToString(n)
+    var r: integer := a.read(rx, n, 3000)
+    if r != n then return "leídos " + intToString(r) + " de " + intToString(n)
+    if not iguales(tx, rx, n) then return "llegan otros bytes"
+    return "ok"
+  end pasa
+
+  // 4 KiB, de 256 en 256: los 256 valores en cada tramo, cada uno empezando en otro.
+  function mucho(de: Uart.UART, a: Uart.UART): string
+    var t: integer := 0
+    while t < 16 do
+      var r: string := pasa(de, a, bytes(256, t * 17), 256)
+      if r != "ok" then return "el tramo " + intToString(t) + ": " + r
+      t := t + 1
+    endwh
+    return "ok"
+  end mucho
+
+  function texto(s: string): integer[]
+    var a: integer[] := newIntArray(len(s))
+    var i: integer := 0
+    while i < len(s) do
+      a[i] := charCodeAt(s, i)
+      i := i + 1
+    endwh
+    return a
+  end texto
+
+  public function Main(par: string := "COM40,COM41")
+    var na: string := nombre(par, 0)
+    var nb: string := nombre(par, 1)
+    var a: Uart.UART := modPcUart.PcUART(na, 115200)
+    var b: Uart.UART := modPcUart.PcUART(nb, 115200, 8, 1, Uart.UART.PARITY_NONE)
+    print "[1] abiertos los dos"
+
+    print "[2] un byte, de a a b: " + pasa(a, b, [0x41], 1)
+    var linea: integer[] := texto("hola, mundo\r\n")
+    print "[3] una línea, de b a a: " + pasa(b, a, linea, 13)
+    print "[4] 4 KiB, de a a b: " + mucho(a, b)
+    print "[5] 4 KiB, de b a a: " + mucho(b, a)
+
+    // Lo que ha llegado y nadie ha leído: available() lo cuenta, sin bloquear.
+    a.write(bytes(10, 100), 10)
+    sleep(300)
+    print "[6] available tras escribir 10: " + intToString(b.available())
+    var rx: integer[] := newIntArray(64)
+    print "[7] leídos con plazo 0: " + intToString(b.read(rx, 64, 0)) + ", y ahora available: " + intToString(b.available())
+
+    // Sin nada que leer: con plazo 0 no espera, y con plazo vuelve sin nada; con menos de lo pedido, lo que llegó.
+    print "[8] sin nada, plazo 0: " + intToString(b.read(rx, 64, 0)) + "; plazo 200 ms: " + intToString(b.read(rx, 64, 200))
+    a.write(bytes(5, 7), 5)
+    print "[9] pide 10, llegan 5 (plazo 500 ms): " + intToString(b.read(rx, 10, 500))
+
+    // Los errores: con su nombre, y nada que se quede abierto.
+    try
+      var x: Uart.UART := modPcUart.PcUART("COM99", 9600)
+    catch e: RuntimeError
+      print "[10] " + e.msg
+    endtry
+    try
+      var y: Uart.UART := modPcUart.PcUART(na, 9600)
+    catch e: RuntimeError
+      print "[11] " + e.msg
+    endtry
+    try
+      var z: Uart.UART := modPcUart.PcUART(na, 9600, 9, 1, 0)
+    catch e: RuntimeError
+      print "[12] " + e.msg
+    endtry
+    a.release()
+    a.release()
+    try
+      a.write([1], 1)
+    catch e: RuntimeError
+      print "[13] " + e.msg
+    endtry
+    // Soltado, el puerto se puede volver a abrir.
+    var a2: Uart.UART := modPcUart.PcUART(na, 115200)
+    print "[14] de nuevo, de b a a: " + pasa(b, a2, [1, 2, 3], 3)
+    print "fin"
+  end Main
+
+end UartPcPar

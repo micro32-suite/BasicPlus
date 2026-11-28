@@ -1805,7 +1805,8 @@ flash.execute(t)</code></pre>
   (32 B on the RP2350, 8 B on the STM32). If the buffer fills up, the extra bytes are
   dropped and the log says so («<code>N bytes descartados, el buffer de 512 se
   lleno</code>»). On the PC there is no port: the built-ins write a simulation line and
-  <code>read</code> returns zeros.
+  <code>read</code> returns zeros (for a serial port of the PC, <code>modPcUart.PcUART</code>,
+  <a href="#stdlib-pcuart">§14.5.1</a>).
 </p>
 <pre><code><span class="kw">import</span> Uart
 
@@ -1858,23 +1859,72 @@ flash.execute(t)</code></pre>
   <code>BAUD_460800()</code>, <code>BAUD_921600()</code>.
 </p>
 <p>
-  There is also a <code>Uart.Port</code> class (recommended) with the
-  same API in OO form — see <a href="#stdlib-hw-policy">§14.1</a>
-  for the general pattern.
+  <b>A UART is a <code>Uart.UART</code></b> (V9), the recommended form —see <a href="#stdlib-hw-policy">§14.1</a> for
+  the general pattern—: the base, with the program's methods. <code>Uart.HardUART(id, tx, rx, baudrate, dataBits,
+  stopBits, parity)</code> is the microcontroller's, and <code>modPcUart.PcUART(name, baudrate)</code> a serial port of
+  the PC (<a href="#stdlib-pcuart">§14.5.1</a>). <strong>You switch from one to the other by changing only the
+  constructor</strong>, as with <code>I2c</code>. <code>Uart.Port</code> is <code>HardUART</code> under the name it had
+  up to V8: what is written with it does not change.
 </p>
-<pre><code><span class="kw">var</span> port: Uart.Port := Uart.Port(<span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">115200</span>,
-                                  <span class="num">8</span>, <span class="num">1</span>, Uart.Port.PARITY_NONE)
+<pre><code><span class="kw">var</span> port: Uart.UART := Uart.HardUART(<span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">115200</span>,
+                                     <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
 port.write(tx, <span class="num">4</span>)
 <span class="kw">var</span> n: <span class="type">integer</span> := port.read(rx, <span class="num">64</span>, <span class="num">1000</span>)
 <span class="kw">var</span> got: <span class="type">integer</span> := port.available()         <span class="comment">// non-blocking poll, same on all five families:</span>
 <span class="kw">if</span> got &gt; <span class="num">0</span> <span class="kw">then</span>                            <span class="comment">// read exactly what is there</span>
   n := port.read(rx, min(got, <span class="num">64</span>), <span class="num">0</span>)
 <span class="kw">endif</span></code></pre>
+<table>
+  <tr><th>Method of a <code>Uart.UART</code></th><th>Description</th></tr>
+  <tr><td><code>write(data, count): integer</code></td>
+      <td>Sends <code>count</code> bytes, waiting until they are accepted (no timeout). Returns the bytes written.</td></tr>
+  <tr><td><code>read(data, count, timeoutMs): integer</code></td>
+      <td>Reads up to <code>count</code> bytes, waiting up to <code>timeoutMs</code> (with <code>0</code>, whatever is
+          there). Returns the bytes read: fewer, or 0, if the timeout expires. <strong>The timeout does not
+          throw.</strong></td></tr>
+  <tr><td><code>available(): integer</code></td>
+      <td>How many are waiting, without blocking: whoever checks it before reading never blocks.</td></tr>
+  <tr><td><code>release()</code></td>
+      <td>Releases it: whatever each one holds (turning the UART and its pins off, closing the port). Again does nothing;
+          using it afterwards is a <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; with a
+          <code>Uart.Port</code>, «<code>Uart.Port 0: …</code>»).</td></tr>
+</table>
 <p>
-  <code>port.release()</code> —and <code>~Port()</code>, which calls it— turns the UART off, frees its
-  receive buffer and returns its pins to their reset state (<code>#667</code>); afterwards, using the
-  <code>Port</code> is a <code>RuntimeError</code>. A UART opened with <code>Uart.init</code>, with no
-  object, is closed by the end of the RUN.
+  On a <code>HardUART</code>, <code>release()</code> —and the destructor, which calls it— turns the UART off, frees its
+  receive buffer and returns its pins to their reset state (<code>#667</code>). A UART opened with
+  <code>Uart.init</code>, with no object, is closed by the end of the RUN. And a class of your own can also be a
+  <code>Uart.UART</code> —a simulated one for a test—: it inherits from it and provides its <code>write</code>,
+  <code>read</code> and <code>available</code>.
+</p>
+
+<h4 id="stdlib-pcuart">14.5.1 <code>modPcUart</code> — the PC's UART (V9)</h4>
+<p>
+  <code>modPcUart.PcUART(name, baudrate)</code> (8N1), or <code>PcUART(name, baudrate, dataBits, stopBits,
+  parity)</code>: a serial port of the PC by its name —<code>COM40</code> on Windows, <code>/dev/ttyUSB0</code> on
+  Linux—, to talk from a PC program to a board, a module or whatever sits behind a USB-serial adapter. It is a
+  <code>Uart.UART</code>: the same methods. Only on the PC VMs: on a board (and on the simulated microcontroller, which
+  plays a board), constructing it is an error («<code>PcUART: en una placa no hay puertos del PC (usa
+  Uart.HardUART)</code>»). It lives in its own module so that whoever does not use it does not pay for it.
+</p>
+<pre><code><span class="kw">import</span> Uart
+<span class="kw">import</span> modPcUart
+
+<span class="kw">function</span> <span class="fn">main</span>(arg: <span class="type">string</span>)
+  <span class="kw">var</span> p: Uart.UART := modPcUart.PcUART(<span class="str">"COM40"</span>, <span class="num">115200</span>)
+  p.write([<span class="num">0x41</span>, <span class="num">0x54</span>, <span class="num">0x0D</span>, <span class="num">0x0A</span>], <span class="num">4</span>)                 <span class="comment">// "AT\r\n"</span>
+  <span class="kw">var</span> rx: <span class="type">integer</span>[] := newIntArray(<span class="num">64</span>)
+  <span class="kw">var</span> n: <span class="type">integer</span> := p.read(rx, <span class="num">64</span>, <span class="num">1000</span>)               <span class="comment">// up to 64, waiting up to 1 s</span>
+  <span class="kw">print</span> <span class="str">"RX bytes:"</span>, n
+  p.release()
+<span class="kw">end</span> main</code></pre>
+<p>
+  The port belongs to whoever opens it: if it is already open —the IDE connected to that board, a serial monitor,
+  another <code>PcUART</code>—, an error says so («<code>PcUART COM40: está ocupado: ya está abierto (por otro
+  programa, o por éste)</code>»); and one that does not exist, too («<code>PcUART COM99: no existe (¿está enchufado?
+  ¿es otro nombre?)</code>»). No flow control, and DTR and RTS at 1, like the IDE: on an ESP32, another combination
+  resets the board or leaves it waiting to be flashed. If the device goes away (a USB cable unplugged),
+  <code>write</code>, <code>read</code> and <code>available</code> throw <code>RuntimeError</code>. The timeout of a
+  <code>read</code> is that of the whole read.
 </p>
 
 <!-- =========================================================== -->

@@ -820,6 +820,26 @@ despachador se busca por nombre sólo cuando hay una tecla: no tiene sitio en la
 movería lo que leen los `.mdn`. Y no hay nada nuevo en `bpvm_gui.h`: el pack de la GUI de las placas se enlaza por nombre
 con sus funciones, y una que le faltara lo dejaría sin GUI. La prueba: `bpgenvm-c/samples/GuiTeclas.bp`.
 
+## 340–344 — los puertos serie del PC  *(V9, H5, 28-nov)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 340 | `__uartPcOpen` (en `modPcUart`, `__open`) | `(name: string, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer): integer` | abre el puerto del sistema por su nombre (`COM40`, `/dev/ttyUSB0`), sin control de flujo y con DTR y RTS a 1: su número (> 0) o un error (< 0) |
+| 341 | `__uartPcWrite` (`__write`) | `(h: integer, data: integer[], count: integer): integer` | escribe `count` bytes (uno por casilla), esperando a que el sistema los acepte: los escritos, o -1 |
+| 342 | `__uartPcRead` (`__read`) | `(h: integer, data: integer[], count: integer, timeoutMs: integer): integer` | hasta `count` bytes o hasta que venza el plazo (0: lo que haya, sin esperar; negativo: sin plazo): los leídos, o -1 |
+| 343 | `__uartPcAvailable` (`__available`) | `(h: integer): integer` | los que esperan, sin bloquear, o -1 |
+| 344 | `__uartPcClose` (`__close`) | `(h: integer)` | lo cierra |
+
+La UART del PC (`modPcUart.PcUART`, una `Uart.UART` como `Uart.HardUART`; `notas/V9_H5_uart_pc.md`). Devuelven NÚMEROS y
+los textos los pone la clase en BP, así que salen iguales en las dos VMs y las placas no los llevan: -1 no existe, -2
+ocupado (ya está abierto, por otro programa o por éste), -3 no admite esa velocidad o ese formato, -4 otro motivo (la VM
+lo dice por su stderr), -5 no hay puertos del PC. Los plazos no lanzan (Eduardo, 28-nov): el que mire antes
+`available()`, no se bloquea. La validación del array, la de `Uart` (`uart.write: …`, `uart.read: …`). En la VM-Java,
+`PuertosPc` con purejavacomm (la librería del IDE); en la VM-C, `uart_pc_host.c` (Win32; termios en Linux), que sólo
+registra el `main` del PC: en las placas y en el micro simulado no hay backend, y cada uno devuelve -5. El plazo de una
+lectura es el de la lectura entera (el de `Uart.readPort` cuenta por tramos de 256, `#534`). Hasta 16 abiertos a la vez.
+La prueba: `samples/UartPcPar.bp`, con un par de puertos unidos (COM40 ↔ COM41, de com0com): fuera de la red.
+
 ---
 
 ## Los que no tienen fila aquí  *(el mapa por rangos)*

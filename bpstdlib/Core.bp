@@ -1956,6 +1956,24 @@ module Core
   function __guiKeyTarget(t: any)
     inline CALL_BUILTIN 339
   end __guiKeyTarget
+  // V9 H5 (28-nov) — UN PUERTO SERIE DEL PC, para modPcUart.PcUART (la UART del PC): por su nombre (COM40,
+  // /dev/ttyUSB0), sólo en las VMs del PC; en una placa (y en el micro simulado), un error. El número que devuelve
+  // __uartPcOpen es de la VM: el programa no lo ve. Los datos, un byte por casilla, como en Uart.
+  function __uartPcOpen(name: string, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer): integer
+    inline CALL_BUILTIN 340
+  end __uartPcOpen
+  function __uartPcWrite(h: integer, data: integer[], count: integer): integer   // espera a que el sistema los acepte
+    inline CALL_BUILTIN 341
+  end __uartPcWrite
+  function __uartPcRead(h: integer, data: integer[], count: integer, timeoutMs: integer): integer   // 0: sin esperar
+    inline CALL_BUILTIN 342
+  end __uartPcRead
+  function __uartPcAvailable(h: integer): integer   // los que esperan, sin bloquear
+    inline CALL_BUILTIN 343
+  end __uartPcAvailable
+  function __uartPcClose(h: integer)
+    inline CALL_BUILTIN 344
+  end __uartPcClose
   public function newByteArray(size: integer): byte[]   // opcode, no builtin
     inline NEWARRAY_I8
   end newByteArray
