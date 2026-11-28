@@ -1,0 +1,39 @@
+module CsBooleanos
+{
+   import CsSystem;
+
+   class Programa
+   {
+      private static function bool Par(int n)
+      {
+         return n % 2 == 0;
+      }
+      public static function int Main()
+      {
+         bool si = true;
+         bool no = false;
+         println((si ? "True" : "False"));
+         println((no ? "True" : "False"));
+         println("si=" + (si ? "True" : "False") + " no=" + (no ? "True" : "False"));
+         println("4 es par: " + (Programa.Par(4) ? "True" : "False") + ", 3 es par: " + (Programa.Par(3) ? "True" : "False"));
+         println("comparar: " + "True" + " " + ((si && no) ? "True" : "False"));
+         println(("interpolado: " + (si ? "True" : "False") + " y " + (Programa.Par(7) ? "True" : "False")));
+         println("formato: ", (no ? "True" : "False"), " ", (si ? "True" : "False"));
+         println("constante: " + "True");
+         println("ToString: " + (no ? "True" : "False"));
+         Boolean quizas = new Boolean(true);
+         Boolean nada = null;
+         println("nullable: [" + CsSystem.Nullable_Texto(quizas) + "] [" + CsSystem.Nullable_Texto(nada) + "]");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

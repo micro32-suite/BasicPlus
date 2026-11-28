@@ -181,7 +181,7 @@ module CsGenericos
          println(((Integer) X.Igual(new Integer(5))).value() + ((Integer) X.Igual(new Integer(6))).value());
          println(((string) X.Igual("x")) + ((string) X.Igual("y")));
          println(((Sensor) X.Igual(new Sensor(2))).Valor());
-         println(((Pila) X.Igual(new Pila<Integer>())).Vacia());
+         println((((Pila) X.Igual(new Pila<Integer>())).Vacia() ? "True" : "False"));
          println(((Integer) ((Caja) X.Igual(new Caja<Integer>(new Integer(3)))).Saca()).value());
          List<Integer> l = new List<Integer>();
          l.add(new Integer(1));

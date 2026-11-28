@@ -755,7 +755,7 @@ module CsSystem
    public function string Nullable_Texto(Long x) { return x == null ? "" : "" + x.value(); }
    public function string Nullable_Texto(Float x) { return x == null ? "" : "" + x.value(); }
    public function string Nullable_Texto(Double x) { return x == null ? "" : "" + x.value(); }
-   public function string Nullable_Texto(Boolean x) { return x == null ? "" : "" + x.value(); }
+   public function string Nullable_Texto(Boolean x) { return x == null ? "" : (x.value() ? "True" : "False"); }   // como .NET (28-nov)
 
    /// == (!= es su contrario): dos null, iguales; uno solo, distintos; si no, los valores.
    public function bool Nullable_Igual(Integer a, Integer b) { if (a == null || b == null) return a == null && b == null; return a.value() == b.value(); }

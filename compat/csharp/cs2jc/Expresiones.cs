@@ -233,6 +233,20 @@ namespace Cs2Jc
                 imports.Add("Str");
                 return "Str.fromCharCode(" + ExprBase(e) + ")";
             }
+            // un bool, como lo escribe .NET: «True» o «False» (en JC saldría «true»); su ToString, igual (Biblioteca). Eduardo,
+            // 28-nov: «arregla lo del bool»
+            if (EsBool(m.GetTypeInfo(e).Type))
+            {
+                if (m.GetConstantValue(e) is var cb && cb.HasValue && cb.Value is bool b) return b ? "\"True\"" : "\"False\"";
+                // sin sus paréntesis: dentro, Roslyn le pone la caja de la suma (`"x" + (a && b)` es de un object)
+                var dentro = e;
+                while (dentro is ParenthesizedExpressionSyntax pe) dentro = pe.Expression;
+                string x = ExprBase(dentro);
+                if (x == Hueco) return Hueco;
+                bool simple = dentro is IdentifierNameSyntax || dentro is MemberAccessExpressionSyntax || dentro is InvocationExpressionSyntax
+                              || dentro is ElementAccessExpressionSyntax;
+                return "(" + (simple ? x : "(" + x + ")") + " ? \"True\" : \"False\")";
+            }
             // #778 (Eduardo, 3-nov: «Para los Enum una función nueva, algo como Enum.getName(miEnum.enun4)») — un enum en
             // una cadena, su nombre, como en C# (`X.A + "a"` es "Aa"; en JC, sin más, su número): `Enum.getName(x)`, que el
             // compilador de JC resuelve con los nombres del enum. Uno [Flags] da en C# «A, B» con dos a la vez: no se traduce.

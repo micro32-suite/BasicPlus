@@ -13,10 +13,6 @@ module CsDiccionarios
 
    class Programa
    {
-      private static function string Si(bool b)
-      {
-         return b ? "sí" : "no";
-      }
       public static function int Main()
       {
          CsSystem.Dictionary edades = new CsSystem.Dictionary();
@@ -24,14 +20,14 @@ module CsDiccionarios
          edades.Add("luis", new Integer(41));
          edades["ana"] = new Integer(((Integer) edades["ana"]).value() + 1);
          println(((Integer) edades["ana"]).value() + " " + ((Integer) edades["luis"]).value() + " " + edades.Count);
-         println(Programa.Si(edades.ContainsKey("luis")) + " " + Programa.Si(edades.ContainsKey("eva")) + " " + Programa.Si(edades.ContainsValue(new Integer(41))));
+         println((edades.ContainsKey("luis") ? "True" : "False") + " " + (edades.ContainsKey("eva") ? "True" : "False") + " " + (edades.ContainsValue(new Integer(41)) ? "True" : "False"));
          CsSystem.Dictionary diccionario_s1 = edades;
          for (int indice_s1 = 0; indice_s1 <= diccionario_s1.Count - 1; indice_s1++)
          {
             CsSystem.KeyValuePair kv = diccionario_s1.Par(indice_s1);
             println(((string) kv.Key) + "=" + ((Integer) kv.Value).value());
          }
-         println(Programa.Si(edades.Remove("ana")) + " " + Programa.Si(edades.Remove("ana")) + " " + edades.Count);
+         println((edades.Remove("ana") ? "True" : "False") + " " + (edades.Remove("ana") ? "True" : "False") + " " + edades.Count);
          CsSystem.Dictionary porNumero = new CsSystem.Dictionary();
          porNumero.Add(new Integer(2), new Animal("gato"));
          porNumero.Add(new Integer(1), new Animal("perro"));

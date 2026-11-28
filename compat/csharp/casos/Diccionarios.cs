@@ -13,9 +13,6 @@ class Animal
 
 class Programa
 {
-    // un bool en una cadena, en JC, sale «true» (en C#, «True»): aquí, sin depender de eso
-    static string Si(bool b) { return b ? "sí" : "no"; }
-
     static int Main()
     {
         var edades = new Dictionary<string, int>();
@@ -23,10 +20,10 @@ class Programa
         edades.Add("luis", 41);
         edades["ana"] = edades["ana"] + 1;
         Console.WriteLine(edades["ana"] + " " + edades["luis"] + " " + edades.Count);
-        Console.WriteLine(Si(edades.ContainsKey("luis")) + " " + Si(edades.ContainsKey("eva")) + " " + Si(edades.ContainsValue(41)));
+        Console.WriteLine(edades.ContainsKey("luis") + " " + edades.ContainsKey("eva") + " " + edades.ContainsValue(41));
         foreach (KeyValuePair<string, int> kv in edades)
             Console.WriteLine(kv.Key + "=" + kv.Value);
-        Console.WriteLine(Si(edades.Remove("ana")) + " " + Si(edades.Remove("ana")) + " " + edades.Count);
+        Console.WriteLine(edades.Remove("ana") + " " + edades.Remove("ana") + " " + edades.Count);
 
         var porNumero = new Dictionary<int, Animal> { { 2, new Animal("gato") }, { 1, new Animal("perro") } };
         porNumero[3] = new Animal("pez");
