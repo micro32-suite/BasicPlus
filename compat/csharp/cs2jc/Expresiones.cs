@@ -204,6 +204,7 @@ namespace Cs2Jc
             // escrito tal cual en una suma de cadenas es un error a propósito (#774), así que se escribe lo que C# dice
             if (EsNullEscrito(e)) return "\"\"";
             if (EsULong(m.GetTypeInfo(e).Type)) return Rechaza(e, Porque.Fuera(Porque.ULong));   // escribirlo (SinSigno.cs)
+            if (EsTupla(m.GetTypeInfo(e).Type)) return Rechaza(e, Porque.Pendiente("escribir una tupla (en JC no se imprime)"));
             if (ExprDeTipo(e) is TipoDe tipoDe) return NombreDeTipo(tipoDe, true, e);      // un tipo, su nombre (Tipos.cs)
             if (EsNullable(m.GetTypeInfo(e).Type))
             {
@@ -272,6 +273,7 @@ namespace Cs2Jc
                     if (po.IsKind(SyntaxKind.SuppressNullableWarningExpression)) return Expr(po.Operand);
                     return Sacado(po);                                     // partido en dos, si se puede (Sacar.cs)
                 case ParenthesizedExpressionSyntax p: return "(" + Expr(p.Expression) + ")";
+                case TupleExpressionSyntax tu: return TuplaEscrita(tu);              // `(a, b)` (Tuplas.cs; V9 H4, el tema 15)
                 case CastExpressionSyntax c: return Conversion(c);
                 case ConditionalExpressionSyntax c: return Expr(c.Condition) + " ? " + Expr(c.WhenTrue) + " : " + Expr(c.WhenFalse);
                 case AssignmentExpressionSyntax a: return Sacado(a);              // partido en dos, si se puede (Sacar.cs)
@@ -407,7 +409,7 @@ namespace Cs2Jc
                     if (!a.IsKind(SyntaxKind.SimpleAssignmentExpression) && EsNullable(m.GetTypeInfo(a.Left).Type)) return AsignaNullable(a);
                     if (EsUInt(m.GetTypeInfo(a.Left).Type) && AsignaUInt(a) is string au) return au;    // `u += y`, recortado
                     if (EsULong(m.GetTypeInfo(a.Left).Type) && ULongNoSale(a.Kind())) return Rechaza(a, Porque.Fuera(Porque.ULong));
-                    if (a.Left is TupleExpressionSyntax || a.Left is DeclarationExpressionSyntax) return Rechaza(a, Porque.Pendiente("desempaquetado"));
+                    if (a.Left is TupleExpressionSyntax || a.Left is DeclarationExpressionSyntax) return Desempaqueta(a);   // Tuplas.cs (el tema 15)
                     if (!a.IsKind(SyntaxKind.SimpleAssignmentExpression) && EsEnum(m.GetTypeInfo(a.Left).Type))
                         return Rechaza(a, Porque.Fuera(Porque.EnteroAEnum));       // `e |= f`: da un enum desde su entero
                     // `s += 5`, con `s` una cadena: sin la caja de C#, como en la suma
@@ -550,6 +552,7 @@ namespace Cs2Jc
                 case INamedTypeSymbol nt: return Tipo(nt, ma);            // N.A, o A.B: una anidada
                 case INamespaceSymbol _: return Rechaza(ma, Porque.Pendiente("un namespace como valor"));
             }
+            if (s is IFieldSymbol tf && EsTupla(tf.ContainingType)) return ElementoDeTupla(ma, tf);   // `t.Item1` (Tuplas.cs, el tema 15)
             if (!DelPrograma(s)) return BibliotecaMiembro(ma, s);
             if (s is IMethodSymbol || s is IEventSymbol) return Rechaza(ma, Porque.H7(Porque.Delegados));
             if (s is IPropertySymbol p && p.IsIndexer) return Rechaza(ma, Porque.H7(Porque.Indexadores));
@@ -575,6 +578,8 @@ namespace Cs2Jc
             // la de un [Conditional] sin definir, como sentencia, la quita Sentencias; en otro sitio (un for), todavía no
             if (CondicionalSinDefinir(ms, inv) != null) return Rechaza(inv, Porque.Pendiente("una llamada que C# quita ([Conditional]) en este sitio"));
             if (ms.MethodKind == MethodKind.LocalFunction) return Rechaza(inv, Porque.Pendiente("funciones locales"));
+            // `ValueTuple.Create(1, "2")`, genérico de .NET: la tupla de JC (Tuplas.cs; V9 H4, el tema 15)
+            if (NombreCompleto(ms.ContainingType) == "System.ValueTuple" && ms.Name == "Create") return CreaTupla(inv, ms);
             if (ms.IsGenericMethod && !DelPrograma(ms)) return Rechaza(inv, Porque.DeNet(NombreCompleto(ms.ContainingType) + "." + ms.Name));
             if (!DelPrograma(ms)) return BibliotecaLlamada(inv, ms);
             if (ms.ReducedFrom != null)
@@ -742,17 +747,19 @@ namespace Cs2Jc
 
         /// `new T(…) { A = 1 }` dentro de una expresión (H8, tema 3): el objeto a una temporal y sus asignaciones, en orden, delante
         /// de la sentencia; en su sitio, la temporal. El objeto no se ve hasta que está hecho (`f = new Foo () { P = f.P }`: `f`
-        /// es el de antes). Como `??`: no bajo &&, ||, ?? o ?:, ni con algo que se calcule antes; y no en el valor de un campo, que
-        /// no tiene sentencia.
+        /// es el de antes). Como `??`: no bajo &&, ||, ?? o ?:, ni con algo que se calcule antes y no esté ya delante. V9 H4
+        /// (#745), el tema 14: también el de una colección (`new List<int> { 1, 2 }`) y lo anidado (Sentencias.Inicializa); y en
+        /// el valor de un campo, que no tiene sentencia, por su función (Traductor.ValorPorFuncion).
         string NuevoConInicializador(ObjectCreationExpressionSyntax oc, ITypeSymbol tipo)
         {
-            if (sacar == null || !oc.Initializer.IsKind(SyntaxKind.ObjectInitializerExpression) || BajoCondicional(oc) || AlgoAntes(oc))
-                return Rechaza(oc.Initializer, Porque.Pendiente("inicializadores de objetos, fuera de una declaración"));
-            if (sacar.Hechos.TryGetValue(oc, out var hecho)) return hecho;
+            if (sacar != null && sacar.Hechos.TryGetValue(oc, out var hecho)) return hecho;
+            if (sacar == null) return Rechaza(oc.Initializer, Porque.Pendiente("un inicializador fuera de una sentencia"));
+            if (BajoCondicional(oc) || AlgoAntes(oc))
+                return Rechaza(oc.Initializer, Porque.Pendiente("un inicializador bajo &&, ||, ?? o ?:, o detrás de algo que calcula"));
             string t = Temporal();
             sacar.Antes.Add(Tipo(tipo, oc.Type) + " " + t + " = " + NuevoSinInicializador(oc) + ";");
-            foreach (var e in oc.Initializer.Expressions)
-                if (AsignacionDeInicializador(t, e) is string linea) sacar.Antes.Add(linea);
+            Inicializa(t, tipo, oc.Initializer, sacar.Antes.Add);
+            sacar.Adelantados.Add(oc);
             return sacar.Hechos[oc] = t;
         }
 
@@ -779,6 +786,9 @@ namespace Cs2Jc
 
         string Binaria(BinaryExpressionSyntax b)
         {
+            if (EsTupla(m.GetTypeInfo(b.Left).Type) || EsTupla(m.GetTypeInfo(b.Right).Type))   // (el tema 15: JC no las opera)
+                return Rechaza(b, Porque.Pendiente(b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression)
+                                                   ? "comparar tuplas" : "operar con una tupla"));
             // `x.GetType() == typeof(T)`: lo resuelve el traductor, o la VM (Tipos.cs)
             if ((b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression))
                 && ExprDeTipo(b.Left) is TipoDe tipoIzq && ExprDeTipo(b.Right) is TipoDe tipoDer)
@@ -1132,6 +1142,7 @@ namespace Cs2Jc
             if (ty is ITypeParameterSymbol tp) return TipoDeParametro(tp, donde);
             if (ty is INamedTypeSymbol nt)
             {
+                if (nt.IsTupleType) return TipoDeTupla(nt, donde);                  // la tupla de JC (Tuplas.cs; V9 H4, el tema 15)
                 if (nt.IsGenericType) return TipoGenerico(nt, donde) ?? Rechaza(donde, Porque.DeNet("tipo " + nt.OriginalDefinition.ToDisplayString()));
                 if (DelPrograma(nt))
                 {

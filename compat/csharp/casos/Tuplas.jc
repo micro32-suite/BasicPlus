@@ -1,0 +1,137 @@
+module CsTuplas
+{
+   class Base
+   {
+      public function (int, long) Par()
+      {
+         return (1, (long) 2);
+      }
+   }
+
+   class Hija : Base
+   {
+      @override{}
+      public function (int, long) Par()
+      {
+         return (3, (long) 4);
+      }
+   }
+
+   class Programa
+   {
+      private static (int, string) guardada = CsTupla_int_string(5, "cinco");
+      private static function (int, long) Divide(int a, int b)
+      {
+         return (a / b, (long) (a % b));
+      }
+      private static function int Suma((int, int) t)
+      {
+         int valor_s1 = 0;
+         (valor_s1, _) = t;
+         int valor_s2 = 0;
+         (_, valor_s2) = t;
+         return valor_s1 + valor_s2;
+      }
+      public static function int Main()
+      {
+         int q = 0;
+         long r = 0;
+         (q, r) = Programa.Divide(17, 5);
+         if (q != 3 || r != 2)
+         {
+            return 1;
+         }
+         int x = 1, y = 2;
+         int valor_s3 = y;
+         int valor_s4 = x;
+         x = valor_s3;
+         y = valor_s4;
+         if (x != 2 || y != 1)
+         {
+            return 2;
+         }
+         int a = 0;
+         long b = 0L;
+         (a, b) = Programa.Divide(9, 4);
+         int c = 0;
+         long d = 0L;
+         (c, d) = Programa.Divide(7, 2);
+         int e = 0;
+         (e, _) = Programa.Divide(5, 5);
+         if (a != 2 || b != 1 || c != 3 || d != 1 || e != 1)
+         {
+            return 3;
+         }
+         (int, long) t = Programa.Divide(17, 5);
+         int valor_s5 = 0;
+         (valor_s5, _) = t;
+         long valor_s6 = 0L;
+         (_, valor_s6) = t;
+         long valor_s7 = 0L;
+         (_, valor_s7) = t;
+         if (valor_s5 != 3 || valor_s6 != 2 || valor_s7 != 2)
+         {
+            return 4;
+         }
+         (int, string) p = CsTupla_int_string(1, "dos");
+         int valor_s8 = 0;
+         (valor_s8, _) = p;
+         string valor_s9 = "";
+         (_, valor_s9) = p;
+         if (valor_s8 != 1 || valor_s9 != "dos")
+         {
+            return 5;
+         }
+         int valor_s10 = 0;
+         (valor_s10, _) = Programa.guardada;
+         string valor_s11 = "";
+         (_, valor_s11) = Programa.guardada;
+         if (Programa.Suma(CsTupla_int_int(4, 5)) != 9 || valor_s10 != 5 || valor_s11 != "cinco")
+         {
+            return 6;
+         }
+         int[] casillas = new int[2];
+         int valor_s12 = 7;
+         int valor_s13 = 8;
+         casillas[0] = valor_s12;
+         casillas[1] = valor_s13;
+         if (casillas[0] != 7 || casillas[1] != 8)
+         {
+            return 7;
+         }
+         Base o = new Hija();
+         int h1 = 0;
+         long h2 = 0L;
+         (h1, h2) = o.Par();
+         (int, long) valor_s14 = new Base().Par();
+         int valor_s15 = 0;
+         (valor_s15, _) = valor_s14;
+         int deLaBase = valor_s15;
+         if (h1 != 3 || h2 != 4 || deLaBase != 1)
+         {
+            return 8;
+         }
+         println("tuplas, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+
+   public function (int, int) CsTupla_int_int(int v0, int v1)
+   {
+      return (v0, v1);
+   }
+
+   public function (int, string) CsTupla_int_string(int v0, string v1)
+   {
+      return (v0, v1);
+   }
+}

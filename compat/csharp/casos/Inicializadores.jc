@@ -1,0 +1,286 @@
+module CsInicializadores
+{
+   import CsSystem;
+
+   class Punto
+   {
+      public int X { get; set; }
+      public int Y { get; set; }
+   }
+
+   class Linea
+   {
+      public Punto P1 { get; set; } = new Punto();
+      public Punto P2 { get; set; } = new Punto();
+   }
+
+   class Cosa
+   {
+      public int N { get; set; }
+      public string Nombre { get; set; } = null;
+      public function Cosa()
+      {
+         Programa.orden += "C";
+      }
+   }
+
+   class Caja
+   {
+      public Cosa A { get; set; }
+      public Cosa B { get; set; }
+      public function Caja()
+      {
+         Programa.orden += "K";
+      }
+   }
+
+   class Biblioteca
+   {
+      public string Nombre { get; set; } = null;
+      public List<string> Libros { get; set; }
+      public function Biblioteca()
+      {
+         List<string> valor_s1 = new List<string>();
+         valor_s1.add("uno");
+         valor_s1.add("dos");
+         this.Libros = valor_s1;
+      }
+   }
+
+   class Externa
+   {
+      private Cosa interna = new Cosa();
+      public int lecturas { get; set; }
+      public Cosa Interna
+      {
+         get
+         {
+            this.lecturas++;
+            return this.interna;
+         }
+      }
+   }
+
+   class ConCampos
+   {
+      private static function List<Integer> valor_de_valores()
+      {
+         List<Integer> valor_s2 = new List<Integer>();
+         valor_s2.add(new Integer(1));
+         valor_s2.add(new Integer(2));
+         valor_s2.add(new Integer(3));
+         return valor_s2;
+      }
+      private static List<Integer> valores = ConCampos.valor_de_valores();
+      private static function Cosa valor_de_cosa()
+      {
+         Cosa valor_s3 = new Cosa();
+         valor_s3.N = 7;
+         valor_s3.Nombre = "siete";
+         return valor_s3;
+      }
+      private Cosa cosa = ConCampos.valor_de_cosa();
+      private static function List<string> valor_de_Nombres()
+      {
+         List<string> valor_s4 = new List<string>();
+         valor_s4.add("x");
+         valor_s4.add("y");
+         return valor_s4;
+      }
+      public List<string> Nombres { get; set; } = ConCampos.valor_de_Nombres();
+      public function ConCampos()
+      {
+      }
+      public function ConCampos(int n)
+      {
+         this.cosa.N = n;
+      }
+      public static function int Cuantos()
+      {
+         return ConCampos.valores.length();
+      }
+      public function int N()
+      {
+         return this.cosa.N;
+      }
+   }
+
+   class Recurso : CsSystem.IDisposable
+   {
+      public int N { get; set; }
+      @implement{ IDisposable }
+      public function void Dispose()
+      {
+         Programa.orden += "D";
+      }
+   }
+
+   class Programa
+   {
+      public static string orden { get; set; } = "";
+      private static function int Paso(int n)
+      {
+         Programa.orden += n;
+         return n;
+      }
+      private static function int Cuenta(List<Integer> l)
+      {
+         return l.length();
+      }
+      public static function int Main()
+      {
+         List<Integer> lista = new List<Integer>();
+         lista.add(new Integer(1));
+         lista.add(new Integer(2));
+         lista.add(new Integer(3));
+         if (lista.length() != 3 || lista[0].value() != 1 || lista[2].value() != 3)
+         {
+            return 1;
+         }
+         List mezcla = new List();
+         mezcla.add("uno");
+         mezcla.add(null);
+         mezcla.add(new Integer(3));
+         if (mezcla.length() != 3 || (string) mezcla[0] != "uno" || mezcla[1] != null || ((Integer) mezcla[2]).value() != 3)
+         {
+            return 2;
+         }
+         CsSystem.Hashtable tabla = new CsSystem.Hashtable();
+         tabla.Add(new Integer(1), "a");
+         tabla.Add("b", new Integer(2));
+         if (tabla.Count != 2 || (string) tabla[new Integer(1)] != "a" || ((Integer) tabla["b"]).value() != 2)
+         {
+            return 3;
+         }
+         Linea linea = new Linea();
+         linea.P1.X = 1;
+         linea.P1.Y = 5;
+         linea.P2.X = 3;
+         linea.P2.Y = 6;
+         if (linea.P1.X != 1 || linea.P1.Y != 5 || linea.P2.X != 3 || linea.P2.Y != 6)
+         {
+            return 4;
+         }
+         Biblioteca b = new Biblioteca();
+         b.Nombre = "la de aquí";
+         b.Libros.add("tres");
+         b.Libros.add("cuatro");
+         if (b.Nombre != "la de aquí" || b.Libros.length() != 4 || b.Libros[0] != "uno" || b.Libros[3] != "cuatro")
+         {
+            return 5;
+         }
+         Externa e = new Externa();
+         Cosa valor_s5 = e.Interna;
+         valor_s5.N = 9;
+         valor_s5.Nombre = "nueve";
+         if (e.lecturas != 1 || e.Interna.N != 9 || e.Interna.Nombre != "nueve")
+         {
+            return 6;
+         }
+         Programa.orden = "";
+         Caja caja = new Caja();
+         Cosa valor_s6 = new Cosa();
+         valor_s6.N = Programa.Paso(1);
+         caja.A = valor_s6;
+         Cosa valor_s7 = new Cosa();
+         valor_s7.N = Programa.Paso(2);
+         valor_s7.Nombre = "b";
+         caja.B = valor_s7;
+         if (Programa.orden != "KC1C2" || caja.A.N != 1 || caja.B.N != 2 || caja.B.Nombre != "b")
+         {
+            return 7;
+         }
+         List<Cosa> cosas = null;
+         Programa.orden = "";
+         List<Cosa> valor_s8 = new List<Cosa>();
+         Cosa valor_s9 = new Cosa();
+         valor_s9.N = Programa.Paso(3);
+         valor_s8.add(valor_s9);
+         Cosa valor_s10 = new Cosa();
+         valor_s10.N = Programa.Paso(4);
+         valor_s8.add(valor_s10);
+         valor_s8.add(null);
+         cosas = valor_s8;
+         if (cosas.length() != 3 || cosas[1].N != 4 || cosas[2] != null || Programa.orden != "C3C4")
+         {
+            return 8;
+         }
+         List<Integer> valor_s11 = new List<Integer>();
+         valor_s11.add(new Integer(1));
+         valor_s11.add(new Integer(2));
+         valor_s11.add(new Integer(3));
+         valor_s11.add(new Integer(4));
+         if (Programa.Cuenta(valor_s11) != 4)
+         {
+            return 9;
+         }
+         Programa.orden = "";
+         List<Integer> valor_s12 = new List<Integer>();
+         valor_s12.add(new Integer(Programa.Paso(5)));
+         valor_s12.add(new Integer(Programa.Paso(6)));
+         // un new con su inicializador, que nadie guarda
+         if (Programa.orden != "56")
+         {
+            return 10;
+         }
+         if (ConCampos.Cuantos() != 3)
+         {
+            return 11;
+         }
+         ConCampos c1 = new ConCampos();
+         ConCampos c2 = new ConCampos(8);
+         if (c1.N() != 7 || c2.N() != 8 || c1.Nombres.length() != 2 || c2.Nombres[1] != "y")
+         {
+            return 12;
+         }
+         int suma = 0;
+         if (true)
+         {
+            List<Integer> l = new List<Integer>();
+            l.add(new Integer(1));
+            l.add(new Integer(2));
+            l.add(new Integer(3));
+            while (suma < 6)
+            {
+               suma += l[l.length() - 1].value();
+            }
+         }
+         if (suma != 6)
+         {
+            return 13;
+         }
+         Programa.orden = "";
+         if (true)
+         {
+            Recurso r = new Recurso();
+            r.N = 4;
+            try
+            {
+               Programa.orden += r.N;
+            }
+            finally
+            {
+               if (r != null)
+               {
+                  r.Dispose();
+               }
+            }
+         }
+         if (Programa.orden != "4D")
+         {
+            return 14;
+         }
+         println("inicializadores, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

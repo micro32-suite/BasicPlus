@@ -85,7 +85,8 @@ en §ABIERTAS, en el bloque de V9:
 | **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo) |
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, analizado |
-| **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ⏳ abierto el 28-nov (Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11, cerrados el 28-nov; en el lote, 852 (eran 848) |
+| **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ⏳ abierto el 28-nov (Eduardo: *«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10: cerrados el 28-nov; en el lote, 860 (eran 848); el 16 (los operadores propios), por decidir |
+| **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⬜ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); por analizar al empezarlo (ahora, el H4: *«Ahora seguimos con las pruebas de mono»*); el banco de pruebas, el par COM40 ↔ COM41 |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -14777,13 +14778,36 @@ fallan, las de siempre (su `Main` devuelve otra cosa).
 |---|---|---|---|---|
 | **12, el `switch`** | 22 | **19** (eran 16) | (1) `case null` en un `switch` de cadenas (Eduardo: *«1) OK»*): el lenguaje ya lo hacía, desde `#774`, sin decirlo en ningún sitio; ahora lo dicen el manual y JC, en los dos idiomas, el compilador da por error el repetido, y lo prueban el compilador (`SwitchSujetoTest`), las dos VMs (`SwitchTipos`) y el AOT (`NatSwitch`; `test-aotswitch`, 49); el traductor lo pasa; (2) el `switch` sobre un `T?`, en el traductor (Eduardo: *«en el traductor se puede poner if i==null ... else switch i.getInteger ...»*): el null, delante, con un `if` —lo de su `case null` o, si no lo hay, lo del `default`— y, si no, el `switch` sobre su valor (su caso, `SwitchNull`). Las 3 que quedan, fuera: un `goto` y las fechas de .NET (`gtest-335`), y dos que convierten un entero en un enum (`#522`) | ✅ 28-nov |
 | **13, los bucles** | 11 | 11 | nada: ya iban todas | ✅ 28-nov, sin cambios (Eduardo: *«OK, cierra el 13»*) |
-| **14, los inicializadores** | 14 | 6 | | ⬜ al acabar las pruebas (Eduardo: *«El tema 14 cuando terminemos las pruebas»*) |
-| 15 a 22 | | | | ⬜ |
+| **14, los inicializadores** | 14 | **9** (eran 6) | en el traductor (Eduardo: *«OK, adelante»*): los de una colección (`List`, `ArrayList`, una `Hashtable` con `{ k, v }`); los anidados, sobre el miembro que ya hay (una propiedad, leída una vez, como en C#); uno detrás de otro, en el orden de C# (lo ya adelantado no estorba a lo que viene detrás); en el valor de un campo o de una propiedad automática, por una función privada de la clase, escrita delante; y en la declaración de un `for` o un `using`, con su sentencia (su caso, `Inicializadores`). Las 4 que quedan piden `struct`; 1, fuera | ✅ 28-nov |
+| **15, las tuplas** | 10 | **3** (eran 0) | en el traductor, a las de JC (Eduardo: *«Lo hacemos»*): el tipo, sin los nombres; la tupla escrita, con el tipo de cada elemento —JC sólo la lee tras un `return`: en otro sitio, una función del módulo que la devuelve—; desempaquetar, y las variables que declara, delante; con una escrita a la derecha, temporales y asignaciones, como C# (`(x, y) = (y, x)` intercambia); leer un elemento, desempaquetando delante a una temporal; y `ValueTuple.Create` (su caso, `Tuplas`). Las 4 que quedan piden patrones, `ref`/`out` o los genéricos de .NET; 3, fuera | ✅ 28-nov |
+| **16, los operadores propios** | 48 | 0 | la sobrecarga de los que hay (`operator +`, las conversiones propias, `++`, `true`/`false`), no operadores nuevos: en C# son métodos estáticos y su uso, una llamada. En todo Mono, 45 pruebas sólo piden esto (34 más, con `struct`) | ⬜ por decidir (Eduardo): por el traductor, sin tocar el lenguaje, o en el lenguaje |
+| 17 a 22 | | | | ⬜ |
 
 **El lote, con lo del tema 12** (28-nov): 852 funcionan (eran 848: las tres del tema y `test-49`, de los enums, que tenía
 `case null`), fallan las mismas 6 y ninguna de las que funcionaban ha dejado de hacerlo; los casos del traductor, 53 bien;
 la suite del compilador, 464. La red, tras el cambio del compilador: la paridad, 221 de 221; MOD8, 212 y los 9 de
 siempre; dos workers, 221; las pruebas de C, 116 de 117, por un sabotaje de `test-cola` que no llegó a arrancar (`#918`).
+Con los temas 14 y 15 (28-nov): 857 y después 860, sin perder ninguna; los casos del traductor, 55 bien.
+
+#### 🧩 H5 — la UART del PC (abierto el 28-nov; Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*)
+
+Eduardo, 28-nov: *«Para H5 ( o el que corresponda ) hacemos un UART para PC . Con la misma interfaz que la clase UART por
+hardware pero con diferente constructor. Yo haría algo similar a lo que hicimos con el I2C, una clase base y dos
+subclases que heredan de ella.»* O sea, la forma del H3: una base; la de la UART del micro (su número y sus pines, la
+`Uart.Port` de hoy) y la del PC (el nombre del puerto: `COM40`, `/dev/ttyUSB0`), con los mismos métodos; se cambia el
+constructor y nada más. Es lo que ya estaba dicho para V9 (`#723` y «La UART, de Eduardo (7-nov)»: una interfaz y la clase
+del micro y la del PC, casi iguales), con la forma del I2C.
+
+- **Lo que hay hoy:** en el PC, las dos VMs SIMULAN la UART —escriben `[uart] write …` en la salida y leen ceros—, y la
+  red de paridad cuenta con eso.
+- **El banco de pruebas** (28-nov): el par de puertos virtuales del PC de Eduardo, com0com 2.2.2.0, **COM40 ↔ COM41**:
+  probado en los dos sentidos (una línea y 4 KiB con los 256 valores; desde Python y desde .NET), a la velocidad de un
+  cable y con las líneas de control cruzadas, como un null-modem. La VM en un extremo y, en el otro, un programa de prueba
+  u otra VM.
+- **Por analizar, al empezarlo:** los nombres (como `I2C`, `HardI2C` y `SoftI2C`); qué hace la del PC en una placa y la
+  del micro en el PC; la cascada, Java y después C; lo que pide a las dos VMs —abrir un puerto del sistema, leer con
+  plazo, soltarlo— y qué pasa con la simulación de hoy; y cómo encaja con los streams (`#723`), que el plan del 14-nov
+  ponía debajo de los dispositivos.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 

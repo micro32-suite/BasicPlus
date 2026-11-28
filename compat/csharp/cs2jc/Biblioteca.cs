@@ -433,6 +433,7 @@ namespace Cs2Jc
 
         string BibliotecaNuevo(ObjectCreationExpressionSyntax oc, IMethodSymbol ctor, INamedTypeSymbol tipo)
         {
+            if (tipo.IsTupleType) return NuevaTupla(oc, tipo);                       // `new ValueTuple<int, string>(…)` (Tuplas.cs)
             if (ExcepcionJc(tipo) is string ex)
             {
                 // Exception y RuntimeError (SystemException) piden su mensaje: el de .NET, si C# no lo da

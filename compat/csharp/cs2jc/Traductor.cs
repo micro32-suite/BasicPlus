@@ -172,6 +172,7 @@ namespace Cs2Jc
             EmiteNombresDeEnums();
             EmiteCajas();                        // H7.4 (Cajas.cs)
             EmiteFuncionesDeLlamadas();          // H8, tema 4: los null con su tipo y los arrays de varios (Argumentos.cs)
+            EmiteTuplas();                       // V9 H4, el tema 15: las tuplas fuera de un `return` (Tuplas.cs)
 
             if (t.Rechazos.Count == 0)
             {
@@ -498,21 +499,51 @@ namespace Cs2Jc
                 return;
             }
             string estatico = (primero.IsStatic || comoVariable) ? "static " : "";
+            // ` = valor`, o nada; uno que pide sentencias (V9 H4, el tema 14), por su función, que se escribe delante del campo
+            string Valor(VariableDeclaratorSyntax v)
+            {
+                if (v.Initializer == null) return NaceDeCSharp(primero.Type, v);
+                string nombre = NombreDe(m.GetDeclaredSymbol(v));
+                if (VaAlPrimario(nombre, v.Initializer.Value)) return "";
+                var valor = ValorDeCampo(v);
+                return " = " + (PideSentencias(valor) ? ValorPorFuncion(nombre, tipo, valor, v) : Expr(valor));
+            }
             if (acceso == "public")
             {
                 // BP no deja campos públicos («el estado sale por getters y setters»): cada uno, una propiedad.
                 foreach (var v in vars)
                 {
-                    string valor = v.Initializer == null ? NaceDeCSharp(primero.Type, v)
-                                 : VaAlPrimario(NombreDe(m.GetDeclaredSymbol(v)), v.Initializer.Value) ? "" : " = " + Expr(ValorDeCampo(v));
+                    string valor = Valor(v);
                     Linea("public " + estatico + tipo + " " + NombreDe(m.GetDeclaredSymbol(v)) + " { get; set; }"
                           + (valor != "" ? valor + ";" : ""));
                 }
                 return;
             }
-            Linea(acceso + " " + estatico + tipo + " " + string.Join(", ", vars.Select(v => NombreDe(m.GetDeclaredSymbol(v))
-                  + (v.Initializer == null ? NaceDeCSharp(primero.Type, v)
-                     : VaAlPrimario(NombreDe(m.GetDeclaredSymbol(v)), v.Initializer.Value) ? "" : " = " + Expr(ValorDeCampo(v))))) + ";");
+            Linea(acceso + " " + estatico + tipo + " " + string.Join(", ", vars.Select(v => NombreDe(m.GetDeclaredSymbol(v)) + Valor(v))) + ";");
+        }
+
+        /// V9 H4 (#745), el tema 14 — ¿pide el valor de un campo (o de una propiedad automática) sentencias delante? Un `new`
+        /// con su inicializador (`new List<int> { 1, 2, 3 }`), que en el valor de un campo no tiene sentencia donde ponerlas.
+        static bool PideSentencias(ExpressionSyntax e) =>
+            e.DescendantNodesAndSelf().OfType<ObjectCreationExpressionSyntax>().Any(oc => oc.Initializer != null);
+
+        /// ¿Mira un parámetro (los de un constructor primario, que se lo llevan a él: VaAlPrimario)?
+        bool MiraParametros(ExpressionSyntax e) =>
+            e.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(id => m.GetSymbolInfo(id).Symbol is IParameterSymbol);
+
+        /// El valor de un campo que pide sentencias: una función privada de la clase que lo calcula —las sentencias y su
+        /// `return`—, escrita delante del campo, y en su sitio, su llamada. Se llama donde C# calcula el valor: al construir el
+        /// objeto, o al cargar la clase si es static. Estática: el valor de un campo no puede mirar el objeto (C# no lo deja).
+        string ValorPorFuncion(string campo, string tipo, ExpressionSyntax valor, SyntaxNode donde)
+        {
+            string fn = "valor_de_" + campo;
+            Linea("private static function " + tipo + " " + fn + "()");
+            Linea("{");
+            sangria++;
+            EmiteConSacar(valor, false, () => Linea("return " + Expr(valor) + ";"));
+            sangria--;
+            Linea("}");
+            return Receptor(claseActual, donde) + "." + fn + "()";
         }
 
         /// ¿Se escribe este valor con un literal? No NaN, los infinitos ni el mínimo de un entero, que en JC son una cuenta.
@@ -771,10 +802,15 @@ namespace Cs2Jc
             }
             string cabecera = (explicita ? "public" : AccesoDe(s)) + (s.IsStatic ? " static" : "") + " "
                 + Tipo(s.Type, p.Type) + " " + nombre;
+            // V9 H4 (#745), el tema 14: un valor que pide sentencias, por su función (ValorPorFuncion), escrita aquí: delante
+            // de las anotaciones, que son de la propiedad
+            string porFuncion = p.Initializer != null && PideSentencias(p.Initializer.Value) && !MiraParametros(p.Initializer.Value)
+                                ? ValorPorFuncion(nombre, Tipo(s.Type, p.Type), p.Initializer.Value, p) : null;
             // de sólo lectura y con una hija que la redefine: su campo, a la vista (Explicitas.cs)
             bool campo = conCampo.Contains(s.OriginalDefinition);
             if (campo)
-                Linea("private " + Tipo(s.Type, p.Type) + " " + nombre + "_campo" + (p.Initializer != null ? " = " + Expr(p.Initializer.Value) : NaceDeCSharp(s.Type, p)) + ";");
+                Linea("private " + Tipo(s.Type, p.Type) + " " + nombre + "_campo"
+                      + (p.Initializer != null ? " = " + (porFuncion ?? Expr(p.Initializer.Value)) : NaceDeCSharp(s.Type, p)) + ";");
             if (!s.IsStatic) Anotaciones(s);
             if (campo)
             {
@@ -815,7 +851,7 @@ namespace Cs2Jc
             {
                 // automática; `{ get; }` e `{ get; init; }` también: C# ya comprobó que nadie más la escribe
                 string valor = p.Initializer == null ? NaceDeCSharp(s.Type, p)
-                             : VaAlPrimario(nombre, p.Initializer.Value) ? "" : " = " + Expr(p.Initializer.Value);
+                             : VaAlPrimario(nombre, p.Initializer.Value) ? "" : " = " + (porFuncion ?? Expr(p.Initializer.Value));
                 Linea(cabecera + " { get; set; }" + (valor != "" ? valor + ";" : ""));
                 return;
             }

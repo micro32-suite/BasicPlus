@@ -22,6 +22,9 @@ namespace Cs2Jc
             public bool Despues;                                   // ¿se puede poner algo detrás? (no tras un return, un if…)
             public readonly List<string> Antes = new List<string>(), Tras = new List<string>();
             public readonly Dictionary<SyntaxNode, string> Hechos = new Dictionary<SyntaxNode, string>();
+            // V9 H4 (#745), el tema 14: lo que ya está escrito delante, entero y en su orden (un `new` con su inicializador, y
+            // cada elemento de uno): lo que se adelante después va detrás de ello, como en C#
+            public readonly HashSet<SyntaxNode> Adelantados = new HashSet<SyntaxNode>();
         }
 
         Sacar sacar;
@@ -132,9 +135,14 @@ namespace Cs2Jc
         bool OtrosEfectos(SyntaxNode n) =>
             sacar.Raiz.DescendantNodesAndSelf().Any(x => !x.Span.Contains(n.Span) && !n.Span.Contains(x.Span) && HaceAlgo(x));
 
-        /// ¿Se calcula antes que `n` (está escrito delante) algo que tiene efecto? Si es así, `n` no se puede adelantar.
+        /// ¿Se calcula antes que `n` (está escrito delante) algo que tiene efecto? Si es así, `n` no se puede adelantar. Lo
+        /// que ya está delante (adelantado: un `new` con su inicializador, o un elemento de uno), no cuenta: va antes que `n`,
+        /// en su orden (V9 H4, el tema 14).
         bool AlgoAntes(SyntaxNode n) =>
-            sacar.Raiz.DescendantNodesAndSelf().Any(x => x.Span.End <= n.SpanStart && HaceAlgo(x));
+            sacar.Raiz.DescendantNodesAndSelf().Any(x => x.Span.End <= n.SpanStart && HaceAlgo(x) && !Adelantado(x));
+
+        /// ¿Está `x` dentro de algo ya escrito delante?
+        bool Adelantado(SyntaxNode x) => sacar.Adelantados.Count > 0 && x.AncestorsAndSelf().Any(sacar.Adelantados.Contains);
 
         static bool HaceAlgo(SyntaxNode x) =>
             x is InvocationExpressionSyntax || x is ObjectCreationExpressionSyntax || x is AssignmentExpressionSyntax

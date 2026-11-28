@@ -194,18 +194,76 @@ namespace Cs2Jc
             return tiene ? " = " + ValorCualquiera(t, donde) : "";
         }
 
-        /// `A = 1`, de un `new T() { A = 1 }`, sobre el objeto `x`: la sentencia; null, si no se traduce (ya dicho).
-        string AsignacionDeInicializador(string x, ExpressionSyntax e)
+        /// V9 H4 (#745), el tema 14 — lo que hace un inicializador de C# sobre el objeto `x` (de tipo `tipo`), en su orden, una
+        /// sentencia por cosa (`emite`): de un objeto, sus miembros (Miembro); de una colección, un `Add` por elemento
+        /// (ElementoDeColeccion). Cada elemento hecho queda adelantado (Sacar): lo que venga detrás y se adelante, como otro
+        /// `new` con su inicializador, va detrás de él, en el orden de C#.
+        void Inicializa(string x, ITypeSymbol tipo, InitializerExpressionSyntax init, System.Action<string> emite)
         {
-            if (e is AssignmentExpressionSyntax a && a.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                && a.Left is IdentifierNameSyntax miembro && !(a.Right is InitializerExpressionSyntax))
+            bool deObjeto = init.IsKind(SyntaxKind.ObjectInitializerExpression);
+            if (!deObjeto && !init.IsKind(SyntaxKind.CollectionInitializerExpression))
             {
-                var s = m.GetSymbolInfo(miembro).Symbol;
-                if (s != null && DelPrograma(s)) return x + "." + NombreDe(s) + " = " + Expr(a.Right) + ";";
+                Rechaza(init, Porque.Pendiente("un inicializador de esta forma"));
+                return;
+            }
+            foreach (var e in init.Expressions)
+            {
+                if ((deObjeto ? Miembro(x, e, emite) : ElementoDeColeccion(x, e)) is string linea) emite(linea);
+                sacar?.Adelantados.Add(e);
+            }
+        }
+
+        /// Un miembro de un inicializador sobre `x`. `A = e`: su asignación, la sentencia que se devuelve. `A = { … }`, lo
+        /// anidado: sobre el `A` que ya tiene `x`, sin crear nada (C# tampoco lo crea), lo de dentro (Inicializa), y null; si
+        /// `A` es una propiedad, se lee una vez, a una temporal, como en C#. null también si no se traduce (ya dicho).
+        string Miembro(string x, ExpressionSyntax e, System.Action<string> emite)
+        {
+            if (!(e is AssignmentExpressionSyntax a) || !a.IsKind(SyntaxKind.SimpleAssignmentExpression) || !(a.Left is IdentifierNameSyntax miembro))
+            {
+                Rechaza(e, Porque.Pendiente("un inicializador con un índice ([i] = …) o de otra forma"));
+                return null;
+            }
+            var s = m.GetSymbolInfo(miembro).Symbol;
+            if (s == null || !DelPrograma(s))
+            {
                 Rechaza(e, Porque.Pendiente("un inicializador de algo de la biblioteca"));
                 return null;
             }
-            Rechaza(e, Porque.Pendiente("un inicializador anidado, o de una colección"));
+            string destino = x + "." + NombreDe(s);
+            if (!(a.Right is InitializerExpressionSyntax anidado)) return destino + " = " + Expr(a.Right) + ";";
+            var t = (s as IPropertySymbol)?.Type ?? (s as IFieldSymbol)?.Type;
+            if (t == null || t.IsValueType)
+            {
+                Rechaza(e, Porque.Pendiente("un inicializador anidado de algo que no es un objeto"));
+                return null;
+            }
+            if (s is IPropertySymbol)
+            {
+                string leido = Temporal();
+                emite(Tipo(t, miembro) + " " + leido + " = " + destino + ";");
+                destino = leido;
+            }
+            Inicializa(destino, t, anidado, emite);
+            return null;
+        }
+
+        /// Un elemento de un inicializador de colección sobre `x`: el `Add` de C#, el que dice Roslyn, con sus argumentos (uno,
+        /// o los de `{ k, v }`). En una `List` (la `ArrayList` y la `List<T>` de .NET), `add`; en la `Hashtable` de CsSystem,
+        /// su `Add`. Otra colección, todavía no. La sentencia, o null si no se traduce (ya dicho).
+        string ElementoDeColeccion(string x, ExpressionSyntax e)
+        {
+            var add = m.GetCollectionInitializerSymbolInfo(e).Symbol as IMethodSymbol;
+            var args = e is InitializerExpressionSyntax par ? par.Expressions.ToList() : new List<ExpressionSyntax> { e };
+            if (add == null || add.IsExtensionMethod || add.Parameters.Length != args.Count)
+            {
+                Rechaza(e, Porque.Pendiente("un elemento de un inicializador de colección que no es un Add de la colección"));
+                return null;
+            }
+            var declarados = add.OriginalDefinition.Parameters;
+            string valores = string.Join(", ", args.Select((a, i) => EntraEnGenerico(a, declarados[i].Type)));
+            if (EsLista(add.ContainingType) && args.Count == 1) return x + ".add(" + valores + ");";
+            if (EsTabla(add.ContainingType) && args.Count == 2) return x + ".Add(" + valores + ");";
+            Rechaza(e, Porque.Pendiente("un inicializador de una colección que no es una List ni una Hashtable"));
             return null;
         }
 
@@ -228,14 +286,23 @@ namespace Cs2Jc
                 return;
             }
             // `T x = new T(…) { A = 1 };`: el objeto, y luego sus asignaciones, en orden (como C#). Sólo en una declaración,
-            // donde `x` no existía antes; en otro sitio, el nuevo valor se vería antes de tiempo
+            // donde `x` no existía antes; en otro sitio, el nuevo valor se vería antes de tiempo. V9 H4 (#745), el tema 14:
+            // también una colección (`{ 1, 2 }`) y lo anidado (Inicializa); todo, por lo de delante de la sentencia, para que lo
+            // que se adelante dentro (otro `new` con lo suyo) quede en su orden
             if (d.Variables.Count == 1 && d.Variables[0].Initializer?.Value is ObjectCreationExpressionSyntax oc
-                && oc.Initializer != null && oc.Initializer.IsKind(SyntaxKind.ObjectInitializerExpression))
+                && oc.Initializer != null
+                && (oc.Initializer.IsKind(SyntaxKind.ObjectInitializerExpression) || oc.Initializer.IsKind(SyntaxKind.CollectionInitializerExpression)))
             {
                 string x = Ident(d.Variables[0].Identifier.ValueText);
-                Linea(tipo + " " + x + " = " + NuevoSinInicializador(oc) + ";");
-                foreach (var e in oc.Initializer.Expressions)
-                    if (AsignacionDeInicializador(x, e) is string linea) Linea(linea);
+                void Construye()
+                {
+                    sacar.Antes.Add(tipo + " " + x + " = " + NuevoSinInicializador(oc) + ";");
+                    Inicializa(x, m.GetTypeInfo(oc).Type, oc.Initializer, sacar.Antes.Add);
+                    sacar.Adelantados.Add(oc);
+                }
+                // la de un `for` o un `using` no está dentro de una sentencia que deje sacar: con la suya
+                if (sacar == null || !sacar.Raiz.Span.Contains(d.Span)) EmiteConSacar(d, true, Construye);
+                else Construye();
                 return;
             }
             // #778 (Eduardo, 3-nov: «el traductor puede asignarle un valor por defecto ( un null ). En Java ese código no
