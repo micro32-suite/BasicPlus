@@ -407,6 +407,30 @@ haga, tres cosas por decidir:
 - **sobre qué va**: sobre un `byte[]`, serviría sin esperar a nada (un driver, un paquete, la forma en bytes de los `struct`); sobre un
   stream (`#723`), sería la hermana binaria de `TextReader` y `TextWriter`.
 
+### No hay variables de tipo función (aplazado el 28-nov)
+
+Un método como valor, en BP, sólo es `obj::metodo`, y sólo para suscribirse a un evento o lanzar un hilo (manual §15):
+no se guarda en una variable, no se pasa a una función ni se llama después. Y un evento está atado a su declaración (sus
+parámetros), tiene un suscriptor, y `raise` no llama al manejador: lo encola. Por eso el traductor de C# rechaza los
+delegados y los eventos de C#, que son otra cosa: un método guardado como un valor, con una lista (`+=` y `-=`) a la que
+se llama allí mismo, en orden.
+
+**Aplazado** (Eduardo, 28-nov, al llegar al tema 21 de las pruebas de Mono, `#745`): *«Aplazalo, de momento, es algo
+complicado. Si mi memoria no me falla en Módula 2 y en Turbo Pascal se podian declarar variables de tipo función. En
+cierto modo los eventos ya son eso pero nuestros eventos están fijados a unos parámetros concretos. Es un tema
+interesante pero hay que pensarlo un poco mas.»* Para pensarlo:
+
+- **en Modula-2 y en Turbo Pascal**, un tipo procedimiento da nombre a una firma
+  (`TYPE Op = PROCEDURE (INTEGER): INTEGER;`, `type Op = function (x: Integer): Integer;`), y con él se declara una
+  variable, un parámetro o un campo, que guarda un procedimiento suelto (no el método de un objeto). Lo que dice
+  Eduardo: en BP la firma va en la declaración de cada evento, sin nombre, y no sirve para otra cosa;
+- **Delphi** añadió el método de un objeto (`procedure (Sender: TObject) of object`) e hizo con él sus eventos, de un
+  suscriptor, como los de BP: `obj::metodo` es justo eso;
+- **lo que C# pone encima**: la lista (`+=` y `-=`), y que la llamada es en el momento y devuelve un valor;
+- **dónde tocaría**: por el traductor, con clases —una por cada tipo de delegado y otra por cada método, como Java antes
+  de las lambdas—, nada más (la propuesta y las cuentas, en `FICHAS.md`: el tema 21 del H4); en el lenguaje, o el
+  compilador escribe esas clases él solo, o las VMs (y el AOT) aprenden a llamar por un valor.
+
 ## ⏭️ Para V9 — lo que conviene saber al programar hoy
 
 Lo que V8 deja para V9: el bajo consumo, los streams y los dispositivos, y lo que se aplazó
