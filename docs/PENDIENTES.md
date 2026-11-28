@@ -367,6 +367,25 @@ a objeto eliminado (use-after-free)» al usarla: en los opcodes, a la entrada de
 y desde el 13-nov también los arrays y los objetos, `#807`) y a la entrada de una native (`#805`). Lo que todavía no:
 dentro de una native, una referencia que no venga de sus argumentos (un campo leído allí: circula sin su generación).
 
+### No hay `struct` (aplazado el 28-nov)
+
+En BP y en JC, un objeto de una clase se maneja por su referencia: asignarlo, pasarlo a una función o devolverlo copia la
+referencia, no el objeto, y su variable puede valer `null`. No hay `struct`, un tipo cuyos valores se copien enteros y
+nunca sean null, como los de C# (o los de C). Para un bloque de bytes con su forma —lo que manda un sensor, los registros
+de un dispositivo, la estructura que pide una función de C—, lo que hay hoy es un `byte[]`, con cada campo leído y escrito a
+mano (desplazamientos y máscaras). Y el traductor de C# (`cs2jc`) escribe como una clase un `struct` sin estado (sin
+campos de instancia ni propiedades automáticas), y uno con estado lo rechaza: «struct (tipos por valor)».
+
+**Aplazado, para mirarlo más despacio** (Eduardo, 28-nov, al llegar al tema 20 de las pruebas de Mono, `#745`): *«Lo
+del struct es delicado. Yo lo veo útil para interactuar con C o con un dispositivo. Igual se podía crear una clase struct
+con algunos métodos especiales y por dentro utilizar un array de bytes. Pero yo lo aplazaría de momento.»* Cuando se
+retome, son dos cosas que conviene no mezclar:
+
+- **la forma en bytes**, la de C y los dispositivos (la idea de Eduardo): cada campo en su sitio, con su tamaño y el orden
+  de sus bytes, sobre un `byte[]`, y unos métodos que los leen y los escriben;
+- **la copia**, la de C#: el valor entero al asignarlo, pasarlo o devolverlo, y que nunca sea null. Es lo que esperan
+  muchas de las pruebas de Mono (las cuentas, en `FICHAS.md`: el tema 20 del H4).
+
 ## ⏭️ Para V9 — lo que conviene saber al programar hoy
 
 Lo que V8 deja para V9: el bajo consumo, los streams y los dispositivos, y lo que se aplazó
