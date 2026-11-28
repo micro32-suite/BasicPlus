@@ -1,0 +1,161 @@
+module CsPuentes
+{
+   interface IFuente
+   {
+      function Object Saca();
+      function void Mete(Object x);
+   }
+
+   class Numeros : IFuente
+   {
+      private int ultimo = 7;
+      public function int Numeros_Saca()
+      {
+         return this.ultimo;
+      }
+      public function void Numeros_Mete(int x)
+      {
+         this.ultimo = x * 2;
+      }
+      @implement{ IFuente }
+      public function Object Saca()
+      {
+         return new Integer(this.Numeros_Saca());
+      }
+      @implement{ IFuente }
+      public function void Mete(Object x)
+      {
+         this.Numeros_Mete(((Integer) x).value());
+      }
+   }
+
+   class Letras : IFuente
+   {
+      private string guardada = "a";
+      public function string Letras_Saca()
+      {
+         return this.guardada;
+      }
+      public function void Letras_Mete(string x)
+      {
+         this.guardada = this.guardada + x;
+      }
+      @implement{ IFuente }
+      public function Object Saca()
+      {
+         return this.Letras_Saca();
+      }
+      @implement{ IFuente }
+      public function void Mete(Object x)
+      {
+         this.Letras_Mete(((string) x));
+      }
+   }
+
+   class Animal
+   {
+      public function string Nombre()
+      {
+         return "animal";
+      }
+   }
+
+   class Perro : Animal
+   {
+      @override{}
+      public function string Nombre()
+      {
+         return "perro";
+      }
+   }
+
+   interface IFabrica
+   {
+      function Animal Crea();
+   }
+
+   class Perrera : IFabrica
+   {
+      public function Perro Perrera_Crea()
+      {
+         return new Perro();
+      }
+      @implement{ IFabrica }
+      public function Animal Crea()
+      {
+         return this.Perrera_Crea();
+      }
+   }
+
+   @element{ Object }
+   class Caja
+   {
+      public function Object Dame(Object otro)
+      {
+         return otro;
+      }
+   }
+
+   class CajaDeEnteros : Caja
+   {
+      public function int CajaDeEnteros_Dame(int otro)
+      {
+         return otro + 100;
+      }
+      @override{}
+      public function Object Dame(Object otro)
+      {
+         return new Integer(this.CajaDeEnteros_Dame(((Integer) otro).value()));
+      }
+   }
+
+   class CajaDeEnterosHija : CajaDeEnteros
+   {
+      @override{}
+      public function int CajaDeEnteros_Dame(int otro)
+      {
+         return otro + 1000;
+      }
+   }
+
+   class Programa
+   {
+      private static function int PorLaInterfaz(IFuente f, int x)
+      {
+         f.Mete(new Integer(x));
+         return ((Integer) f.Saca()).value();
+      }
+      public static function int Main()
+      {
+         Numeros n = new Numeros();
+         println(n.Numeros_Saca());
+         IFuente f = n;
+         f.Mete(new Integer(5));
+         println(((Integer) f.Saca()).value());
+         println(Programa.PorLaInterfaz(n, 21));
+         IFuente l = new Letras();
+         l.Mete("b");
+         println(((string) l.Saca()));
+         IFabrica fab = new Perrera();
+         println(((Perro) fab.Crea()).Nombre());
+         Perrera p = new Perrera();
+         println(p.Perrera_Crea().Nombre());
+         Caja<Integer> c = new CajaDeEnteros();
+         println(c.Dame(new Integer(1)).value());
+         CajaDeEnteros ce = new CajaDeEnterosHija();
+         println(ce.CajaDeEnteros_Dame(2));
+         Caja<Integer> c2 = ce;
+         println(c2.Dame(new Integer(3)).value());
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

@@ -1,0 +1,79 @@
+module CsDiccionarios
+{
+   import CsSystem;
+
+   class Animal
+   {
+      public string Nombre { get; set; } = null;
+      public function Animal(string n)
+      {
+         this.Nombre = n;
+      }
+   }
+
+   class Programa
+   {
+      private static function string Si(bool b)
+      {
+         return b ? "sí" : "no";
+      }
+      public static function int Main()
+      {
+         CsSystem.Dictionary edades = new CsSystem.Dictionary();
+         edades["ana"] = new Integer(30);
+         edades.Add("luis", new Integer(41));
+         edades["ana"] = new Integer(((Integer) edades["ana"]).value() + 1);
+         println(((Integer) edades["ana"]).value() + " " + ((Integer) edades["luis"]).value() + " " + edades.Count);
+         println(Programa.Si(edades.ContainsKey("luis")) + " " + Programa.Si(edades.ContainsKey("eva")) + " " + Programa.Si(edades.ContainsValue(new Integer(41))));
+         CsSystem.Dictionary diccionario_s1 = edades;
+         for (int indice_s1 = 0; indice_s1 <= diccionario_s1.Count - 1; indice_s1++)
+         {
+            CsSystem.KeyValuePair kv = diccionario_s1.Par(indice_s1);
+            println(((string) kv.Key) + "=" + ((Integer) kv.Value).value());
+         }
+         println(Programa.Si(edades.Remove("ana")) + " " + Programa.Si(edades.Remove("ana")) + " " + edades.Count);
+         CsSystem.Dictionary porNumero = new CsSystem.Dictionary();
+         porNumero.Add(new Integer(2), new Animal("gato"));
+         porNumero.Add(new Integer(1), new Animal("perro"));
+         porNumero[new Integer(3)] = new Animal("pez");
+         CsSystem.Dictionary diccionario_s2 = porNumero;
+         for (int indice_s2 = 0; indice_s2 <= diccionario_s2.Count - 1; indice_s2++)
+         {
+            CsSystem.KeyValuePair kv = diccionario_s2.Par(indice_s2);
+            println(((Integer) kv.Key).value() + ": " + ((Animal) kv.Value).Nombre);
+         }
+         foreach (var elemento_s3 in porNumero.Keys)
+         {
+            int k = ((Integer) elemento_s3).value();
+            print(k + " ");
+         }
+         println(porNumero.Keys.length());
+         try
+         {
+            println(((Integer) edades["nadie"]).value());
+         }
+         catch (CsSystem.KeyNotFoundException e)
+         {
+            println("no está: " + e.msg);
+         }
+         try
+         {
+            edades.Add("luis", new Integer(1));
+         }
+         catch (CsSystem.ArgumentException e)
+         {
+            println("ya está: " + e.msg);
+         }
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

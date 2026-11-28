@@ -7,8 +7,9 @@
 //   - lo que pide saber `T` al ejecutar (`new T()`, `default(T)`, `x is T`, `T[]`, `x is C<int>`) no se traduce: el borrado no lo da;
 //   - JC lee X donde la firma dice el tipo base: si ahí hay un `object` de verdad, o un `U` ya sin escribir, la clase va a secas;
 //   - dos sobrecargas que ya sin `T` son la misma, como las de los enums: la segunda lleva otro nombre (BuscaSobrecargasIguales);
-//   - lo que redefine o implementa con otra firma lo que se declaró con `T` (`int Get ()` y `T Get ()`) no se traduce: en JC no es
-//     el mismo método.
+//   - lo que redefine o implementa con otra firma lo que se declaró con `T` (`int Get ()` y `T Get ()`): en JC no es el mismo
+//     método; un método lleva su puente, como en Java (Puentes.cs; V9 H4, el tema 22); una propiedad o un indexador, no se traduce;
+//   - con varias restricciones (`where T : J, I`), `T` es la primera, y lo de las demás, con su cast (`((I) t).M()`; el tema 22).
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -34,6 +35,21 @@ namespace Cs2Jc
         static bool EsListaGenerica(ITypeSymbol t) =>
             t != null && t.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.List<T>";
 
+        /// `Dictionary<TKey, TValue>` y su par, `KeyValuePair<TKey, TValue>`: los de CsSystem, sin sus tipos (V9 H4, el tema 22).
+        static bool EsDiccionario(ITypeSymbol t) =>
+            t != null && t.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.Dictionary<TKey, TValue>";
+
+        static bool EsParDeDiccionario(ITypeSymbol t) =>
+            t != null && t.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.KeyValuePair<TKey, TValue>";
+
+        /// `d.Keys` y `d.Values` de un `Dictionary`: en CsSystem, una `List`.
+        static bool EsColeccionDeDiccionario(ITypeSymbol t)
+        {
+            string n = t?.OriginalDefinition.ToDisplayString();
+            return n == "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection"
+                   || n == "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection";
+        }
+
         /// ¿Menciona algún parámetro de tipo? `T`, `List<T>`, `T[]`.
         static bool ConParametros(ITypeSymbol t)
         {
@@ -42,17 +58,96 @@ namespace Cs2Jc
             return t is INamedTypeSymbol n && n.TypeArguments.Any(ConParametros);
         }
 
-        /// `T`, en JC: su restricción, si es una clase o una interfaz del programa; si no, `Object`.
+        /// `T`, en JC: su restricción, si es una clase o una interfaz del programa; si no, `Object`. Con varias (V9 H4, el tema 22),
+        /// la primera, como Java (C# pide la clase delante: `where T : J, I`, J); lo de las demás, con su cast (ObjetoDe, Expr).
         string TipoDeParametro(ITypeParameterSymbol tp, SyntaxNode donde)
         {
-            if (tp.ConstraintTypes.Length > 1) return Rechaza(donde, Porque.Pendiente("un parámetro de tipo con varias restricciones"));
-            foreach (var c in tp.ConstraintTypes)
+            foreach (var c in Restricciones(tp))
+                if (!(c is INamedTypeSymbol n && DelPrograma(n))) return Rechaza(donde, Porque.DeNet("restricción " + c.OriginalDefinition.ToDisplayString()));
+            var b = BorradoDe(tp);
+            return b == null ? "Object" : NombreTipo(b);
+        }
+
+        /// Las restricciones de `T` que son tipos, con las de los `U` que la restringen (`where T : CB, U where U : IA`: CB e IA).
+        static List<ITypeSymbol> Restricciones(ITypeParameterSymbol tp)
+        {
+            var r = new List<ITypeSymbol>();
+            var vistos = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default);
+            void Junta(ITypeParameterSymbol x)
             {
-                if (c is ITypeParameterSymbol u) return TipoDeParametro(u, donde);
-                if (c is INamedTypeSymbol n && DelPrograma(n)) return NombreTipo(n);
-                return Rechaza(donde, Porque.DeNet("restricción " + c.OriginalDefinition.ToDisplayString()));
+                if (!vistos.Add(x)) return;
+                foreach (var c in x.ConstraintTypes)
+                    if (c is ITypeParameterSymbol u) Junta(u);
+                    else if (!r.Contains(c, SymbolEqualityComparer.Default)) r.Add(c);
             }
-            return "Object";
+            Junta(tp);
+            return r;
+        }
+
+        /// El tipo al que se borra `T` en JC: su primera restricción (la de un `U`, si es un `U`), o null si es `Object`.
+        static INamedTypeSymbol BorradoDe(ITypeParameterSymbol tp)
+        {
+            var vistos = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default);
+            for (var x = tp; x != null && vistos.Add(x);)
+            {
+                if (x.ConstraintTypes.Length == 0) return null;
+                var c = x.ConstraintTypes[0];
+                if (c is ITypeParameterSymbol u) { x = u; continue; }
+                return c as INamedTypeSymbol;
+            }
+            return null;
+        }
+
+        /// ¿Lleva su cast un `T` que va como `a` (o cuyo miembro es de `a`)? Sólo con varias restricciones: en JC, `T` es la
+        /// primera, y lo que no es ella ni de sus antepasados, con su cast, `((I) t)` (V9 H4, el tema 22).
+        static bool PideCastDeT(ITypeParameterSymbol tp, ITypeSymbol a)
+        {
+            if (a == null || a.SpecialType == SpecialType.System_Object || a is ITypeParameterSymbol || Restricciones(tp).Count < 2) return false;
+            var b = BorradoDe(tp);
+            return b == null || !EsDe(b, a);
+        }
+
+        /// ¿Es `t` un `a`: el mismo, una hija, o lo implementa?
+        static bool EsDe(INamedTypeSymbol t, ITypeSymbol a)
+        {
+            var d = a.OriginalDefinition;
+            for (var x = t; x != null; x = x.BaseType)
+                if (SymbolEqualityComparer.Default.Equals(x.OriginalDefinition, d)) return true;
+            return t.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i.OriginalDefinition, d));
+        }
+
+        /// El objeto de `t.M()`, `t.P` o `t[i]` (V9 H4, el tema 22): si `t` es un `T` con varias restricciones y el miembro es de
+        /// una que no es la primera, con su cast, `((I) t).M()`, como Java.
+        string ObjetoDe(ExpressionSyntax r, ISymbol miembro)
+        {
+            string x = Expr(r);
+            if (x == Hueco || miembro?.ContainingType == null || !(m.GetTypeInfo(r).Type is ITypeParameterSymbol tp)
+                || !PideCastElObjeto(tp, miembro.ContainingType)) return x;
+            return ConCast(miembro.ContainingType, r, x);
+        }
+
+        /// ¿Lleva su cast el objeto de un miembro? Con varias restricciones, si el miembro no es de la primera ni de una clase
+        /// padre suya: también si es de una interfaz que la primera implementa, porque JC lo buscaría en la clase, y C# lo
+        /// llama por la interfaz (sus valores por defecto: `x.Foo ()` con `int Foo (int x = 0)` en `IA`, gtest-630).
+        static bool PideCastElObjeto(ITypeParameterSymbol tp, ITypeSymbol dueno)
+        {
+            if (dueno == null || dueno.SpecialType == SpecialType.System_Object || Restricciones(tp).Count < 2) return false;
+            var b = BorradoDe(tp);
+            if (b == null) return true;
+            var d = dueno.OriginalDefinition;
+            for (var x = b; x != null; x = x.BaseType)
+                if (SymbolEqualityComparer.Default.Equals(x.OriginalDefinition, d)) return false;
+            return true;
+        }
+
+        /// `x` con su cast a `a`, `((I) x)`: entre paréntesis si no es simple.
+        string ConCast(ITypeSymbol a, ExpressionSyntax e, string x)
+        {
+            string t = TipoPlano(a, e);
+            if (t == Hueco) return Hueco;
+            bool simple = e is IdentifierNameSyntax || e is MemberAccessExpressionSyntax || e is InvocationExpressionSyntax
+                          || e is ElementAccessExpressionSyntax || e is ParenthesizedExpressionSyntax || e is ThisExpressionSyntax;
+            return "((" + t + ") " + (simple ? x : "(" + x + ")") + ")";
         }
 
         /// Lo que va entre `<` y `>`: una clase, una interfaz o `string`, y un número, su caja. null si no se escribe: dentro de
@@ -72,6 +167,15 @@ namespace Cs2Jc
             {
                 string arg = ArgumentoDeTipo(nt.TypeArguments[0], donde);
                 return arg == null ? "List" : "List<" + arg + ">";
+            }
+            if (EsColeccionDeDiccionario(nt)) return "List";
+            if (EsDiccionario(nt) || EsParDeDiccionario(nt))
+            {
+                // lo que va entre `<` y `>` tiene que poder ir: un número, con su caja (lo que mete y saca el traductor)
+                foreach (var a in nt.TypeArguments)
+                    if (ArgumentoDeTipo(a, donde) == Hueco) return Hueco;
+                imports.Add("CsSystem");
+                return EsDiccionario(nt) ? "CsSystem.Dictionary" : "CsSystem.KeyValuePair";
             }
             if (!DelPrograma(nt)) return null;
             string n = NombreTipo(nt);
@@ -150,7 +254,8 @@ namespace Cs2Jc
         /// de la interfaz.
         bool ImplementaConOtraFirma(INamedTypeSymbol s) =>
             s.AllInterfaces.Where(i => DelPrograma(i)).SelectMany(i => i.GetMembers().OfType<IMethodSymbol>())
-             .Any(im => s.FindImplementationForInterfaceMember(im) is IMethodSymbol cm && FirmaBorrada(cm) != FirmaBorrada(im));
+             .Any(im => s.FindImplementationForInterfaceMember(im) is IMethodSymbol cm && FirmaBorrada(cm) != FirmaBorrada(im)
+                        && !Puenteado(cm, im));          // lo que cubre un puente sí (Puentes.cs; V9 H4, el tema 22)
 
         /// ¿Redefine con otra firma lo que el padre declara con `T`? `int Get ()` en una hija de `A<int>`: en JC, el padre dice
         /// `Object Get ()`, y no es el mismo método.
@@ -186,7 +291,9 @@ namespace Cs2Jc
         /// ¿Es el `T` de algo del programa, o el de `List<T>`? El de lo demás (`Nullable<T>`) lo resuelve la biblioteca.
         bool SeBorra(ITypeSymbol t) =>
             t is ITypeParameterSymbol tp
-            && (tp.DeclaringMethod != null ? DelPrograma(tp.DeclaringMethod) : DelPrograma(tp.DeclaringType) || EsListaGenerica(tp.DeclaringType));
+            && (tp.DeclaringMethod != null ? DelPrograma(tp.DeclaringMethod)
+                : DelPrograma(tp.DeclaringType) || EsListaGenerica(tp.DeclaringType)
+                  || EsDiccionario(tp.DeclaringType) || EsParDeDiccionario(tp.DeclaringType));   // el tema 22
 
         /// El tipo con el que se declaró lo que da esta expresión, sin sustituir nada.
         static ITypeSymbol Declarado(ISymbol s)

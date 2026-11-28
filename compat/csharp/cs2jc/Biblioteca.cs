@@ -33,6 +33,7 @@ namespace Cs2Jc
             ["System.NotImplementedException"] = 1,
             ["System.NotSupportedException"] = 1,
             ["System.FormatException"] = 1,
+            ["System.Collections.Generic.KeyNotFoundException"] = 1,     // la de `Dictionary` (V9 H4, el tema 22)
         };
 
         /// V8/H7.5 (7-nov) — las que lanza la VM, con su clase de Core (los errores de la VM con su tipo), y el mensaje
@@ -115,7 +116,11 @@ namespace Cs2Jc
         };
 
         /// `ArrayList` es la `List` de Core (Eduardo: «ArrayList es nuestra List»), y `ICollection`, lo que da `Hashtable.Keys`, también.
-        static bool EsLista(ITypeSymbol t) => t != null && (NombreCompleto(t) == "System.Collections.ArrayList" || NombreCompleto(t) == "System.Collections.ICollection" || EsListaGenerica(t));
+        static bool EsLista(ITypeSymbol t) => t != null && (NombreCompleto(t) == "System.Collections.ArrayList" || NombreCompleto(t) == "System.Collections.ICollection" || EsListaGenerica(t)
+                                                            || EsColeccionDeDiccionario(t));     // `d.Keys`, `d.Values` (el tema 22)
+
+        /// Lo que tiene de .NET `Dictionary<TKey, TValue>` el de CsSystem (V9 H4, el tema 22): se llama igual.
+        static readonly HashSet<string> MetodosDeDiccionario = new HashSet<string> { "Add", "Clear", "ContainsKey", "ContainsValue", "Remove" };
 
         /// `IDictionary`: la `Hashtable` de CsSystem, que es la que hay.
         static bool EsTabla(ITypeSymbol t) => t != null && (NombreCompleto(t) == "System.Collections.Hashtable" || NombreCompleto(t) == "System.Collections.IDictionary");
@@ -272,6 +277,9 @@ namespace Cs2Jc
                 return "CsSystem." + ms.ContainingType.Name + "_" + ms.Name + "(" + Argumentos(inv.ArgumentList, ms) + ")";
             }
             var objeto = inv.Expression as MemberAccessExpressionSyntax;
+            // un método de `Dictionary<K, V>`: el del de CsSystem, con lo que entra por un TKey o un TValue en su caja (el tema 22)
+            if (EsDiccionario(ms.ContainingType) && objeto != null && MetodosDeDiccionario.Contains(ms.Name))
+                return Expr(objeto.Expression) + "." + ms.Name + "(" + Argumentos(inv.ArgumentList, ms) + ")";
             if (EsLista(ms.ContainingType) && objeto != null) return LlamadaDeLista(inv, ms, objeto);
             // un método de una interfaz de CsSystem o de su Hashtable: `e.MoveNext()`, `tabla.Add(k, v)`, con el mismo nombre
             if ((EsDeCsSystem(ms.ContainingType) || MiembrosDeHashtable.Contains(clave)) && objeto != null)
@@ -413,6 +421,10 @@ namespace Cs2Jc
             if (clave == "System.String.Empty") return "\"\"";
             // `Count`, de lo que aquí es una `List`; por `IDictionary`, es la de `ICollection`, y va a la `Hashtable`
             if (s.Name == "Count" && EsLista(m.GetTypeInfo(ma.Expression).Type)) return Expr(ma.Expression) + ".length()";
+            // de un `Dictionary`, `Count`, `Keys` y `Values`; de su par, `Key` y `Value` (lo que sale, con su cast: el tema 22)
+            if ((EsDiccionario(s.ContainingType) && (s.Name == "Count" || s.Name == "Keys" || s.Name == "Values"))
+                || (EsParDeDiccionario(s.ContainingType) && (s.Name == "Key" || s.Name == "Value")))
+                return Expr(ma.Expression) + "." + s.Name;
             if (EsDeCsSystem(s.ContainingType) || MiembrosDeHashtable.Contains(clave) || (s.Name == "Count" && EsTabla(m.GetTypeInfo(ma.Expression).Type)))
                 return Expr(ma.Expression) + "." + s.Name;     // `e.Current`, `tabla.Keys`
             // BP no tiene salida de error: lo que se escribe se calcula y no va a ningún sitio; en C# tampoco va al stdout
@@ -457,6 +469,11 @@ namespace Cs2Jc
                                                                   && EsSimple(oc.ArgumentList.Arguments[0].Expression))))
                 return "new " + Tipo(tipo, oc) + "()";
             if (EsTabla(tipo) && ctor.Parameters.Length == 0) return "new " + ClaseDeCsSystem(tipo) + "()";
+            if (EsDiccionario(tipo) && ctor.Parameters.Length == 0)                    // el tema 22
+            {
+                string d = Tipo(tipo, oc);
+                return d == Hueco ? Hueco : "new " + d + "()";
+            }
             if (NombreCompleto(tipo) == "System.IO.StringWriter" && (oc.ArgumentList == null || oc.ArgumentList.Arguments.Count == 0)
                 && oc.Initializer == null)
                 return "new " + ClaseDeCsSystem(tipo) + "()";

@@ -149,6 +149,7 @@ namespace Cs2Jc
                 if (s.Name == "main" && s.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is SyntaxNode dm)
                     Rechaza(dm, Porque.Pendiente("una clase que se llama main, como la función de entrada del módulo"));
             BuscaSobrecargasIguales(tipos);
+            BuscaPuentes(tipos);                 // V9 H4, el tema 22: lo que implementa con un tipo concreto (Puentes.cs)
 
             // JC quiere la clase padre declarada antes que la hija («padre local … no es una clase abierta declarada
             // antes»); a C# le da igual el orden: cada clase, detrás de su base (y si no, en el orden de C#).
@@ -336,6 +337,7 @@ namespace Cs2Jc
             if (s.TypeKind == TypeKind.Struct && s.InstanceConstructors.Any(c => !c.IsImplicitlyDeclared)
                 && s.InstanceConstructors.Any(c => c.IsImplicitlyDeclared && c.Parameters.Length == 0))
                 Linea("public function " + NombreTipo(s) + "() { }");
+            EmitePuentes(s);                     // lo que implementa o redefine con un tipo concreto (Puentes.cs; el tema 22)
             Reenvia(s);                          // lo que implementa con otro nombre (Explicitas.cs)
             CtorEstatico(s);
             sangria--;
@@ -418,6 +420,7 @@ namespace Cs2Jc
         /// (opcional en JC, y así el compilador comprueba que de verdad redefine algo).
         void Anotaciones(ISymbol s)
         {
+            if (TienePuente(s)) return;          // en JC ya no implementa ni redefine: lo hace su puente (Puentes.cs; el tema 22)
             var ifaces = new List<string>();
             foreach (var i in claseActual.AllInterfaces.Where(i => DelPrograma(i) || EsDeCsSystem(i)))
                 foreach (var mi in i.GetMembers().Where(x => x is IPropertySymbol || (x is IMethodSymbol xm && xm.MethodKind == MethodKind.Ordinary)))
@@ -591,7 +594,7 @@ namespace Cs2Jc
             var s = m.GetDeclaredSymbol(me);
             // un [Conditional] sin definir: C# quita todas sus llamadas, y nadie llega a su cuerpo (test-238)
             if (CondicionalSinDefinir(s, me) != null) return;
-            if (RedefineConOtraFirma(s)) { Rechaza(me, Porque.Pendiente("redefinir con un tipo concreto lo que el padre declara con T")); return; }
+            if (RedefineConOtraFirma(s) && !TienePuente(s)) { Rechaza(me, Porque.Pendiente("redefinir con un tipo concreto lo que el padre declara con T")); return; }
             if (s.IsExtern) { Rechaza(me, Porque.Fuera(Porque.Interop)); return; }
             if (s.IsAsync) { Rechaza(me, Porque.Fuera(Porque.Async)); return; }
             if (me.Modifiers.Any(SyntaxKind.UnsafeKeyword)) { Rechaza(me, Porque.Fuera(Porque.Unsafe)); return; }
@@ -608,7 +611,7 @@ namespace Cs2Jc
             // `int IForma.Area()`: la implementación explícita, con el nombre del de la interfaz (Explicitas.cs)
             string nombre = NombreMetodo(s);
             bool explicita = s.ExplicitInterfaceImplementations.Length > 0;
-            if (explicita)
+            if (explicita && !TienePuente(s))   // con un puente, el suyo (Puentes.cs)
             {
                 nombre = NombreMetodo(s.ExplicitInterfaceImplementations[0]);
                 if (explicitasDeFuera.Contains(s))

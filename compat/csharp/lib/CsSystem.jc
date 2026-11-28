@@ -309,6 +309,151 @@ module CsSystem
       }
    }
 
+   // `Dictionary<TKey, TValue>` (V9 H4, el tema 22), lo que usan los programas: como la `Hashtable` —las llaves en orden, en una
+   // `List`, buscadas una a una—, que es el orden en que C# recorre un diccionario al que no se le ha quitado nada (el `Map` de
+   // Collections las ordena). Con lo de .NET: leer una llave que no está lanza `KeyNotFoundException`, y `Add` de una que ya
+   // está, `ArgumentException`. Sin sus tipos (en JC una clase genérica lleva uno): el traductor mete en su caja lo que entra, y
+   // saca lo que sale con su cast. Un `foreach` lo recorre por su índice, con sus pares (`Par`).
+   public class KeyNotFoundException : RuntimeError
+   {
+      public function KeyNotFoundException() : base("The given key was not present in the dictionary.") { }
+      public function KeyNotFoundException(string message) : base(message) { }
+   }
+
+   public class KeyValuePair
+   {
+      public Object Key { get; set; }
+      public Object Value { get; set; }
+
+      public function KeyValuePair(Object key, Object value)
+      {
+         this.Key = key;
+         this.Value = value;
+      }
+   }
+
+   public class Dictionary
+   {
+      private List llaves = new List();
+      private List valores = new List();
+
+      public function Dictionary() { }
+
+      private function int Busca(Object llave)
+      {
+         for (int i = 0; i <= this.llaves.length() - 1; i++)
+         {
+            if (Llave_Misma(this.llaves.get(i), llave))
+            {
+               return i;
+            }
+         }
+         return -1;
+      }
+
+      public int Count
+      {
+         get
+         {
+            return this.llaves.length();
+         }
+      }
+
+      public List Keys
+      {
+         get
+         {
+            return this.llaves;
+         }
+      }
+
+      public List Values
+      {
+         get
+         {
+            return this.valores;
+         }
+      }
+
+      public function void Add(Object llave, Object valor)
+      {
+         if (llave == null)
+         {
+            throw new ArgumentNullException("key");
+         }
+         if (this.Busca(llave) >= 0)
+         {
+            throw new ArgumentException("An item with the same key has already been added. Key: " + llave);
+         }
+         this.llaves.add(llave);
+         this.valores.add(valor);
+      }
+
+      public function void Clear()
+      {
+         ArrayList_Clear(this.llaves);
+         ArrayList_Clear(this.valores);
+      }
+
+      public function bool ContainsKey(Object llave)
+      {
+         return this.Busca(llave) >= 0;
+      }
+
+      public function bool ContainsValue(Object valor)
+      {
+         for (int i = 0; i <= this.valores.length() - 1; i++)
+         {
+            if (Llave_Misma(this.valores.get(i), valor))
+            {
+               return true;
+            }
+         }
+         return false;
+      }
+
+      public function bool Remove(Object llave)
+      {
+         int i = this.Busca(llave);
+         if (i < 0)
+         {
+            return false;
+         }
+         this.llaves.remove(i);
+         this.valores.remove(i);
+         return true;
+      }
+
+      public function Object get(Object llave)
+      {
+         int i = this.Busca(llave);
+         if (i < 0)
+         {
+            throw new KeyNotFoundException("The given key '" + llave + "' was not present in the dictionary.");
+         }
+         return this.valores.get(i);
+      }
+
+      public function void set(Object llave, Object valor)
+      {
+         int i = this.Busca(llave);
+         if (i < 0)
+         {
+            this.llaves.add(llave);
+            this.valores.add(valor);
+         }
+         else
+         {
+            this.valores.set(i, valor);
+         }
+      }
+
+      public function KeyValuePair Par(int i)
+      {
+         return new KeyValuePair(this.llaves.get(i), this.valores.get(i));
+      }
+   }
+
    public function void Foreach_Suelta(Object o)
    {
       if (o is IDisposable)

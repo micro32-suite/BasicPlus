@@ -17,6 +17,13 @@ namespace Cs2Jc
         string Expr(ExpressionSyntax e)
         {
             var conv = m.GetConversion(e);
+            // un `T` con varias restricciones que va como otra (`I i = t;`): en JC es la primera; lo demás, con su cast (el tema 22)
+            if ((conv.IsReference || conv.IsBoxing) && m.GetTypeInfo(e).Type is ITypeParameterSymbol tpc
+                && PideCastDeT(tpc, m.GetTypeInfo(e).ConvertedType))
+            {
+                string x = ExprBase(e);
+                return x == Hueco ? Hueco : ConCast(m.GetTypeInfo(e).ConvertedType, e, x);
+            }
             if (conv.IsBoxing) return Caja(e, m.GetTypeInfo(e).Type, m.GetTypeInfo(e).ConvertedType);
             // un array donde va un object: en JC un array no es un objeto (V9 H4; test-null-operator-07). A una interfaz (el
             // IEnumerable de un foreach), no: eso lo escribe quien la usa
@@ -388,7 +395,7 @@ namespace Cs2Jc
             {
                 case AssignmentExpressionSyntax c when c.IsKind(SyntaxKind.SimpleAssignmentExpression)
                                                        && c.Left is ElementAccessExpressionSyntax ea && EsColeccion(ea):
-                    return Expr(ea.Expression) + "[" + Expr(ea.ArgumentList.Arguments[0].Expression) + "] = "
+                    return Expr(ea.Expression) + "[" + LlaveDe(ea) + "] = "
                            + EntraEnGenerico(c.Right, Declarado(m.GetSymbolInfo(ea).Symbol));
                 // `x[i, j] = v` y `base[i] = v`: JC no los escribe con índice, sino con la llamada que son (#794)
                 case AssignmentExpressionSyntax c when c.Left is ElementAccessExpressionSyntax ea && IndiceConLlamada(ea):
@@ -582,7 +589,7 @@ namespace Cs2Jc
             {
                 return "base." + NombreDe(s);
             }
-            return Expr(ma.Expression) + "." + NombreDe(s);
+            return ObjetoDe(ma.Expression, s) + "." + NombreDe(s);     // `((I) t).P`, de un T con varias restricciones (el tema 22)
         }
 
         string Llamada(InvocationExpressionSyntax inv)
@@ -625,7 +632,7 @@ namespace Cs2Jc
                 case MemberAccessExpressionSyntax ma:
                     if (ms.IsStatic) return Receptor(ms.ContainingType, inv) + "." + nombre + "(" + args + ")";
                     if (ma.Expression is BaseExpressionSyntax) return "base." + nombre + "(" + args + ")";
-                    return Expr(ma.Expression) + "." + nombre + "(" + args + ")";
+                    return ObjetoDe(ma.Expression, ms) + "." + nombre + "(" + args + ")";   // `((I) t).M()` (el tema 22)
                 default:
                     return Rechaza(inv, Porque.H7(Porque.Delegados));
             }
@@ -1093,8 +1100,8 @@ namespace Cs2Jc
             // `s[i]`: su carácter, que en JC es su código (el escalón 1)
             if (EsCadena(t) && ea.ArgumentList.Arguments.Count == 1)
                 return "charCodeAt(" + Expr(ea.Expression) + ", " + Indice(ea.ArgumentList.Arguments[0].Expression) + ")";
-            if (EsColeccion(ea))
-                return Expr(ea.Expression) + "[" + Expr(ea.ArgumentList.Arguments[0].Expression) + "]";
+            if (EsColeccion(ea))                // la llave de un `Dictionary` es un TKey: un número, en su caja (el tema 22)
+                return Expr(ea.Expression) + "[" + LlaveDe(ea) + "]";
             if (m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && p.IsIndexer)
             {
                 if (!DelPrograma(p)) return Rechaza(ea, Porque.DeNet(NombreCompleto(p.ContainingType) + "[i]"));
@@ -1102,7 +1109,7 @@ namespace Cs2Jc
                 string args = ArgsDeIndice(ea, p);
                 string get = NombresDeIndexador(p).Get;
                 if (ea.Expression is BaseExpressionSyntax) return "base." + get + "(" + args + ")";
-                return IndiceConLlamada(ea) ? Expr(ea.Expression) + "." + get + "(" + args + ")" : Expr(ea.Expression) + "[" + args + "]";
+                return IndiceConLlamada(ea) ? ObjetoDe(ea.Expression, p) + "." + get + "(" + args + ")" : Expr(ea.Expression) + "[" + args + "]";
             }
             return RechazaNodo(ea);
         }
@@ -1112,12 +1119,22 @@ namespace Cs2Jc
         bool IndiceConLlamada(ElementAccessExpressionSyntax ea) =>
             m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && p.IsIndexer && DelPrograma(p)
             && (ea.ArgumentList.Arguments.Count != 1 || ea.Expression is BaseExpressionSyntax || NombresDeIndexador(p).Get != "get"
-                || ConOpcionales(p) || ea.ArgumentList.Arguments.Any(a => a.NameColon != null));
+                || ConOpcionales(p) || ea.ArgumentList.Arguments.Any(a => a.NameColon != null)
+                || (m.GetTypeInfo(ea.Expression).Type is ITypeParameterSymbol tp && PideCastElObjeto(tp, p.ContainingType)));   // `((I) t).get(i)` (el tema 22)
 
         /// ¿`x[i]` de una `ArrayList` o una `Hashtable`? En JC, `get` y `set` de la `List` y de la tabla (#794).
         bool EsColeccion(ElementAccessExpressionSyntax ea) =>
             m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && p.IsIndexer && !DelPrograma(p) && ea.ArgumentList.Arguments.Count == 1
-            && (EsLista(m.GetTypeInfo(ea.Expression).Type) || EsTabla(m.GetTypeInfo(ea.Expression).Type));
+            && (EsLista(m.GetTypeInfo(ea.Expression).Type) || EsTabla(m.GetTypeInfo(ea.Expression).Type)
+                || EsDiccionario(m.GetTypeInfo(ea.Expression).Type));                 // y un `Dictionary` (el tema 22)
+
+        /// El índice de `x[i]` en una colección: en un `Dictionary`, su llave, un TKey (un número, en su caja; el tema 22).
+        string LlaveDe(ElementAccessExpressionSyntax ea)
+        {
+            var e = ea.ArgumentList.Arguments[0].Expression;
+            return m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && EsDiccionario(p.ContainingType)
+                ? EntraEnGenerico(e, p.OriginalDefinition.Parameters[0].Type) : Expr(e);
+        }
 
         /// Un índice: un uint o un ulong (en JC, un long), con `(int)` delante; JC indexa con un entero.
         string Indice(ExpressionSyntax i) => EsUInt(m.GetTypeInfo(i).Type) || EsULong(m.GetTypeInfo(i).Type) ? "(int) " + Atomo(i) : Expr(i);

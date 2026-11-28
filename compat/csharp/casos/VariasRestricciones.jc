@@ -1,0 +1,120 @@
+module CsVariasRestricciones
+{
+   interface IHola
+   {
+      function string Hola();
+      int Cuenta { get; set; }
+      function string get(string k);
+      function void set(string k, string value);
+   }
+
+   class Base
+   {
+      public function string Nombre()
+      {
+         return "base";
+      }
+   }
+
+   class Las2 : Base, IHola
+   {
+      private int cuenta;
+      private string guardado = "";
+      @implement{ IHola }
+      public function string Hola()
+      {
+         return "hola";
+      }
+      @implement{ IHola }
+      public int Cuenta
+      {
+         get
+         {
+            return this.cuenta;
+         }
+         set
+         {
+            this.cuenta = value;
+         }
+      }
+      @implement{ IHola }
+      public function string get(string k)
+      {
+         return k + "=" + this.guardado;
+      }
+      @implement{ IHola }
+      public function void set(string k, string value)
+      {
+         this.guardado = value;
+      }
+   }
+
+   @element{ Base }
+   class Caja
+   {
+      private Base dentro;
+      public function Caja(Base t)
+      {
+         this.dentro = t;
+      }
+      public function string Las2Cosas()
+      {
+         return this.dentro.Nombre() + "/" + ((IHola) this.dentro).Hola();
+      }
+      public function void Suma()
+      {
+         ((IHola) this.dentro).Cuenta = ((IHola) this.dentro).Cuenta + 1;
+      }
+      public function string Indice()
+      {
+         ((IHola) this.dentro).set("x", "7");
+         return ((IHola) this.dentro).get("k");
+      }
+      public function IHola ComoInterfaz()
+      {
+         return ((IHola) this.dentro);
+      }
+   }
+
+   class Cadena
+   {
+      public function string Usa(Base t)
+      {
+         return ((IHola) t).Hola() + "+" + t.Nombre();
+      }
+   }
+
+   class Programa
+   {
+      private static function string Saluda(IHola h)
+      {
+         return "saluda: " + h.Hola();
+      }
+      private static function string Generico(Base x)
+      {
+         IHola h = ((IHola) x);
+         return Programa.Saluda(((IHola) x)) + " / " + h.Cuenta + " / " + x.Nombre();
+      }
+      public static function int Main()
+      {
+         Caja<Las2> c = new Caja<Las2>(new Las2());
+         println(c.Las2Cosas());
+         c.Suma();
+         c.Suma();
+         println(c.ComoInterfaz().Cuenta);
+         println(c.Indice());
+         println(new Cadena().Usa(new Las2()));
+         println(Programa.Generico(new Las2()));
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

@@ -264,7 +264,7 @@ namespace Cs2Jc
             var declarados = add.OriginalDefinition.Parameters;
             string valores = string.Join(", ", args.Select((a, i) => EntraEnGenerico(a, declarados[i].Type)));
             if (EsLista(add.ContainingType) && args.Count == 1) return x + ".add(" + valores + ");";
-            if (EsTabla(add.ContainingType) && args.Count == 2) return x + ".Add(" + valores + ");";
+            if ((EsTabla(add.ContainingType) || EsDiccionario(add.ContainingType)) && args.Count == 2) return x + ".Add(" + valores + ");";
             Rechaza(e, Porque.Pendiente("un inicializador de una colección que no es una List ni una Hashtable"));
             return null;
         }
@@ -852,6 +852,7 @@ namespace Cs2Jc
             if (tc != null && tc.SpecialType == SpecialType.System_String) { ForeachCadena(fe, variable); return; }
             if (tc is IArrayTypeSymbol) { Rechaza(fe, Porque.H7(Porque.ArraysVarias)); return; }
             if (EsLista(tc)) { ForeachLista(fe, variable); return; }
+            if (EsDiccionario(tc)) { ForeachDiccionario(fe, variable); return; }      // V9 H4, el tema 22
             var info = m.GetForEachStatementInfo(fe);
             if (info.GetEnumeratorMethod is IMethodSymbol ge && (DelPrograma(ge) || EsDeCsSystem(ge.ContainingType)))
             {
@@ -883,6 +884,21 @@ namespace Cs2Jc
             }
             var objeto = m.Compilation.GetSpecialType(SpecialType.System_Object);
             CuerpoConPrimera(fe.Statement, Tipo(variable.Type, fe.Type) + " " + Ident(variable.Name) + " = " + Convierte(x, objeto, variable.Type, fe.Type) + ";");
+        }
+
+        /// `foreach (var kv in d)` sobre un `Dictionary` (V9 H4, el tema 22): por su índice, con su par (el `KeyValuePair` de
+        /// CsSystem), en el orden en que se metieron las llaves, como C#. El diccionario se calcula una vez.
+        void ForeachDiccionario(ForEachStatementSyntax fe, ILocalSymbol variable)
+        {
+            if (!EsParDeDiccionario(variable.Type)) { Rechaza(fe.Type, Porque.Pendiente("foreach con otro tipo que el de los elementos")); return; }
+            string par = Tipo(variable.Type, fe.Type);
+            if (par == Hueco) return;
+            var (dic, antes) = Condicion(fe.Expression);
+            foreach (var l in antes) Linea(l);
+            string d = "diccionario_s" + (++sacados), i = "indice_s" + sacados;
+            Linea("CsSystem.Dictionary " + d + " = " + dic + ";");
+            Linea("for (int " + i + " = 0; " + i + " <= " + d + ".Count - 1; " + i + "++)");
+            CuerpoConPrimera(fe.Statement, par + " " + Ident(variable.Name) + " = " + d + ".Par(" + i + ");");
         }
 
         /// `foreach (char c in s)`: sus caracteres, por su índice; en JC, un char es su código. La cadena se calcula una vez.

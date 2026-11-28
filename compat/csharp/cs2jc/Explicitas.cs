@@ -158,6 +158,7 @@ namespace Cs2Jc
                 {
                     var impl = s.FindImplementationForInterfaceMember(mi);
                     if (impl == null || InterfazDe(impl) != null) continue;      // la explícita ya lleva ese nombre
+                    if (impl is IMethodSymbol pm && mi is IMethodSymbol pi && Puenteado(pm, pi)) continue;   // lo hace su puente (el tema 22)
                     var padre = s.BaseType;
                     if (padre != null && padre.AllInterfaces.Contains(i, SymbolEqualityComparer.Default)
                         && SymbolEqualityComparer.Default.Equals(padre.FindImplementationForInterfaceMember(mi), impl)) continue;

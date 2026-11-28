@@ -95,7 +95,7 @@ namespace Cs2Jc
         {
             var p = (IPropertySymbol) m.GetSymbolInfo(ea).Symbol;
             var (get, set) = NombresDeIndexador(p);
-            string recv = ea.Expression is BaseExpressionSyntax ? "base" : Expr(ea.Expression);
+            string recv = ea.Expression is BaseExpressionSyntax ? "base" : ObjetoDe(ea.Expression, p);   // `((I) t)` (el tema 22)
             string args = ArgsDeIndice(ea, p);
             if (c.IsKind(SyntaxKind.SimpleAssignmentExpression))
                 return recv + "." + set + "(" + args + ", " + EntraEnGenerico(c.Right, Declarado(p)) + ")";
