@@ -283,6 +283,7 @@ namespace Cs2Jc
                 case TupleExpressionSyntax tu: return TuplaEscrita(tu);              // `(a, b)` (Tuplas.cs; V9 H4, el tema 15)
                 // `x?.W`, y su `.B` o su `[i]` (Interrogacion.cs; V9 H4, el tema 18: en el traductor, no en el lenguaje)
                 case ConditionalAccessExpressionSyntax ca: return AccesoCondicional(ca);
+                case IsPatternExpressionSyntax ip: return Patron(ip);               // `e is T x` (Patrones.cs; el tema 19)
                 case MemberBindingExpressionSyntax mb: return MiembroEnlazado(mb);
                 case ElementBindingExpressionSyntax eb: return ElementoEnlazado(eb);
                 case CastExpressionSyntax c: return Conversion(c);

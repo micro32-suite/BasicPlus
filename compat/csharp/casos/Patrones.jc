@@ -1,0 +1,164 @@
+module CsPatrones
+{
+   class Animal
+   {
+      public function string Voz()
+      {
+         return "...";
+      }
+   }
+
+   class Perro : Animal
+   {
+      public int Patas { get; set; } = 4;
+      @override{}
+      public function string Voz()
+      {
+         return "guau";
+      }
+   }
+
+   class Programa
+   {
+      private static int llamadas;
+      private static function Object Dame(Object o)
+      {
+         Programa.llamadas++;
+         return o;
+      }
+      public static function int Main()
+      {
+         Animal a = new Perro();
+         Perro p0 = ((a is Perro) ? ((Perro) a) : null);
+         bool esPerro = (a is Perro);
+         Perro p1 = ((a is Perro) ? ((Perro) a) : null);
+         if (!esPerro || !((a is Perro)) || p1.Patas != 4)
+         {
+            return 1;
+         }
+         Perro p2 = ((a is Perro) ? ((Perro) a) : null);
+         if ((a is Perro) && p2.Voz() == "guau")
+         {
+         }
+         else
+         {
+            return 2;
+         }
+         Object o = new Long(5L);
+         if (o == null)
+         {
+            int s_p1 = ((o is Integer) ? ((Integer) o).value() : 0);
+            if ((o is Integer))
+            {
+               return 3;
+            }
+         }
+         else
+         {
+            long s_p2 = ((o is Long) ? ((Long) o).value() : 0L);
+            if ((o is Long))
+            {
+               if (s_p2 != 5)
+               {
+                  return 4;
+               }
+            }
+            else
+            {
+               return 5;
+            }
+         }
+         Object[] cosas = CsArray_Object_3(new Integer(1), new Perro(), new Integer(2));
+         int suma = 0;
+         if (true)
+         {
+            int k = 0;
+            while (k < len(cosas))
+            {
+               Object valor_s1 = cosas[k];
+               int n = ((valor_s1 is Integer) ? ((Integer) valor_s1).value() : 0);
+               if ((valor_s1 is Integer))
+               {
+                  suma += n;
+               }
+               k++;
+            }
+         }
+         if (suma != 3)
+         {
+            return 6;
+         }
+         Long quizas = new Long(7);
+         long q = ((quizas != null) ? quizas.value() : 0L);
+         if (!((quizas != null)) || q != 7)
+         {
+            return 7;
+         }
+         Programa.llamadas = 0;
+         Object valor_s2 = Programa.Dame(new Perro());
+         Perro p3 = ((valor_s2 is Perro) ? ((Perro) valor_s2) : null);
+         if ((valor_s2 is Perro) && p3.Patas == 4 && Programa.llamadas == 1)
+         {
+         }
+         else
+         {
+            return 8;
+         }
+         Object w = new Integer(3);
+         int vueltas = 0;
+         while (true)
+         {
+            int m = ((w is Integer) ? ((Integer) w).value() : 0);
+            if (!((w is Integer) && m > 0))
+            {
+               break;
+            }
+            vueltas++;
+            w = new Integer(m - 1);
+         }
+         if (vueltas != 3)
+         {
+            return 9;
+         }
+         int f = 0;
+         if (true)
+         {
+            Object z = new Integer(2);
+            while (true)
+            {
+               int zz = ((z is Integer) ? ((Integer) z).value() : 0);
+               if (!((z is Integer) && zz > 0))
+               {
+                  break;
+               }
+               f += zz;
+               z = new Integer(zz - 1);
+            }
+         }
+         if (f != 3)
+         {
+            return 10;
+         }
+         println("patrones, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+
+   public function Object[] CsArray_Object_3(Object v0, Object v1, Object v2)
+   {
+      Object[] r = new Object[3];
+      r[0] = v0;
+      r[1] = v1;
+      r[2] = v2;
+      return r;
+   }
+}
