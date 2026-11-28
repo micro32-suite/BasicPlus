@@ -12050,6 +12050,10 @@ serie sobre USB o Bluetooth. Con ella, la `Uart` del micro simulado a un puerto 
   sobre USB, sobre Bluetooth, sobre un puerto Windows/Linux, SoftUART, PIOUART, etc . Bien, lo que hay que hacer es
   definir una interfaz UART común, y luego las diferentes implementaciones. Y dentro un InputStream y un OutputStream .
   Para SPI también algo similar.»*).
+- **28-nov, una idea de Eduardo que lo toca** (al aplazar los `struct` del H4): una clase que lea números de un `byte[]`
+  y otra que los escriba, como `DataInputStream` y `DataOutputStream` de Java (*«Apúntalo como idea»*). Sobre un stream,
+  sería la hermana binaria de `TextReader` y `TextWriter`. Apuntada en `PENDIENTES.md` («Idea: leer y escribir números
+  en un `byte[]`»).
 
 #### ✅ `#722` — en la Pico 2, que un programa quepa en memoria depende de lo que se ejecutó antes: `MapOrden` con 2000 claves, tras un reinicio, se queda sin memoria; después de otros programas, a veces cabe (abierta el 22-oct, al comparar la Pico 2 con la Metro en el H5; **CERRADA el 3-nov**: no se reproduce con la imagen del lote)
 

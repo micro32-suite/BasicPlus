@@ -382,9 +382,30 @@ con algunos métodos especiales y por dentro utilizar un array de bytes. Pero yo
 retome, son dos cosas que conviene no mezclar:
 
 - **la forma en bytes**, la de C y los dispositivos (la idea de Eduardo): cada campo en su sitio, con su tamaño y el orden
-  de sus bytes, sobre un `byte[]`, y unos métodos que los leen y los escriben;
+  de sus bytes, sobre un `byte[]`, y unos métodos que los leen y los escriben (por debajo, la idea siguiente);
 - **la copia**, la de C#: el valor entero al asignarlo, pasarlo o devolverlo, y que nunca sea null. Es lo que esperan
   muchas de las pruebas de Mono (las cuentas, en `FICHAS.md`: el tema 20 del H4).
+
+### Idea: leer y escribir números en un `byte[]` (Eduardo, 28-nov)
+
+Eduardo, 28-nov, a raíz de los `struct` (la entrada de arriba): *«En Java había una clase para poder traducir un array de
+bytes a casi cualquier cosa y otra que lo hacía a la inversa. Si no tenemos nada estaría bien crear una clase parecida.
+Apúntalo como idea.»* Las de Java son `DataInputStream` y `DataOutputStream` (`readInt`, `readShort`, `readLong`,
+`readFloat`, `readDouble`… y sus `write`), sobre un stream o, con `ByteArrayInputStream` y `ByteArrayOutputStream`, sobre
+un `byte[]`; y `ByteBuffer` hace las dos cosas en una.
+
+Hoy no hay nada así: de un `byte[]` sale una cadena (`fromBytes`; a la inversa, `toBytes`), y los números se componen a
+mano, byte a byte, con `shl`, `shr` y `&`; un `float` o un `double`, ni eso. Ya salió en V7, con los ficheros
+(`V7_IDEAS`, la tabla de `File`, el punto 5: un `readInt`/`writeInt` escrito en BP, que se dejó fuera). Para cuando se
+haga, tres cosas por decidir:
+
+- **el orden de los bytes**: las de Java ponen primero el más significativo; los micros del sobre y el PC guardan primero
+  el menos significativo, y un sensor o un protocolo pueden ir de cualquiera de las dos maneras (`ByteBuffer` deja
+  elegirlo);
+- **los `float` y los `double`**: piden sacar sus bits y volver de ellos (en Java, `Float.floatToRawIntBits` e
+  `intBitsToFloat`), y BP no los da; los enteros, de 8 a 64 bits, sí se escriben en BP;
+- **sobre qué va**: sobre un `byte[]`, serviría sin esperar a nada (un driver, un paquete, la forma en bytes de los `struct`); sobre un
+  stream (`#723`), sería la hermana binaria de `TextReader` y `TextWriter`.
 
 ## ⏭️ Para V9 — lo que conviene saber al programar hoy
 
