@@ -14865,6 +14865,10 @@ C3 y la C6; *«OK»*).
   con el equipo cargado; sola, PASS (`#918`). La paridad, 221; MOD8, 212 y los 9 de siempre; dos workers, 221.
 - **Falta:** la VM-Java en Linux (pide un JDK en la Ubuntu de WSL); ver en una placa que `PcUART` da su error (con las
   imágenes nuevas, en un lote); y `#919`, la VM-C del PC en Linux, que no compila ni lee rutas del PC tal cual.
+- **Para qué** (Eduardo, al acabar el día): *«la importancia de poder utilizar un puerto serie es que podemos comunicar
+  con las placas, podemos utilizar un adaptador USB-TTL o un adaptador USB-RS485 y comunicar con otros dispositivos, etc.
+  Así que nos da mucho juego.»* Visto para después: un USB-RS485 que lleve el sentido de la línea por RTS (los hay; casi
+  todos lo hacen solos) pediría poder mover RTS, que hoy va fijo a 1.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
