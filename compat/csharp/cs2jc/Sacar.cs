@@ -52,6 +52,13 @@ namespace Cs2Jc
             finally { sacar = previo; }
         }
 
+        /// La de un if, un while, un do o un for, que es una verdad: la de una clase, por su `operator true` (V9 H4, el tema 16).
+        (string, List<string>) CondicionBool(ExpressionSyntax c)
+        {
+            var (x, antes) = Condicion(c);
+            return (CondicionPropia(c, x), antes);
+        }
+
         int sacados;
 
         /// `x++`, `++x`, `x = e` o `x op= e` dentro de una expresión: sacado a su sentencia, y en su sitio, su valor.

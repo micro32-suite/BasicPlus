@@ -443,6 +443,8 @@ namespace Cs2Jc
                 case DestructorDeclarationSyntax de: EmiteDestructor(de); break;
                 case PropertyDeclarationSyntax p: EmitePropiedad(p); break;
                 case IndexerDeclarationSyntax ix: EmiteIndexador(ix); break;
+                case OperatorDeclarationSyntax op: EmiteOperador(op); break;               // V9 H4, el tema 16 (Operadores.cs)
+                case ConversionOperatorDeclarationSyntax co: EmiteOperador(co); break;
                 case BaseTypeDeclarationSyntax _: break;            // las anidadas, sacadas al módulo
                 case DelegateDeclarationSyntax _: break;            // ya rechazados, al empezar
                 default: RechazaNodo(d); break;

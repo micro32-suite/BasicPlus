@@ -19,7 +19,7 @@ namespace Cs2Jc
             var conv = m.GetConversion(e);
             if (conv.IsBoxing) return Caja(e, m.GetTypeInfo(e).Type, m.GetTypeInfo(e).ConvertedType);
             if (conv.IsUnboxing) return Rechaza(e, Porque.Pendiente("sacar de una caja sin conversión"));
-            if (conv.IsUserDefined) return Rechaza(e, Porque.H7(Porque.Operadores));
+            if (conv.IsUserDefined) return ConversionPropia(e, conv.MethodSymbol);   // la del operador (Operadores.cs; el tema 16)
             if (conv.IsNullable) return ConversionNullable(e, m.GetTypeInfo(e).Type, m.GetTypeInfo(e).ConvertedType);   // un T?
             if (conv.IsEnumeration)
             {
@@ -203,6 +203,8 @@ namespace Cs2Jc
             // `"x" + null`, `(string) null + null`, `(object) null + "x"`: en C#, el null se une como "". En JC, el null
             // escrito tal cual en una suma de cadenas es un error a propósito (#774), así que se escribe lo que C# dice
             if (EsNullEscrito(e)) return "\"\"";
+            // a cadena por una conversión propia (`i + a`, con la de `a` a string; el tema 16): la suya, delante
+            if (m.GetConversion(e).IsUserDefined) return ConversionPropia(e, m.GetConversion(e).MethodSymbol);
             if (EsULong(m.GetTypeInfo(e).Type)) return Rechaza(e, Porque.Fuera(Porque.ULong));   // escribirlo (SinSigno.cs)
             if (EsTupla(m.GetTypeInfo(e).Type)) return Rechaza(e, Porque.Pendiente("escribir una tupla (en JC no se imprime)"));
             if (ExprDeTipo(e) is TipoDe tipoDe) return NombreDeTipo(tipoDe, true, e);      // un tipo, su nombre (Tipos.cs)
@@ -275,7 +277,7 @@ namespace Cs2Jc
                 case ParenthesizedExpressionSyntax p: return "(" + Expr(p.Expression) + ")";
                 case TupleExpressionSyntax tu: return TuplaEscrita(tu);              // `(a, b)` (Tuplas.cs; V9 H4, el tema 15)
                 case CastExpressionSyntax c: return Conversion(c);
-                case ConditionalExpressionSyntax c: return Expr(c.Condition) + " ? " + Expr(c.WhenTrue) + " : " + Expr(c.WhenFalse);
+                case ConditionalExpressionSyntax c: return CondicionPropia(c.Condition, Expr(c.Condition)) + " ? " + Expr(c.WhenTrue) + " : " + Expr(c.WhenFalse);
                 case AssignmentExpressionSyntax a: return Sacado(a);              // partido en dos, si se puede (Sacar.cs)
                 case ElementAccessExpressionSyntax ea: return Elemento(ea);
                 case ThisExpressionSyntax _: return "this";
@@ -390,6 +392,14 @@ namespace Cs2Jc
                 case PrefixUnaryExpressionSyntax p when p.Operand is ElementAccessExpressionSyntax ea && IndiceConLlamada(ea):
                     return Rechaza(p, Porque.Pendiente("un compuesto sobre `x[i, j]` o `base[i]`"));
                 case AssignmentExpressionSyntax a:
+                    // `a += b` con un operador propio: `a = T.op_Addition(a, b)` (Operadores.cs; V9 H4, el tema 16)
+                    if (!a.IsKind(SyntaxKind.SimpleAssignmentExpression) && m.GetOperation(a) is ICompoundAssignmentOperation cp)
+                    {
+                        if (EsOperadorPropio(cp.OperatorMethod)) return CompuestoPropio(a, cp);
+                        // con una conversión propia por dentro (`s += i` con `String` → `string` → `String`, test-599), todavía no
+                        if (cp.InConversion.IsUserDefined || cp.OutConversion.IsUserDefined)
+                            return Rechaza(a, Porque.Pendiente("un compuesto con una conversión propia por medio"));
+                    }
                     if (a.IsKind(SyntaxKind.CoalesceAssignmentExpression))
                     {
                         // `x ??= y`, con una referencia que no calcula nada: `x = (x != null ? x : y)`, como `a ?? b`
@@ -422,6 +432,8 @@ namespace Cs2Jc
                     }
                     return TalCual(a.Left) + " " + a.OperatorToken.Text + " " + (unir ? ExprBase(a.Right) : Expr(a.Right));
                 case PostfixUnaryExpressionSyntax p when p.IsKind(SyntaxKind.PostIncrementExpression) || p.IsKind(SyntaxKind.PostDecrementExpression):
+                    if (m.GetOperation(p) is IIncrementOrDecrementOperation ip && EsOperadorPropio(ip.OperatorMethod)) return IncPropio(p.Operand, ip, p);
+                    if (IncConConversiones(p.Operand)) return Rechaza(p, Porque.Pendiente("++ o -- con conversiones propias por medio"));
                     if (EsDeT(p.Operand)) return Rechaza(p, Porque.Pendiente(CompuestoDeT));
                     if (EsEnum(m.GetTypeInfo(p.Operand).Type)) return Rechaza(p, Porque.Fuera(Porque.EnteroAEnum));
                     if (EsNullable(m.GetTypeInfo(p.Operand).Type)) return IncNullable(p.Operand, p.IsKind(SyntaxKind.PostIncrementExpression), p);
@@ -429,6 +441,8 @@ namespace Cs2Jc
                     if (CampoDe(p.Operand) is string campoPost) return campoPost + " = " + Expr(p.Operand) + (p.IsKind(SyntaxKind.PostIncrementExpression) ? " + 1" : " - 1");
                     return Expr(p.Operand) + p.OperatorToken.Text;
                 case PrefixUnaryExpressionSyntax p when p.IsKind(SyntaxKind.PreIncrementExpression) || p.IsKind(SyntaxKind.PreDecrementExpression):
+                    if (m.GetOperation(p) is IIncrementOrDecrementOperation iq && EsOperadorPropio(iq.OperatorMethod)) return IncPropio(p.Operand, iq, p);
+                    if (IncConConversiones(p.Operand)) return Rechaza(p, Porque.Pendiente("++ o -- con conversiones propias por medio"));
                     if (EsDeT(p.Operand)) return Rechaza(p, Porque.Pendiente(CompuestoDeT));
                     if (EsEnum(m.GetTypeInfo(p.Operand).Type)) return Rechaza(p, Porque.Fuera(Porque.EnteroAEnum));
                     if (EsNullable(m.GetTypeInfo(p.Operand).Type)) return IncNullable(p.Operand, p.IsKind(SyntaxKind.PreIncrementExpression), p);
@@ -789,6 +803,8 @@ namespace Cs2Jc
             if (EsTupla(m.GetTypeInfo(b.Left).Type) || EsTupla(m.GetTypeInfo(b.Right).Type))   // (el tema 15: JC no las opera)
                 return Rechaza(b, Porque.Pendiente(b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression)
                                                    ? "comparar tuplas" : "operar con una tupla"));
+            // con un operador propio, su llamada (Operadores.cs; V9 H4, el tema 16)
+            if (m.GetOperation(b) is IBinaryOperation bp && EsOperadorPropio(bp.OperatorMethod)) return OperadorBinario(b, bp);
             // `x.GetType() == typeof(T)`: lo resuelve el traductor, o la VM (Tipos.cs)
             if ((b.IsKind(SyntaxKind.EqualsExpression) || b.IsKind(SyntaxKind.NotEqualsExpression))
                 && ExprDeTipo(b.Left) is TipoDe tipoIzq && ExprDeTipo(b.Right) is TipoDe tipoDer)
@@ -898,19 +914,28 @@ namespace Cs2Jc
         /// temporal delante de la sentencia (Sacar), que no cambie el orden; si no se puede, sigue sin traducirse.
         string Coalesce(BinaryExpressionSyntax b)
         {
+            // `c ?? y` con una conversión propia de `c` al tipo de lo que da (V9 H4, el tema 16; test-903): la de `c`, si no
+            // es null; una de .NET, todavía no
+            IMethodSymbol propia = null;
+            if (m.GetOperation(b) is ICoalesceOperation co && co.ValueConversion.IsUserDefined)
+            {
+                propia = co.ValueConversion.MethodSymbol as IMethodSymbol;
+                if (!EsOperadorPropio(propia)) return Rechaza(b, Porque.Pendiente("?? con una conversión de .NET"));
+            }
+            string Valor(string x) => propia == null ? x : LlamaOperador(propia, b, x);
             if (EsNullEscrito(b.Left)) return Expr(b.Right);
-            if (NoPuedeSerNull(b.Left)) return Expr(b.Left);
+            if (NoPuedeSerNull(b.Left)) return Valor(Expr(b.Left));
             var tipo = m.GetTypeInfo(b.Left).Type;
             if (EsSimple(b.Left))
             {
                 string a = Expr(b.Left);
-                return "(" + a + " != null ? " + a + " : " + DerechaDeCoalesce(b, tipo) + ")";
+                return "(" + a + " != null ? " + Valor(a) + " : " + DerechaDeCoalesce(b, tipo) + ")";
             }
             if (sacar == null || BajoCondicional(b) || AlgoAntes(b)) return RechazaNodo(b);
             if (sacar.Hechos.TryGetValue(b, out var hecho)) return hecho;
             string t = Temporal();
             sacar.Antes.Add(Tipo(tipo, b.Left) + " " + t + " = " + Expr(b.Left) + ";");
-            return sacar.Hechos[b] = "(" + t + " != null ? " + t + " : " + DerechaDeCoalesce(b, tipo) + ")";
+            return sacar.Hechos[b] = "(" + t + " != null ? " + Valor(t) + " : " + DerechaDeCoalesce(b, tipo) + ")";
         }
 
         /// La derecha de `a ?? b`: si `a` es una interfaz, con la conversión escrita, que da su tipo al ternario de JC (#761).
@@ -932,6 +957,7 @@ namespace Cs2Jc
 
         string Prefijo(PrefixUnaryExpressionSyntax pu)
         {
+            if (m.GetOperation(pu) is IUnaryOperation up && EsOperadorPropio(up.OperatorMethod)) return OperadorUnario(pu, up);   // el tema 16
             if (m.GetOperation(pu) is IUnaryOperation uo && (uo.IsLifted || EsNullable(uo.Operand.Type))) return PrefijoNullable(pu, uo);
             if (EsEnum(m.GetTypeInfo(pu.Operand).Type)) return Rechaza(pu, Porque.Fuera(Porque.EnteroAEnum));   // `~e`: otro enum
             switch (pu.Kind())
@@ -964,6 +990,13 @@ namespace Cs2Jc
 
         string Conversion(CastExpressionSyntax c)
         {
+            // `(int) euro` con una conversión propia: la llamada (Operadores.cs; V9 H4, el tema 16); y `(Derived) val`, con la
+            // propia dentro (a la base de Derived) y el cast detrás (test-115, test-119)
+            if ((m.GetOperation(c) as IConversionOperation ?? ConversionEscondida(c)) is IConversionOperation co)
+            {
+                if (EsOperadorPropio(co.OperatorMethod)) return CastPropio(c, co.OperatorMethod);
+                if (co.Operand is IConversionOperation dentro && EsOperadorPropio(dentro.OperatorMethod)) return CastPropio(c, dentro.OperatorMethod);
+            }
             var de = m.GetTypeInfo(c.Expression).Type;
             var a = m.GetTypeInfo(c).Type;
             if (a == null) return Rechaza(c, Porque.Pendiente("una conversión sin resolver"));

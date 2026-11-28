@@ -381,7 +381,7 @@ namespace Cs2Jc
 
         void If(IfStatementSyntax i)
         {
-            var (cond, antes) = Condicion(i.Condition);
+            var (cond, antes) = CondicionBool(i.Condition);
             foreach (var l in antes) Linea(l);
             IfDesde(i, cond);
         }
@@ -397,7 +397,7 @@ namespace Cs2Jc
             {
                 if (e.Statement is IfStatementSyntax ei)
                 {
-                    var (c2, antes2) = Condicion(ei.Condition);
+                    var (c2, antes2) = CondicionBool(ei.Condition);
                     if (antes2.Count > 0)
                     {
                         Linea("else");
@@ -426,7 +426,7 @@ namespace Cs2Jc
         /// sacado se hace en cada vuelta, también en la última, como en C#; un `continue` vuelve arriba, a la condición.
         void While(WhileStatementSyntax w)
         {
-            var (cond, antes) = Condicion(w.Condition);
+            var (cond, antes) = CondicionBool(w.Condition);
             if (antes.Count == 0)
             {
                 Linea("while (" + cond + ")");
@@ -449,7 +449,7 @@ namespace Cs2Jc
         /// while (true) { if (!primera) { …; if (!(cond)) { break; } } primera = false; cuerpo }`.
         void Do(DoStatementSyntax d)
         {
-            var (cond, antes) = Condicion(d.Condition);
+            var (cond, antes) = CondicionBool(d.Condition);
             if (antes.Count == 0)
             {
                 Linea("do");
@@ -525,7 +525,7 @@ namespace Cs2Jc
             if (f.Declaration != null) Declaracion(f.Declaration, false);
             foreach (var i in f.Initializers) Linea(ExprSentencia(i) + ";");
             // la condición: si saca algo, dentro del bucle (While), y un `continue` del for hace antes sus incrementos
-            var (cond, antes) = f.Condition != null ? Condicion(f.Condition) : ("true", new List<string>());
+            var (cond, antes) = f.Condition != null ? CondicionBool(f.Condition) : ("true", new List<string>());
             Linea("while (" + (antes.Count == 0 ? cond : "true") + ")");
             Linea("{");
             sangria++;

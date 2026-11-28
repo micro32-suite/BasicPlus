@@ -1,0 +1,254 @@
+module CsOperadores
+{
+   class Vector
+   {
+      public double X { get; set; }
+      public double Y { get; set; }
+      public function Vector(double x, double y)
+      {
+         this.X = x;
+         this.Y = y;
+      }
+      public static function Vector op_Addition(Vector a, Vector b)
+      {
+         return new Vector(a.X + b.X, a.Y + b.Y);
+      }
+      public static function Vector op_Subtraction(Vector a, Vector b)
+      {
+         return new Vector(a.X - b.X, a.Y - b.Y);
+      }
+      public static function Vector op_Multiply(Vector a, double k)
+      {
+         return new Vector(a.X * k, a.Y * k);
+      }
+      public static function Vector op_UnaryNegation(Vector a)
+      {
+         return new Vector(-a.X, -a.Y);
+      }
+      public static function bool op_Equality(Vector a, Vector b)
+      {
+         if (a == null || b == null)
+         {
+            return a == b;
+         }
+         return a.X == b.X && a.Y == b.Y;
+      }
+      public static function bool op_Inequality(Vector a, Vector b)
+      {
+         return !(Vector.op_Equality(a, b));
+      }
+   }
+
+   class Euro
+   {
+      public int Centimos { get; set; }
+      public function Euro(int c)
+      {
+         this.Centimos = c;
+      }
+      public static function Euro op_Implicit_int_Euro(int centimos)
+      {
+         return new Euro(centimos);
+      }
+      public static function int op_Implicit_Euro_int(Euro e)
+      {
+         return e.Centimos;
+      }
+      public static function double op_Explicit_Euro_double(Euro e)
+      {
+         return e.Centimos / 100.0;
+      }
+      public static function Euro op_Increment(Euro e)
+      {
+         return new Euro(e.Centimos + 1);
+      }
+      public static function bool op_LessThan(Euro a, Euro b)
+      {
+         return a.Centimos < b.Centimos;
+      }
+      public static function bool op_GreaterThan(Euro a, Euro b)
+      {
+         return a.Centimos > b.Centimos;
+      }
+   }
+
+   class Bandera
+   {
+      public bool V { get; set; }
+      public function Bandera(bool v)
+      {
+         this.V = v;
+      }
+      public static function bool op_True(Bandera b)
+      {
+         return b.V;
+      }
+      public static function bool op_False(Bandera b)
+      {
+         return !b.V;
+      }
+      public static function Bandera op_LogicalNot(Bandera a)
+      {
+         return new Bandera(!a.V);
+      }
+      public static function Bandera op_BitwiseAnd(Bandera a, Bandera b)
+      {
+         Programa.orden += "&";
+         return new Bandera(a.V && b.V);
+      }
+      public static function Bandera op_BitwiseOr(Bandera a, Bandera b)
+      {
+         Programa.orden += "|";
+         return new Bandera(a.V || b.V);
+      }
+   }
+
+   class A
+   {
+      public static function X_ op_Explicit_A_X(A a)
+      {
+         return new X_();
+      }
+   }
+
+   class X_
+   {
+   }
+
+   class Y_ : X_
+   {
+   }
+
+   class Programa
+   {
+      public static string orden { get; set; } = "";
+      private static function double Doble(double d)
+      {
+         return d * 2;
+      }
+      private static function Euro Diez()
+      {
+         return Euro.op_Implicit_int_Euro(10);
+      }
+      public static function int Main()
+      {
+         Vector a = new Vector(1, 2);
+         Vector b = new Vector(3, 4);
+         Vector c = Vector.op_Addition(a, b);
+         if (c.X != 4 || c.Y != 6)
+         {
+            return 1;
+         }
+         Vector d = Vector.op_Multiply((Vector.op_Subtraction(b, a)), (double) 2);
+         if (d.X != 4 || d.Y != 4)
+         {
+            return 2;
+         }
+         Vector n = Vector.op_UnaryNegation(a);
+         if (n.X != -1 || n.Y != -2)
+         {
+            return 3;
+         }
+         if (!(Vector.op_Equality(Vector.op_Addition(a, b), new Vector(4, 6))) || Vector.op_Equality(a, b) || !(Vector.op_Inequality(a, b)))
+         {
+            return 4;
+         }
+         Vector nulo = null;
+         if (Vector.op_Inequality(nulo, null) || !(Vector.op_Equality(nulo, null)))
+         {
+            return 5;
+         }
+         c = Vector.op_Addition(c, a);
+         if (c.X != 5 || c.Y != 8)
+         {
+            return 6;
+         }
+         Euro e = Euro.op_Implicit_int_Euro(250);
+         int centimos = Euro.op_Implicit_Euro_int(e);
+         if (centimos != 250 || Euro.op_Explicit_Euro_double(e) != 2.5)
+         {
+            return 7;
+         }
+         e = Euro.op_Increment(e);
+         if (e.Centimos != 251 || Programa.Doble(((double) Euro.op_Implicit_Euro_int(e))) != 502)
+         {
+            return 8;
+         }
+         if (Programa.Diez().Centimos != 10 || !(Euro.op_LessThan(new Euro(1), new Euro(2))) || Euro.op_GreaterThan(new Euro(1), new Euro(2)))
+         {
+            return 9;
+         }
+         Bandera si = new Bandera(true);
+         Bandera no = new Bandera(false);
+         Programa.orden = "";
+         if (Bandera.op_True((Bandera.op_False(no) ? no : Bandera.op_BitwiseAnd(no, si))))
+         {
+            return 10;
+         }
+         if (Programa.orden != "")
+         {
+            return 11;
+         }
+         if (Bandera.op_True((Bandera.op_False(si) ? si : Bandera.op_BitwiseAnd(si, no))))
+         {
+            return 12;
+         }
+         if (Programa.orden != "&")
+         {
+            return 13;
+         }
+         Programa.orden = "";
+         if (Bandera.op_True((Bandera.op_True(no) ? no : Bandera.op_BitwiseOr(no, si))))
+         {
+            Programa.orden += "-";
+         }
+         else
+         {
+            return 14;
+         }
+         if (Programa.orden != "|-")
+         {
+            return 15;
+         }
+         if (Bandera.op_True(Bandera.op_LogicalNot(si)))
+         {
+            return 16;
+         }
+         Bandera bandera = si;
+         int vueltas = 0;
+         while (Bandera.op_True(bandera))
+         {
+            bandera = no;
+            vueltas++;
+         }
+         if (vueltas != 1 || (Bandera.op_True(no) ? 1 : 2) != 2)
+         {
+            return 17;
+         }
+         X_ x = A.op_Explicit_A_X(new A());
+         if (x == null)
+         {
+            return 18;
+         }
+         try
+         {
+            Y_ y = ((Y_) A.op_Explicit_A_X(new A()));
+            return 19;
+         }
+         catch (CastError excepcion_cs1)
+         {
+         }
+         println("operadores, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}
