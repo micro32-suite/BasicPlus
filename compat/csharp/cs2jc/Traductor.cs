@@ -401,9 +401,11 @@ namespace Cs2Jc
                     var s = m.GetDeclaredSymbol(ix);
                     if (!s.IsAbstract) { Rechaza(ix, Porque.Pendiente("un indexador de interfaz con cuerpo (C# 8)")); return; }
                     if (!IndexadorSeEscribe(ix, s)) return;
-                    string tipo = Tipo(s.Type, ix.Type), ps = Parametros(ix.ParameterList);
-                    if (s.GetMethod != null) Linea("function " + tipo + " get(" + ps + ");");
-                    if (s.SetMethod != null) Linea("function void set(" + ps + ", " + tipo + " value);");
+                    // con sus nombres (`I_get` si una explícita chocaba: Indexadores.cs; V9 H4, el tema 17) y sin valores
+                    var (get, set) = NombresDeIndexador(s);
+                    string tipo = Tipo(s.Type, ix.Type), ps = Parametros(ix.ParameterList, true);
+                    if (s.GetMethod != null) Linea("function " + tipo + " " + get + "(" + ps + ");");
+                    if (s.SetMethod != null) Linea("function void " + set + "(" + ps + (ps.Length > 0 ? ", " : "") + tipo + " value);");
                     return;
                 }
                 default: RechazaNodo(d); return;
@@ -882,11 +884,15 @@ namespace Cs2Jc
             if (OcultaPropiedad(s) || OcultaIndexador(s)) { Rechaza(ix, Porque.H7(Porque.NoVirtuales)); return; }
             if (RedefineConOtraFirma(s)) { Rechaza(ix, Porque.Pendiente("redefinir con un tipo concreto lo que el padre declara con T")); return; }
             if (!IndexadorSeEscribe(ix, s)) return;
-            string tipo = Tipo(s.Type, ix.Type), ps = Parametros(ix.ParameterList), acceso = AccesoDe(s);
+            // V9 H4, el tema 17: sus nombres (`get_2`, `I_get`: Indexadores.cs); una explícita, pública, como cualquiera; y sin
+            // valores por defecto: la llamada los lleva todos (ArgsDeIndice)
+            var (get, set) = NombresDeIndexador(s);
+            string tipo = Tipo(s.Type, ix.Type), ps = Parametros(ix.ParameterList, true);
+            string acceso = s.ExplicitInterfaceImplementations.Length > 0 ? "public" : AccesoDe(s);
             if (ix.ExpressionBody != null)
             {
                 AnotacionesDeIndexador(s, true);
-                Linea(acceso + " function " + tipo + " get(" + ps + ")");
+                Linea(acceso + " function " + tipo + " " + get + "(" + ps + ")");
                 Cuerpo(null, ix.ExpressionBody, false);
                 return;
             }
@@ -895,8 +901,8 @@ namespace Cs2Jc
                 bool lee = a.IsKind(SyntaxKind.GetAccessorDeclaration);
                 if (!lee && !a.IsKind(SyntaxKind.SetAccessorDeclaration)) { RechazaNodo(a); continue; }
                 AnotacionesDeIndexador(s, lee);
-                Linea(acceso + " function " + (lee ? tipo + " get(" + ps + ")" : "void set(" + ps + ", " + tipo + " value)"));
-                if (s.IsAbstract) Abstracto(lee ? "get" : "set");
+                Linea(acceso + " function " + (lee ? tipo + " " + get + "(" + ps + ")" : "void " + set + "(" + ps + (ps.Length > 0 ? ", " : "") + tipo + " value)"));
+                if (s.IsAbstract) Abstracto(lee ? get : set);
                 else Cuerpo(a.Body, a.ExpressionBody, !lee);
             }
         }
@@ -915,15 +921,17 @@ namespace Cs2Jc
         /// `set` tienen que estar libres.
         string FirmaDeIndexador(IPropertySymbol s) => string.Join(",", s.Parameters.Select(p => EnFirma(p.Type)));
 
+        /// V9 H4, el tema 17: lo explícito, lo opcional, el `params` y dos con la misma firma, ya se escriben (Indexadores.cs).
+        /// Lo que no: una explícita de una interfaz de .NET que choca, uno opcional sin `get`, uno que cambia de nombre por
+        /// chocar con otro y que implementa el de una interfaz, y un miembro llamado `get` o `set`.
         bool IndexadorSeEscribe(IndexerDeclarationSyntax ix, IPropertySymbol s)
         {
-            string porque = s.ExplicitInterfaceImplementations.Length > 0 ? "un indexador explícito de una interfaz"
-                : ix.ParameterList.Parameters.Any(p => p.Default != null || p.Modifiers.Any(SyntaxKind.ParamsKeyword))
-                    ? "un indexador con parámetros opcionales o params"
+            string porque = explicitasDeFuera.Contains(s) ? "un indexador explícito de una interfaz de .NET y otro con su firma"
+                : ConOpcionales(s) && s.GetMethod == null ? "un indexador sin get con parámetros opcionales o params"
+                : NombresDeIndexador(s).Get.StartsWith("get_") && ImplementaUnaInterfaz(s)
+                    ? "dos indexadores que en JC tienen la misma firma, y el que cambia de nombre implementa el de una interfaz"
                 : s.ContainingType.GetMembers("get").Any() || s.ContainingType.GetMembers("set").Any()
-                    ? "un indexador y un miembro llamado get o set"
-                : s.ContainingType.GetMembers().OfType<IPropertySymbol>().Count(o => o.IsIndexer && FirmaDeIndexador(o) == FirmaDeIndexador(s)) > 1
-                    ? "dos indexadores que en JC tienen la misma firma" : null;
+                    ? "un indexador y un miembro llamado get o set" : null;
             if (porque != null) Rechaza(ix, Porque.Pendiente(porque));
             return porque == null;
         }
@@ -936,7 +944,9 @@ namespace Cs2Jc
                 foreach (var mi in i.GetMembers().OfType<IPropertySymbol>().Where(x => x.IsIndexer && (lee ? x.GetMethod : x.SetMethod) != null))
                 {
                     string nombre = NombreTipo(i);
-                    if (SymbolEqualityComparer.Default.Equals(claseActual.FindImplementationForInterfaceMember(mi), s) && !ifaces.Contains(nombre))
+                    // el de la interfaz, si se llama igual: si cambió de nombre (`I_get`), lo implementa su reenvío (el tema 17)
+                    if (SymbolEqualityComparer.Default.Equals(claseActual.FindImplementationForInterfaceMember(mi), s) && !ifaces.Contains(nombre)
+                        && NombresDeIndexador(mi) == NombresDeIndexador(s))
                         ifaces.Add(nombre);
                 }
             if (ifaces.Count > 0) Linea("@implement{ " + string.Join(", ", ifaces) + " }");
@@ -949,7 +959,9 @@ namespace Cs2Jc
         static List<AccessorDeclarationSyntax> GetPrimero(SyntaxList<AccessorDeclarationSyntax> acc) =>
             acc.OrderBy(a => a.IsKind(SyntaxKind.GetAccessorDeclaration) ? 0 : 1).ToList();
 
-        string Parametros(BaseParameterListSyntax pl)
+        /// Los parámetros de un método, un constructor o un indexador; `sinValores`, sin los valores por defecto (los de un
+        /// indexador: los lleva la llamada, V9 H4, el tema 17).
+        string Parametros(BaseParameterListSyntax pl, bool sinValores = false)
         {
             var partes = new List<string>();
             foreach (var p in pl.Parameters)
@@ -964,7 +976,7 @@ namespace Cs2Jc
                     Rechaza(p, Porque.Pendiente("dos métodos que sólo difieren en ref u out (JC no los distingue)"));
                 // H8, tema 4: los valores que JC no admite aquí (null, un enum, un T? con valor), y los de un método con un
                 // params detrás de uno, se escriben en cada llamada, como hace C# (Argumentos.cs); aquí, ninguno
-                bool enLaLlamada = DefectoEnLaLlamada(ps.ContainingSymbol as IMethodSymbol);
+                bool enLaLlamada = sinValores || DefectoEnLaLlamada(ps.ContainingSymbol as IMethodSymbol);
                 // `int c = 0, params int[] oo` (gtest-optional-36) en un indexador: en JC, uno sin valor no va tras uno con él
                 if (ps.IsParams && pl.Parameters.Any(q => q != p && q.Default != null) && !enLaLlamada)
                     Rechaza(p, Porque.Pendiente("un params detrás de un valor por defecto"));

@@ -1,0 +1,174 @@
+module CsMasIndexadores
+{
+   class Tres
+   {
+      public int ultimo { get; set; }
+      public function int get(int a, int b, int c)
+      {
+         return a * 100 + b * 10 + c;
+      }
+      public function void set(int a, int b, int c, int value)
+      {
+         this.ultimo = value * 1000 + a * 100 + b * 10 + c;
+      }
+   }
+
+   class Varios
+   {
+      private string guardado = "";
+      public function int get(int[] ii)
+      {
+         return len(ii);
+      }
+      public function string get(string[] claves)
+      {
+         return this.guardado + "/" + len(claves);
+      }
+      public function void set(string[] claves, string value)
+      {
+         this.guardado = value;
+      }
+   }
+
+   class B
+   {
+      public function int get(Object key)
+      {
+         return 1;
+      }
+      public function int get_2(Object key)
+      {
+         return 2;
+      }
+   }
+
+   interface IA
+   {
+      function string get(int i);
+      function void set(int i, string value);
+   }
+
+   class Foo : IA
+   {
+      private string[] v = new string[3];
+      @implement{ IA }
+      public function string get(int i)
+      {
+         return this.v[i];
+      }
+      @implement{ IA }
+      public function void set(int i, string value)
+      {
+         this.v[i] = value;
+      }
+   }
+
+   interface I
+   {
+      function int I_get(int i);
+   }
+
+   class C : I
+   {
+      @implement{ I }
+      public function int I_get(int i)
+      {
+         return 10 + i;
+      }
+      public function int get(int i)
+      {
+         return 20 + i;
+      }
+   }
+
+   class D : I
+   {
+      public function int get(int i)
+      {
+         return 30 + i;
+      }
+      @implement{ I }
+      public function int I_get(int i)
+      {
+         return this.get(i);
+      }
+   }
+
+   class Padre
+   {
+      public function int get(string s, int arg)
+      {
+         return arg;
+      }
+   }
+
+   class Hija : Padre
+   {
+      @override{}
+      public function int get(string s, int arg2)
+      {
+         return arg2 + 100;
+      }
+   }
+
+   class Programa
+   {
+      public static function int Main()
+      {
+         Tres t = new Tres();
+         if (t.get(1, 1, 2) != 112 || t.get(1, 5, 2) != 152 || t.get(1, 1, 7) != 117 || t.get(2, 4, 3) != 243)
+         {
+            return 1;
+         }
+         t.set(2, 1, 3, 9);
+         if (t.ultimo != 9213)
+         {
+            return 2;
+         }
+         Varios v = new Varios();
+         if (v.get([1, 2, 3]) != 3 || v.get([4, 5]) != 2 || v.get([7]) != 1)
+         {
+            return 3;
+         }
+         v.set(["a", "b"], "x");
+         v.set(["a"], ("" + v.get(["a"]) + "y"));
+         if (v.get(["q"]) != "x/1y/1")
+         {
+            return 4;
+         }
+         if (new B()["x"] != 1 || new B().get_2(new Integer(4)) != 2)
+         {
+            return 5;
+         }
+         IA a = new Foo();
+         a[1] = "uno";
+         if (a[1] != "uno" || a[0] != null)
+         {
+            return 6;
+         }
+         C c = new C();
+         I ic = c;
+         I id = new D();
+         if (c[1] != 21 || ic.I_get(1) != 11 || id.I_get(1) != 31)
+         {
+            return 7;
+         }
+         Padre p = new Hija();
+         if (new Hija().get("x", 9) != 109 || p.get("x", 1) != 101)
+         {
+            return 8;
+         }
+         println("indexadores, bien");
+         return 0;
+      }
+   }
+
+   public function void main()
+   {
+      int r = Programa.Main();
+      if (r != 0)
+      {
+         throw new RuntimeError("Main devuelve " + r);
+      }
+   }
+}

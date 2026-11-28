@@ -382,11 +382,7 @@ namespace Cs2Jc
                            + EntraEnGenerico(c.Right, Declarado(m.GetSymbolInfo(ea).Symbol));
                 // `x[i, j] = v` y `base[i] = v`: JC no los escribe con índice, sino con la llamada que son (#794)
                 case AssignmentExpressionSyntax c when c.Left is ElementAccessExpressionSyntax ea && IndiceConLlamada(ea):
-                    if (!c.IsKind(SyntaxKind.SimpleAssignmentExpression))
-                        return Rechaza(c, Porque.Pendiente("un compuesto sobre `x[i, j]` o `base[i]`"));
-                    return (ea.Expression is BaseExpressionSyntax ? "base" : Expr(ea.Expression)) + ".set("
-                           + ArgumentosEnGenerico(ea.ArgumentList.Arguments, ((IPropertySymbol) m.GetSymbolInfo(ea).Symbol.OriginalDefinition).Parameters)
-                           + ", " + EntraEnGenerico(c.Right, Declarado(m.GetSymbolInfo(ea).Symbol)) + ")";
+                    return AsignaIndice(c, ea);                                  // `x.set(i, v)`, y el compuesto (Indexadores.cs)
                 case PostfixUnaryExpressionSyntax p when p.Operand is ElementAccessExpressionSyntax ea && IndiceConLlamada(ea):
                     return Rechaza(p, Porque.Pendiente("un compuesto sobre `x[i, j]` o `base[i]`"));
                 case PrefixUnaryExpressionSyntax p when p.Operand is ElementAccessExpressionSyntax ea && IndiceConLlamada(ea):
@@ -1089,19 +1085,21 @@ namespace Cs2Jc
             if (m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && p.IsIndexer)
             {
                 if (!DelPrograma(p)) return Rechaza(ea, Porque.DeNet(NombreCompleto(p.ContainingType) + "[i]"));
-                if (ea.ArgumentList.Arguments.Any(a => a.NameColon != null))
-                    return Rechaza(ea, Porque.Pendiente("un indexador con argumentos con nombre"));
-                string args = ArgumentosEnGenerico(ea.ArgumentList.Arguments, ((IPropertySymbol) p.OriginalDefinition).Parameters);
-                if (ea.Expression is BaseExpressionSyntax) return "base.get(" + args + ")";
-                return IndiceConLlamada(ea) ? Expr(ea.Expression) + ".get(" + args + ")" : Expr(ea.Expression) + "[" + args + "]";
+                // V9 H4, el tema 17: con su nombre (`get_2`, `I_get`) y sus argumentos como en una llamada (Indexadores.cs)
+                string args = ArgsDeIndice(ea, p);
+                string get = NombresDeIndexador(p).Get;
+                if (ea.Expression is BaseExpressionSyntax) return "base." + get + "(" + args + ")";
+                return IndiceConLlamada(ea) ? Expr(ea.Expression) + "." + get + "(" + args + ")" : Expr(ea.Expression) + "[" + args + "]";
             }
             return RechazaNodo(ea);
         }
 
-        /// ¿`x[i, j]` o `base[i]` de un indexador del programa? JC los escribe con la llamada: `x.get(i, j)` y `base.get(i)`.
+        /// ¿`x[i, j]` o `base[i]` de un indexador del programa? JC los escribe con la llamada: `x.get(i, j)` y `base.get(i)`. Y
+        /// (V9 H4, el tema 17) uno con otro nombre, con opcionales o `params`, o llamado con nombres: `x.get_2(i)`, `x.get([1, 2])`.
         bool IndiceConLlamada(ElementAccessExpressionSyntax ea) =>
             m.GetSymbolInfo(ea).Symbol is IPropertySymbol p && p.IsIndexer && DelPrograma(p)
-            && (ea.ArgumentList.Arguments.Count != 1 || ea.Expression is BaseExpressionSyntax);
+            && (ea.ArgumentList.Arguments.Count != 1 || ea.Expression is BaseExpressionSyntax || NombresDeIndexador(p).Get != "get"
+                || ConOpcionales(p) || ea.ArgumentList.Arguments.Any(a => a.NameColon != null));
 
         /// ¿`x[i]` de una `ArrayList` o una `Hashtable`? En JC, `get` y `set` de la `List` y de la tabla (#794).
         bool EsColeccion(ElementAccessExpressionSyntax ea) =>

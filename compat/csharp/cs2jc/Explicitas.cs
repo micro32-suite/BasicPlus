@@ -115,6 +115,7 @@ namespace Cs2Jc
         {
             BuscaOcultos(tipos);
             BuscaSoloLectura(tipos);
+            BuscaIndexadores(tipos);             // dos que en JC tendrían la misma firma (Indexadores.cs; V9 H4, el tema 17)
             foreach (var s in tipos.Where(t => t.TypeKind == TypeKind.Class || t.TypeKind == TypeKind.Struct))
             {
                 var miembros = new List<ISymbol>();
@@ -126,7 +127,10 @@ namespace Cs2Jc
                 {
                     if (!miembros.Any(o => Choca(e, o))) continue;
                     var i = InterfazDe(e);
-                    if (DelPrograma(i)) deInterfaz[i.OriginalDefinition] = NombreTipo(i.ContainingType) + "_" + Ident(i.Name);
+                    // un indexador: sus dos métodos, con el nombre de la interfaz delante (`I_get`, `I_set`; el tema 17)
+                    if (DelPrograma(i) && i is IPropertySymbol ip && ip.IsIndexer)
+                        nombresDeIndexador[i.OriginalDefinition] = (NombreTipo(i.ContainingType) + "_get", NombreTipo(i.ContainingType) + "_set");
+                    else if (DelPrograma(i)) deInterfaz[i.OriginalDefinition] = NombreTipo(i.ContainingType) + "_" + Ident(i.Name);
                     else explicitasDeFuera.Add(e);
                 }
             }
@@ -134,12 +138,14 @@ namespace Cs2Jc
 
         /// ¿Se escribiría `o` igual que la explícita `e` en JC? El mismo nombre y, entre métodos, los mismos parámetros; la
         /// misma explícita en una hija es lo que C# llama reimplementarla, y en JC sobrescribe, que es lo que hace.
-        static bool Choca(ISymbol e, ISymbol o)
+        bool Choca(ISymbol e, ISymbol o)
         {
             var i = InterfazDe(e);
             var j = InterfazDe(o);
             if (SymbolEqualityComparer.Default.Equals(e, o) || (j ?? o).Name != i.Name) return false;
             if (j != null && SymbolEqualityComparer.Default.Equals(i.OriginalDefinition, j.OriginalDefinition)) return false;
+            // dos indexadores: si en JC tienen la misma firma (el tema 17)
+            if (e is IPropertySymbol pe && pe.IsIndexer && o is IPropertySymbol po && po.IsIndexer) return FirmaDeIndexador(pe) == FirmaDeIndexador(po);
             return !(e is IMethodSymbol a && o is IMethodSymbol b) || MismosParametros(a.Parameters, b.Parameters);
         }
 
@@ -175,6 +181,7 @@ namespace Cs2Jc
                         Linea("}");
                     }
                 }
+            ReenviaIndexadores(s);               // los indexadores de interfaz que cambiaron de nombre (Indexadores.cs)
         }
     }
 }
