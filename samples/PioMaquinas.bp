@@ -1,0 +1,225 @@
+// PioMaquinas.bp — V9 H6, fase 2: la PIO y sus máquinas (modPio.PIO y modPio.StateMachine) en el PC. Lo que haría la
+// placa sale por la salida (las líneas [pio] …, iguales en las dos VMs), con lo leído a 0: ocupar las máquinas, cargar
+// cada programa una vez en su PIO (lo usan dos máquinas: uno), arrancarlas con su configuración, put, get, transfer,
+// exec, restart, pararlas y soltarlas (el programa sale de la memoria cuando nadie lo usa). Y los errores con nombre: la
+// máquina ocupada, sin máquinas libres, un programa que no cabe, la frecuencia, un pin de otro (de un Gpio.Pin, de un
+// bus) o que no existe, cambiar la configuración en marcha, transfer parada y usarla ya suelta.
+//
+// Todo se suelta a mano, en su sitio: lo que suelta un destructor sale cuando pasa el GC, que no es igual en las dos
+// VMs. Sólo la última máquina se deja a su destructor, el del final, que sí lo es.
+module PioMaquinas
+
+  import Core
+  import Gpio
+  import Spi
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  // pull, mov isr osr, push: lo que entra, sale (3 instrucciones)
+  function eco(): modPio.Program
+    var p: modPio.Program := modPio.Program("eco")
+    p.addPull()
+    p.addMov(modPio.ISR, modPio.OSR)
+    p.addPush()
+    return p
+  end eco
+
+  // el parpadeo de MicroPython (8 instrucciones)
+  function parpadeo(): modPio.Program
+    var p: modPio.Program := modPio.Program("parpadeo")
+    p.addSet(modPio.PINS, 1)
+    p.addSet(modPio.X, 31).delay(6)
+    p.addLabel("alto")
+    p.addNop().delay(29)
+    p.addJump(modPio.X_DEC, "alto")
+    p.addSet(modPio.PINS, 0)
+    p.addSet(modPio.X, 31).delay(6)
+    p.addLabel("bajo")
+    p.addNop().delay(29)
+    p.addJump(modPio.X_DEC, "bajo")
+    return p
+  end parpadeo
+
+  // n NOP: para llenar la memoria
+  function relleno(n: integer): modPio.Program
+    var p: modPio.Program := modPio.Program("relleno")
+    var i: integer := 0
+    while i < n do
+      p.addNop()
+      i := i + 1
+    endwh
+    return p
+  end relleno
+
+  function libres(pio: modPio.PIO)
+    var m: integer := pio.freeMachines()
+    var maquinas: string := " máquinas libres"
+    if m == 1 then maquinas := " máquina libre"
+    print "  PIO " + intToString(pio.number) + ": " + intToString(pio.freeInstructions()) + " instrucciones y " + intToString(m) + maquinas
+  end libres
+
+  function enMarcha(sm: modPio.StateMachine): string
+    if sm.isActive() then return "en marcha"
+    return "parada"
+  end enMarcha
+
+  // Un caso de error: lo que toma, lo suelta después, haya error o no.
+  function falla(nombre: string, caso: integer, pio0: modPio.PIO, luz: modPio.StateMachine, a: modPio.StateMachine, b: modPio.StateMachine)
+    var pio1: modPio.PIO := modPio.PIO(1)
+    var c: modPio.StateMachine := null
+    var d: modPio.StateMachine := null
+    var pin: Gpio.Pin := null
+    var bus: Spi.HardSPI := null
+    try
+      if caso == 1 then
+        c := pio0.stateMachine(eco())
+        d := pio0.stateMachine(eco())
+      elseif caso == 2 then
+        c := pio0.stateMachine(3, eco())
+      elseif caso == 3 then
+        c := pio0.stateMachine(relleno(22))
+      elseif caso == 4 then
+        c := pio1.stateMachine(eco())
+        c.setFreq(2289)
+        c.active(true)
+        c.active(false)
+        c.setFreq(2288)
+        c.active(true)
+      elseif caso == 5 then
+        c := pio1.stateMachine(eco())
+        c.setFreq(150000001)
+        c.active(true)
+      elseif caso == 6 then
+        pin := Gpio.Pin(7, Gpio.Pin.OUTPUT)
+        c := pio1.stateMachine(parpadeo())
+        c.setSetPins(7, 1)
+        c.active(true)
+      elseif caso == 7 then
+        bus := Spi.HardSPI(0, 2, 3, 4, 1000000, Spi.SPI.MODE0)
+        c := pio1.stateMachine(eco())
+        c.setOutPins(1, 3)
+        c.active(true)
+      elseif caso == 8 then
+        pin := Gpio.Pin(6, Gpio.Pin.OUTPUT)
+      elseif caso == 9 then
+        c := pio1.stateMachine(eco())
+        c.setSetPins(30, 1)
+        c.active(true)
+      elseif caso == 10 then
+        luz.setFreq(1000)
+      elseif caso == 11 then
+        var tx: integer[] := [1]
+        a.transfer(tx, null, 1)
+      elseif caso == 12 then
+        b.put(1)
+      elseif caso == 13 then
+        var otra: modPio.PIO := modPio.PIO(3)
+      elseif caso == 14 then
+        c := pio0.stateMachine(4, eco())
+      elseif caso == 15 then
+        luz.exec(0x10000)
+      elseif caso == 16 then
+        c := pio1.stateMachine(eco())
+        c.setOutShift(true, true, 33)
+      endif
+      mal := mal + 1
+      print nombre + ": SIN ERROR"
+    catch e: RuntimeError
+      bien := bien + 1
+      print nombre + ": " + e.msg
+    endtry
+    if c != null then c.release()
+    if d != null then d.release()
+    if pin != null then pin.release()
+    if bus != null then bus.release()
+  end falla
+
+  public function main()
+    var pio0: modPio.PIO := modPio.PIO(0)
+    print "== al empezar"
+    libres(pio0)
+
+    print "== dos máquinas con el mismo programa: se carga una vez"
+    var p: modPio.Program := eco()
+    var a: modPio.StateMachine := pio0.stateMachine(p)
+    var b: modPio.StateMachine := pio0.stateMachine(p)
+    print "  a es la máquina " + intToString(a.index) + " y b, la " + intToString(b.index)
+    libres(pio0)
+
+    print "== otro programa, en la máquina 3: debajo del primero"
+    var luz: modPio.StateMachine := pio0.stateMachine(3, parpadeo())
+    libres(pio0)
+
+    print "== arrancarlas, con su configuración"
+    luz.setFreq(5000)
+    luz.setSetPins(6, 1)
+    luz.active(true)
+    print "  luz: " + enMarcha(luz)
+    a.setOutShift(false, true, 8)
+    a.setInShift(true, true, 8)
+    a.setFifoJoin(modPio.JOIN_NONE)
+    a.active(true)
+    b.setOutPins(10, 2)
+    b.setSidesetBase(12)
+    b.setInBase(13)
+    b.setJmpPin(14)
+    b.setFifoJoin(modPio.JOIN_TX)
+    b.active(true)
+
+    print "== put, get, lo que espera, transfer, exec, restart"
+    a.put(0x41)
+    print "  get: " + intToString(a.get())
+    print "  rx: " + intToString(a.rxLevel()) + ", tx: " + intToString(a.txLevel())
+    var tx: integer[] := [0x12, 0x34, 0x56]
+    var rx: integer[] := newIntArray(3)
+    print "  transfer: " + intToString(a.transfer(tx, rx, 3, 24, 0, 0xFF)) + " palabras; rx[0] = " + intToString(rx[0])
+    var muchas: integer[] := newIntArray(40)
+    var i: integer := 0
+    while i < 40 do
+      muchas[i] := i
+      i := i + 1
+    endwh
+    print "  transfer de 40, en dos tramos: " + intToString(a.transfer(muchas, muchas, 40))
+    a.exec(0xE081)
+    a.restart()
+    a.active(false)
+    print "  a: " + enMarcha(a)
+
+    print "== los errores"
+    falla("sin máquinas libres", 1, pio0, luz, a, b)
+    falla("la máquina ocupada", 2, pio0, luz, a, b)
+    falla("un programa que no cabe", 3, pio0, luz, a, b)
+    falla("una frecuencia demasiado baja", 4, pio0, luz, a, b)
+    falla("una frecuencia demasiado alta", 5, pio0, luz, a, b)
+    falla("un pin de un Gpio.Pin", 6, pio0, luz, a, b)
+    falla("un pin de un bus", 7, pio0, luz, a, b)
+    falla("un Gpio.Pin en un pin de la PIO", 8, pio0, luz, a, b)
+    falla("un pin que no existe", 9, pio0, luz, a, b)
+    falla("cambiar la frecuencia en marcha", 10, pio0, luz, a, b)
+    falla("transfer con la máquina parada", 11, pio0, luz, a, b)
+    b.release()
+    falla("usarla ya suelta", 12, pio0, luz, a, b)
+    falla("la PIO 3", 13, pio0, luz, a, b)
+    falla("la máquina 4", 14, pio0, luz, a, b)
+    falla("exec de 17 bits", 15, pio0, luz, a, b)
+    falla("un umbral de 33 bits", 16, pio0, luz, a, b)
+    libres(pio0)
+    libres(modPio.PIO(1))
+
+    print "== soltarlas: cada programa sale cuando nadie lo usa"
+    a.release()
+    a.release()
+    libres(pio0)
+    luz.release()
+    libres(pio0)
+
+    print "== la última no se suelta: la suelta su destructor, al acabar"
+    var ultima: modPio.StateMachine := modPio.PIO(2).stateMachine(parpadeo())
+    ultima.setSetPins(25, 1)
+    ultima.active(true)
+    print "bien: " + intToString(bien) + " mal: " + intToString(mal)
+  end main
+
+end PioMaquinas

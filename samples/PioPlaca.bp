@@ -1,0 +1,217 @@
+// PioPlaca.bp — V9 H6, fase 2: la PIO de verdad, en un RP2350 (la Pico 2). Lo que en el PC sólo se dice
+// (PioMaquinas.bp), aquí pasa, y se compara con lo esperado: un eco por las FIFO (put y get, cuántas esperan, transfer
+// con desplazamientos y en tramos), una máquina que no contesta (el plazo de transfer: un error, sin colgarse), un pin
+// que se escribe y se lee a sí mismo por la PIO (el GP15: que no tenga nada conectado), sus pines en la HAL («el pin 15
+// es de la PIO 0», y libre al soltarla), dos máquinas con el mismo programa (cargado una vez), exec y restart, y la
+// frecuencia más baja que llega. En el PC no hay PIO de verdad: lo dice y acaba.
+module PioPlaca
+
+  import Core
+  import Gpio
+  import Machine
+  import modPio
+
+  const LIBRE: integer := 15     // un pin sin nada: la PIO lo escribe y lo lee
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function mira(que: string, ok: boolean, detalle: string)
+    if ok then
+      bien := bien + 1
+      print "  ok: " + que
+    else
+      mal := mal + 1
+      print "  MAL: " + que + " (" + detalle + ")"
+    endif
+  end mira
+
+  function hex8(v: integer): string
+    var d: string := "0123456789ABCDEF"
+    var s: string := ""
+    var i: integer := 28
+    while i >= 0 do
+      s := s + charAt(d, (v shr i) & 15)
+      i := i - 4
+    endwh
+    return "0x" + s
+  end hex8
+
+  // pull, mov isr osr, push: lo que entra, sale
+  function eco(): modPio.Program
+    var p: modPio.Program := modPio.Program("eco")
+    p.addPull()
+    p.addMov(modPio.ISR, modPio.OSR)
+    p.addPush()
+    return p
+  end eco
+
+  // sólo pull: no saca nada (un transfer con ella no tiene respuesta)
+  function mudo(): modPio.Program
+    var p: modPio.Program := modPio.Program("mudo")
+    p.addPull()
+    return p
+  end mudo
+
+  // el pin, de salida; y cada palabra, su bit 0 al pin y el pin de vuelta (tras 3 ciclos: el sincronizador de la
+  // entrada tarda 2)
+  function espejo(): modPio.Program
+    var p: modPio.Program := modPio.Program("espejo")
+    p.addSet(modPio.PINDIRS, 1)
+    p.addWrapTarget()
+    p.addPull()
+    p.addOut(modPio.PINS, 1).delay(3)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    p.addWrap()
+    return p
+  end espejo
+
+  function una(p: modPio.Program): integer
+    return p.getInstructions()[0]
+  end una
+
+  public function main()
+    if Machine.getMicro() == "host" then
+      print "PioPlaca: en el PC no hay PIO de verdad (las líneas [pio] …, en PioMaquinas.bp)"
+      return
+    endif
+    var pio0: modPio.PIO := modPio.PIO(0)
+    print "== " + Machine.getMicro() + ": a la PIO 0 le quedan " + intToString(pio0.freeInstructions()) + " instrucciones y " + intToString(pio0.freeMachines()) + " máquinas"
+
+    print "== el eco"
+    var e: modPio.StateMachine := pio0.stateMachine(eco())
+    e.active(true)
+    e.put(0x12345678)
+    var v: integer := e.get()
+    mira("eco de 0x12345678", v == 0x12345678, hex8(v))
+    e.put(-1)
+    v := e.get()
+    mira("eco de 0xFFFFFFFF", v == -1, hex8(v))
+    e.put(1)
+    e.put(2)
+    sleep(1)
+    mira("dos esperan", e.rxLevel() == 2, intToString(e.rxLevel()))
+    var g1: integer := e.get()
+    var g2: integer := e.get()
+    mira("y salen en orden", g1 == 1 and g2 == 2, intToString(g1) + ", " + intToString(g2))
+    mira("ya no espera ninguna", e.rxLevel() == 0 and e.txLevel() == 0, intToString(e.rxLevel()) + "/" + intToString(e.txLevel()))
+    var tx: integer[] := [0x11, 0x22, 0xF3]
+    var rx: integer[] := newIntArray(3)
+    var n: integer := e.transfer(tx, rx, 3, 24, 24, 0xFF)
+    mira("transfer de 3 bytes, por arriba", n == 3 and rx[0] == 0x11 and rx[1] == 0x22 and rx[2] == 0xF3, intToString(n) + ": " + hex8(rx[0]) + " " + hex8(rx[1]) + " " + hex8(rx[2]))
+    var muchas: integer := 100
+    var t2: integer[] := newIntArray(muchas)
+    var r2: integer[] := newIntArray(muchas)
+    var i: integer := 0
+    while i < muchas do
+      t2[i] := i * 0x01010101
+      i := i + 1
+    endwh
+    n := e.transfer(t2, r2, muchas)
+    var iguales: integer := 0
+    i := 0
+    while i < muchas do
+      if r2[i] == t2[i] then iguales := iguales + 1
+      i := i + 1
+    endwh
+    mira("transfer de 100 palabras, en 4 tramos", n == muchas and iguales == muchas, intToString(n) + " hechas, " + intToString(iguales) + " iguales")
+    e.release()
+
+    print "== una máquina que no contesta"
+    var m: modPio.StateMachine := pio0.stateMachine(mudo())
+    m.active(true)
+    try
+      var uno: integer[] := [1]
+      m.transfer(uno, null, 1)
+      mira("transfer sin respuesta", false, "SIN ERROR")
+    catch e1: RuntimeError
+      mira("transfer sin respuesta: " + e1.msg, true, "")
+    endtry
+    m.release()
+
+    print "== el pin " + intToString(LIBRE) + ", por la PIO: sale y vuelve"
+    var s: modPio.StateMachine := pio0.stateMachine(espejo())
+    s.setSetPins(LIBRE, 1)
+    s.setOutPins(LIBRE, 1)
+    s.setInBase(LIBRE)
+    s.setOutShift(true, false, 32)
+    s.active(true)
+    s.put(1)
+    var b1: integer := s.get()
+    s.put(0)
+    var b2: integer := s.get()
+    s.put(1)
+    var b3: integer := s.get()
+    mira("1, 0 y 1", b1 == 1 and b2 == 0 and b3 == 1, intToString(b1) + ", " + intToString(b2) + ", " + intToString(b3))
+    try
+      var pin: Gpio.Pin := Gpio.Pin(LIBRE, Gpio.Pin.OUTPUT)
+      pin.release()
+      mira("el pin es de la PIO", false, "SIN ERROR")
+    catch e2: RuntimeError
+      mira("el pin es de la PIO: " + e2.msg, true, "")
+    endtry
+    s.release()
+    try
+      var pin2: Gpio.Pin := Gpio.Pin(LIBRE, Gpio.Pin.INPUT)
+      pin2.release()
+      mira("y libre al soltarla", true, "")
+    catch e3: RuntimeError
+      mira("y libre al soltarla", false, e3.msg)
+    endtry
+
+    print "== dos máquinas, un programa"
+    var f0: integer := pio0.freeInstructions()
+    var a1: modPio.StateMachine := pio0.stateMachine(eco())
+    var a2: modPio.StateMachine := pio0.stateMachine(eco())
+    mira("cargado una vez", pio0.freeInstructions() == f0 - 3, intToString(f0) + " -> " + intToString(pio0.freeInstructions()))
+    a1.active(true)
+    a2.active(true)
+    a1.put(7)
+    a2.put(8)
+    var c1: integer := a1.get()
+    var c2: integer := a2.get()
+    mira("cada una, lo suyo", c1 == 7 and c2 == 8, intToString(c1) + ", " + intToString(c2))
+    a1.release()
+    mira("con una suelta, sigue cargado", pio0.freeInstructions() == f0 - 3, intToString(pio0.freeInstructions()))
+    a2.release()
+    mira("y fuera, al soltar las dos", pio0.freeInstructions() == f0, intToString(pio0.freeInstructions()))
+
+    print "== exec y restart"
+    var x: modPio.StateMachine := pio0.stateMachine(eco())
+    x.active(true)
+    x.active(false)
+    x.exec(una(modPio.Program("a").addSet(modPio.X, 5)))
+    x.exec(una(modPio.Program("b").addMov(modPio.ISR, modPio.X)))
+    x.exec(una(modPio.Program("c").addPush()))
+    v := x.get()
+    mira("exec: set x 5, mov isr x, push", v == 5, intToString(v))
+    x.restart()
+    x.active(true)
+    x.put(9)
+    v := x.get()
+    mira("restart, y el eco sigue", v == 9, intToString(v))
+    x.release()
+
+    print "== la frecuencia (el reloj, a 150 MHz)"
+    var q: modPio.StateMachine := pio0.stateMachine(eco())
+    q.setFreq(2289)
+    q.active(true)
+    q.put(42)
+    v := q.get()
+    mira("a 2289 Hz, el eco", v == 42, intToString(v))
+    q.active(false)
+    q.setFreq(2288)
+    try
+      q.active(true)
+      mira("a 2288 Hz, no", false, "SIN ERROR")
+    catch e4: RuntimeError
+      mira("a 2288 Hz, no: " + e4.msg, true, "")
+    endtry
+    q.release()
+
+    print "== al acabar, a la PIO 0 le quedan " + intToString(pio0.freeInstructions()) + " instrucciones y " + intToString(pio0.freeMachines()) + " máquinas"
+    print "bien: " + intToString(bien) + " mal: " + intToString(mal)
+  end main
+
+end PioPlaca

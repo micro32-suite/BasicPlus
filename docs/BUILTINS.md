@@ -4,7 +4,9 @@ Catálogo de los builtins de la VM BP: qué hace cada uno. **La fuente de la tab
 `bpstdlib/Core.bp`** (V7/H1 P2, 20-sep): cada primitiva es una función de `Core` cuyo
 cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el enum
 `Builtin` de miVM y `bpgenvm-c/src/builtin_ids.h` —con la firma BP al lado de cada
-id—. Hoy son **340** (0–339). Cada builtin tiene:
+id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
+con sus ids detrás de los de `Core.bp`. Hoy son **358** (0–357): 345 en `Core.bp` y 13
+en `modPio.bp`. Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -839,6 +841,41 @@ lo dice por su stderr), -5 no hay puertos del PC. Los plazos no lanzan (Eduardo,
 registra el `main` del PC: en las placas y en el micro simulado no hay backend, y cada uno devuelve -5. El plazo de una
 lectura es el de la lectura entera (el de `Uart.readPort` cuenta por tramos de 256, `#534`). Hasta 16 abiertos a la vez.
 La prueba: `samples/UartPcPar.bp`, con un par de puertos unidos (COM40 ↔ COM41, de com0com): fuera de la red.
+
+## 345–357 — la PIO del RP2350, en `modPio.bp`  *(V9, H6, fase 2, 29-nov)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 345 | `__pioClaim` | `(pio: integer, sm: integer): integer` | ocupa la máquina `sm` (0–3) de la PIO `pio` (0–2), o la primera libre (-1): su número, o un error |
+| 346 | `__pioAdd` | `(pio: integer, code: integer[], n: integer): integer` | carga un programa (una instrucción por casilla, con los saltos relativos a su principio): su sitio; si ya estaba en esa PIO, el mismo, y uno más que lo usa |
+| 347 | `__pioRemove` | `(pio: integer, offset: integer)` | uno menos que usa el programa de `offset`; sin nadie, sale de la memoria |
+| 348 | `__pioStart` | `(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer` | la configura (`cfg`, 20 enteros: el `cfg_` de `StateMachine`) y la arranca, con sus pines de OUT, SET y el side-set: 0, o un error |
+| 349 | `__pioStop` | `(pio: integer, sm: integer)` | la para |
+| 350 | `__pioRestart` | `(pio: integer, sm: integer)` | lo de dentro, a cero, y al principio de su programa |
+| 351 | `__pioExec` | `(pio: integer, sm: integer, instr: integer)` | ejecuta una instrucción, ya |
+| 352 | `__pioPut` | `(pio: integer, sm: integer, value: integer): integer` | una palabra a la FIFO de envío: 1, o 0 si estaba llena (no espera) |
+| 353 | `__pioGet` | `(pio: integer, sm: integer): integer` | una de la de recibir, o 0 si no había (no espera) |
+| 354 | `__pioLevels` | `(pio: integer, sm: integer): integer` | las que esperan: `rx \| (tx shl 8)` |
+| 355 | `__pioTransfer` | `(pio: integer, sm: integer, tx: integer[], rx: integer[], n: integer, shiftOut: integer, shiftIn: integer, mask: integer): integer` | una palabra por cada una, en C: cada una que entra, desplazada `shiftOut` bits a la izquierda; cada una que sale, `shiftIn` a la derecha y con `mask` (con `rx` null, se tiran): `n`, o < 0 si la máquina no contesta |
+| 356 | `__pioRelease` | `(pio: integer, sm: integer)` | la para y la suelta; sus pines, al reset |
+| 357 | `__pioFree` | `(pio: integer): integer` | lo que le queda a la PIO: `instrucciones \| (máquinas shl 8)` |
+
+La PIO (`modPio.PIO` y `modPio.StateMachine`; `notas/V9_H6_pio.md`). Se declaran en `modPio.bp` y no en `Core`: son
+de una sola familia (Eduardo, 29-nov: *«La PIO es exclusivo de la Pico, yo no pondría en la Core que es para todos.
+Yo lo pondría todo en modPio»*), y `gen_builtins.py` las lee de ahí (`PROPIAS`), con sus ids detrás de los de
+`Core.bp`. Así `Core` no cambia: con ellas en `Core.bp`, su interfaz salía en otro orden (el `HashMap` de sus nombres
+crecía: de 379 a 392, con el umbral en 384) y cambiaban los 40 módulos de la stdlib. Devuelven NÚMEROS —-1 ocupada (o
+sin sitio en la memoria, o la frecuencia demasiado baja), -2 no hay PIO (o la frecuencia, más alta que el reloj), -3
+no existe o no es del programa— y los textos los pone `modPio.bp`; el de un pin que no se puede tomar, la HAL («PIO 0,
+máquina 1: el pin 2 es del SPI 0»). Los pines de OUT, SET y el side-set se toman al arrancar, con la marca de un bus
+(`BPVM_GPIO_TIPO_PIO`): un programa que los pida recibe «el pin 6 es de la PIO 0». La fachada, `bpgenvm-c/src/pio.c`
+(las máquinas del programa, cada programa una vez en cada PIO con cuántas lo usan, los pines y el fin de RUN); el
+backend, `pico/pio_bp.c` con la SDK (lo comparte con el NeoPixel de la placa) o, en el PC, `src/pio_host.c` y `PioSim`
+de miVM: las líneas `[pio] …`, con lo leído a 0, iguales en las dos VMs. En otra familia no hay backend: -2. La
+frecuencia, contra el reloj del sistema (en el PC, 150 MHz, el del RP2350): de 2289 Hz a 150 MHz. Un transfer, en
+tramos de 32 palabras (una línea por tramo en el PC); en la placa, con un plazo de 100 ms sin avanzar. La validación de
+los arrays, la de los buses (`pio.add: …`, `pio.start: …`, `pio.transfer: …`). Las pruebas: `samples/PioMaquinas.bp`
+(el PC, en la red) y `samples/PioPlaca.bp` (la Pico 2).
 
 ---
 

@@ -24,10 +24,24 @@
 // X_NOT_Y, PIN y NOT_OSRE; lo que espera WAIT, GPIO, PIN o IRQ. Cada instrucción los traduce a su
 // código (EXEC es 7 en OUT y 4 en MOV), y uno que no vale es un error con nombre, como en pioasm.
 //
-// Lo que viene (H6, fases 2 y 3): modPio.PIO(n), la PIO que se elige, con lo que lleva cargado y lo
-// que le queda; pio.stateMachine(programa), una máquina suya que lo corre; y PioSPI, PioI2C y
-// PioUART, los buses sobre ella. En el PC sólo se escribe el programa (Eduardo, 2-oct): se comprueba
-// igual que en la placa.
+// LA PIO Y SUS MÁQUINAS (la fase 2): modPio.PIO(n), la PIO que se elige, con lo que lleva cargado
+// y lo que le queda; y pio.stateMachine(programa), una máquina suya (la primera libre, o la que se
+// diga) que lo corre. El programa se carga una vez en cada PIO, aunque lo corran varias máquinas.
+//
+//   var pio0: modPio.PIO := modPio.PIO(0)
+//   var sm: modPio.StateMachine := pio0.stateMachine(p)
+//   sm.setSetPins(6, 1)                // lo de la máquina: sus pines, su frecuencia…
+//   sm.setFreq(10000)
+//   sm.active(true)
+//   print pio0.freeInstructions(), pio0.freeMachines()
+//
+// put y get esperan, cediendo el turno, si la FIFO está llena o vacía; para no esperar, rxLevel()
+// y txLevel() dicen cuántas palabras hay, como el available() de la UART. transfer(tx, rx, n), una
+// palabra por cada una, de un tirón en C. Sólo en el RP2350: en otra placa, la máquina dice que no
+// hay PIO. En el PC sólo se escribe el programa (Eduardo, 2-oct): las máquinas escriben por la salida
+// lo que harían, y lo leído es 0, como el I2C y el SPI.
+//
+// Lo que viene (la fase 3): PioSPI, PioI2C y PioUART, los buses sobre una PIO.
 // ============================================================
 module modPio
 
@@ -74,6 +88,62 @@ module modPio
 
   // Las instrucciones de memoria de una PIO (las comparten sus 4 máquinas).
   public const INSTRUCCIONES: integer := 32
+
+  // ---- las primitivas de la PIO (V9 H6), AQUÍ y no en Core (Eduardo, 29-nov: «La PIO es exclusivo de la
+  // Pico, yo no pondría en la Core que es para todos. Yo lo pondría todo en modPio»): sus ids siguen a
+  // los de Core.bp, y scripts/gen_builtins.py las lee de este fichero. Números, no textos —los pone
+  // este módulo, iguales en las dos VMs—. `pio`, la PIO (0..2); `sm`, su máquina (0..3).
+  public function __pioClaim(pio: integer, sm: integer): integer
+    inline CALL_BUILTIN 345
+  end __pioClaim
+  public function __pioAdd(pio: integer, code: integer[], n: integer): integer
+    inline CALL_BUILTIN 346
+  end __pioAdd
+  public function __pioRemove(pio: integer, offset: integer)
+    inline CALL_BUILTIN 347
+  end __pioRemove
+  public function __pioStart(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer
+    inline CALL_BUILTIN 348
+  end __pioStart
+  public function __pioStop(pio: integer, sm: integer)
+    inline CALL_BUILTIN 349
+  end __pioStop
+  public function __pioRestart(pio: integer, sm: integer)
+    inline CALL_BUILTIN 350
+  end __pioRestart
+  public function __pioExec(pio: integer, sm: integer, instr: integer)
+    inline CALL_BUILTIN 351
+  end __pioExec
+  public function __pioPut(pio: integer, sm: integer, value: integer): integer
+    inline CALL_BUILTIN 352
+  end __pioPut
+  public function __pioGet(pio: integer, sm: integer): integer
+    inline CALL_BUILTIN 353
+  end __pioGet
+  public function __pioLevels(pio: integer, sm: integer): integer
+    inline CALL_BUILTIN 354
+  end __pioLevels
+  public function __pioTransfer(pio: integer, sm: integer, tx: integer[], rx: integer[], n: integer, shiftOut: integer, shiftIn: integer, mask: integer): integer
+    inline CALL_BUILTIN 355
+  end __pioTransfer
+  public function __pioRelease(pio: integer, sm: integer)
+    inline CALL_BUILTIN 356
+  end __pioRelease
+  public function __pioFree(pio: integer): integer
+    inline CALL_BUILTIN 357
+  end __pioFree
+  public function __micro(): string
+    inline CALL_BUILTIN 233
+  end __micro
+
+  // Los errores de las primitivas.
+  public const OCUPADA:  integer := -1    // la máquina, o ninguna libre; la memoria, sin sitio; la frecuencia, baja
+  public const SIN_PIO:  integer := -2    // esta placa no tiene PIO (la frecuencia: alta)
+  public const NO_HAY:   integer := -3    // esa PIO no existe
+
+  // Las PIO del RP2350, y sus máquinas.
+  public const PIOS:     integer := 3
+  public const MAQUINAS: integer := 4
 
   // ============================================================
   // Clase Program — un programa de la PIO: ver la cabecera.
@@ -367,6 +437,19 @@ module modPio
       return this.wrap_
     end getWrap
 
+    // Lo del side-set, para la máquina (internos).
+    public function __sideBits(): integer
+      return this.sideBits_
+    end __sideBits
+
+    public function __sideOpt(): boolean
+      return this.sideOpt_
+    end __sideOpt
+
+    public function __sidePindirs(): boolean
+      return this.sidePindirs_
+    end __sidePindirs
+
     // ---- internos
 
     function name_(): string
@@ -435,5 +518,301 @@ module modPio
     end last_
 
   end Program
+
+  // ============================================================
+  // Clase PIO — una de las 3 PIO del RP2350: sus 32 instrucciones, que comparten sus 4 máquinas.
+  // ============================================================
+  public class PIO
+
+    public property number: integer      // 0..2
+
+    public function PIO(n: integer)
+      if n < 0 or n >= PIOS then throw RuntimeError("modPio.PIO: el RP2350 tiene 3 PIO, de 0 a 2 (" + intToString(n) + ")")
+      this.number := n
+    end PIO
+
+    // Una máquina suya, la primera libre, que corre `p` (cargado en la PIO si no lo estaba).
+    public function stateMachine(p: Program): StateMachine
+      return StateMachine(this, -1, p)
+    end stateMachine
+
+    // La máquina `i` (0..3), que corre `p`.
+    public function stateMachine(i: integer, p: Program): StateMachine
+      if i < 0 or i >= MAQUINAS then throw RuntimeError(this.name_() + ": la máquina va de 0 a 3 (" + intToString(i) + ")")
+      return StateMachine(this, i, p)
+    end stateMachine
+
+    // Las instrucciones de memoria que le quedan libres (de 32).
+    public function freeInstructions(): integer
+      return this.free_() & 0xFF
+    end freeInstructions
+
+    // Las máquinas que le quedan libres (de 4).
+    public function freeMachines(): integer
+      return (this.free_() shr 8) & 0xFF
+    end freeMachines
+
+    function name_(): string
+      return "PIO " + intToString(this.number)
+    end name_
+
+    function free_(): integer
+      var f: integer := __pioFree(this.number)
+      if f == SIN_PIO then throw RuntimeError("modPio: esta placa no tiene PIO (es del RP2350)")
+      return f
+    end free_
+
+  end PIO
+
+  // ============================================================
+  // Clase StateMachine — una máquina de una PIO, con su programa: la da pio.stateMachine(p).
+  // Su configuración, antes de arrancarla (active(true)); en marcha, ya no se cambia.
+  // ============================================================
+  public class StateMachine
+
+    public property pio:     integer     // su PIO (0..2)
+    public property index:   integer     // su número en ella (0..3)
+    public property program: Program
+
+    var offset_:  integer      // donde está su programa en la memoria de la PIO (-1: sin cargar)
+    var tomado_:  boolean      // la máquina es suya
+    var running_: boolean
+    var pc_:      boolean      // en el PC: las primitivas escriben lo que harían, y lo leído es 0
+    var cfg_:     integer[]    // lo que recibe __pioStart (ver cfg_ más abajo)
+
+    public function StateMachine(pio: PIO, i: integer, p: Program)
+      if pio == null then throw RuntimeError("modPio.StateMachine: falta su PIO")
+      if p == null then throw RuntimeError("modPio.StateMachine: falta su programa")
+      this.pio := pio.number
+      this.index := i
+      this.program := p
+      this.offset_ := -1
+      this.pc_ := __micro() == "host"
+      var code: integer[] := p.getInstructions()      // y lo que el programa tenga mal, aquí
+      var sm: integer := __pioClaim(this.pio, i)
+      if sm == SIN_PIO then throw RuntimeError("modPio: esta placa no tiene PIO (es del RP2350)")
+      if sm < 0 then
+        if i < 0 then throw RuntimeError("PIO " + intToString(this.pio) + ": no le quedan máquinas libres")
+        throw RuntimeError(this.name_() + ": está ocupada")
+      endif
+      this.index := sm
+      this.tomado_ := true
+      var off: integer := __pioAdd(this.pio, code, len(code))
+      if off < 0 then
+        var libres: integer := __pioFree(this.pio) & 0xFF
+        this.release()
+        throw RuntimeError("PIO " + intToString(this.pio) + ": el programa «" + p.name + "» (" + intToString(len(code)) + " instrucciones) no cabe en las " + intToString(libres) + " que le quedan")
+      endif
+      this.offset_ := off
+      this.cfg_ := [p.getWrapTarget(), p.getWrap(), p.__sideBits(), 0, 0, 0, -1, 0, -1, 0, -1, -1, -1, 0, 0, 32, 0, 0, 32, JOIN_NONE]
+      if p.__sideOpt() then this.cfg_[3] := 1
+      if p.__sidePindirs() then this.cfg_[4] := 1
+    end StateMachine
+
+    // ---- la configuración (antes de arrancarla)
+
+    // La frecuencia de la máquina, en Hz (0: la del sistema). Por debajo de ~2,3 kHz el divisor no
+    // llega (a 150 MHz): un error al arrancar.
+    public function setFreq(hz: integer)
+      this.parada_("setFreq")
+      if hz < 0 then throw RuntimeError(this.name_() + ": setFreq: la frecuencia no puede ser negativa (" + intToString(hz) + ")")
+      this.cfg_[5] := hz
+    end setFreq
+
+    // Los pines de OUT (y de MOV PINS): desde `base`, `count` (1..32).
+    public function setOutPins(base: integer, count: integer)
+      this.parada_("setOutPins")
+      this.pin_("setOutPins", base)
+      if count < 1 or count > 32 then throw RuntimeError(this.name_() + ": setOutPins: de 1 a 32 pines (" + intToString(count) + ")")
+      this.cfg_[6] := base
+      this.cfg_[7] := count
+    end setOutPins
+
+    // Los pines de SET: desde `base`, `count` (1..5).
+    public function setSetPins(base: integer, count: integer)
+      this.parada_("setSetPins")
+      this.pin_("setSetPins", base)
+      if count < 1 or count > 5 then throw RuntimeError(this.name_() + ": setSetPins: de 1 a 5 pines (" + intToString(count) + ")")
+      this.cfg_[8] := base
+      this.cfg_[9] := count
+    end setSetPins
+
+    // El primer pin de IN (y de WAIT PIN).
+    public function setInBase(pin: integer)
+      this.parada_("setInBase")
+      this.pin_("setInBase", pin)
+      this.cfg_[10] := pin
+    end setInBase
+
+    // El primer pin del side-set (cuántos, los del programa: setSideset).
+    public function setSidesetBase(pin: integer)
+      this.parada_("setSidesetBase")
+      this.pin_("setSidesetBase", pin)
+      this.cfg_[11] := pin
+    end setSidesetBase
+
+    // El pin de JMP PIN.
+    public function setJmpPin(pin: integer)
+      this.parada_("setJmpPin")
+      this.pin_("setJmpPin", pin)
+      this.cfg_[12] := pin
+    end setJmpPin
+
+    // El OSR: hacia la derecha o la izquierda (lo de siempre, como MicroPython); autopull; y su
+    // umbral, en bits (1..32).
+    public function setOutShift(right: boolean, autopull: boolean, threshold: integer)
+      this.parada_("setOutShift")
+      this.umbral_("setOutShift", threshold)
+      this.cfg_[13] := 0
+      if right then this.cfg_[13] := 1
+      this.cfg_[14] := 0
+      if autopull then this.cfg_[14] := 1
+      this.cfg_[15] := threshold
+    end setOutShift
+
+    // El ISR: hacia la derecha o la izquierda; autopush; y su umbral, en bits (1..32).
+    public function setInShift(right: boolean, autopush: boolean, threshold: integer)
+      this.parada_("setInShift")
+      this.umbral_("setInShift", threshold)
+      this.cfg_[16] := 0
+      if right then this.cfg_[16] := 1
+      this.cfg_[17] := 0
+      if autopush then this.cfg_[17] := 1
+      this.cfg_[18] := threshold
+    end setInShift
+
+    // Las FIFO unidas: JOIN_NONE (4 y 4), JOIN_TX (8 para enviar) o JOIN_RX (8 para recibir).
+    public function setFifoJoin(join: integer)
+      this.parada_("setFifoJoin")
+      if join != JOIN_NONE and join != JOIN_TX and join != JOIN_RX then throw RuntimeError(this.name_() + ": setFifoJoin: JOIN_NONE, JOIN_TX o JOIN_RX")
+      this.cfg_[19] := join
+    end setFifoJoin
+
+    // ---- la máquina
+
+    // Arrancarla (con su configuración, la de ahora) o pararla.
+    public function active(on: boolean)
+      this.vivo_()
+      if on and not this.running_ then
+        var r: integer := __pioStart(this.pio, this.index, this.offset_, this.cfg_)
+        if r == OCUPADA then throw RuntimeError(this.name_() + ": la frecuencia " + intToString(this.cfg_[5]) + " Hz es demasiado baja (el divisor del reloj no llega)")
+        if r == SIN_PIO then throw RuntimeError(this.name_() + ": la frecuencia " + intToString(this.cfg_[5]) + " Hz es más alta que el reloj del sistema")
+        if r < 0 then throw RuntimeError(this.name_() + ": no se pudo arrancar")
+        this.running_ := true
+      elseif not on and this.running_ then
+        __pioStop(this.pio, this.index)
+        this.running_ := false
+      endif
+    end active
+
+    public function isActive(): boolean
+      return this.running_
+    end isActive
+
+    // Al principio del programa, y lo de dentro a cero (los registros de desplazamiento, el retardo).
+    public function restart()
+      this.vivo_()
+      __pioRestart(this.pio, this.index)
+    end restart
+
+    // Ejecuta una instrucción ya codificada (16 bits), ya, fuera del programa.
+    public function exec(instr: integer)
+      this.vivo_()
+      if instr < 0 or instr > 0xFFFF then throw RuntimeError(this.name_() + ": exec: una instrucción son 16 bits (" + intToString(instr) + ")")
+      __pioExec(this.pio, this.index, instr)
+    end exec
+
+    // Una palabra a la FIFO de envío: si está llena, espera cediendo el turno.
+    public function put(value: integer)
+      this.vivo_()
+      while __pioPut(this.pio, this.index, value) == 0 do
+        sleep(0)
+      endwh
+    end put
+
+    // Una palabra de la FIFO de recibir: si está vacía, espera cediendo el turno (en el PC, 0).
+    public function get(): integer
+      this.vivo_()
+      if not this.pc_ then
+        while (__pioLevels(this.pio, this.index) & 0xFF) == 0 do
+          sleep(0)
+        endwh
+      endif
+      return __pioGet(this.pio, this.index)
+    end get
+
+    // Cuántas palabras esperan en la FIFO de recibir, y en la de envío.
+    public function rxLevel(): integer
+      this.vivo_()
+      return __pioLevels(this.pio, this.index) & 0xFF
+    end rxLevel
+
+    public function txLevel(): integer
+      this.vivo_()
+      return (__pioLevels(this.pio, this.index) shr 8) & 0xFF
+    end txLevel
+
+    // Una palabra por cada una, de un tirón: tx[i] a la FIFO de envío y lo que salga, a rx[i]. Sin
+    // correr ella, o si no contesta, un error.
+    public function transfer(tx: integer[], rx: integer[], n: integer): integer
+      return this.transfer(tx, rx, n, 0, 0, -1)
+    end transfer
+
+    // Lo mismo, con cada palabra que entra desplazada `shiftOut` bits a la izquierda (un byte, al
+    // principio del OSR: 24) y cada una que sale, `shiftIn` a la derecha y con `mask`.
+    public function transfer(tx: integer[], rx: integer[], n: integer, shiftOut: integer, shiftIn: integer, mask: integer): integer
+      this.vivo_()
+      if tx == null then throw RuntimeError(this.name_() + ": transfer: el array tx es null")
+      if n < 0 or n > len(tx) then throw RuntimeError(this.name_() + ": transfer: count (" + intToString(n) + ") no válido para el array tx (" + intToString(len(tx)) + ")")
+      if rx != null and n > len(rx) then throw RuntimeError(this.name_() + ": transfer: count (" + intToString(n) + ") mayor que el array rx (" + intToString(len(rx)) + ")")
+      if shiftOut < 0 or shiftOut > 31 or shiftIn < 0 or shiftIn > 31 then throw RuntimeError(this.name_() + ": transfer: los desplazamientos van de 0 a 31")
+      if not this.running_ then throw RuntimeError(this.name_() + ": transfer: la máquina no está en marcha (active(true))")
+      var r: integer := __pioTransfer(this.pio, this.index, tx, rx, n, shiftOut, shiftIn, mask)
+      if r < 0 then throw RuntimeError(this.name_() + ": transfer: la máquina no contesta (¿su programa no saca una palabra por cada una?)")
+      return r
+    end transfer
+
+    // La suelta: la para, su programa (si nadie más lo usa) fuera de la memoria, y sus pines,
+    // libres. Otra vez no hace nada; usarla después es un error con nombre. Lo llama el destructor.
+    public function release()
+      if this.tomado_ then
+        this.tomado_ := false
+        this.running_ := false
+        __pioRelease(this.pio, this.index)
+        if this.offset_ >= 0 then
+          __pioRemove(this.pio, this.offset_)
+          this.offset_ := -1
+        endif
+      endif
+    end release
+
+    public function ~StateMachine()
+      this.release()
+    end ~StateMachine
+
+    // ---- internos
+
+    function name_(): string
+      return "PIO " + intToString(this.pio) + ", máquina " + intToString(this.index)
+    end name_
+
+    function vivo_()
+      if not this.tomado_ then throw RuntimeError(this.name_() + ": ya se soltó con release()")
+    end vivo_
+
+    function parada_(op: string)
+      this.vivo_()
+      if this.running_ then throw RuntimeError(this.name_() + ": " + op + ": con la máquina en marcha no se cambia (active(false) antes)")
+    end parada_
+
+    function pin_(op: string, pin: integer)
+      if pin < 0 or pin > 47 then throw RuntimeError(this.name_() + ": " + op + ": el pin va de 0 a 47 (" + intToString(pin) + ")")
+    end pin_
+
+    function umbral_(op: string, threshold: integer)
+      if threshold < 1 or threshold > 32 then throw RuntimeError(this.name_() + ": " + op + ": el umbral va de 1 a 32 bits (" + intToString(threshold) + ")")
+    end umbral_
+
+  end StateMachine
 
 end modPio

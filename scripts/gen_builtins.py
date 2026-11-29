@@ -22,6 +22,12 @@ que el string no existe, salta el error).
 #807 (V8, 13-nov) — Y LOS DEMÁS PARÁMETROS REFERENCIA (los arrays, any, Object): dónde está cada uno, en otra tabla
 (Builtin.referencias() en miVM, bpvm_builtin_referencias en builtin_cadenas.h), para mirar sólo que siga vivo; el null
 lo trata cada builtin. Fuera, los de SIN_MIRAR_REFERENCIAS, cada uno con su porqué.
+V9 H6 (29-nov) — LAS PRIMITIVAS DE UNA SOLA FAMILIA, EN SU MÓDULO (Eduardo: «La PIO es exclusivo de la Pico, yo no
+pondría en la Core que es para todos. Yo lo pondría todo en modPio»). Los módulos de PROPIAS declaran las suyas como
+Core.bp las de todos, y sus ids siguen a los de Core.bp: la tabla, 0..N-1 sin huecos, es la de todos juntos. Lo que uno
+de ellos vuelve a declarar con un id de Core.bp es un uso, como en cualquier otro módulo. Y Core no cambia: con las 13
+de la PIO en Core.bp, su HashMap de nombres crecía (379 → 392, el umbral es 384) y su interfaz salía en otro orden, con
+otro ifaceCrc: los 40 módulos de la stdlib cambiaban.
 Reglas: el id es el número escrito; la primera declaración con ese número es la CANÓNICA (su
 nombre es el nombre BP del builtin) y las siguientes con el mismo número son alias (`newObjArray`
 de `__newRefArray`); la constante Java/C es el nombre BP sin `__` en MAYÚSCULAS_CON_GUIONES;
@@ -36,7 +42,9 @@ import io, os, re, sys, glob
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = os.path.join(RAIZ, "bpstdlib", "Core.bp")
-JAVA = os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "java", "edu", "bpgenvm", "bytecode", "Builtin.java")
+# V9 H6 (29-nov) — los módulos con primitivas propias (de una sola familia): sus ids, detrás de los de Core.bp
+PROPIAS = [os.path.join(RAIZ, "bpstdlib", "modPio.bp")]
+JAVA =os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "java", "edu", "bpgenvm", "bytecode", "Builtin.java")
 CH   = os.path.join(RAIZ, "bpgenvm-c", "src", "builtin_ids.h")
 CC   = os.path.join(RAIZ, "bpgenvm-c", "src", "builtin_cadenas.h")
 
@@ -120,16 +128,30 @@ def nombre_de_error(nombre):
     return nombre[2:] if nombre.startswith("__") else nombre
 
 def tabla_de_core():
-    canon = {}; alias = []
+    """(tabla por id, alias de Core.bp, de qué módulo es cada id): Core.bp y, detrás, los de PROPIAS (V9 H6)."""
+    canon = {}; alias = []; origen = {}
     for bid, nombre, params, ret, pub in leer(CORE):
         if bid in canon: alias.append((bid, nombre))
-        else: canon[bid] = (nombre, params, ret)
+        else: canon[bid] = (nombre, params, ret); origen[bid] = "Core"
+    de_core = set(canon)
+    for f in PROPIAS:
+        mod = os.path.basename(f)[:-3]
+        for bid, nombre, params, ret, pub in leer(f):
+            if bid in de_core: continue   # una de Core.bp que el módulo vuelve a declarar: un uso
+            if bid in canon:
+                print("  ✗ %s.%s declara el id %d, que ya es %s.%s" % (mod, nombre, bid, origen[bid], canon[bid][0])); sys.exit(1)
+            canon[bid] = (nombre, params, ret); origen[bid] = mod
     n = len(canon)
     huecos = [i for i in range(n) if i not in canon]
     fuera = [i for i in canon if i >= n]
     if huecos or fuera:
-        print("  ✗ los ids de Core.bp tienen que ser 0..N-1 sin huecos: faltan %s, sobran %s" % (huecos, fuera)); sys.exit(1)
-    return [canon[i] for i in range(n)], alias
+        print("  ✗ los ids de Core.bp y de %s tienen que ser 0..N-1 sin huecos: faltan %s, sobran %s"
+              % (", ".join(os.path.basename(f) for f in PROPIAS), huecos, fuera)); sys.exit(1)
+    return [canon[i] for i in range(n)], alias, [origen[i] for i in range(n)]
+
+def firma_de(nombre, params, ret, mod):
+    """La firma BP que va al lado en lo generado; la de un módulo de PROPIAS, con su módulo delante."""
+    return "%s%s(%s)%s" % ("" if mod == "Core" else mod + ".", nombre, params, (": " + ret) if ret else "")
 
 def generados_hoy():
     """constante → id de lo que hay generado ahora (para no mover un id en silencio)."""
@@ -139,13 +161,14 @@ def generados_hoy():
     cuerpo = re.sub(r"/\*.*?\*/", "", cuerpo, flags=re.S); cuerpo = re.sub(r"//[^\n]*", "", cuerpo)
     return {c: i for i, (c, b) in enumerate(re.findall(r"\b([A-Z][A-Z0-9_]*)\s*\(\s*\"([^\"]*)\"", cuerpo))}
 
-def java(tabla, alias):
+def java(tabla, alias, origen):
     o = []
     o.append("/*")
-    o.append(" * GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1) — NO EDITAR A MANO.")
-    o.append(" * Cada builtin es una función de Core.bp con cuerpo `inline CALL_BUILTIN <id>`; el id es el número")
-    o.append(" * escrito allí y aquí es el ordinal(). Para añadir uno: declararlo en Core.bp (al final, con el")
-    o.append(" * número siguiente), implementarlo en VirtualMachine.dispatchBuiltin y en builtins.c, y regenerar.")
+    o.append(" * GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1) y de los módulos con")
+    o.append(" * primitivas propias, de una sola familia (modPio.bp, V9 H6) — NO EDITAR A MANO.")
+    o.append(" * Cada builtin es una función con cuerpo `inline CALL_BUILTIN <id>`; el id es el número escrito allí y")
+    o.append(" * aquí es el ordinal(). Para añadir uno: declararlo en Core.bp (o en su módulo, si es de una sola familia),")
+    o.append(" * con el número siguiente, implementarlo en VirtualMachine.dispatchBuiltin y en builtins.c, y regenerar.")
     o.append(" */")
     o.append("package edu.bpgenvm.bytecode;")
     o.append("")
@@ -154,7 +177,7 @@ def java(tabla, alias):
     o.append("")
     o.append("public enum Builtin {")
     for i, (nombre, params, ret) in enumerate(tabla):
-        firma = "%s(%s)%s" % (nombre, params, (": " + ret) if ret else "")
+        firma = firma_de(nombre, params, ret, origen[i])
         coma = "," if i < len(tabla) - 1 else ";"
         offs = "".join(", %d" % x for x in cadenas(nombre, params))
         o.append("    %s(\"%s\"%s)%s   // [%d] %s" % (constante(nombre), nombre, offs, coma, i, firma))
@@ -215,17 +238,19 @@ def java(tabla, alias):
     o.append("}")
     return "\n".join(o) + "\n"
 
-def c_header(tabla):
+def c_header(tabla, origen):
     o = []
-    o.append("/* builtin_ids.h — GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1).")
+    o.append("/* builtin_ids.h — GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1) y de")
+    o.append(" * los módulos con primitivas propias, de una sola familia (modPio.bp, V9 H6).")
     o.append(" * NO EDITAR A MANO. Los mismos ids que el enum Builtin de miVM (su ordinal): las dos VMs beben")
-    o.append(" * del mismo fichero. La firma BP va al lado, para leerla sin abrir Core.bp. */")
+    o.append(" * de los mismos ficheros. La firma BP va al lado, para leerla sin abrir Core.bp (la de un módulo, con su")
+    o.append(" * nombre delante). */")
     o.append("#ifndef BPVM_BUILTIN_IDS_H")
     o.append("#define BPVM_BUILTIN_IDS_H")
     o.append("")
     o.append("enum {")
     for i, (nombre, params, ret) in enumerate(tabla):
-        firma = "%s(%s)%s" % (nombre, params, (": " + ret) if ret else "")
+        firma = firma_de(nombre, params, ret, origen[i])
         o.append("    BUILTIN_%-28s = %3d,   /* %s */" % (constante(nombre), i, firma))
     o.append("    BUILTIN__CUANTOS = %d" % len(tabla))
     o.append("};")
@@ -233,7 +258,7 @@ def c_header(tabla):
     o.append("#endif")
     return "\n".join(o) + "\n"
 
-def c_cadenas(tabla):
+def c_cadenas(tabla, origen):
     filas = []          # (nombre de error, offsets, id, firma)
     indice = []         # por id: su fila (0, ninguna)
     for i, (nombre, params, ret) in enumerate(tabla):
@@ -243,13 +268,14 @@ def c_cadenas(tabla):
             print("  ✗ %s: más de 3 parámetros string (la tabla de C tiene sitio para 3)" % nombre); sys.exit(1)
         if max(offs) > 255:
             print("  ✗ %s: un parámetro string a más de 255 bytes de sp (la tabla de C usa un byte)" % nombre); sys.exit(1)
-        filas.append((nombre_de_error(nombre), offs, i, "%s(%s)%s" % (nombre, params, (": " + ret) if ret else ""),
+        filas.append((nombre_de_error(nombre), offs, i, firma_de(nombre, params, ret, origen[i]),
                       1 if nombre in NULL_ES_VACIA else 0))
         indice.append(len(filas))
     if len(filas) > 255:
         print("  ✗ %d builtins con parámetros string: la tabla de C indexa con un byte" % len(filas)); sys.exit(1)
     o = []
-    o.append("/* builtin_cadenas.h — GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1).")
+    o.append("/* builtin_cadenas.h — GENERADO por scripts/gen_builtins.py de bpstdlib/Core.bp (el módulo raíz, H1) y de")
+    o.append(" * los módulos con primitivas propias, de una sola familia (modPio.bp, V9 H6).")
     o.append(" * NO EDITAR A MANO. Sólo lo incluye builtins.c.")
     o.append(" *")
     o.append(" * #774 (V8, 2-nov) — LOS PARÁMETROS string DE CADA BUILTIN: dónde está su referencia al llamarlo (bytes bajo sp;")
@@ -292,7 +318,7 @@ def c_cadenas(tabla):
             print("  ✗ %s: más de 3 parámetros referencia (la tabla de C tiene sitio para 3)" % nombre); sys.exit(1)
         if max(offs) > 255:
             print("  ✗ %s: un parámetro referencia a más de 255 bytes de sp (la tabla de C usa un byte)" % nombre); sys.exit(1)
-        rfilas.append((offs, i, "%s(%s)%s" % (nombre, params, (": " + ret) if ret else "")))
+        rfilas.append((offs, i, firma_de(nombre, params, ret, origen[i])))
         rindice.append(len(rfilas))
     if len(rfilas) > 255:
         print("  ✗ %d builtins con parámetros referencia: la tabla de C indexa con un byte" % len(rfilas)); sys.exit(1)
@@ -322,31 +348,36 @@ def c_cadenas(tabla):
 
 def main():
     escribir = "--escribir" in sys.argv; forzar = "--forzar" in sys.argv
-    tabla, alias = tabla_de_core()
+    tabla, alias, origen = tabla_de_core()
     hoy = generados_hoy()
     mal = 0
     canonicos = set(nombre for nombre, params, ret in tabla)
+    if len(set(constante(nombre) for nombre in canonicos)) != len(canonicos):
+        print("  ✗ dos builtins dan la misma constante (de Core.bp y de un módulo de PROPIAS)"); mal += 1
     for k in sorted(set(NULL_ES_VACIA) | set(NOMBRE_DE_ERROR) | set(SIN_MIRAR_REFERENCIAS)):
         if k not in canonicos:
-            print("  ✗ %s (en NULL_ES_VACIA, NOMBRE_DE_ERROR o SIN_MIRAR_REFERENCIAS) no es un builtin de Core.bp" % k); mal += 1
+            print("  ✗ %s (en NULL_ES_VACIA, NOMBRE_DE_ERROR o SIN_MIRAR_REFERENCIAS) no es un builtin" % k); mal += 1
     for i, (nombre, params, ret) in enumerate(tabla):
         c = constante(nombre)
         if c in hoy and hoy[c] != i:
-            print("  ✗ %s tenía el id %d y Core.bp le da el %d: un id no se mueve (usa --forzar si es a propósito)" % (c, hoy[c], i)); mal += 1
+            print("  ✗ %s tenía el id %d y la tabla le da el %d: un id no se mueve (usa --forzar si es a propósito)" % (c, hoy[c], i)); mal += 1
     for f in sorted(glob.glob(os.path.join(RAIZ, "bpstdlib", "*.bp"))):
         if os.path.basename(f) == "Core.bp": continue
         for bid, nombre, params, ret, pub in leer(f):
             if bid >= len(tabla):
-                print("  ✗ %s.%s usa el id %d, que Core.bp no declara (hay %d)" % (os.path.basename(f)[:-3], nombre, bid, len(tabla))); mal += 1
-    print("  %d builtins en Core.bp (%d alias); %d generados hasta hoy" % (len(tabla), len(alias), len(hoy)))
+                print("  ✗ %s.%s usa el id %d, que no declaran ni Core.bp ni %s (hay %d)"
+                      % (os.path.basename(f)[:-3], nombre, bid, ", ".join(os.path.basename(p) for p in PROPIAS), len(tabla))); mal += 1
+    propias = ", ".join("%d en %s.bp" % (origen.count(m), m) for m in [os.path.basename(p)[:-3] for p in PROPIAS])
+    print("  %d builtins en Core.bp (%d alias) y %s; %d generados hasta hoy" % (origen.count("Core"), len(alias), propias, len(hoy)))
     if mal and not forzar: sys.exit(1)
-    generados = [(JAVA, java(tabla, alias)), (CH, c_header(tabla)), (CC, c_cadenas(tabla))]
+    generados = [(JAVA, java(tabla, alias, origen)), (CH, c_header(tabla, origen)), (CC, c_cadenas(tabla, origen))]
     if not escribir:
-        # #774 — y que lo generado esté al día: tres ficheros salen de Core.bp, y uno sin regenerar no avisa solo.
+        # #774 — y que lo generado esté al día: tres ficheros salen de Core.bp (y de PROPIAS), y uno sin regenerar no avisa solo.
         for path, texto in generados:
             hay = io.open(path, encoding="utf-8").read().replace("\r\n", "\n") if os.path.exists(path) else None
             if hay != texto:
-                print("  ✗ %s no casa con Core.bp: python scripts/gen_builtins.py --escribir" % os.path.relpath(path, RAIZ)); mal += 1
+                print("  ✗ %s no casa con Core.bp y %s: python scripts/gen_builtins.py --escribir"
+                      % (os.path.relpath(path, RAIZ), ", ".join(os.path.basename(p) for p in PROPIAS))); mal += 1
     if escribir:
         for path, texto in generados:
             io.open(path, "w", encoding="utf-8", newline="\n").write(texto)
