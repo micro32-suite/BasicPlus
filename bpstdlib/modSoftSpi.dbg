@@ -1,0 +1,478 @@
+dbg 3
+module modSoftSpi
+source C:\lenguajes\pm\bpstdlib\modSoftSpi.bp
+lines
+0 0
+29 0
+40 0
+55 0
+69 0
+84 0
+98 0
+113 0
+127 0
+142 0
+156 0
+171 0
+185 0
+188 143
+208 0
+211 149
+220 150
+234 151
+295 0
+298 155
+307 156
+321 157
+382 0
+385 161
+394 162
+408 163
+422 164
+484 0
+487 170
+496 171
+505 171
+530 172
+555 172
+580 173
+588 174
+599 0
+602 178
+611 179
+620 180
+634 181
+681 182
+695 184
+704 185
+718 186
+765 187
+779 189
+788 190
+802 191
+816 192
+864 193
+878 195
+887 196
+902 197
+917 198
+978 199
+992 201
+1003 0
+1006 205
+1015 206
+1021 207
+1050 207
+1078 208
+1096 209
+1099 210
+1102 211
+1105 212
+1115 213
+1125 214
+1137 215
+1162 215
+1200 216
+1209 216
+1237 217
+1246 217
+1258 218
+1267 218
+1279 219
+1288 221
+1303 222
+1318 223
+1353 0
+1356 229
+1413 0
+1416 233
+1428 234
+1437 235
+1452 0
+1455 239
+1468 239
+1485 240
+1498 240
+1515 241
+1528 241
+1545 242
+1555 0
+1558 249
+1569 249
+1601 250
+1609 251
+1615 252
+1618 253
+1631 253
+1651 254
+1654 255
+1657 256
+1660 257
+1672 258
+1679 259
+1688 260
+1704 261
+1713 261
+1726 262
+1736 263
+1746 264
+1758 265
+1761 266
+1770 267
+1780 268
+1818 269
+1826 271
+1847 273
+1857 274
+1903 275
+1911 277
+1923 279
+1933 280
+1983 281
+1991 283
+1998 284
+2005 286
+2015 289
+2024 289
+2037 290
+2057 289
+2066 289
+2079 290
+2105 292
+2128 0
+2131 296
+2134 297
+2137 298
+2147 299
+2162 300
+2170 302
+2183 0
+2186 307
+2233 308
+2242 308
+2266 309
+2269 310
+2272 311
+2275 312
+2278 313
+2288 314
+2298 315
+2310 316
+2313 317
+2322 318
+2331 319
+2350 321
+2364 323
+2374 324
+2383 324
+2402 325
+2433 326
+2441 328
+2455 329
+2467 331
+2486 333
+2495 334
+2498 335
+2508 336
+2518 337
+2526 339
+2533 340
+2541 342
+2550 344
+2557 344
+2576 345
+2580 346
+2603 0
+2606 119
+2617 120
+2628 121
+2639 122
+2650 123
+2661 124
+2705 124
+2729 125
+2738 125
+2770 126
+2795 126
+2827 127
+2836 128
+2853 129
+2861 130
+2868 131
+2879 132
+2887 133
+2894 134
+2902 135
+2911 136
+2919 137
+2934 0
+2974 0
+2998 0
+3020 0
+3045 0
+3059 0
+3094 0
+3128 0
+3150 0
+3170 0
+3173 59
+3179 60
+3186 61
+3189 62
+3192 63
+3201 64
+3204 65
+3216 65
+3224 66
+3233 67
+3242 68
+3251 68
+3263 69
+3272 70
+3278 71
+3287 72
+3310 74
+3321 76
+3330 76
+3342 77
+3356 79
+3365 80
+3374 81
+3383 81
+3395 82
+3404 83
+3410 84
+3419 85
+3442 87
+3453 89
+3462 89
+3474 91
+3483 93
+3496 0
+3499 99
+3505 100
+3553 0
+3610 0
+3677 0
+3762 0
+3883 0
+vars
+func __init 0
+func __startup 29
+func SoftSPI.getSck 40
+this -20 8 0 ?
+func SoftSPI.setSck 55
+this -24 8 0 ?
+func SoftSPI.getMosi 69
+this -20 8 0 ?
+func SoftSPI.setMosi 84
+this -24 8 0 ?
+func SoftSPI.getMiso 98
+this -20 8 0 ?
+func SoftSPI.setMiso 113
+this -24 8 0 ?
+func SoftSPI.getBaudrate 127
+this -20 8 0 ?
+func SoftSPI.setBaudrate 142
+this -24 8 0 ?
+func SoftSPI.getMode 156
+this -20 8 0 ?
+func SoftSPI.setMode 171
+this -24 8 0 ?
+func SoftSPI.__dtor 185
+this -20 8 0 ?
+func SoftSPI.write 208
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func SoftSPI.read 295
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func SoftSPI.transfer 382
+this -40 8 0 ?
+tx -32 8 0 ref
+rx -24 8 0 ref
+count -16 4 0 integer
+func SoftSPI.__devOpen 484
+this -32 8 0 ?
+cs -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func SoftSPI.__devXfer 599
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+op -40 4 0 integer
+tx -36 8 0 ref
+ntx -28 4 0 integer
+rx -24 8 0 ref
+nrx -16 4 0 integer
+func SoftSPI.__devRun 1003
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+nom 8 8 0 string
+sale 16 4 0 integer
+entra 20 4 0 integer
+i 24 4 0 integer
+k 28 4 0 integer
+n 32 4 0 integer
+func SoftSPI.name_ 1353
+this -20 8 0 ?
+func SoftSPI.close_ 1413
+this -20 8 0 ?
+func SoftSPI.drop_ 1452
+this -20 8 0 ?
+func SoftSPI.run_ 1555
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+on 4 4 0 integer
+pha 8 4 0 integer
+us 12 4 0 integer
+pt 16 4 0 integer
+pr 20 4 0 integer
+i 24 4 0 integer
+k 32 4 0 integer
+n 36 4 0 integer
+j 40 4 0 integer
+func SoftSPI.bytes_ 2128
+this -32 8 0 ?
+ops -24 8 0 ref
+nops -16 4 0 integer
+t 4 4 0 integer
+i 8 4 0 integer
+func SoftSPI.log_ 2183
+this -52 8 0 ?
+cs -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+s 4 8 0 string
+i 12 4 0 integer
+pt 16 4 0 integer
+pr 20 4 0 integer
+lee 24 4 0 boolean
+k 28 4 0 integer
+n 32 4 0 integer
+j 36 4 0 integer
+func SoftSPI.__init 2603
+this -40 8 0 ?
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __cls_new_SoftSPI(iiiii) 2934
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __cls_init_SoftSPI(iiiii) 2974
+this -40 8 0 ?
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __cls_m_SoftSPI#read([ii)i 2998
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_SoftSPI#transfer([i[ii)i 3020
+this -40 8 0 ?
+tx -32 8 0 ref
+rx -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_SoftSPI#__dtor()V 3045
+this -20 8 0 ?
+func __cls_m_SoftSPI#__devXfer(iiii[ii[ii)i 3059
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+op -40 4 0 integer
+tx -36 8 0 ref
+ntx -28 4 0 integer
+rx -24 8 0 ref
+nrx -16 4 0 integer
+func __cls_m_SoftSPI#__devRun(iii[ii[i[i)i 3094
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+func __cls_m_SoftSPI#write([ii)i 3128
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_SoftSPI#__devOpen(iii)V 3150
+this -32 8 0 ?
+cs -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __byte 3170
+sck -40 4 0 integer
+mosi -36 4 0 integer
+miso -32 4 0 integer
+on -28 4 0 integer
+pha -24 4 0 integer
+us -20 4 0 integer
+b -16 4 0 integer
+off 4 4 0 integer
+m 8 4 0 integer
+v 12 4 0 integer
+bit 16 4 0 integer
+func __hex 3496
+b -16 4 0 integer
+d 8 8 0 string
+func __strconcat 3553
+a -28 8 0 ?
+b -20 8 0 ?
+la 0 4 0 ?
+lb 4 4 0 ?
+out 8 8 0 ?
+d 16 4 0 ?
+func __strconcat3 3610
+s0 -36 8 0 ?
+s1 -28 8 0 ?
+s2 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat4 3677
+s0 -44 8 0 ?
+s1 -36 8 0 ?
+s2 -28 8 0 ?
+s3 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat6 3762
+s0 -60 8 0 ?
+s1 -52 8 0 ?
+s2 -44 8 0 ?
+s3 -36 8 0 ?
+s4 -28 8 0 ?
+s5 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strequals 3883
+a -28 8 0 ?
+b -20 8 0 ?
+la 0 4 0 ?

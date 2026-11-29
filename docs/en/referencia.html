@@ -1712,20 +1712,55 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
   <code>KHZ_500()</code>, <code>MHZ_1()</code>, <code>MHZ_4()</code>, <code>MHZ_10()</code>.
 </p>
 <p>
-  OO form with <code>Spi.Bus</code> (recommended):
+  <b>A bus is a <code>Spi.SPI</code></b> (V9), the recommended form: the base, with the program's methods.
+  <code>Spi.HardSPI(id, sck, mosi, miso, baudrate, mode)</code> is a peripheral's, and
+  <code>modSoftSpi.SoftSPI(sck, mosi, miso, baudrate, mode)</code> a software one (<a href="#stdlib-softspi">§14.4.1</a>),
+  for when no buses are left or the pins do not match. <strong>You switch from one to the other by changing only the
+  constructor</strong>, as with <code>I2c</code>. And the device —its CS, its speed and its mode— is given by the bus
+  itself, whichever it is: <code>bus.openDevice(cs, baudrate, mode)</code>, a <code>Spi.Device</code> (below). That is
+  what a sensor's library should ask for: it knows nothing about buses or CS. <code>Spi.Bus</code> is
+  <code>HardSPI</code> under the name it had up to V8: what is written with it does not change.
 </p>
-<pre><code><span class="kw">var</span> bus: Spi.Bus := Spi.Bus(<span class="num">0</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">16</span>, Spi.Bus.MHZ_4, Spi.Bus.MODE0)
-bus.transfer(tx, rx, <span class="num">3</span>)</code></pre>
+<pre><code><span class="kw">import</span> Spi
+<span class="kw">import</span> modSoftSpi
+
+<span class="kw">function</span> <span class="fn">leeId</span>(bus: Spi.SPI): <span class="type">integer</span>                 <span class="comment">// it does not know which one</span>
+  <span class="kw">var</span> bme: Spi.Device := bus.openDevice(<span class="num">5</span>, Spi.MHZ_1(), Spi.SPI.MODE0)   <span class="comment">// the CS, on GP5</span>
+  <span class="kw">var</span> id: <span class="type">integer</span>[] := [<span class="num">0</span>]
+  bme.writeRead([<span class="num">0xD0</span>], <span class="num">1</span>, id, <span class="num">1</span>)                  <span class="comment">// one register: address and reply, one CS</span>
+  bme.release()
+  <span class="kw">return</span> id[<span class="num">0</span>]
+<span class="kw">end</span> leeId
+
+<span class="kw">function</span> <span class="fn">main</span>(arg: <span class="type">string</span>)
+  <span class="kw">print</span> leeId(Spi.HardSPI(<span class="num">0</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, Spi.MHZ_1(), Spi.SPI.MODE0))      <span class="comment">// peripheral 0</span>
+  <span class="kw">print</span> leeId(modSoftSpi.SoftSPI(<span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, Spi.MHZ_1(), Spi.SPI.MODE0))    <span class="comment">// in software, on the same pins</span>
+<span class="kw">end</span> main</code></pre>
+<table>
+  <tr><th>Method of a <code>Spi.SPI</code></th><th>Description</th></tr>
+  <tr><td><code>write(data, count)</code> · <code>read(data, count)</code> · <code>transfer(tx, rx, count)</code></td>
+      <td>Like the free functions, with a hand-driven CS. They return the bytes.</td></tr>
+  <tr><td><code>openDevice(cs, baudrate, mode): Spi.Device</code></td>
+      <td>V9: a device of this bus, with its CS (output, idle high), its speed and its mode.</td></tr>
+  <tr><td><code>release()</code></td>
+      <td>Releases the bus: if nobody else uses it and it is not the board's, it is closed and its pins go back to free.
+          Again does nothing; using it afterwards (or one of its devices) is a <code>RuntimeError</code>
+          («<code>SPI 0: ya se soltó con release()</code>»).</td></tr>
+</table>
 <p>
-  <code>Spi.Bus</code> and the free functions use the speed of their <code>init</code> and a
-  hand-driven CS: they are for whoever is <strong>alone</strong> on the bus. On a shared bus,
-  two calls with a hand-driven CS may get another device in between.
+  A bus's <code>write</code>, <code>read</code> and <code>transfer</code>, and the free functions, use the bus's speed
+  and a hand-driven CS: they are for whoever is <strong>alone</strong> on the bus. On a shared bus, two calls with a
+  hand-driven CS may get another device in between: there, a device. A class of your own can also be a
+  <code>Spi.SPI</code> —a simulated one for a test—: it inherits from it and provides its <code>write</code>,
+  <code>read</code> and <code>transfer</code>.
 </p>
 <h4><code>Spi.Device</code> and <code>Spi.Transaction</code> (V7)</h4>
 <p>
-  A <code>Spi.Device(bus, cs, baudrate, mode)</code> is one device of a <strong>shared</strong>
-  bus: the bus by its number —the manufacturer's— and already established (its ENV line, or a
-  <code>Spi.Bus</code> before), and only its own: its CS, its speed and its mode. The
+  A <code>Spi.Device</code> is one device of a <strong>shared</strong> bus: the bus gives it
+  (<code>bus.openDevice(cs, baudrate, mode)</code>, V9, with a <code>HardSPI</code> or a <code>SoftSPI</code>), or it is
+  made with the peripheral's number —the manufacturer's— and already established (its ENV line, or a
+  <code>Spi.HardSPI</code> before): <code>Spi.Device(bus, cs, baudrate, mode)</code>. It carries only its own: its CS,
+  its speed and its mode. The
   constructor reserves the CS (output, idle high). <strong>The CS, with a hardware pull-up</strong>
   (Eduardo: «that would be safer»): while the program does not hold it —when the board boots, or after
   it is released, which returns it to its reset state— nobody drives it high, and without the pull-up a
@@ -1772,6 +1807,23 @@ flash.execute(t)</code></pre>
   that takes 200&nbsp;ms to convert is used with two transactions —one that starts it and one
   that reads it—, with the bus free for the others in between (a <code>sleep</code>, or its
   ready pin). The same transactions exist in C for native code (the packs' BIOS v8).
+</p>
+
+<h4 id="stdlib-softspi">14.4.1 <code>modSoftSpi</code> — software SPI (V9)</h4>
+<p>
+  <code>modSoftSpi.SoftSPI(sck, mosi, miso, baudrate, mode)</code>: an SPI bus on any three pins. It is a
+  <code>Spi.SPI</code>: the same methods as the peripheral's, its devices (<code>openDevice</code>) and the same errors;
+  only the constructor changes. It lives in its own module so that whoever does not use it does not pay for it. Without
+  MISO (<code>miso</code> = <code>-1</code>), it only writes. On the PC there are no pins: each operation writes a line
+  and what is read is zero, as with the peripheral.
+</p>
+<p>
+  <strong>The speed:</strong> the <code>baudrate</code> is the maximum. The bits are made by the interpreter, and the
+  real clock is slower: on the Pico 2, about 17&nbsp;kHz, and a sensor's register (address and reply, with the CS)
+  1.5&nbsp;ms, against 0.3 with the peripheral. For a sensor that is plenty; for a memory or a display, the peripheral.
+  Modes 0 and 3, the same. The 20&nbsp;ms cap on a transaction belongs to the peripheral, whose bus is shared with the
+  system and the packs: in software there is none. Each operation runs whole: another thread using the same bus waits
+  until it ends.
 </p>
 
 <!-- =========================================================== -->

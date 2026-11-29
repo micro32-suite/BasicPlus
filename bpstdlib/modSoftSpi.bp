@@ -1,0 +1,351 @@
+// ============================================================
+// modSoftSpi.bp — un bus SPI por SOFTWARE (V9 H3): en tres pines cualesquiera (SCK, MOSI y MISO),
+// para cuando no quedan buses del periférico o sus pines no son los del cableado.
+//
+//   import Spi
+//   import modSoftSpi
+//   var bus: Spi.SPI := modSoftSpi.SoftSPI(2, 3, 4, Spi.MHZ_1(), Spi.SPI.MODE0)   // sck, mosi, miso
+//   var bme: Spi.Device := bus.openDevice(5, Spi.MHZ_1(), Spi.SPI.MODE0)          // como con un HardSPI
+//
+// Es un Spi.SPI: los mismos métodos que el del periférico y los mismos errores; sólo cambia el
+// constructor. Va en su módulo, opcional, para que no lo pague quien no lo usa.
+//
+// LA VELOCIDAD: el baudrate es el MÁXIMO. Los bits los hace el intérprete, y el reloj de verdad es
+// más lento: unos 27 kHz en la Nucleo (un registro de un sensor, 2 bytes, menos de un milisegundo).
+// Para un sensor sobra; para una memoria o una pantalla, el periférico. Por debajo de 100 kHz,
+// cada medio bit espera lo suyo.
+//
+// Sin MISO (miso = -1), sólo escribe (lo leído, 0xFF). Las salidas, normales —en un SPI no hay
+// colector abierto ni resistencias—, y en reposo: el reloj, en el nivel de su modo; el CS de cada
+// dispositivo, alto.
+//
+// Cada operación va ENTERA: otro hilo que use el mismo bus espera a que acabe. El tope de 20 ms de
+// una transacción es del periférico (su bus lo comparten el sistema y los packs): aquí no lo hay.
+// En el PC no hay pines: cada operación escribe una línea y lo leído es cero, como con el
+// periférico.
+// ============================================================
+module modSoftSpi
+
+  import Core
+  import Spi
+
+  // Los intrínsecos de un pin (los de Gpio) y el nombre del micro (Machine): importar esos dos
+  // módulos costaría su RAM.
+  public function __pinInit(pin: integer, mode: integer)
+    inline CALL_BUILTIN 78
+  end __pinInit
+  public function __pinWrite(pin: integer, value: integer)
+    inline CALL_BUILTIN 79
+  end __pinWrite
+  public function __pinRead(pin: integer): integer
+    inline CALL_BUILTIN 80
+  end __pinRead
+  public function __pinRelease(pin: integer)
+    inline CALL_BUILTIN 254
+  end __pinRelease
+  public function __micro(): string
+    inline CALL_BUILTIN 233
+  end __micro
+
+  // ---- los bits. Funciones con los pines como parámetros y no métodos: el intérprete las lleva
+  // casi el doble de rápido (no hay campos que leer ni llamadas virtuales), y en un bus por software
+  // eso es la velocidad.
+
+  // Un byte en los dos sentidos, del bit 7 al 0. `on` es el nivel activo del reloj (1 en los modos
+  // 0 y 1; 0 en el 2 y el 3); `pha`, la fase: con 0 el dato se pone antes del flanco que va al
+  // nivel activo y se lee en él; con 1 se pone en ese flanco y se lee en el de vuelta al reposo.
+  // `us`, medio bit (0: lo que tarde). Sin MISO (-1), lo leído es 0xFF.
+  public function __byte(sck: integer, mosi: integer, miso: integer, on: integer, pha: integer, us: integer, b: integer): integer
+    var off: integer := 1 - on
+    var m: integer := 0x80
+    var v: integer := 0
+    var bit: integer := 0
+    while m != 0 do
+      bit := 0
+      if (b & m) != 0 then bit := 1
+      if pha == 0 then
+        __pinWrite(mosi, bit)
+        if us > 0 then sleepUs(us)
+        __pinWrite(sck, on)
+        v := v shl 1
+        if miso < 0 then
+          v := v | 1
+        elseif __pinRead(miso) != 0 then
+          v := v | 1
+        endif
+        if us > 0 then sleepUs(us)
+        __pinWrite(sck, off)
+      else
+        __pinWrite(sck, on)
+        __pinWrite(mosi, bit)
+        if us > 0 then sleepUs(us)
+        __pinWrite(sck, off)
+        v := v shl 1
+        if miso < 0 then
+          v := v | 1
+        elseif __pinRead(miso) != 0 then
+          v := v | 1
+        endif
+        if us > 0 then sleepUs(us)
+      endif
+      m := m shr 1
+    endwh
+    return v
+  end __byte
+
+  // Dos cifras hexadecimales, en mayúsculas (los bytes de las líneas del PC). Pública: un método
+  // no puede llamar a una función no pública de su módulo.
+  public function __hex(b: integer): string
+    var d: string := "0123456789ABCDEF"
+    return charAt(d, (b shr 4) & 15) + charAt(d, b & 15)
+  end __hex
+
+  // ============================================================
+  // Clase SoftSPI — ver la cabecera.
+  // ============================================================
+  public class SoftSPI extends Spi.SPI
+
+    public property sck:      integer
+    public property mosi:     integer
+    public property miso:     integer    // -1: sin MISO, sólo escribe
+    public property baudrate: integer    // el máximo, para write, read y transfer
+    public property mode:     integer    // 0..3
+
+    var pins_: integer       // los pines que ha tomado: 0, 1 (sck), 2 (y mosi) o 3 (y miso)
+    var lock_: Mutex         // una operación a la vez
+    var pc_:   boolean       // sin pines: una línea por operación
+
+    public function SoftSPI(sck: integer, mosi: integer, miso: integer, baudrate: integer, mode: integer)
+      this.sck      := sck
+      this.mosi     := mosi
+      this.miso     := miso
+      this.baudrate := baudrate
+      this.mode     := mode
+      if sck == mosi or sck == miso or mosi == miso then throw RuntimeError(this.name_() + ": sck, mosi y miso tienen que ser pines distintos")
+      if baudrate < 1 then throw RuntimeError(this.name_() + ": velocidad no válida (" + intToString(baudrate) + ")")
+      if mode < 0 or mode > 3 then throw RuntimeError(this.name_() + ": modo no válido (" + intToString(mode) + "): 0..3")
+      this.lock_ := Mutex()
+      this.pc_   := __micro() == "host"
+      __pinInit(sck, 1)
+      this.pins_ := 1
+      __pinWrite(sck, mode shr 1)      // en reposo: el nivel de su modo (CPOL)
+      __pinInit(mosi, 1)
+      this.pins_ := 2
+      __pinWrite(mosi, 0)
+      if miso >= 0 then
+        __pinInit(miso, 0)
+        this.pins_ := 3
+      endif
+    end SoftSPI
+
+    // Lo que tomó es suyo: lo suelta también el destructor (V7 #667).
+    public function ~SoftSPI()
+      this.drop_()
+    end ~SoftSPI
+
+    // ---- los métodos de un Spi.SPI (el CS, a mano)
+
+    public function write(data: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(data, count, "spi.write", "el array")
+      return this.run_(-1, this.baudrate, this.mode, [1, count], 1, data, null)
+    end write
+
+    public function read(data: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(data, count, "spi.read", "el array")
+      return this.run_(-1, this.baudrate, this.mode, [2, count], 1, null, data)
+    end read
+
+    public function transfer(tx: integer[], rx: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(rx, count, "spi.transfer", "el array rx")
+      Spi.__checkArray(tx, count, "spi.transfer", "el array tx")
+      return this.run_(-1, this.baudrate, this.mode, [3, count], 1, tx, rx)
+    end transfer
+
+    // ---- lo de sus dispositivos (lo llama el que da openDevice), con los textos del periférico
+
+    public function __devOpen(cs: integer, baudrate: integer, mode: integer)
+      this.check_()
+      if baudrate <= 0 then throw RuntimeError("Spi.Device: velocidad no válida (" + intToString(baudrate) + ")")
+      if mode < 0 or mode > 3 then throw RuntimeError("Spi.Device: modo no válido (" + intToString(mode) + "): 0..3")
+      __pinInit(cs, 1)
+      __pinWrite(cs, 1)
+    end __devOpen
+
+    public function __devXfer(cs: integer, baudrate: integer, mode: integer, op: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      this.check_()
+      if op == 1 then
+        Spi.__checkArray(tx, ntx, "spi.write", "el array")
+        this.run_(cs, baudrate, mode, [1, ntx], 1, tx, null)
+        return ntx
+      endif
+      if op == 2 then
+        Spi.__checkArray(rx, nrx, "spi.read", "el array")
+        this.run_(cs, baudrate, mode, [2, nrx], 1, null, rx)
+        return nrx
+      endif
+      if op == 3 then
+        Spi.__checkArray(rx, ntx, "spi.transfer", "el array rx")
+        Spi.__checkArray(tx, ntx, "spi.transfer", "el array tx")
+        this.run_(cs, baudrate, mode, [3, ntx], 1, tx, rx)
+        return ntx
+      endif
+      if op == 4 then
+        Spi.__checkArray(tx, ntx, "spi.writeRead", "el array tx")
+        Spi.__checkArray(rx, nrx, "spi.writeRead", "el array rx")
+        this.run_(cs, baudrate, mode, [1, ntx, 2, nrx], 2, tx, rx)
+        return nrx
+      endif
+      throw RuntimeError("Spi.Device: operación no válida")
+    end __devXfer
+
+    public function __devRun(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      this.check_()
+      var nom: string := "spi.execute"
+      if nops < 0 or nops > 0x10000 then throw RuntimeError(nom + ": número de operaciones no válido (" + intToString(nops) + ")")
+      Spi.__checkArray(ops, nops * 2, nom, "el array ops")
+      var sale:  integer := 0
+      var entra: integer := 0
+      var i: integer := 0
+      while i < nops do
+        var k: integer := ops[2 * i]
+        var n: integer := ops[2 * i + 1]
+        if k < 1 or k > 3 then throw RuntimeError(nom + ": la operación " + intToString(i + 1) + " no es válida (" + intToString(k) + ")")
+        if n < 0 then throw RuntimeError(nom + ": count negativo (" + intToString(n) + ")")
+        if k != 2 then sale := sale + n
+        if k != 1 then entra := entra + n
+        i := i + 1
+      endwh
+      Spi.__checkArray(tx, sale, nom, "el array tx")
+      Spi.__checkArray(rx, entra, nom, "el array rx")
+      return this.run_(cs, baudrate, mode, ops, nops, tx, rx)
+    end __devRun
+
+    // ---- para la base
+
+    function name_(): string
+      return "SoftSPI " + intToString(this.sck) + "/" + intToString(this.mosi) + "/" + intToString(this.miso)
+    end name_
+
+    function close_()
+      this.lock_.lock()                // la operación que haya en marcha, entera
+      this.drop_()
+      this.lock_.unlock()
+    end close_
+
+    function drop_()
+      if this.pins_ > 0 then __pinRelease(this.sck)
+      if this.pins_ > 1 then __pinRelease(this.mosi)
+      if this.pins_ > 2 then __pinRelease(this.miso)
+      this.pins_ := 0
+    end drop_
+
+    // UNA transacción: el CS (si lo hay, >= 0) abajo de principio a fin, y sus operaciones —pares
+    // (tipo, bytes) en `ops`: 1 escribir de `tx`, 2 leer en `rx` (mandando 0xFF), 3 las dos a la
+    // vez; lo que se escribe y lo que se lee, seguido—. Devuelve los bytes, todos.
+    function run_(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      if this.pc_ then return this.log_(cs, ops, nops, tx, rx)
+      var on:  integer := 1 - (mode shr 1)
+      var pha: integer := mode & 1
+      var us:  integer := 0
+      if baudrate < 100000 then us := (500000 + baudrate - 1) / baudrate
+      var pt: integer := 0
+      var pr: integer := 0
+      var i:  integer := 0
+      this.lock_.lock()
+      try
+        this.check_()                  // otro hilo pudo soltarlo mientras se esperaba el turno
+        __pinWrite(this.sck, 1 - on)
+        if cs >= 0 then __pinWrite(cs, 0)
+        while i < nops do
+          var k: integer := ops[2 * i]
+          var n: integer := ops[2 * i + 1]
+          var j: integer := 0
+          if k == 1 then
+            while j < n do
+              __byte(this.sck, this.mosi, -1, on, pha, us, tx[pt + j])
+              j := j + 1
+            endwh
+            pt := pt + n
+          elseif k == 2 then
+            while j < n do
+              rx[pr + j] := __byte(this.sck, this.mosi, this.miso, on, pha, us, 0xFF)
+              j := j + 1
+            endwh
+            pr := pr + n
+          else
+            while j < n do
+              rx[pr + j] := __byte(this.sck, this.mosi, this.miso, on, pha, us, tx[pt + j])
+              j := j + 1
+            endwh
+            pt := pt + n
+            pr := pr + n
+          endif
+          i := i + 1
+        endwh
+      finally
+        if cs >= 0 then __pinWrite(cs, 1)
+        this.lock_.unlock()
+      endtry
+      return this.bytes_(ops, nops)
+    end run_
+
+    function bytes_(ops: integer[], nops: integer): integer
+      var t: integer := 0
+      var i: integer := 0
+      while i < nops do
+        t := t + ops[2 * i + 1]
+        i := i + 1
+      endwh
+      return t
+    end bytes_
+
+    // ---- en el PC: la operación, en una línea, y lo leído a cero.
+    function log_(cs: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      var s: string := "[spi] sck=" + intToString(this.sck) + " mosi=" + intToString(this.mosi) + " miso=" + intToString(this.miso)
+      if cs >= 0 then s := s + " cs=" + intToString(cs)
+      var i:  integer := 0
+      var pt: integer := 0
+      var pr: integer := 0
+      var lee: boolean := false
+      while i < nops do
+        var k: integer := ops[2 * i]
+        var n: integer := ops[2 * i + 1]
+        var j: integer := 0
+        if k != 2 then
+          if k == 1 then
+            s := s + " write=["
+          else
+            s := s + " transfer=["
+          endif
+          while j < n do
+            if j > 0 then s := s + " "
+            s := s + __hex(tx[pt + j] & 0xFF)
+            j := j + 1
+          endwh
+          s := s + "]"
+          pt := pt + n
+        else
+          s := s + " read=" + intToString(n)
+        endif
+        if k != 1 then
+          j := 0
+          while j < n do
+            rx[pr + j] := 0
+            j := j + 1
+          endwh
+          pr := pr + n
+          lee := true
+        endif
+        i := i + 1
+      endwh
+      if lee then s := s + " (sim → ceros)"
+      print s
+      return this.bytes_(ops, nops)
+    end log_
+
+  end SoftSPI
+
+end modSoftSpi

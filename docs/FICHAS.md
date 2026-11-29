@@ -84,7 +84,7 @@ en §ABIERTAS, en el bloque de V9:
 |---|---|---|
 | **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo) |
-| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, analizado |
+| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; falta verlo en las otras familias, y el `Ad7177` |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 
@@ -14683,13 +14683,45 @@ lo mismo con el SPI.
   presión (19,9 grados y 1012,3 hPa). `Bme688`, su paridad en las dos VMs. `Mcp9804` y `Pca9554`, compiladas, sin su chip.
 - **CERRADA el 27-nov:** visto en la Nucleo con el BME280 (`HardI2C`, el bus, número y `SoftI2C`, lo mismo), y Eduardo conforme (*«Las pruebas OK»*).
 
-#### 🧬 `#884` — H3.4: el SPI por software: la base, la del periférico y la de software (abierta el 24-nov · analizada el mismo día, por decidir)
+#### ⏳ `#884` — H3.4: el SPI por software: la base, la del periférico y la de software (abierta el 24-nov · analizada el mismo día · **decidida y hecha el 29-nov**, vista en la Pico 2 con un BME688)
 
 - Para un sensor, no para una memoria ni una pantalla (Eduardo, arriba). El análisis, en `notas/V9_SPI_software.md`: con los
   nombres del I2C, `SPI`, `HardSPI` (la `Bus` de hoy) y `SoftSPI` (en `modSoftSpi`); y la diferencia: en el SPI, lo que de verdad
   se cambia sin tocar una librería es `Spi.Device` (el bus, su CS, su velocidad y su modo), que hoy lleva el NÚMERO del bus:
   un constructor más, con un `Spi.SPI`. Nada nuevo en C. Se prueba con un sensor de verdad por SPI (sin ACK, no se sabe si
   llegó): hace falta uno conectado.
+- **El banco** (Eduardo, 29-nov: *«tengo una Pico2 conectada, y conectada a ella un BME688 por SPI. En principio los
+  pines son 2, 3, 4 y 5 ( el SPI0 )»*): los de `samples/Bme688SpiId.bp`. La Pico 2 llevaba una imagen anterior a la 8.5 (el
+  `bp` de ahora no le podía ejecutar nada): la de hoy, grabada (*«OK, adelante»*), sus particiones (la placa propuso 1 MB
+  para ficheros y 1 MB para packs; *«si»*) y el `Stdlib.pack`. El id, 0x61 con el periférico, y una medida completa.
+- **Decidido** (Eduardo: *«OK, adelante»*): (1) los nombres, como el I2C: `Spi.SPI`, `Spi.HardSPI` (`Spi.Bus`, el de
+  siempre, hereda de él) y `modSoftSpi.SoftSPI(sck, mosi, miso, baudrate, mode)`; (2) el dispositivo lo da el bus,
+  `bus.openDevice(cs, baudrate, mode)`, y no un constructor más de `Spi.Device`: con dos, el de siempre cambiaría de nombre
+  y lo ya compilado no enlazaría (lo del H3: el símbolo lleva la firma); (3) el `Ad7177`, con un `Spi.Device` (por hacer).
+- **Hecho:** en `Spi.bp`, la base `SPI` (como si fuera abstracta; `release()` una vez; `openDevice`), `HardSPI` (lo de
+  `Bus`, con sus intrínsecos de siempre) y `Bus extends HardSPI` con su único constructor; por dentro, un `BusDevice`
+  —un `Spi.Device` que lleva el bus en vez del número— y lo del cable con enteros y arrays (`__devOpen`, `__devXfer`,
+  `__devRun`: MOD8 no deja redefinir en otro módulo un método que recibe una clase); `Spi.Device` por número, igual (un
+  bus negativo ya no se engancha: es el de `BusDevice`); la `Transaction`, con lo que reúne y reparte a la vista de los
+  buses. `modSoftSpi.SoftSPI`, en su módulo y en el `Stdlib.pack`: los bits en una función del módulo, los modos 0 a 3, un
+  cerrojo por operación, los errores con los textos del periférico, y en el PC una línea por operación. Nada nuevo en C.
+  Una sonda: en MOD8 un método SÍ puede devolver y construir una clase declarada después (el comentario de `Spi.bp` que
+  decía que no, de V7, ya no vale).
+- **Probado:** `samples/SpiContrato.bp` (al corpus de la red): la misma secuencia con los dos buses —el bus sin CS, el id,
+  la calibración, un registro escrito y releído en su página, `transfer`, transacciones, los modos 0 y 3, los errores,
+  soltarlo y usarlo—; en el PC, las dos VMs igual, en MOD9 y en MOD8 (40 de 40 iguales); en la Pico 2 con el BME688, 40 de
+  40 iguales, dos veces seguidas. La primera vez salieron 3 distintas, y no eran del bus: el sample de las medidas deja el
+  sensor en la página baja de su memoria, y el contrato la cambiaba a mitad de la primera secuencia; ahora cada secuencia
+  empieza en la alta (y sale `#920`). Los once samples de `Spi`, compilados con la stdlib de antes y con la nueva, y en las
+  dos VMs con las dos: la misma salida (`BusDosHilos`, de tres hilos, en otro orden, igual en las dos VMs).
+- **Medido en la Pico 2** (`scratchpad`, `SpiVelPico`): 500 lecturas de un registro (con el CS), 140 ms con el periférico
+  a 1 MHz y 768 por software (las 500, bien); 2560 bytes en los dos sentidos, 27 ms y 1169 (unos 17 kHz). Los modos 0 y 3,
+  lo mismo. Para un sensor, de sobra.
+- **La red** (29-nov): VERDE. La paridad, 222 (con el contrato); MOD8, 213 y los 9 de siempre; dos workers, 222; las
+  pruebas de C, 117 de 117 (`test-cola` cupo en su tope, con el equipo tranquilo: lo de `#918`).
+- **Falta:** verlo en las otras familias (la Nucleo tuvo el BME688 por SPI: `Bme688SpiId_Nucleo.bp`); el `Ad7177`, con un
+  `Spi.Device` (con el mismo cuidado: un constructor más le cambiaría el nombre al de siempre); y grabar las imágenes con la
+  stdlib embebida nueva (la de hoy de la Pico 2 lleva el `Spi` de antes; con el pack no se usa).
 
 #### ✅ `#890` — `scan()` e `isPresent()` no ven un dispositivo I2C que no contesta a una lectura (abierta el 24-nov · vista al hacer `#888` · Eduardo: *«1) si»* · hecha el mismo día)
 
@@ -15513,6 +15545,14 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
+
+- **Lo que pasa:** en SPI la memoria del BME688 va en dos páginas, que elige el bit 4 de 0x73. `Bme688Spi.bp` (las medidas)
+  cambia de página a cada registro y acaba en la baja; `Bme688SpiId.bp` (y sus versiones de la ESP32 y la Nucleo) lee 0xD0
+  sin mirarla. Visto en la Pico 2: tras `Bme688Spi`, «chip_id = 185 (esperado 97)», FAIL; recién encendido, bien.
+- **El arreglo propuesto:** antes de leer el id, la página alta (leer 0x73 y escribirlo con el bit 4 a 0), como ya hace el
+  contrato del SPI (`samples/SpiContrato.bp`). Son tres samples de prueba de la placa.
+
 #### 🔵 `#919` — la VM-C del PC en Linux: no compila tal cual (`CLOCK_MONOTONIC` sin `_GNU_SOURCE`, y sin `-lm`) y con una ruta absoluta del PC no encuentra el programa ni la stdlib (abierta el 28-nov, en el H5, al probar la UART del PC en la Ubuntu de WSL · **por decidir**)
 
 - **Lo que pasó:** compilada en Linux (gcc 13, en WSL), `platform_pthread.c` no compila con `-std=c99`: glibc no declara
@@ -15552,6 +15592,8 @@ mantiene sola.»*
   3:15). **Por mirar en la próxima red, con el equipo tranquilo:** lo que tarda sola y en la red; si no cabe en el tope
   sin carga, puede que sea la prueba la que ha crecido: los 3:15 son del 23-oct, y sus sabotajes 21 a 24 (`#762`,
   `#829`, `#830` y `#831`), de noviembre.
+- **La red siguiente** (29-nov, la del SPI del H3, con el equipo tranquilo): VERDE, y las pruebas de C, 117 de 117: cupo.
+  Un dato a favor de la carga; no la cierra (sigue en mirarlo, sola y en la red).
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

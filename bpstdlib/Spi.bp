@@ -19,6 +19,11 @@
 //       spi1:  SCK=GP10/14/26, MOSI=GP11/15/27, MISO=GP8/12/28
 //   - PC (Java/host C): logging por stdout — desarrollo sin HW.
 //
+// UN BUS ES UN Spi.SPI (V9 H3, como el I2C): Spi.HardSPI, el de un periférico (Spi.Bus es el
+// mismo con el nombre de siempre), o modSoftSpi.SoftSPI, uno por software en tres pines
+// cualesquiera. Se cambia de uno a otro cambiando sólo el constructor; y el dispositivo —su
+// CS, su velocidad y su modo— lo da el propio bus: bus.openDevice(cs, baudrate, mode).
+//
 // Con Spi.Bus, el CS de cada slave se gestiona aparte:
 //
 //   Gpio.write(CS_PIN, Gpio.LOW())
@@ -42,18 +47,20 @@
 //        Spi.init(0, 2, 3, 4, Spi.MHZ_1(), Spi.MODE0())
 //        Spi.write(0, [0x55], 1)
 //
-//   B) Clase Bus (forma OO recomendada):
+//   B) Las clases (forma OO recomendada):
 //
 //        import Spi
-//        var bus: Spi.Bus := Spi.Bus(0, 2, 3, 4, Spi.MHZ_1(), Spi.Bus.MODE0)
+//        var bus: Spi.SPI := Spi.HardSPI(0, 2, 3, 4, Spi.MHZ_1(), Spi.SPI.MODE0)
 //        bus.write([0x55], 1)
 //
 // EL DISPOSITIVO Y LA TRANSACCIÓN (V7/H6.c G4.a3). En un bus COMPARTIDO (en la C5, la
-// pantalla y la microSD van en el SPI 2) cada dispositivo usa Spi.Device: el bus por su
-// número —el del fabricante—, su CS, su velocidad y su modo. Cada llamada es UNA
-// transacción: el CS abajo de principio a fin y nadie más en el bus mientras tanto.
+// pantalla y la microSD van en el SPI 2) cada dispositivo usa un Spi.Device: su CS, su
+// velocidad y su modo. Lo da el bus (V9 H3), sea cual sea, o se hace con el número del
+// periférico, el del fabricante. Cada llamada es UNA transacción: el CS abajo de principio
+// a fin y nadie más en el bus mientras tanto.
 //
-//        var sd: Spi.Device := Spi.Device(2, 23, 400000, 0)   // bus, CS, velocidad, modo
+//        var bme: Spi.Device := bus.openDevice(5, Spi.MHZ_1(), 0)   // CS, velocidad, modo
+//        var sd: Spi.Device := Spi.Device(2, 23, 400000, 0)         // bus, CS, velocidad, modo
 //        sd.writeRead(cmd, 6, r1, 8)                           // comando y respuesta, un CS
 //
 // Varias operaciones seguidas, sin nadie en medio: una Spi.Transaction, que se PREPARA y
@@ -70,8 +77,8 @@
 // conversor que tarda 200 ms en convertir: una transacción para arrancarlo, el bus libre
 // mientras convierte, y otra para leerlo.
 //
-// Spi.Bus y las funciones sueltas siguen como siempre (la velocidad de su init, el CS a
-// mano, sin tope): son para quien está solo en el bus.
+// write/read/transfer de un bus y las funciones sueltas siguen como siempre (la velocidad de
+// su init, el CS a mano, sin tope): son para quien está solo en el bus.
 // ============================================================
 module Spi
 
@@ -109,6 +116,14 @@ module Spi
   public function deviceExec(bus: integer, cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
     inline CALL_BUILTIN 260
   end deviceExec
+
+  // V9 H3 — lo que se mira de un array, con los textos del C (builtins.c, bus_array): lo usan
+  // los buses que no son del periférico (modSoftSpi).
+  public function __checkArray(data: integer[], count: integer, op: string, which: string)
+    if data == null then throw RuntimeError(op + ": " + which + " es null")
+    if count < 0 then throw RuntimeError(op + ": count negativo (" + intToString(count) + ")")
+    if count > len(data) then throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + which + " (" + intToString(len(data)) + ")")
+  end __checkArray
 
   // ---- Funciones top-level de compatibilidad ----
   public function init(bus: integer, sck: integer, mosi: integer, miso: integer, baudrate: integer, mode: integer)
@@ -165,20 +180,116 @@ module Spi
   end MHZ_10
 
   // ============================================================
-  // Clase Bus — wrapper OO sobre los intrínsecos de SPI.
+  // Clase SPI — un bus SPI: la base de HardSPI (el periférico) y de modSoftSpi.SoftSPI (por
+  // software) (V9 H3, como el I2C). Como si fuera abstracta: lo que toca el cable lo pone cada
+  // bus. Una clase propia también puede ser un SPI (uno simulado para una prueba): hereda de
+  // ésta y pone los suyos.
   //
-  // Una instancia representa un bus SPI HW configurado con sus
-  // pines SCK/MOSI/MISO, baudrate y modo (CPOL/CPHA).
+  // Un dispositivo —su CS, su velocidad y su modo— lo da el propio bus, sea cual sea:
+  // openDevice. Es lo que conviene que pida la librería de un sensor: no sabe de buses ni de CS.
   //
-  // El chip-select (CS) NO lo gestiona esta clase — es un pin
-  // GPIO normal que el usuario controla aparte. Es para quien está
-  // SOLO en el bus: en un bus compartido, dos llamadas con el CS a
-  // mano pueden quedar con otro dispositivo en medio. Ahí, Spi.Device
-  // (V7/H6.c G4.a3): el CS dentro de cada transacción.
+  //   import Spi
+  //   var bus: Spi.SPI := Spi.HardSPI(0, 2, 3, 4, Spi.MHZ_1(), Spi.SPI.MODE0)
+  //   // por software, en los mismos pines: modSoftSpi.SoftSPI(2, 3, 4, Spi.MHZ_1(), Spi.SPI.MODE0)
+  //   var bme: Spi.Device := bus.openDevice(5, Spi.MHZ_1(), Spi.SPI.MODE0)   // su CS, en GP5
+  //   var id: integer[] := [0]
+  //   bme.writeRead([0xD0], 1, id, 1)        // el registro 0xD0, con el CS abajo todo el rato
+  // ============================================================
+  public class SPI
+
+    // Static consts: Spi.SPI.MODE0..3
+    public const SPI.MODE0:  integer := 0
+    public const SPI.MODE1:  integer := 1
+    public const SPI.MODE2:  integer := 2
+    public const SPI.MODE3:  integer := 3
+    public const SPI.MHZ_1:  integer := 1000000
+    public const SPI.MHZ_4:  integer := 4000000
+    public const SPI.MHZ_10: integer := 10000000
+
+    var closed_: boolean       // ya se soltó con release()
+
+    // ---- lo que pone cada bus (el CS, a mano: para quien está solo en el bus)
+
+    // Escribe `count` bytes.
+    public function write(data: integer[], count: integer): integer
+      throw RuntimeError("SPI.write: lo pone cada bus")
+    end write
+
+    // Lee `count` bytes (envía 0xFF para dar el reloj).
+    public function read(data: integer[], count: integer): integer
+      throw RuntimeError("SPI.read: lo pone cada bus")
+    end read
+
+    // Full-duplex: escribe tx[i] y lee rx[i] a la vez.
+    public function transfer(tx: integer[], rx: integer[], count: integer): integer
+      throw RuntimeError("SPI.transfer: lo pone cada bus")
+    end transfer
+
+    // ---- lo que se hace igual en todos
+
+    // Suelta el bus: si nadie más lo usa y no es de la placa, se cierra y sus pines vuelven a
+    // libres. Otra vez no hace nada; usarlo después (o un dispositivo suyo) es un error con
+    // nombre.
+    public function release()
+      if not this.closed_ then
+        this.closed_ := true
+        this.close_()
+      endif
+    end release
+
+    // Un dispositivo de este bus: reserva su CS (salida, en reposo alto). Cada llamada suya es
+    // UNA transacción: el CS abajo de principio a fin. Lo suelta su release() o su destructor.
+    public function openDevice(cs: integer, baudrate: integer, mode: integer): Device
+      this.check_()
+      return BusDevice(this, cs, baudrate, mode)
+    end openDevice
+
+    // ---- para los buses (internos): cómo se llama en los textos; soltarlo de verdad; y lo que
+    // se mira antes de cada operación. Y lo de un dispositivo, con enteros y arrays (públicos:
+    // los llama el dispositivo, que no es un bus): el número del periférico (-1 sin él);
+    // reservar su CS; una operación (1 escribir, 2 leer, 3 a la vez, 4 escribir y después leer);
+    // y una transacción (pares tipo y bytes en `ops`; lo que se escribe y lo que se lee, seguido).
+    function name_(): string
+      return "SPI"
+    end name_
+
+    function close_()
+    end close_
+
+    function check_()
+      if this.closed_ then throw RuntimeError(this.name_() + ": ya se soltó con release()")
+    end check_
+
+    public function __number(): integer
+      return -1
+    end __number
+
+    public function __devOpen(cs: integer, baudrate: integer, mode: integer)
+      throw RuntimeError(this.name_() + ": este bus no lleva dispositivos")
+    end __devOpen
+
+    public function __devXfer(cs: integer, baudrate: integer, mode: integer, op: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      throw RuntimeError(this.name_() + ": este bus no lleva dispositivos")
+    end __devXfer
+
+    public function __devRun(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      throw RuntimeError(this.name_() + ": este bus no lleva dispositivos")
+    end __devRun
+
+  end SPI
+
+  // ============================================================
+  // Clase HardSPI — el bus de un periférico SPI del micro, con sus pines SCK/MOSI/MISO, su
+  // velocidad y su modo (CPOL/CPHA).
+  //
+  // El CS de write/read/transfer NO lo lleva esta clase: es un pin GPIO normal que el usuario
+  // controla aparte, para quien está SOLO en el bus. En un bus compartido, dos llamadas con el
+  // CS a mano pueden quedar con otro dispositivo en medio; ahí, un dispositivo (openDevice o
+  // Spi.Device, V7/H6.c G4.a3): el CS dentro de cada transacción.
   //
   // Uso típico:
   //
-  //   var bus: Spi.Bus := Spi.Bus(0, 2, 3, 4, Spi.MHZ_4(), Spi.Bus.MODE0)
+  //   var bus: Spi.SPI := Spi.HardSPI(0, 2, 3, 4, Spi.MHZ_4(), Spi.SPI.MODE0)
   //   var cs: Gpio.Pin := Gpio.Pin(5, Gpio.Pin.OUTPUT)
   //   cs.on()                       // CS inactivo (HIGH)
   //
@@ -188,7 +299,79 @@ module Spi
   //   bus.read(rx, 3)               // recibir respuesta
   //   cs.on()
   // ============================================================
-  public class Bus
+  public class HardSPI extends SPI
+
+    public property id:       integer    // el número del periférico: 0 (spi0), 1 (spi1)…
+    public property sck:      integer
+    public property mosi:     integer
+    public property miso:     integer
+    public property baudrate: integer
+    public property mode:     integer    // 0..3
+
+    // Constructor: configura el bus SPI en HW.
+    public function HardSPI(id: integer, sck: integer, mosi: integer, miso: integer, baudrate: integer, mode: integer)
+      this.id       := id
+      this.sck      := sck
+      this.mosi     := mosi
+      this.miso     := miso
+      this.baudrate := baudrate
+      this.mode     := mode
+      initBus(id, sck, mosi, miso, baudrate, mode)
+    end HardSPI
+
+    // Escribe `count` bytes en el bus.
+    public function write(data: integer[], count: integer): integer
+      this.check_()
+      return writeBus(this.id, data, count)
+    end write
+
+    // Lee `count` bytes (envía 0xFF dummy para clockear).
+    public function read(data: integer[], count: integer): integer
+      this.check_()
+      return readBus(this.id, data, count)
+    end read
+
+    // Full-duplex: escribe tx[i] y lee rx[i] simultáneamente.
+    public function transfer(tx: integer[], rx: integer[], count: integer): integer
+      this.check_()
+      return transferBus(this.id, tx, rx, count)
+    end transfer
+
+    // Sin destructor A PROPÓSITO: dos HardSPI con el mismo id son el MISMO bus, y que el
+    // recolector se llevara uno cerraría el del otro.
+    function close_()
+      releaseBus(this.id)
+    end close_
+
+    function name_(): string
+      return "SPI " + intToString(this.id)
+    end name_
+
+    // ---- lo de sus dispositivos: los intrínsecos de Spi.Device (en C, con el tope del bus).
+    public function __number(): integer
+      return this.id
+    end __number
+
+    public function __devOpen(cs: integer, baudrate: integer, mode: integer)
+      this.check_()
+      deviceOpen(this.id, cs, baudrate, mode)
+    end __devOpen
+
+    public function __devXfer(cs: integer, baudrate: integer, mode: integer, op: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      this.check_()
+      return deviceXfer(this.id, cs, baudrate, mode, op, tx, ntx, rx, nrx)
+    end __devXfer
+
+    public function __devRun(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      this.check_()
+      return deviceExec(this.id, cs, baudrate, mode, ops, nops, tx, rx)
+    end __devRun
+
+  end HardSPI
+
+  // Bus — HardSPI, con el nombre de siempre: lo escrito hasta V8 no cambia (y su constructor,
+  // uno solo: el de un programa ya compilado enlaza por su nombre).
+  public class Bus extends HardSPI
 
     // Static consts: Spi.Bus.MODE0..3
     public const Bus.MODE0:   integer := 0
@@ -199,45 +382,9 @@ module Spi
     public const Bus.MHZ_4:   integer := 4000000
     public const Bus.MHZ_10:  integer := 10000000
 
-    public property id:       integer    // 0 (spi0) o 1 (spi1)
-    public property sck:      integer
-    public property mosi:     integer
-    public property miso:     integer
-    public property baudrate: integer
-    public property mode:     integer    // 0..3
-
-    // Constructor: configura el bus SPI en HW.
     public function Bus(id: integer, sck: integer, mosi: integer, miso: integer, baudrate: integer, mode: integer)
-      this.id       := id
-      this.sck      := sck
-      this.mosi     := mosi
-      this.miso     := miso
-      this.baudrate := baudrate
-      this.mode     := mode
-      initBus(id, sck, mosi, miso, baudrate, mode)
+      super(id, sck, mosi, miso, baudrate, mode)
     end Bus
-
-    // Escribe `count` bytes en el bus.
-    public function write(data: integer[], count: integer): integer
-      return writeBus(this.id, data, count)
-    end write
-
-    // Lee `count` bytes (envía 0xFF dummy para clockear).
-    public function read(data: integer[], count: integer): integer
-      return readBus(this.id, data, count)
-    end read
-
-    // Full-duplex: escribe tx[i] y lee rx[i] simultáneamente.
-    public function transfer(tx: integer[], rx: integer[], count: integer): integer
-      return transferBus(this.id, tx, rx, count)
-    end transfer
-
-    // Suelta el bus (V7/H6.c G4.a1): si nadie más lo usa y no es de la placa, se cierra y
-    // sus pines vuelven a libres. Sin destructor A PROPÓSITO: dos Bus con el mismo id son
-    // el MISMO bus, y que el recolector se llevara uno cerraría el del otro.
-    public function release()
-      releaseBus(this.id)
-    end release
 
   end Bus
 
@@ -310,9 +457,18 @@ module Spi
     end clear
 
     // Ejecuta la transacción con el dispositivo de ese bus, CS, velocidad y modo: lo que
-    // hace dev.execute(t) (Spi.Device va DESPUÉS: el formato MOD8 no admite una clase
-    // usada antes de declararse, y así no hay ciclo).
+    // hace dev.execute(t) con un Spi.Device por número.
     public function executeOn(bus: integer, cs: integer, baudrate: integer, mode: integer): integer
+      this.__gather()
+      var r: integer := deviceExec(bus, cs, baudrate, mode, this.ops, this.n, this.txAll, this.rxAll)
+      if r >= 0 then this.__scatter()
+      return r
+    end executeOn
+
+    // ---- para los dispositivos y los buses (internos): reunir lo que se escribe, con lo que
+    // tienen los arrays AHORA; repartir lo leído a su sitio; y lo que recibe el bus —(tipo,
+    // bytes) por operación, lo que se escribe y lo que se lee, seguido—.
+    public function __gather()
       var sale:  integer := 0
       var entra: integer := 0
       var o: Op := this.first
@@ -348,21 +504,31 @@ module Spi
         endif
         o := o.nextOp
       endwh
-      var r: integer := deviceExec(bus, cs, baudrate, mode, this.ops, this.n, this.txAll, this.rxAll)
-      // Y lo leído, a su sitio.
-      if r >= 0 then
-        p := 0
-        o := this.first
-        while o != null do
-          if o.kind != 1 then
-            move(this.rxAll, o.rx, p, 0, o.count)
-            p := p + o.count
-          endif
-          o := o.nextOp
-        endwh
-      endif
-      return r
-    end executeOn
+    end __gather
+
+    public function __scatter()
+      var p: integer := 0
+      var o: Op := this.first
+      while o != null do
+        if o.kind != 1 then
+          move(this.rxAll, o.rx, p, 0, o.count)
+          p := p + o.count
+        endif
+        o := o.nextOp
+      endwh
+    end __scatter
+
+    public function __ops(): integer[]
+      return this.ops
+    end __ops
+
+    public function __tx(): integer[]
+      return this.txAll
+    end __tx
+
+    public function __rx(): integer[]
+      return this.rxAll
+    end __rx
 
     function add(o: Op)
       if this.first == null then
@@ -403,7 +569,8 @@ module Spi
   // ============================================================
   // Clase Device — V7/H6.c G4.a3: UN dispositivo de un bus compartido.
   //
-  // El bus por su número y ya establecido (su línea del ENV, o un Spi.Bus antes); el
+  // Lo da el bus (V9 H3: bus.openDevice, con un HardSPI o un SoftSPI), o se hace con el número
+  // del periférico, ya establecido (su línea del ENV, o un Spi.HardSPI antes); el
   // dispositivo sólo trae lo suyo: su CS, su velocidad y su modo. El constructor reserva
   // el CS (salida, en reposo alto). Cada llamada es UNA transacción: toma el bus, baja el
   // CS, transfiere, sube el CS y lo suelta; y antes se calcula contra el tope del bus.
@@ -425,13 +592,18 @@ module Spi
     // sueltan lo suyo, una vez: un objeto cuyo constructor lanzó también se destruye (#668), y no tiene nada.
     var tomado_: boolean
 
+    // (V9 H3: con un bus negativo no se engancha a ninguno: es el que da un bus, BusDevice, que
+    // reserva el CS a su manera; usarlo así directamente es un error con nombre, el de un SPI que
+    // no existe.)
     public function Device(bus: integer, cs: integer, baudrate: integer, mode: integer)
       this.bus      := bus
       this.cs       := cs
       this.baudrate := baudrate
       this.mode     := mode
-      deviceOpen(bus, cs, baudrate, mode)
-      this.tomado_ := true
+      if bus >= 0 then
+        deviceOpen(bus, cs, baudrate, mode)
+        this.tomado_ := true
+      endif
     end Device
 
     // Escribe `count` bytes.
@@ -473,5 +645,55 @@ module Spi
     end ~Device
 
   end Device
+
+  // BusDevice — el dispositivo que da un bus con openDevice (interno, V9 H3): un Spi.Device que,
+  // en vez del número de un periférico, lleva el bus, sea cual sea, y le pide a él lo de cada
+  // llamada. Su `bus`, el número del periférico (-1 en uno por software).
+  class BusDevice extends Device
+
+    var bus_: SPI
+
+    public function BusDevice(b: SPI, cs: integer, baudrate: integer, mode: integer)
+      super(-1, cs, baudrate, mode)
+      this.bus_ := b
+      this.bus  := b.__number()
+      b.__devOpen(cs, baudrate, mode)
+      this.tomado_ := true
+    end BusDevice
+
+    public function write(data: integer[], count: integer): integer
+      this.listo_("spi.write")
+      return this.bus_.__devXfer(this.cs, this.baudrate, this.mode, 1, data, count, data, 0)
+    end write
+
+    public function read(data: integer[], count: integer): integer
+      this.listo_("spi.read")
+      return this.bus_.__devXfer(this.cs, this.baudrate, this.mode, 2, data, 0, data, count)
+    end read
+
+    public function transfer(tx: integer[], rx: integer[], count: integer): integer
+      this.listo_("spi.transfer")
+      return this.bus_.__devXfer(this.cs, this.baudrate, this.mode, 3, tx, count, rx, count)
+    end transfer
+
+    public function writeRead(tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      this.listo_("spi.writeRead")
+      return this.bus_.__devXfer(this.cs, this.baudrate, this.mode, 4, tx, ntx, rx, nrx)
+    end writeRead
+
+    public function execute(t: Transaction): integer
+      this.listo_("spi.execute")
+      t.__gather()
+      var r: integer := this.bus_.__devRun(this.cs, this.baudrate, this.mode, t.__ops(), t.size(), t.__tx(), t.__rx())
+      if r >= 0 then t.__scatter()
+      return r
+    end execute
+
+    // Tras release(), el CS ya no es suyo: el texto del periférico (builtins.c, dev_listo).
+    function listo_(op: string)
+      if not this.tomado_ then throw RuntimeError(op + ": el CS " + intToString(this.cs) + " no está reservado como salida (¿release()?)")
+    end listo_
+
+  end BusDevice
 
 end Spi

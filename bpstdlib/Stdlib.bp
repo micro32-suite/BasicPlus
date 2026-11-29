@@ -56,6 +56,7 @@ module Stdlib
   import Keyboards        // V8/H2, paso 2 — el teclado: Keyboards.Keyboard
   import Mice             // V8/H2, paso 3 — el ratón: Mice.Mouse
   import Spi
+  import modSoftSpi          // V9 H3 — el SPI por software
   import Uart
   import modPcUart           // V9 H5 — la UART del PC (un puerto serie del sistema, por su nombre)
   import Wdt
