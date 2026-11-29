@@ -1,0 +1,634 @@
+dbg 3
+module modPio
+source C:\lenguajes\pm\bpstdlib\modPio.bp
+lines
+0 0
+24 0
+35 0
+52 0
+67 0
+70 121
+94 0
+97 126
+101 127
+114 127
+122 128
+135 128
+143 129
+156 129
+164 130
+177 130
+185 131
+198 131
+210 132
+223 132
+235 133
+248 133
+260 134
+269 134
+293 135
+318 0
+321 141
+345 141
+377 142
+381 143
+394 143
+402 144
+415 144
+423 145
+436 145
+444 146
+453 146
+477 147
+486 148
+534 150
+566 152
+612 0
+615 157
+619 158
+628 158
+636 159
+645 159
+653 160
+662 160
+670 161
+679 161
+687 162
+700 162
+712 163
+725 163
+737 164
+746 164
+770 165
+817 0
+820 170
+824 171
+833 171
+841 172
+850 172
+858 173
+867 173
+875 174
+884 174
+892 175
+905 175
+913 176
+926 176
+938 177
+951 177
+963 178
+976 178
+988 179
+997 179
+1021 180
+1068 0
+1071 185
+1093 0
+1096 190
+1103 191
+1110 191
+1125 192
+1132 192
+1147 193
+1169 0
+1172 198
+1194 0
+1197 203
+1204 204
+1211 204
+1226 205
+1233 205
+1248 206
+1270 0
+1273 211
+1298 0
+1301 216
+1305 217
+1318 217
+1326 218
+1339 218
+1347 219
+1356 219
+1380 220
+1406 0
+1409 225
+1423 226
+1451 0
+1454 231
+1458 232
+1471 232
+1483 233
+1496 233
+1508 234
+1517 234
+1541 235
+1555 236
+1586 0
+1589 241
+1593 242
+1602 242
+1610 243
+1619 243
+1627 244
+1636 244
+1644 245
+1657 245
+1665 246
+1674 246
+1698 247
+1727 247
+1759 248
+1796 0
+1799 253
+1824 0
+1827 258
+1856 258
+1888 259
+1910 0
+1913 266
+1951 266
+1975 267
+1992 267
+2022 268
+2041 268
+2065 269
+2081 270
+2100 271
+2117 0
+2120 277
+2135 0
+2138 282
+2151 282
+2175 283
+2192 0
+2195 290
+2207 291
+2216 291
+2248 292
+2265 293
+2281 0
+2284 298
+2296 299
+2325 299
+2357 300
+2374 301
+2390 0
+2393 309
+2409 0
+2412 313
+2416 314
+2423 314
+2434 315
+2463 315
+2495 316
+2503 317
+2511 318
+2522 0
+2525 325
+2538 325
+2562 326
+2574 327
+2582 328
+2593 328
+2604 329
+2614 330
+2622 331
+2625 332
+2639 333
+2650 334
+2672 335
+2690 336
+2699 336
+2735 337
+2749 337
+2785 338
+2797 340
+2808 341
+2817 341
+2825 342
+2835 342
+2896 343
+2900 344
+2911 346
+2957 346
+2989 347
+2998 348
+3011 348
+3043 349
+3059 349
+3111 350
+3122 350
+3140 351
+3155 353
+3172 354
+3181 356
+3197 0
+3200 361
+3213 361
+3226 362
+3243 0
+3246 366
+3259 366
+3279 367
+3296 0
+3299 373
+3327 0
+3330 377
+3347 377
+3382 378
+3397 379
+3412 380
+3427 381
+3442 382
+3456 383
+3472 0
+3475 387
+3513 387
+3537 388
+3560 389
+3578 390
+3594 0
+3597 394
+3601 395
+3610 395
+3618 396
+3627 396
+3635 397
+3644 397
+3652 398
+3665 398
+3673 399
+3686 399
+3698 400
+3711 400
+3723 401
+3736 401
+3748 402
+3757 402
+3781 403
+3785 404
+3794 404
+3802 405
+3811 405
+3819 406
+3828 406
+3836 407
+3845 407
+3853 408
+3866 408
+3878 409
+3891 409
+3903 410
+3916 410
+3928 411
+3937 411
+3961 412
+4003 0
+4006 416
+4035 416
+4073 417
+4092 0
+4095 421
+4163 421
+4204 0
+4207 425
+4210 426
+4224 427
+4246 427
+4267 428
+4275 430
+4288 0
+4291 434
+4304 434
+4337 0
+4349 103
+4387 103
+4399 104
+4411 105
+4425 106
+4439 107
+4453 108
+4467 109
+4481 110
+4495 111
+4502 112
+4509 113
+4517 114
+4528 0
+4561 0
+4578 0
+4599 0
+4613 0
+4627 0
+4650 0
+4675 0
+4692 0
+4711 0
+4730 0
+4753 0
+4770 0
+4789 0
+4812 0
+4835 0
+4854 0
+4870 0
+4890 0
+4911 0
+4934 0
+4956 0
+4980 0
+5001 0
+5024 0
+5045 0
+5068 0
+5085 0
+5110 0
+5113 71
+5142 71
+5167 72
+5186 0
+5243 0
+5310 0
+5395 0
+5516 0
+5673 0
+vars
+func __init 0
+func __startup 24
+func Program.getName 35
+this -20 8 0 ?
+func Program.setName 52
+this -28 8 0 ?
+func Program.addJump 67
+this -28 8 0 ?
+target -20 8 0 string
+func Program.addJump$is 94
+this -32 8 0 ?
+cond -24 4 0 integer
+target -20 8 0 string
+c 8 4 0 integer
+func Program.addWait 318
+this -32 8 0 ?
+pol -24 4 0 integer
+src -20 4 0 integer
+index -16 4 0 integer
+s 8 4 0 integer
+func Program.addIn 612
+this -28 8 0 ?
+src -20 4 0 integer
+bits -16 4 0 integer
+s 8 4 0 integer
+func Program.addOut 817
+this -28 8 0 ?
+dst -20 4 0 integer
+bits -16 4 0 integer
+d 8 4 0 integer
+func Program.addPush 1068
+this -20 8 0 ?
+func Program.addPush$zz 1093
+this -28 8 0 ?
+ifFull -20 4 0 boolean
+block -16 4 0 boolean
+w 8 4 0 integer
+func Program.addPull 1169
+this -20 8 0 ?
+func Program.addPull$zz 1194
+this -28 8 0 ?
+ifEmpty -20 4 0 boolean
+block -16 4 0 boolean
+w 8 4 0 integer
+func Program.addMov 1270
+this -28 8 0 ?
+dst -20 4 0 integer
+src -16 4 0 integer
+func Program.addMov$iii 1298
+this -32 8 0 ?
+dst -24 4 0 integer
+op -20 4 0 integer
+src -16 4 0 integer
+o 8 4 0 integer
+func Program.addIrq 1406
+this -24 8 0 ?
+index -16 4 0 integer
+func Program.addIrq$ii 1451
+this -28 8 0 ?
+mode -20 4 0 integer
+index -16 4 0 integer
+m 8 4 0 integer
+func Program.addSet 1586
+this -28 8 0 ?
+dst -20 4 0 integer
+data -16 4 0 integer
+d 8 4 0 integer
+func Program.addNop 1796
+this -20 8 0 ?
+func Program.addWord 1824
+this -24 8 0 ?
+w -16 4 0 integer
+func Program.addLabel 1910
+this -28 8 0 ?
+name -20 8 0 string
+func Program.addWrapTarget 2117
+this -20 8 0 ?
+func Program.addWrap 2135
+this -20 8 0 ?
+func Program.side 2192
+this -24 8 0 ?
+v -16 4 0 integer
+func Program.delay 2281
+this -24 8 0 ?
+cycles -16 4 0 integer
+func Program.setSideset 2390
+this -24 8 0 ?
+bits -16 4 0 integer
+func Program.setSideset$izz 2409
+this -32 8 0 ?
+bits -24 4 0 integer
+optional -20 4 0 boolean
+pindirs -16 4 0 boolean
+total 0 4 0 integer
+func Program.getInstructions 2522
+this -20 8 0 ?
+out 8 8 0 ?
+total 16 4 0 integer
+dbits 20 4 0 integer
+dmax 24 4 0 integer
+i 28 4 0 integer
+w 32 4 0 integer
+at 36 4 0 integer
+d 40 4 0 integer
+f 44 4 0 integer
+s 48 4 0 integer
+func Program.getWrapTarget 3197
+this -20 8 0 ?
+func Program.getWrap 3243
+this -20 8 0 ?
+func Program.name_ 3296
+this -20 8 0 ?
+func Program.add_ 3327
+this -24 8 0 ?
+w -16 4 0 integer
+func Program.jump_ 3472
+this -32 8 0 ?
+c -24 4 0 integer
+target -20 8 0 string
+func Program.mov_ 3594
+this -32 8 0 ?
+dst -24 4 0 integer
+o -20 4 0 integer
+src -16 4 0 integer
+d 8 4 0 integer
+s 12 4 0 integer
+func Program.bits_ 4003
+this -32 8 0 ?
+op -24 8 0 string
+bits -16 4 0 integer
+func Program.irqIndex_ 4092
+this -32 8 0 ?
+op -24 8 0 string
+index -16 4 0 integer
+func Program.label_ 4204
+this -28 8 0 ?
+name -20 8 0 string
+i 4 4 0 integer
+func Program.last_ 4288
+this -28 8 0 ?
+op -20 8 0 string
+func Program.__init 4337
+this -28 8 0 ?
+name -20 8 0 string
+func __cls_new_Program(s) 4528
+name -20 8 0 string
+func __cls_init_Program(s) 4561
+this -28 8 0 ?
+name -20 8 0 string
+func __cls_m_Program#addWord(i)LmodPio/Program; 4578
+this -24 8 0 ?
+w -16 4 0 integer
+func __cls_m_Program#addWrap()V 4599
+this -20 8 0 ?
+func __cls_m_Program#addWrapTarget()V 4613
+this -20 8 0 ?
+func __cls_m_Program#addMov(ii)LmodPio/Program; 4627
+this -28 8 0 ?
+dst -20 4 0 integer
+src -16 4 0 integer
+func __cls_m_Program#addMov(iii)LmodPio/Program; 4650
+this -32 8 0 ?
+dst -24 4 0 integer
+op -20 4 0 integer
+src -16 4 0 integer
+func __cls_m_Program#getWrap()i 4675
+this -20 8 0 ?
+func __cls_m_Program#getInstructions()[i 4692
+this -20 8 0 ?
+func __cls_m_Program#addPull()LmodPio/Program; 4711
+this -20 8 0 ?
+func __cls_m_Program#addPull(zz)LmodPio/Program; 4730
+this -28 8 0 ?
+ifEmpty -20 4 0 boolean
+block -16 4 0 boolean
+func __cls_m_Program#addLabel(s)V 4753
+this -28 8 0 ?
+name -20 8 0 string
+func __cls_m_Program#addPush()LmodPio/Program; 4770
+this -20 8 0 ?
+func __cls_m_Program#addPush(zz)LmodPio/Program; 4789
+this -28 8 0 ?
+ifFull -20 4 0 boolean
+block -16 4 0 boolean
+func __cls_m_Program#addOut(ii)LmodPio/Program; 4812
+this -28 8 0 ?
+dst -20 4 0 integer
+bits -16 4 0 integer
+func __cls_m_Program#addNop()LmodPio/Program; 4835
+this -20 8 0 ?
+func __cls_m_Program#setSideset(i)V 4854
+this -24 8 0 ?
+bits -16 4 0 integer
+func __cls_m_Program#setSideset(izz)V 4870
+this -32 8 0 ?
+bits -24 4 0 integer
+optional -20 4 0 boolean
+pindirs -16 4 0 boolean
+func __cls_m_Program#side(i)LmodPio/Program; 4890
+this -24 8 0 ?
+v -16 4 0 integer
+func __cls_m_Program#addIn(ii)LmodPio/Program; 4911
+this -28 8 0 ?
+src -20 4 0 integer
+bits -16 4 0 integer
+func __cls_m_Program#addJump(s)LmodPio/Program; 4934
+this -28 8 0 ?
+target -20 8 0 string
+func __cls_m_Program#addJump(is)LmodPio/Program; 4956
+this -32 8 0 ?
+cond -24 4 0 integer
+target -20 8 0 string
+func __cls_m_Program#addIrq(i)LmodPio/Program; 4980
+this -24 8 0 ?
+index -16 4 0 integer
+func __cls_m_Program#addIrq(ii)LmodPio/Program; 5001
+this -28 8 0 ?
+mode -20 4 0 integer
+index -16 4 0 integer
+func __cls_m_Program#delay(i)LmodPio/Program; 5024
+this -24 8 0 ?
+cycles -16 4 0 integer
+func __cls_m_Program#addSet(ii)LmodPio/Program; 5045
+this -28 8 0 ?
+dst -20 4 0 integer
+data -16 4 0 integer
+func __cls_m_Program#getWrapTarget()i 5068
+this -20 8 0 ?
+func __cls_m_Program#addWait(iii)LmodPio/Program; 5085
+this -32 8 0 ?
+pol -24 4 0 integer
+src -20 4 0 integer
+index -16 4 0 integer
+func rel 5110
+n -16 4 0 integer
+func __strconcat 5186
+a -28 8 0 ?
+b -20 8 0 ?
+la 0 4 0 ?
+lb 4 4 0 ?
+out 8 8 0 ?
+d 16 4 0 ?
+func __strconcat3 5243
+s0 -36 8 0 ?
+s1 -28 8 0 ?
+s2 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat4 5310
+s0 -44 8 0 ?
+s1 -36 8 0 ?
+s2 -28 8 0 ?
+s3 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat6 5395
+s0 -60 8 0 ?
+s1 -52 8 0 ?
+s2 -44 8 0 ?
+s3 -36 8 0 ?
+s4 -28 8 0 ?
+s5 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat8 5516
+s0 -76 8 0 ?
+s1 -68 8 0 ?
+s2 -60 8 0 ?
+s3 -52 8 0 ?
+s4 -44 8 0 ?
+s5 -36 8 0 ?
+s6 -28 8 0 ?
+s7 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strequals 5673
+a -28 8 0 ?
+b -20 8 0 ?
+la 0 4 0 ?

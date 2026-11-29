@@ -1,0 +1,439 @@
+// ============================================================
+// modPio.bp — la PIO del RP2350 (V9 H6): programarla desde BP.
+//
+// El RP2350 tiene 3 PIO; cada una, 32 instrucciones de memoria, que comparten sus 4 máquinas de
+// estados. Para cuando no bastan los periféricos (Eduardo, 29-nov: «Tenemos 2 I2C y supongamos que
+// necesitamos 4, o lo mismo con el SPI»): se elige la PIO, en cada una caben varios programas
+// cortos, y cada bus gasta una máquina.
+//
+//   import modPio
+//   var p: modPio.Program := modPio.Program("blink")     // un programa: se escribe una vez
+//   p.addSet(modPio.PINS, 1)
+//   p.addSet(modPio.X, 31).delay(6)
+//   p.addLabel("alto")
+//   p.addNop().delay(29)
+//   p.addJump(modPio.X_DEC, "alto")
+//   ...
+//
+// SIN ENSAMBLADOR (Eduardo, 2-oct): cada método añade una instrucción, ya codificada en sus 16
+// bits, y devuelve el programa: .side(v) y .delay(n) cambian la última. Los mismos códigos que da
+// pioasm (samples/PioCodigos.bp).
+//
+// Los operandos, con nombre: X, Y, PINS, PINDIRS, PC, ISR, OSR, EXEC, STATUS y NONE (la fuente de
+// ceros: null choca con la palabra de BP); las condiciones del salto, NOT_X, X_DEC, NOT_Y, Y_DEC,
+// X_NOT_Y, PIN y NOT_OSRE; lo que espera WAIT, GPIO, PIN o IRQ. Cada instrucción los traduce a su
+// código (EXEC es 7 en OUT y 4 en MOV), y uno que no vale es un error con nombre, como en pioasm.
+//
+// Lo que viene (H6, fases 2 y 3): modPio.PIO(n), la PIO que se elige, con lo que lleva cargado y lo
+// que le queda; pio.stateMachine(programa), una máquina suya que lo corre; y PioSPI, PioI2C y
+// PioUART, los buses sobre ella. En el PC sólo se escribe el programa (Eduardo, 2-oct): se comprueba
+// igual que en la placa.
+// ============================================================
+module modPio
+
+  import Core
+
+  // ---- los operandos (simbólicos: cada instrucción los pasa a su código)
+  public const PINS:     integer := 1
+  public const X:        integer := 2
+  public const Y:        integer := 3
+  public const NONE:     integer := 4      // la fuente de ceros (null en pioasm)
+  public const PINDIRS:  integer := 5
+  public const PC:       integer := 6
+  public const ISR:      integer := 7
+  public const OSR:      integer := 8
+  public const EXEC:     integer := 9
+  public const STATUS:   integer := 10
+  // las condiciones de JMP (PIN vale también para WAIT)
+  public const NOT_X:    integer := 21
+  public const X_DEC:    integer := 22
+  public const NOT_Y:    integer := 23
+  public const Y_DEC:    integer := 24
+  public const X_NOT_Y:  integer := 25
+  public const PIN:      integer := 26
+  public const NOT_OSRE: integer := 27
+  // lo que espera WAIT (y PIN, arriba)
+  public const GPIO:     integer := 31
+  public const IRQ:      integer := 32
+  // la operación de MOV
+  public const INVERT:   integer := 41
+  public const REVERSE:  integer := 42
+  // el modo de IRQ
+  public const CLEAR:    integer := 51
+  public const WAIT:     integer := 52
+  // FIFO unidas
+  public const JOIN_NONE: integer := 0
+  public const JOIN_TX:   integer := 1
+  public const JOIN_RX:   integer := 2
+
+  // El índice relativo de IRQ y WAIT IRQ: el número de la máquina se suma (módulo 4).
+  public function rel(n: integer): integer
+    if n < 0 or n > 7 then throw RuntimeError("modPio.rel: el índice va de 0 a 7 (" + intToString(n) + ")")
+    return 0x10 | n
+  end rel
+
+  // Las instrucciones de memoria de una PIO (las comparten sus 4 máquinas).
+  public const INSTRUCCIONES: integer := 32
+
+  // ============================================================
+  // Clase Program — un programa de la PIO: ver la cabecera.
+  // ============================================================
+  public class Program
+
+    public property name: string         // el que sale en los errores
+
+    // el programa: por instrucción, lo codificado sin el retardo ni el side-set, su retardo
+    // (-1: ninguno), su side-set (-1: ninguno) y, si es un salto a una etiqueta, cuál
+    var base_:  integer[]
+    var delay_: integer[]
+    var side_:  integer[]
+    var goto_:  string[]
+    var n_:     integer
+    var labels_: string[]
+    var where_:  integer[]
+    var nl_:     integer
+    var wrapTarget_: integer
+    var wrap_:       integer
+    // el side-set: sus bits, opcional, sobre las direcciones
+    var sideBits_:    integer
+    var sideOpt_:     boolean
+    var sidePindirs_: boolean
+
+    public function Program(name: string)
+      if name == null or name == "" then throw RuntimeError("modPio.Program: falta su nombre")
+      this.name := name
+      this.base_  := newIntArray(INSTRUCCIONES)
+      this.delay_ := newIntArray(INSTRUCCIONES)
+      this.side_  := newIntArray(INSTRUCCIONES)
+      this.goto_  := __newStrArray(INSTRUCCIONES)
+      this.labels_ := __newStrArray(64)
+      this.where_  := newIntArray(64)
+      this.n_  := 0
+      this.nl_ := 0
+      this.wrapTarget_ := -1
+      this.wrap_       := -1
+    end Program
+
+    // ---- las instrucciones
+
+    // JMP a una etiqueta, siempre.
+    public function addJump(target: string): Program
+      return this.jump_(0, target)
+    end addJump
+
+    // JMP a una etiqueta si se cumple: NOT_X, X_DEC, NOT_Y, Y_DEC, X_NOT_Y, PIN o NOT_OSRE.
+    public function addJump(cond: integer, target: string): Program
+      var c: integer := -1
+      if cond == NOT_X then c := 1
+      if cond == X_DEC then c := 2
+      if cond == NOT_Y then c := 3
+      if cond == Y_DEC then c := 4
+      if cond == X_NOT_Y then c := 5
+      if cond == PIN then c := 6
+      if cond == NOT_OSRE then c := 7
+      if c < 0 then throw RuntimeError(this.name_() + ": addJump: la condición no vale (NOT_X, X_DEC, NOT_Y, Y_DEC, X_NOT_Y, PIN, NOT_OSRE)")
+      return this.jump_(c, target)
+    end addJump
+
+    // WAIT: espera a que `src` (GPIO, PIN o IRQ) tenga la polaridad `pol` (0 o 1); `index`, el
+    // pin (0..31) o el IRQ (0..7, o rel(n)).
+    public function addWait(pol: integer, src: integer, index: integer): Program
+      if pol != 0 and pol != 1 then throw RuntimeError(this.name_() + ": addWait: la polaridad es 0 o 1 (" + intToString(pol) + ")")
+      var s: integer := -1
+      if src == GPIO then s := 0
+      if src == PIN then s := 1
+      if src == IRQ then s := 2
+      if s < 0 then throw RuntimeError(this.name_() + ": addWait: la fuente no vale (GPIO, PIN, IRQ)")
+      if s == 2 then
+        this.irqIndex_("addWait", index)
+      elseif index < 0 or index > 31 then
+        throw RuntimeError(this.name_() + ": addWait: el pin va de 0 a 31 (" + intToString(index) + ")")
+      endif
+      return this.add_(0x2000 | (pol shl 7) | (s shl 5) | index)
+    end addWait
+
+    // IN: `bits` (1..32) de `src` (PINS, X, Y, NONE, ISR, OSR) al ISR.
+    public function addIn(src: integer, bits: integer): Program
+      var s: integer := -1
+      if src == PINS then s := 0
+      if src == X then s := 1
+      if src == Y then s := 2
+      if src == NONE then s := 3
+      if src == ISR then s := 6
+      if src == OSR then s := 7
+      if s < 0 then throw RuntimeError(this.name_() + ": addIn: la fuente no vale (PINS, X, Y, NONE, ISR, OSR)")
+      return this.add_(0x4000 | (s shl 5) | this.bits_("addIn", bits))
+    end addIn
+
+    // OUT: `bits` (1..32) del OSR a `dst` (PINS, X, Y, NONE, PINDIRS, PC, ISR, EXEC).
+    public function addOut(dst: integer, bits: integer): Program
+      var d: integer := -1
+      if dst == PINS then d := 0
+      if dst == X then d := 1
+      if dst == Y then d := 2
+      if dst == NONE then d := 3
+      if dst == PINDIRS then d := 4
+      if dst == PC then d := 5
+      if dst == ISR then d := 6
+      if dst == EXEC then d := 7
+      if d < 0 then throw RuntimeError(this.name_() + ": addOut: el destino no vale (PINS, X, Y, NONE, PINDIRS, PC, ISR, EXEC)")
+      return this.add_(0x6000 | (d shl 5) | this.bits_("addOut", bits))
+    end addOut
+
+    // PUSH: el ISR a la FIFO de recepción, esperando si está llena.
+    public function addPush(): Program
+      return this.addPush(false, true)
+    end addPush
+
+    // PUSH con sus banderas: sólo si el ISR llegó a su umbral; esperando si la FIFO está llena.
+    public function addPush(ifFull: boolean, block: boolean): Program
+      var w: integer := 0x8000
+      if ifFull then w := w | 0x40
+      if block then w := w | 0x20
+      return this.add_(w)
+    end addPush
+
+    // PULL: de la FIFO de envío al OSR, esperando si está vacía.
+    public function addPull(): Program
+      return this.addPull(false, true)
+    end addPull
+
+    // PULL con sus banderas: sólo si el OSR llegó a su umbral; esperando si la FIFO está vacía.
+    public function addPull(ifEmpty: boolean, block: boolean): Program
+      var w: integer := 0x8080
+      if ifEmpty then w := w | 0x40
+      if block then w := w | 0x20
+      return this.add_(w)
+    end addPull
+
+    // MOV: de `src` (PINS, X, Y, NONE, STATUS, ISR, OSR) a `dst` (PINS, X, Y, EXEC, PC, ISR, OSR).
+    public function addMov(dst: integer, src: integer): Program
+      return this.mov_(dst, 0, src)
+    end addMov
+
+    // MOV con la operación: INVERT (los bits, al revés de valor) o REVERSE (en orden inverso).
+    public function addMov(dst: integer, op: integer, src: integer): Program
+      var o: integer := -1
+      if op == INVERT then o := 1
+      if op == REVERSE then o := 2
+      if o < 0 then throw RuntimeError(this.name_() + ": addMov: la operación no vale (INVERT, REVERSE)")
+      return this.mov_(dst, o, src)
+    end addMov
+
+    // IRQ: levanta la bandera `index` (0..7, o rel(n)).
+    public function addIrq(index: integer): Program
+      this.irqIndex_("addIrq", index)
+      return this.add_(0xC000 | index)
+    end addIrq
+
+    // IRQ con su modo: CLEAR (la baja) o WAIT (la levanta y espera a que la bajen).
+    public function addIrq(mode: integer, index: integer): Program
+      var m: integer := -1
+      if mode == CLEAR then m := 0x40
+      if mode == WAIT then m := 0x20
+      if m < 0 then throw RuntimeError(this.name_() + ": addIrq: el modo no vale (CLEAR, WAIT)")
+      this.irqIndex_("addIrq", index)
+      return this.add_(0xC000 | m | index)
+    end addIrq
+
+    // SET: `data` (0..31) a `dst` (PINS, X, Y, PINDIRS).
+    public function addSet(dst: integer, data: integer): Program
+      var d: integer := -1
+      if dst == PINS then d := 0
+      if dst == X then d := 1
+      if dst == Y then d := 2
+      if dst == PINDIRS then d := 4
+      if d < 0 then throw RuntimeError(this.name_() + ": addSet: el destino no vale (PINS, X, Y, PINDIRS)")
+      if data < 0 or data > 31 then throw RuntimeError(this.name_() + ": addSet: el dato va de 0 a 31 (" + intToString(data) + ")")
+      return this.add_(0xE000 | (d shl 5) | data)
+    end addSet
+
+    // NOP: MOV Y, Y.
+    public function addNop(): Program
+      return this.add_(0xA042)
+    end addNop
+
+    // Una instrucción ya codificada (16 bits), tal cual: sin retardo ni side-set aparte.
+    public function addWord(w: integer): Program
+      if w < 0 or w > 0xFFFF then throw RuntimeError(this.name_() + ": addWord: una instrucción son 16 bits (" + intToString(w) + ")")
+      return this.add_(w)
+    end addWord
+
+    // ---- las marcas
+
+    // Una etiqueta, para los saltos: la instrucción que venga.
+    public function addLabel(name: string)
+      if name == null or name == "" then throw RuntimeError(this.name_() + ": addLabel: la etiqueta no tiene nombre")
+      if this.label_(name) >= 0 then throw RuntimeError(this.name_() + ": addLabel: la etiqueta «" + name + "» ya está")
+      if this.nl_ >= len(this.labels_) then throw RuntimeError(this.name_() + ": addLabel: demasiadas etiquetas")
+      this.labels_[this.nl_] := name
+      this.where_[this.nl_] := this.n_
+      this.nl_ := this.nl_ + 1
+    end addLabel
+
+    // Donde vuelve el programa al llegar al final (por omisión, al principio): la instrucción
+    // que venga.
+    public function addWrapTarget()
+      this.wrapTarget_ := this.n_
+    end addWrapTarget
+
+    // El final del bucle (por omisión, la última instrucción): la de antes.
+    public function addWrap()
+      if this.n_ == 0 then throw RuntimeError(this.name_() + ": addWrap: no hay ninguna instrucción antes")
+      this.wrap_ := this.n_ - 1
+    end addWrap
+
+    // ---- lo que cambia la última instrucción
+
+    // Su side-set: el valor de los pines de side-set mientras se ejecuta.
+    public function side(v: integer): Program
+      this.last_("side")
+      if v < 0 then throw RuntimeError(this.name_() + ": side: el valor no puede ser negativo (" + intToString(v) + ")")
+      this.side_[this.n_ - 1] := v
+      return this
+    end side
+
+    // Su retardo: los ciclos que espera después.
+    public function delay(cycles: integer): Program
+      this.last_("delay")
+      if cycles < 0 or cycles > 31 then throw RuntimeError(this.name_() + ": delay: el retardo va de 0 a 31 (" + intToString(cycles) + ")")
+      this.delay_[this.n_ - 1] := cycles
+      return this
+    end delay
+
+    // ---- la configuración del programa
+
+    // El side-set: cuántos bits (0..5); opcional (cada instrucción dice si lo lleva: un bit más) y
+    // sobre las direcciones de los pines en vez de su valor.
+    public function setSideset(bits: integer)
+      this.setSideset(bits, false, false)
+    end setSideset
+
+    public function setSideset(bits: integer, optional: boolean, pindirs: boolean)
+      var total: integer := bits
+      if optional then total := total + 1
+      if bits < 0 or total > 5 then throw RuntimeError(this.name_() + ": setSideset: caben 5 bits, con el de opcional (" + intToString(total) + ")")
+      this.sideBits_ := bits
+      this.sideOpt_ := optional
+      this.sidePindirs_ := pindirs
+    end setSideset
+
+    // ---- el programa, resuelto: lo que se carga (lo usan las pruebas y la máquina)
+
+    // Las instrucciones, codificadas: las etiquetas resueltas, y el retardo y el side-set en su sitio.
+    public function getInstructions(): integer[]
+      if this.n_ == 0 then throw RuntimeError(this.name_() + ": el programa está vacío")
+      var out: integer[] := newIntArray(this.n_)
+      var total: integer := this.sideBits_
+      if this.sideOpt_ then total := total + 1
+      var dbits: integer := 5 - total
+      var dmax: integer := (1 shl dbits) - 1
+      var i: integer := 0
+      while i < this.n_ do
+        var w: integer := this.base_[i]
+        if this.goto_[i] != null then
+          var at: integer := this.label_(this.goto_[i])
+          if at < 0 then throw RuntimeError(this.name_() + ": la etiqueta «" + this.goto_[i] + "» no existe")
+          if at >= this.n_ then throw RuntimeError(this.name_() + ": la etiqueta «" + this.goto_[i] + "» está al final, sin instrucción")
+          w := w | at
+        endif
+        var d: integer := this.delay_[i]
+        if d < 0 then d := 0
+        if d > dmax then throw RuntimeError(this.name_() + ": la instrucción " + intToString(i) + ": el retardo " + intToString(d) + " no cabe (con " + intToString(total) + " bits de side-set, como mucho " + intToString(dmax) + ")")
+        var f: integer := d
+        var s: integer := this.side_[i]
+        // como pioasm: con side-set no opcional, todas lo dicen
+        if s < 0 and this.sideBits_ > 0 and not this.sideOpt_ then throw RuntimeError(this.name_() + ": la instrucción " + intToString(i) + ": falta su side (el side-set no es opcional)")
+        if s >= 0 then
+          if this.sideBits_ == 0 then throw RuntimeError(this.name_() + ": la instrucción " + intToString(i) + ": lleva side-set y el programa no tiene (setSideset)")
+          if s >= (1 shl this.sideBits_) then throw RuntimeError(this.name_() + ": la instrucción " + intToString(i) + ": el side-set " + intToString(s) + " no cabe en sus bits (" + intToString(this.sideBits_) + ")")
+          if this.sideOpt_ then s := s | (1 shl this.sideBits_)
+          f := f | (s shl dbits)
+        endif
+        out[i] := w | (f shl 8)
+        i := i + 1
+      endwh
+      return out
+    end getInstructions
+
+    // Donde vuelve el bucle y donde acaba (por omisión, 0 y la última).
+    public function getWrapTarget(): integer
+      if this.wrapTarget_ < 0 then return 0
+      return this.wrapTarget_
+    end getWrapTarget
+
+    public function getWrap(): integer
+      if this.wrap_ < 0 then return this.n_ - 1
+      return this.wrap_
+    end getWrap
+
+    // ---- internos
+
+    function name_(): string
+      return "Program " + this.name
+    end name_
+
+    function add_(w: integer): Program
+      if this.n_ >= INSTRUCCIONES then throw RuntimeError(this.name_() + ": el programa no cabe: " + intToString(INSTRUCCIONES) + " instrucciones como mucho")
+      this.base_[this.n_]  := w
+      this.delay_[this.n_] := -1
+      this.side_[this.n_]  := -1
+      this.goto_[this.n_]  := null
+      this.n_ := this.n_ + 1
+      return this
+    end add_
+
+    function jump_(c: integer, target: string): Program
+      if target == null or target == "" then throw RuntimeError(this.name_() + ": addJump: falta la etiqueta")
+      this.add_(c shl 5)
+      this.goto_[this.n_ - 1] := target
+      return this
+    end jump_
+
+    function mov_(dst: integer, o: integer, src: integer): Program
+      var d: integer := -1
+      if dst == PINS then d := 0
+      if dst == X then d := 1
+      if dst == Y then d := 2
+      if dst == EXEC then d := 4
+      if dst == PC then d := 5
+      if dst == ISR then d := 6
+      if dst == OSR then d := 7
+      if d < 0 then throw RuntimeError(this.name_() + ": addMov: el destino no vale (PINS, X, Y, EXEC, PC, ISR, OSR)")
+      var s: integer := -1
+      if src == PINS then s := 0
+      if src == X then s := 1
+      if src == Y then s := 2
+      if src == NONE then s := 3
+      if src == STATUS then s := 5
+      if src == ISR then s := 6
+      if src == OSR then s := 7
+      if s < 0 then throw RuntimeError(this.name_() + ": addMov: la fuente no vale (PINS, X, Y, NONE, STATUS, ISR, OSR)")
+      return this.add_(0xA000 | (d shl 5) | (o shl 3) | s)
+    end mov_
+
+    function bits_(op: string, bits: integer): integer
+      if bits < 1 or bits > 32 then throw RuntimeError(this.name_() + ": " + op + ": los bits van de 1 a 32 (" + intToString(bits) + ")")
+      return bits & 31
+    end bits_
+
+    function irqIndex_(op: string, index: integer)
+      if (index < 0 or index > 7) and (index < 0x10 or index > 0x17) then throw RuntimeError(this.name_() + ": " + op + ": el IRQ va de 0 a 7, o rel(n) (" + intToString(index) + ")")
+    end irqIndex_
+
+    function label_(name: string): integer
+      var i: integer := 0
+      while i < this.nl_ do
+        if this.labels_[i] == name then return this.where_[i]
+        i := i + 1
+      endwh
+      return -1
+    end label_
+
+    function last_(op: string)
+      if this.n_ == 0 then throw RuntimeError(this.name_() + ": " + op + ": no hay ninguna instrucción antes")
+    end last_
+
+  end Program
+
+end modPio

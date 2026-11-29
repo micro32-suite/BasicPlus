@@ -1,0 +1,244 @@
+// PioCodigos.bp — V9 H6: el writer de la PIO (modPio.Program) frente a pioasm. Los programas de la SDK (ws2812), de
+// los ejemplos de la Pico (spi_cpha0, spi_cpha1, uart_tx, uart_rx) y de MicroPython (el parpadeo), y uno con todas las
+// instrucciones y operandos, escritos con sus métodos, dan los códigos y el wrap de pioasm (el ensamblador del build de la
+// Pico; sus códigos, aquí). Y lo que pioasm rechaza, el writer lo rechaza con un error con nombre. Sólo BP: igual en el PC y
+// en la placa, y en las dos VMs.
+module PioCodigos
+
+  import Core
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function hex4(w: integer): string
+    var d: string := "0123456789abcdef"
+    return "0x" + charAt(d, (w shr 12) & 15) + charAt(d, (w shr 8) & 15) + charAt(d, (w shr 4) & 15) + charAt(d, w & 15)
+  end hex4
+
+  function compara(nombre: string, sm: modPio.Program, esperado: integer[], wt: integer, w: integer)
+    var p: integer[] := sm.getInstructions()
+    var ok: boolean := len(p) == len(esperado) and sm.getWrapTarget() == wt and sm.getWrap() == w
+    var s: string := ""
+    var i: integer := 0
+    while i < len(p) do
+      s := s + " " + hex4(p[i])
+      if i < len(esperado) then
+        if p[i] != esperado[i] then ok := false
+      endif
+      i := i + 1
+    endwh
+    if ok then
+      bien := bien + 1
+      print nombre + ": igual (" + intToString(len(p)) + " instrucciones, wrap " + intToString(wt) + ".." + intToString(w) + ")"
+    else
+      mal := mal + 1
+      print nombre + ": DISTINTO:" + s + " · wrap " + intToString(sm.getWrapTarget()) + ".." + intToString(sm.getWrap())
+    endif
+  end compara
+
+  // ---- los programas
+
+  function ws2812(): modPio.Program
+    var sm: modPio.Program := modPio.Program("ws2812")
+    sm.setSideset(1)
+    sm.addWrapTarget()
+    sm.addLabel("bitloop")
+    sm.addOut(modPio.X, 1).side(0).delay(3)
+    sm.addJump(modPio.NOT_X, "do_zero").side(1).delay(2)
+    sm.addLabel("do_one")
+    sm.addJump("bitloop").side(1).delay(2)
+    sm.addLabel("do_zero")
+    sm.addNop().side(0).delay(2)
+    sm.addWrap()
+    return sm
+  end ws2812
+
+  function spiCpha0(): modPio.Program
+    var sm: modPio.Program := modPio.Program("spi_cpha0")
+    sm.setSideset(1)
+    sm.addOut(modPio.PINS, 1).side(0).delay(1)
+    sm.addIn(modPio.PINS, 1).side(1).delay(1)
+    return sm
+  end spiCpha0
+
+  function spiCpha1(): modPio.Program
+    var sm: modPio.Program := modPio.Program("spi_cpha1")
+    sm.setSideset(1)
+    sm.addOut(modPio.X, 1).side(0)
+    sm.addMov(modPio.PINS, modPio.X).side(1).delay(1)
+    sm.addIn(modPio.PINS, 1).side(0)
+    return sm
+  end spiCpha1
+
+  function uartTx(): modPio.Program
+    var sm: modPio.Program := modPio.Program("uart_tx")
+    sm.setSideset(1, true, false)
+    sm.addPull().side(1).delay(7)
+    sm.addSet(modPio.X, 7).side(0).delay(7)
+    sm.addLabel("bitloop")
+    sm.addOut(modPio.PINS, 1)
+    sm.addJump(modPio.X_DEC, "bitloop").delay(6)
+    return sm
+  end uartTx
+
+  function uartRx(): modPio.Program
+    var sm: modPio.Program := modPio.Program("uart_rx")
+    sm.addLabel("start")
+    sm.addWait(0, modPio.PIN, 0)
+    sm.addSet(modPio.X, 7).delay(10)
+    sm.addLabel("bitloop")
+    sm.addIn(modPio.PINS, 1)
+    sm.addJump(modPio.X_DEC, "bitloop").delay(6)
+    sm.addJump(modPio.PIN, "good_stop")
+    sm.addIrq(modPio.rel(4))
+    sm.addWait(1, modPio.PIN, 0)
+    sm.addJump("start")
+    sm.addLabel("good_stop")
+    sm.addPush()
+    return sm
+  end uartRx
+
+  function blink(): modPio.Program
+    var sm: modPio.Program := modPio.Program("blink_1hz")
+    sm.addSet(modPio.PINS, 1)
+    sm.addSet(modPio.X, 31).delay(6)
+    sm.addLabel("delay_high")
+    sm.addNop().delay(29)
+    sm.addJump(modPio.X_DEC, "delay_high")
+    sm.addSet(modPio.PINS, 0)
+    sm.addSet(modPio.X, 31).delay(6)
+    sm.addLabel("delay_low")
+    sm.addNop().delay(29)
+    sm.addJump(modPio.X_DEC, "delay_low")
+    return sm
+  end blink
+
+  function todo(): modPio.Program
+    var sm: modPio.Program := modPio.Program("todo")
+    sm.setSideset(2, true, false)
+    sm.addWrapTarget()
+    sm.addJump(modPio.NOT_Y, "fin").side(1)
+    sm.addJump(modPio.X_NOT_Y, "fin").side(2).delay(1)
+    sm.addJump(modPio.NOT_OSRE, "fin")
+    sm.addWait(1, modPio.GPIO, 5)
+    sm.addWait(0, modPio.IRQ, modPio.rel(2))
+    sm.addIn(modPio.NONE, 32)
+    sm.addIn(modPio.ISR, 3)
+    sm.addOut(modPio.PINDIRS, 4)
+    sm.addOut(modPio.EXEC, 16)
+    sm.addOut(modPio.PC, 5)
+    sm.addPush(true, false)
+    sm.addPull(true, true)
+    sm.addMov(modPio.ISR, modPio.INVERT, modPio.OSR)
+    sm.addMov(modPio.OSR, modPio.REVERSE, modPio.ISR)
+    sm.addMov(modPio.EXEC, modPio.STATUS)
+    sm.addMov(modPio.PC, modPio.Y)
+    sm.addIrq(modPio.CLEAR, 3)
+    sm.addIrq(modPio.WAIT, modPio.rel(1))
+    sm.addSet(modPio.PINDIRS, 7)
+    sm.addLabel("fin")
+    sm.addSet(modPio.Y, 0).side(3).delay(3)
+    sm.addWrap()
+    return sm
+  end todo
+
+  // ---- lo que no vale: cada caso, su error (o «sin error», que sería un fallo)
+
+  function falla(nombre: string, caso: integer)
+    try
+      var sm: modPio.Program := modPio.Program("p")
+      if caso == 1 then
+        sm.addJump("nadie")
+        sm.getInstructions()
+      elseif caso == 2 then
+        var i: integer := 0
+        while i < 33 do
+          sm.addNop()
+          i := i + 1
+        endwh
+      elseif caso == 3 then
+        sm.addOut(modPio.STATUS, 1)
+      elseif caso == 4 then
+        sm.addIn(modPio.X, 0)
+      elseif caso == 5 then
+        sm.addSet(modPio.X, 32)
+      elseif caso == 6 then
+        sm.setSideset(2)
+        sm.addNop().side(0).delay(8)
+        sm.getInstructions()
+      elseif caso == 7 then
+        sm.addNop().side(1)
+        sm.getInstructions()
+      elseif caso == 8 then
+        sm.setSideset(1)
+        sm.addNop().side(1)
+        sm.addNop()
+        sm.getInstructions()
+      elseif caso == 9 then
+        sm.setSideset(1)
+        sm.addNop().side(2)
+        sm.getInstructions()
+      elseif caso == 10 then
+        sm.addLabel("a")
+        sm.addLabel("a")
+      elseif caso == 11 then
+        sm.addJump("fin")
+        sm.addLabel("fin")
+        sm.getInstructions()
+      elseif caso == 12 then
+        var otra: modPio.Program := modPio.Program("")
+      elseif caso == 13 then
+        sm.addWrap()
+      elseif caso == 14 then
+        sm.delay(1)
+      elseif caso == 15 then
+        sm.addIrq(modPio.rel(8))
+      elseif caso == 16 then
+        sm.addJump(modPio.X, "a")
+      elseif caso == 17 then
+        sm.addWait(2, modPio.GPIO, 1)
+      elseif caso == 18 then
+        sm.setSideset(5, true, false)
+      elseif caso == 19 then
+        sm.getInstructions()
+      endif
+      mal := mal + 1
+      print nombre + ": SIN ERROR"
+    catch e: RuntimeError
+      bien := bien + 1
+      print nombre + ": " + e.msg
+    endtry
+  end falla
+
+  public function main()
+    compara("ws2812 (la SDK)", ws2812(), [0x6321, 0x1223, 0x1200, 0xa242], 0, 3)
+    compara("spi_cpha0", spiCpha0(), [0x6101, 0x5101], 0, 1)
+    compara("spi_cpha1", spiCpha1(), [0x6021, 0xb101, 0x4001], 0, 2)
+    compara("uart_tx", uartTx(), [0x9fa0, 0xf727, 0x6001, 0x0642], 0, 3)
+    compara("uart_rx", uartRx(), [0x2020, 0xea27, 0x4001, 0x0642, 0x00c8, 0xc014, 0x20a0, 0x0000, 0x8020], 0, 8)
+    compara("blink_1hz (MicroPython)", blink(), [0xe001, 0xe63f, 0xbd42, 0x0042, 0xe000, 0xe63f, 0xbd42, 0x0046], 0, 7)
+    compara("todas las instrucciones", todo(), [0x1473, 0x19b3, 0x00f3, 0x2085, 0x2052, 0x4060, 0x40c3, 0x6084, 0x60f0, 0x60a5, 0x8040, 0x80e0, 0xa0cf, 0xa0f6, 0xa085, 0xa0a2, 0xc043, 0xc031, 0xe087, 0xff40], 0, 19)
+    falla("una etiqueta que no existe", 1)
+    falla("33 instrucciones", 2)
+    falla("OUT a STATUS", 3)
+    falla("IN de 0 bits", 4)
+    falla("SET de 32", 5)
+    falla("un retardo que no cabe con el side-set", 6)
+    falla("side sin setSideset", 7)
+    falla("sin side, con el side-set obligatorio", 8)
+    falla("un side que no cabe", 9)
+    falla("una etiqueta repetida", 10)
+    falla("una etiqueta al final", 11)
+    falla("un programa sin nombre", 12)
+    falla("addWrap sin instrucciones", 13)
+    falla("delay sin instrucciones", 14)
+    falla("rel(8)", 15)
+    falla("JMP con la condición X", 16)
+    falla("WAIT con polaridad 2", 17)
+    falla("side-set de 6 bits", 18)
+    falla("un programa vacío", 19)
+    print "bien:", bien, " mal:", mal
+  end main
+
+end PioCodigos

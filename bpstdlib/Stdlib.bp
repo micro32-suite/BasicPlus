@@ -57,6 +57,7 @@ module Stdlib
   import Mice             // V8/H2, paso 3 — el ratón: Mice.Mouse
   import Spi
   import modSoftSpi          // V9 H3 — el SPI por software
+  import modPio              // V9 H6 — la PIO del RP2350 (de momento, el writer de sus programas)
   import Uart
   import modPcUart           // V9 H5 — la UART del PC (un puerto serie del sistema, por su nombre)
   import Wdt

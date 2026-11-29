@@ -87,6 +87,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; falta verlo en las otras familias, y el `Ad7177` |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
+| **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); la fase 1, el writer (`modPio.Program`), hecha: los códigos de `pioasm`; las fases 2 (la PIO y la máquina, en C) y 3 (los buses), por hacer |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -14901,6 +14902,41 @@ C3 y la C6; *«OK»*).
   con las placas, podemos utilizar un adaptador USB-TTL o un adaptador USB-RS485 y comunicar con otros dispositivos, etc.
   Así que nos da mucho juego.»* Visto para después: un USB-RS485 que lleve el sentido de la línea por RTS (los hay; casi
   todos lo hacen solos) pediría poder mover RTS, que hoy va fijo a 1.
+
+#### 🧩 H6 — la PIO del RP2350, `modPio` (abierto el 29-nov; Eduardo: *«OK, H6»*)
+
+Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico. Sería un módulo ModPIO . A parte de la
+clase PIO tendríamos un PioSPI, un PioI2C y un PioUart. Como ya tenemos conectado el sensor SPI podríamos intentarlo con la
+PIO a ver que tal.»* Y con la documentación de MicroPython (*«Si te sirve puedes mirar la documentación de Micropython»*:
+`rp2.PIO`, `rp2.StateMachine`, `rp2.asm_pio`). El planteamiento de base, el del 2-oct (`V7_IDEAS` §H10): sin ensamblador
+—el programa se escribe con métodos, uno por instrucción—, en su módulo y, en el PC, sólo se escribe el programa. El
+análisis y las fases, en `notas/V9_H6_pio.md`.
+
+- **El modelo** (Eduardo: *«La Pico tiene pocos periféricos y de ahí la necesidad de la PIO. Tenemos 2 I2C y supongamos
+  que necesitamos 4, o lo mismo con el SPI tenemos 2 y necesitamos 4. Hemos de poder seleccionar una máquina o las 2, y
+  dentro de cada máquina mas de un programa ( cortos porque no hay mucho espacio )»*, la «máquina», la PIO; y a la forma
+  propuesta: *«Si, lo has entendido perfectamente»*): `modPio.PIO(n)`, la PIO que se elige (el RP2350 tiene 3, con 32
+  instrucciones que comparten sus 4 máquinas), con lo que lleva cargado y lo que le queda; `modPio.Program`, un programa
+  —el writer: se escribe una vez y lo corren varias máquinas, cargado una vez en cada PIO—; `pio.stateMachine(programa)`,
+  una máquina suya que lo corre; y `PioSPI`, `PioI2C` y `PioUART`, los buses, que reciben la PIO. Cambia lo del 2-oct en
+  una cosa: ahora hay clase de programa (entonces se descartó la de MicroPython, una subclase con `this.` delante de cada
+  instrucción; un `Program` con los métodos del writer no lo pide). El módulo, `modPio`, y no `RP2350` (la regla del
+  24-nov: los opcionales, `modX`).
+- **Lo que cabe** (medido con `pioasm`): el I2C de los ejemplos de la Pico, 18 instrucciones; el SPI, 2 (modos 1 y 3, 3);
+  la UART, 4 para enviar y 4 para recibir: los cuatro, 28 de las 32 de una PIO. Con 4 I2C y 4 SPI, los 2 y 2 del
+  periférico y otros 2 y 2 en la PIO 0: sus 4 máquinas y 20 de sus 32 instrucciones.
+- **La fase 1, el writer, hecha** (29-nov): `modPio.Program(nombre)`, con `addJump`, `addWait`, `addIn`, `addOut`,
+  `addPush`, `addPull`, `addMov`, `addIrq`, `addSet`, `addNop` y `addWord`; `addLabel`, `addWrapTarget` y `addWrap`;
+  `.side()` y `.delay()` sobre la última; `setSideset`; y `getInstructions()`, `getWrapTarget()` y `getWrap()`. Los
+  operandos, con nombre (`X`, `PINS`, `NONE`…; `PIN` vale para `JMP` y para `WAIT`), y cada instrucción los pasa a su
+  código. Las comprobaciones de `pioasm`, con su nombre (también la de un side-set obligatorio que falta). Su prueba,
+  `samples/PioCodigos.bp`, al corpus: el `ws2812` de la SDK, `spi_cpha0`, `spi_cpha1`, `uart_tx` y `uart_rx` de los
+  ejemplos, el parpadeo de MicroPython y uno con todas las instrucciones y operandos dan los códigos y el wrap de
+  `pioasm` (el del build de la Pico); y 19 cosas que `pioasm` rechaza, su error. En las dos VMs igual, en MOD9 y en MOD8.
+- **Falta:** la fase 2 (la PIO y la máquina: ocupar y soltar, cargar los programas, la configuración, `put` y `get`
+  —sin plazos que lancen: cuántas palabras hay—, un `transfer` en C; el reparto, compartido con el NeoPixel; en el PC,
+  las líneas `[pio] …`; en otra familia, que no hay PIO), la fase 3 (`PioSPI` con el contrato del SPI y el BME688;
+  después `PioUART` y `PioI2C`) y la documentación.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
