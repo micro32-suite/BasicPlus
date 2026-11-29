@@ -1,0 +1,232 @@
+// PioSpiContrato.bp — V9 H6, la fase 3: el bus SPI de una máquina de la PIO (modPio.PioSPI) cumple el
+// contrato del SPI, el de SpiContrato (#884). La misma secuencia —copiada de SpiContrato, sin tocarla—, que no
+// sabe qué bus le dan, con el del periférico (Spi.HardSPI) y con el de la PIO en los mismos pines, y se comparan
+// las dos actas línea a línea: lo único distinto es el constructor, y el nombre del bus en los textos, que se
+// quita para comparar.
+//
+// En el PC, sin nadie al otro lado (lo leído, ceros): lo que haría la PIO, en sus líneas [pio]. En una Pico 2,
+// con un BME688 por SPI: el SPI 0 en GP2 (SCK), GP3 (MOSI) y GP4 (MISO), y el CS en GP5; la PioSPI, en la PIO 0.
+// En otra placa no hay PIO: lo dice y acaba.
+module PioSpiContrato
+
+  import Core
+  import Spi
+  import modPio
+  import Machine
+
+  var acta: string := ""
+
+  function apunta(que: string, valor: string)
+    acta := acta + que + " -> " + valor + "|"
+  end apunta
+
+  function bytes(d: integer[], n: integer): string
+    var s: string := ""
+    var i: integer := 0
+    while i < n do
+      s := s + " " + intToString(d[i])
+      i := i + 1
+    endwh
+    return s
+  end bytes
+
+  // ---- el bus, con el CS a mano: las cuentas
+  function escribe(b: Spi.SPI, d: integer[], n: integer): string
+    try
+      return intToString(b.write(d, n))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end escribe
+
+  function lee(b: Spi.SPI, d: integer[], n: integer): string
+    try
+      return intToString(b.read(d, n))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end lee
+
+  function intercambia(b: Spi.SPI, tx: integer[], rx: integer[], n: integer): string
+    try
+      return intToString(b.transfer(tx, rx, n))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end intercambia
+
+  function abre(b: Spi.SPI, cs: integer, hz: integer, modo: integer): string
+    try
+      var d: Spi.Device := b.openDevice(cs, hz, modo)
+      d.release()
+      return "bien"
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end abre
+
+  // ---- el dispositivo: las cuentas y lo leído
+  function dEscribe(d: Spi.Device, tx: integer[], n: integer): string
+    try
+      return intToString(d.write(tx, n))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end dEscribe
+
+  function dLee(d: Spi.Device, rx: integer[], n: integer): string
+    try
+      var r: integer := d.read(rx, n)
+      return intToString(r) + bytes(rx, min(r, 4))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end dLee
+
+  function dEscribeLee(d: Spi.Device, tx: integer[], ntx: integer, rx: integer[], nrx: integer): string
+    try
+      var r: integer := d.writeRead(tx, ntx, rx, nrx)
+      return intToString(r) + bytes(rx, r)
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end dEscribeLee
+
+  // Full-duplex de la dirección y un byte: el segundo que llega es el registro (el primero, lo que
+  // haya en la línea mientras sale la dirección, no se apunta).
+  function dIntercambia(d: Spi.Device, tx: integer[], rx: integer[], n: integer): string
+    try
+      var r: integer := d.transfer(tx, rx, n)
+      return intToString(r) + " " + intToString(rx[n - 1])
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end dIntercambia
+
+  function dEjecuta(d: Spi.Device, t: Spi.Transaction): string
+    try
+      return intToString(d.execute(t))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end dEjecuta
+
+  // La secuencia: `b` es un Spi.SPI, y nada más. Devuelve el acta.
+  function secuencia(b: Spi.SPI, cs: integer): string
+    var nula: integer[] := null
+    var d:    integer[] := newIntArray(64)
+    acta := ""
+
+    // el bus, sin CS
+    apunta("write 1", escribe(b, [0x55], 1))
+    apunta("read 4", lee(b, d, 4))
+    apunta("transfer 4", intercambia(b, [1, 2, 3, 4], d, 4))
+    apunta("write 0", escribe(b, [0x55], 0))
+
+    // el dispositivo, en el modo 0
+    var dev: Spi.Device := b.openDevice(cs, Spi.MHZ_1(), Spi.SPI.MODE0)
+    apunta("openDevice", intToString(dev.cs) + " " + intToString(dev.baudrate) + " " + intToString(dev.mode))
+    // En SPI la memoria del sensor va en dos páginas, que elige el bit 4 de 0x73 (se ve desde las
+    // dos). Lo primero, la alta (la del id y la calibración), sea cual sea la que dejó el programa de
+    // antes: el sample de las medidas la deja en la baja, y entonces 0xD0 lee otro registro.
+    var st: integer[] := [0]
+    dev.writeRead([0xF3], 1, st, 1)
+    apunta("la pagina alta, para empezar", dEscribe(dev, [0x73, st[0] & 0xEF], 2))
+    apunta("chip id (0xD0)", dEscribeLee(dev, [0xD0], 1, d, 1))
+    apunta("calibracion 1 (0x8A, 23)", dEscribeLee(dev, [0x8A], 1, d, 23))
+    apunta("calibracion 2 (0xE1, 14)", dEscribeLee(dev, [0xE1], 1, d, 14))
+    // Un registro escrito y releído: ctrl_hum (0x72), de la página baja; se escribe con el bit 7 de
+    // la dirección a 0 y se lee con él a 1. Y después, otra vez la alta.
+    apunta("la pagina baja", dEscribe(dev, [0x73, st[0] | 0x10], 2))
+    apunta("escribe ctrl_hum", dEscribe(dev, [0x72, 0x01], 2))
+    apunta("lee ctrl_hum", dEscribeLee(dev, [0xF2], 1, d, 1))
+    apunta("escribe ctrl_hum otra vez", dEscribe(dev, [0x72, 0x02], 2))
+    apunta("lee ctrl_hum otra vez", dEscribeLee(dev, [0xF2], 1, d, 1))
+    apunta("la pagina alta", dEscribe(dev, [0x73, st[0] & 0xEF], 2))
+    apunta("transfer 0xD0 y uno", dIntercambia(dev, [0xD0, 0x00], d, 2))
+    var t:  Spi.Transaction := Spi.Transaction()
+    var id: integer[] := [0]
+    t.write([0xD0], 1)
+    t.read(id, 1)
+    apunta("Transaction w r", dEjecuta(dev, t) + bytes(id, 1))
+    var c: integer[] := newIntArray(6)
+    t.clear()
+    t.write([0x8A], 1)
+    t.read(c, 6)
+    apunta("Transaction w r (6)", dEjecuta(dev, t) + bytes(c, 6))
+    dev.release()
+    apunta("writeRead tras release()", dEscribeLee(dev, [0xD0], 1, d, 1))
+    apunta("execute tras release()", dEjecuta(dev, t))
+    dev.release()
+    apunta("release() otra vez", "bien")
+
+    // en el modo 3 (el BME688 admite el 0 y el 3)
+    var dev3: Spi.Device := b.openDevice(cs, Spi.MHZ_1(), Spi.SPI.MODE3)
+    apunta("modo 3: chip id", dEscribeLee(dev3, [0xD0], 1, d, 1))
+    apunta("modo 3: calibracion 2", dEscribeLee(dev3, [0xE1], 1, d, 14))
+    dev3.release()
+
+    // lo que va mal
+    apunta("write null", escribe(b, nula, 1))
+    apunta("read null", lee(b, nula, 1))
+    apunta("write count -1", escribe(b, [1], -1))
+    apunta("write 5 de 1", escribe(b, [1], 5))
+    apunta("transfer rx null", intercambia(b, [1], nula, 1))
+    apunta("transfer 2 de 1", intercambia(b, [1, 2], [0], 2))
+    apunta("openDevice velocidad 0", abre(b, cs, 0, 0))
+    apunta("openDevice modo 5", abre(b, cs, Spi.MHZ_1(), 5))
+    var dev2: Spi.Device := b.openDevice(cs, Spi.MHZ_1(), 0)
+    apunta("writeRead tx null", dEscribeLee(dev2, nula, 1, d, 1))
+    apunta("writeRead 2 de 1", dEscribeLee(dev2, [0xD0], 2, d, 1))
+    apunta("writeRead rx null", dEscribeLee(dev2, [0xD0], 1, nula, 1))
+    apunta("read 100 de 64", dLee(dev2, d, 100))
+    apunta("transfer 3 de 2", dIntercambia(dev2, [1, 2], [0, 0, 0], 3))
+    apunta("y sigue bien", dEscribeLee(dev2, [0xD0], 1, d, 1))
+    dev2.release()
+
+    // soltarlo, y usarlo después
+    b.release()
+    apunta("write tras release()", escribe(b, [1], 1))
+    apunta("openDevice tras release()", abre(b, cs, Spi.MHZ_1(), 0))
+    b.release()
+    apunta("release() otra vez", "bien")
+    return acta
+  end secuencia
+
+  function Main()
+    var micro: string := Machine.getMicro()
+    if micro != "host" and not startsWith(micro, "rp2350") then
+      print "PioSpiContrato: " + micro + " no tiene PIO (es del RP2350)"
+      return
+    endif
+    var sck:  integer := 2
+    var mosi: integer := 3
+    var miso: integer := 4
+    var cs:   integer := 5
+    var h: string[] := split(secuencia(Spi.HardSPI(0, sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
+    var p: string[] := split(secuencia(modPio.PioSPI(modPio.PIO(0), sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
+    var nh: string := "SPI 0"
+    var np: string := "PioSPI " + intToString(sck) + "/" + intToString(mosi) + "/" + intToString(miso)
+    var iguales:   integer := 0
+    var distintas: integer := 0
+    var i: integer := 0
+    print "lineas:", len(h), len(p)
+    while i < len(h) and i < len(p) do
+      if h[i] == "" then
+        i := i + 1
+        continue
+      endif
+      if replace(h[i], nh, "BUS") == replace(p[i], np, "BUS") then
+        iguales := iguales + 1
+        print "  = " + h[i]
+      else
+        distintas := distintas + 1
+        print "  H " + h[i]
+        print "  P " + p[i]
+      endif
+      i := i + 1
+    endwh
+    print "iguales:", iguales, " distintas:", distintas
+  end Main
+
+end PioSpiContrato

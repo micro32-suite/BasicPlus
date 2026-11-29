@@ -3,687 +3,1010 @@ module modPio
 source C:\lenguajes\pm\bpstdlib\modPio.bp
 lines
 0 0
-24 0
-35 0
-52 0
-67 0
-70 191
-94 0
-97 196
-101 197
-114 197
-122 198
-135 198
-143 199
-156 199
-164 200
-177 200
-185 201
-198 201
-210 202
-223 202
-235 203
-248 203
-260 204
-269 204
-293 205
-318 0
-321 211
-345 211
-377 212
-381 213
-394 213
-402 214
-415 214
-423 215
-436 215
-444 216
-453 216
-477 217
-486 218
-534 220
-566 222
-612 0
-615 227
-619 228
-628 228
-636 229
-645 229
-653 230
-662 230
-670 231
-679 231
-687 232
-700 232
-712 233
-725 233
-737 234
-746 234
-770 235
-817 0
-820 240
-824 241
-833 241
-841 242
-850 242
-858 243
-867 243
-875 244
-884 244
-892 245
-905 245
-913 246
-926 246
-938 247
-951 247
-963 248
-976 248
-988 249
-997 249
-1021 250
-1068 0
-1071 255
-1093 0
-1096 260
-1103 261
-1110 261
-1125 262
-1132 262
-1147 263
-1169 0
-1172 268
-1194 0
-1197 273
-1204 274
-1211 274
-1226 275
-1233 275
-1248 276
-1270 0
-1273 281
-1298 0
-1301 286
-1305 287
-1318 287
-1326 288
-1339 288
-1347 289
-1356 289
-1380 290
-1406 0
-1409 295
-1423 296
-1451 0
-1454 301
-1458 302
-1471 302
-1483 303
-1496 303
-1508 304
-1517 304
-1541 305
-1555 306
-1586 0
-1589 311
-1593 312
-1602 312
-1610 313
-1619 313
-1627 314
-1636 314
-1644 315
-1657 315
-1665 316
-1674 316
-1698 317
-1727 317
-1759 318
-1796 0
-1799 323
-1824 0
-1827 328
-1856 328
-1888 329
-1910 0
-1913 336
-1951 336
-1975 337
-1992 337
-2022 338
-2041 338
-2065 339
-2081 340
-2100 341
-2117 0
-2120 347
-2135 0
-2138 352
-2151 352
-2175 353
-2192 0
-2195 360
-2207 361
-2216 361
-2248 362
-2265 363
-2281 0
-2284 368
-2296 369
-2325 369
-2357 370
-2374 371
-2390 0
-2393 379
-2409 0
-2412 383
-2416 384
-2423 384
-2434 385
-2463 385
-2495 386
-2503 387
-2511 388
-2522 0
-2525 395
-2538 395
-2562 396
-2574 397
-2582 398
-2593 398
-2604 399
-2614 400
-2622 401
-2625 402
-2639 403
-2650 404
-2672 405
-2690 406
-2699 406
-2735 407
-2749 407
-2785 408
-2797 410
-2808 411
-2817 411
-2825 412
-2835 412
-2896 413
-2900 414
-2911 416
-2957 416
-2989 417
-2998 418
-3011 418
-3043 419
-3059 419
-3111 420
-3122 420
-3140 421
-3155 423
-3172 424
-3181 426
-3197 0
-3200 431
-3213 431
-3226 432
-3243 0
-3246 436
-3259 436
-3279 437
-3296 0
-3299 442
-3316 0
-3319 446
-3336 0
-3339 450
-3356 0
-3359 456
-3387 0
-3390 460
-3407 460
-3442 461
-3457 462
-3472 463
-3487 464
-3502 465
-3516 466
-3532 0
-3535 470
-3573 470
-3597 471
-3620 472
-3638 473
-3654 0
-3657 477
-3661 478
-3670 478
-3678 479
-3687 479
-3695 480
-3704 480
-3712 481
-3725 481
-3733 482
-3746 482
-3758 483
-3771 483
-3783 484
-3796 484
-3808 485
-3817 485
-3841 486
-3845 487
-3854 487
-3862 488
-3871 488
-3879 489
-3888 489
-3896 490
-3905 490
-3913 491
-3926 491
-3938 492
-3951 492
-3963 493
-3976 493
-3988 494
-3997 494
-4021 495
-4063 0
-4066 499
-4095 499
-4133 500
-4152 0
-4155 504
-4223 504
-4264 0
-4267 508
-4270 509
-4284 510
-4306 510
-4327 511
-4335 513
-4348 0
-4351 517
-4364 517
-4397 0
-4409 173
-4447 173
-4459 174
-4471 175
-4485 176
-4499 177
-4513 178
-4527 179
-4541 180
-4555 181
-4562 182
-4569 183
-4577 184
-4588 0
-4621 0
-4638 0
-4659 0
-4673 0
-4687 0
-4704 0
-4727 0
-4752 0
-4769 0
-4788 0
-4807 0
-4830 0
-4847 0
-4864 0
-4883 0
-4906 0
-4929 0
-4948 0
-4964 0
-4984 0
-5005 0
-5028 0
-5050 0
-5074 0
-5095 0
-5118 0
-5135 0
-5156 0
-5179 0
-5196 0
-5221 0
-5236 0
-5250 0
-5253 536
-5293 0
-5296 541
-5321 541
-5353 542
-5393 0
-5396 547
-5420 0
-5423 552
-5453 0
-5456 556
-5487 0
-5490 560
-5502 561
-5515 561
-5527 562
-5540 0
-5543 530
-5568 530
-5593 531
-5607 0
-5639 0
-5655 0
-5672 0
-5694 0
-5718 0
-5735 0
+31 0
+42 0
+59 0
+74 0
+77 203
+101 0
+104 208
+108 209
+121 209
+129 210
+142 210
+150 211
+163 211
+171 212
+184 212
+192 213
+205 213
+217 214
+230 214
+242 215
+255 215
+267 216
+276 216
+300 217
+325 0
+328 223
+352 223
+384 224
+388 225
+401 225
+409 226
+422 226
+430 227
+443 227
+451 228
+460 228
+484 229
+493 230
+541 232
+573 234
+619 0
+622 239
+626 240
+635 240
+643 241
+652 241
+660 242
+669 242
+677 243
+686 243
+694 244
+707 244
+719 245
+732 245
+744 246
+753 246
+777 247
+824 0
+827 252
+831 253
+840 253
+848 254
+857 254
+865 255
+874 255
+882 256
+891 256
+899 257
+912 257
+920 258
+933 258
+945 259
+958 259
+970 260
+983 260
+995 261
+1004 261
+1028 262
+1075 0
+1078 267
+1100 0
+1103 272
+1110 273
+1117 273
+1132 274
+1139 274
+1154 275
+1176 0
+1179 280
+1201 0
+1204 285
+1211 286
+1218 286
+1233 287
+1240 287
+1255 288
+1277 0
+1280 293
+1305 0
+1308 298
+1312 299
+1325 299
+1333 300
+1346 300
+1354 301
+1363 301
+1387 302
+1413 0
+1416 307
+1430 308
+1458 0
+1461 313
+1465 314
+1478 314
+1490 315
+1503 315
+1515 316
+1524 316
+1548 317
+1562 318
+1593 0
+1596 323
+1600 324
+1609 324
+1617 325
+1626 325
+1634 326
+1643 326
+1651 327
+1664 327
+1672 328
+1681 328
+1705 329
+1734 329
+1766 330
+1803 0
+1806 335
+1831 0
+1834 340
+1863 340
+1895 341
+1917 0
+1920 348
+1958 348
+1982 349
+1999 349
+2029 350
+2048 350
+2072 351
+2088 352
+2107 353
+2124 0
+2127 359
+2142 0
+2145 364
+2158 364
+2182 365
+2199 0
+2202 372
+2214 373
+2223 373
+2255 374
+2272 375
+2288 0
+2291 380
+2303 381
+2332 381
+2364 382
+2381 383
+2397 0
+2400 391
+2416 0
+2419 395
+2423 396
+2430 396
+2441 397
+2470 397
+2502 398
+2510 399
+2518 400
+2529 0
+2532 408
+2559 0
+2562 412
+2589 0
+2592 416
+2619 0
+2622 423
+2635 423
+2659 424
+2671 425
+2679 426
+2690 426
+2701 427
+2711 428
+2719 429
+2722 430
+2736 431
+2747 432
+2769 433
+2787 434
+2796 434
+2832 435
+2846 435
+2882 436
+2894 438
+2905 439
+2914 439
+2922 440
+2932 440
+2993 441
+2997 442
+3008 444
+3054 444
+3086 445
+3095 446
+3108 446
+3140 447
+3156 447
+3208 448
+3219 448
+3237 449
+3252 451
+3269 452
+3278 454
+3294 0
+3297 459
+3310 459
+3323 460
+3340 0
+3343 464
+3356 464
+3376 465
+3393 0
+3396 470
+3413 0
+3416 474
+3433 0
+3436 478
+3453 0
+3456 483
+3475 0
+3478 487
+3497 0
+3500 491
+3519 0
+3522 497
+3550 0
+3553 501
+3570 501
+3605 502
+3620 503
+3635 504
+3650 505
+3665 506
+3679 507
+3695 0
+3698 511
+3736 511
+3760 512
+3783 513
+3801 514
+3817 0
+3820 518
+3824 519
+3833 519
+3841 520
+3850 520
+3858 521
+3867 521
+3875 522
+3888 522
+3896 523
+3909 523
+3921 524
+3934 524
+3946 525
+3959 525
+3971 526
+3980 526
+4004 527
+4008 528
+4017 528
+4025 529
+4034 529
+4042 530
+4051 530
+4059 531
+4068 531
+4076 532
+4089 532
+4101 533
+4114 533
+4126 534
+4139 534
+4151 535
+4160 535
+4184 536
+4226 0
+4229 540
+4258 540
+4296 541
+4315 0
+4318 545
+4386 545
+4427 0
+4430 549
+4433 550
+4447 551
+4469 551
+4490 552
+4498 554
+4511 0
+4514 558
+4527 558
+4560 0
+4563 563
+4574 563
+4604 564
+4634 564
+4682 565
+4692 566
+4695 567
+4707 568
+4715 569
+4785 569
+4823 570
+4831 571
+4840 573
+4856 0
+4868 185
+4906 185
+4918 186
+4930 187
+4944 188
+4958 189
+4972 190
+4986 191
+5000 192
+5014 193
+5021 194
+5028 195
+5036 196
+5047 0
+5080 0
+5097 0
+5111 0
+5128 0
+5151 0
+5176 0
+5195 0
+5214 0
+5237 0
+5254 0
+5277 0
+5298 0
+5321 0
+5338 0
+5359 0
+5382 0
+5399 0
+5424 0
+5445 0
+5459 0
+5476 0
+5493 0
+5510 0
+5529 0
+5552 0
+5575 0
+5592 0
+5611 0
+5627 0
+5647 0
+5668 0
+5690 0
+5714 0
+5733 0
 5750 0
-5764 0
-5779 0
-5793 0
-5810 0
-5825 0
-5828 617
-5840 618
-5849 618
-5881 619
-5898 0
-5901 624
-5913 625
-5927 626
-5956 626
-5988 627
-6002 628
-6019 0
-6022 633
-6034 634
-6048 635
-6077 635
-6109 636
-6123 637
-6140 0
-6143 642
-6155 643
-6169 644
-6186 0
-6189 649
-6201 650
-6215 651
-6232 0
-6235 656
-6247 657
-6261 658
-6278 0
-6281 664
-6293 665
-6307 666
-6320 667
-6327 667
-6345 668
-6358 669
-6365 669
-6383 670
-6400 0
-6403 675
-6415 676
-6429 677
-6442 678
-6449 678
-6467 679
-6480 680
-6487 680
-6505 681
-6522 0
-6525 686
-6537 687
-6576 687
-6600 688
-6617 0
-6620 695
-6629 696
-6654 697
-6685 698
-6694 698
-6736 699
-6749 699
-6791 700
-6800 700
-6824 701
-6861 703
-6880 704
-6895 0
-6898 709
-6915 0
-6918 714
-6927 715
-6949 0
-6952 720
-6961 721
-6990 721
-7022 722
-7046 0
-7049 727
-7058 728
-7084 729
-7095 0
-7098 735
-7107 736
-7119 737
-7149 738
-7162 741
-7190 0
-7193 746
-7202 747
-7236 0
-7239 751
-7248 752
-7288 0
-7291 758
-7321 0
-7324 764
-7333 765
-7344 765
-7368 766
-7396 766
-7438 767
-7467 767
-7509 768
-7574 768
-7598 769
-7610 769
-7634 770
-7667 771
-7676 771
-7700 772
-7713 0
-7716 778
-7727 779
-7734 780
-7741 781
-7760 782
-7773 783
-7791 784
-7812 0
-7815 790
-7835 0
-7838 796
-7882 0
-7885 800
-7897 800
-7924 0
-7927 804
-7936 805
-7947 805
-7980 0
-7983 809
-8012 809
-8053 0
-8056 813
-8085 813
-8126 0
-8129 584
-8140 584
-8152 585
-8163 585
-8175 586
-8191 587
-8202 588
-8214 589
-8222 590
-8239 591
-8249 592
-8263 593
-8276 593
-8288 594
-8297 595
-8306 595
-8336 596
-8360 598
-8371 599
-8378 600
-8397 601
-8406 602
-8424 603
-8433 604
-8496 606
-8504 607
-8738 608
-8750 608
-8764 609
-8776 609
-8793 0
-8831 0
-8853 0
-8867 0
-8884 0
-8900 0
-8914 0
-8931 0
-8948 0
-8964 0
-8978 0
-8994 0
-9010 0
-9028 0
-9044 0
-9060 0
-9078 0
-9103 0
-9134 0
-9154 0
-9171 0
-9187 0
-9203 0
-9223 0
-9226 85
-9255 85
-9280 86
-9299 0
-9356 0
-9423 0
-9508 0
-9629 0
-9786 0
+5769 0
+5788 0
+5803 0
+5817 0
+5820 592
+5860 0
+5863 597
+5888 597
+5920 598
+5960 0
+5963 603
+5987 0
+5990 608
+6020 0
+6023 612
+6054 0
+6057 616
+6069 617
+6082 617
+6094 618
+6107 0
+6110 586
+6135 586
+6160 587
+6174 0
+6206 0
+6222 0
+6239 0
+6261 0
+6285 0
+6302 0
+6317 0
+6331 0
+6346 0
+6360 0
+6377 0
+6392 0
+6395 673
+6407 674
+6416 674
+6448 675
+6465 0
+6468 680
+6480 681
+6494 682
+6523 682
+6555 683
+6569 684
+6586 0
+6589 689
+6601 690
+6615 691
+6644 691
+6676 692
+6690 693
+6707 0
+6710 698
+6722 699
+6736 700
+6753 0
+6756 705
+6768 706
+6782 707
+6799 0
+6802 712
+6814 713
+6828 714
+6845 0
+6848 720
+6860 721
+6874 722
+6887 723
+6894 723
+6912 724
+6925 725
+6932 725
+6950 726
+6967 0
+6970 731
+6982 732
+6996 733
+7009 734
+7016 734
+7034 735
+7047 736
+7054 736
+7072 737
+7089 0
+7092 742
+7104 743
+7143 743
+7167 744
+7184 0
+7187 751
+7199 752
+7213 753
+7226 753
+7263 0
+7266 760
+7275 761
+7300 762
+7309 763
+7340 764
+7349 764
+7391 765
+7404 765
+7446 766
+7455 766
+7479 767
+7516 769
+7535 770
+7550 0
+7553 775
+7570 0
+7573 780
+7582 781
+7604 0
+7607 786
+7616 787
+7645 787
+7677 788
+7701 0
+7704 793
+7713 794
+7739 795
+7750 0
+7753 801
+7762 802
+7774 803
+7804 804
+7817 807
+7845 0
+7848 812
+7857 813
+7891 0
+7894 817
+7903 818
+7943 0
+7946 824
+7976 0
+7979 830
+7988 831
+7999 831
+8023 832
+8051 832
+8093 833
+8122 833
+8164 834
+8229 834
+8253 835
+8265 835
+8289 836
+8322 837
+8331 837
+8355 838
+8368 0
+8371 844
+8382 845
+8389 846
+8396 847
+8415 848
+8428 849
+8446 850
+8467 0
+8470 856
+8490 0
+8493 862
+8537 0
+8540 866
+8552 866
+8579 0
+8582 870
+8591 871
+8602 871
+8635 0
+8638 875
+8667 875
+8708 0
+8711 879
+8740 879
+8781 0
+8784 885
+8787 886
+8790 887
+8793 888
+8796 889
+8805 890
+8819 891
+8833 892
+8847 893
+8853 894
+8859 895
+8868 896
+8882 897
+8896 898
+8910 899
+8916 900
+8936 902
+8950 903
+8964 904
+8974 905
+8980 906
+8991 908
+9002 909
+9020 910
+9031 910
+9042 911
+9051 911
+9112 912
+9124 912
+9184 913
+9187 914
+9199 915
+9206 916
+9219 917
+9225 918
+9232 919
+9273 919
+9285 920
+9326 920
+9343 922
+9357 925
+9366 927
+9380 928
+9394 929
+9411 0
+9414 640
+9425 640
+9437 641
+9448 641
+9460 642
+9476 643
+9487 644
+9499 645
+9507 646
+9524 647
+9534 648
+9548 649
+9561 649
+9573 650
+9582 651
+9591 651
+9621 652
+9645 654
+9656 655
+9663 656
+9682 657
+9691 658
+9709 659
+9718 660
+9781 662
+9789 663
+10063 664
+10075 664
+10089 665
+10101 665
+10118 0
+10156 0
+10178 0
+10192 0
+10209 0
+10225 0
+10239 0
+10256 0
+10273 0
+10289 0
+10303 0
+10319 0
+10335 0
+10353 0
+10369 0
+10385 0
+10401 0
+10419 0
+10444 0
+10475 0
+10495 0
+10512 0
+10528 0
+10544 0
+10564 0
+10579 0
+10593 0
+10608 0
+10622 0
+10637 0
+10651 0
+10666 0
+10680 0
+10695 0
+10709 0
+10724 0
+10738 0
+10741 1044
+10761 0
+10764 1050
+10773 1051
+10789 1052
+10850 0
+10853 1056
+10862 1057
+10878 1058
+10939 0
+10942 1062
+10951 1063
+10967 1064
+10983 1065
+11045 0
+11048 1071
+11057 1072
+11066 1072
+11091 1073
+11116 1073
+11141 1074
+11149 1075
+11160 0
+11163 1079
+11172 1080
+11181 1081
+11197 1082
+11244 1083
+11258 1085
+11267 1086
+11283 1087
+11330 1088
+11344 1090
+11353 1091
+11369 1092
+11385 1093
+11433 1094
+11447 1096
+11456 1097
+11472 1098
+11488 1099
+11549 1100
+11563 1102
+11574 0
+11577 1106
+11586 1107
+11592 1108
+11621 1108
+11649 1109
+11667 1110
+11670 1111
+11673 1112
+11676 1113
+11686 1114
+11696 1115
+11708 1116
+11733 1116
+11771 1117
+11780 1117
+11808 1118
+11817 1118
+11829 1119
+11838 1119
+11850 1120
+11859 1122
+11875 1123
+11891 1124
+11926 0
+11929 1130
+11986 0
+11989 1134
+12001 1135
+12010 1136
+12025 0
+12028 1140
+12042 1141
+12054 1142
+12067 1144
+12075 1145
+12086 1146
+12093 1147
+12113 0
+12116 1155
+12150 1156
+12164 1157
+12177 1158
+12193 1159
+12206 1160
+12219 1162
+12229 1164
+12243 1165
+12255 1166
+12263 1167
+12276 1169
+12296 1170
+12303 1171
+12320 1172
+12336 1173
+12350 1174
+12366 1175
+12387 1177
+12403 1179
+12419 1180
+12435 1181
+12448 1182
+12467 1184
+12476 1185
+12485 1187
+12494 1188
+12502 1189
+12513 0
+12516 1196
+12519 1197
+12522 1198
+12525 1199
+12537 1200
+12544 1201
+12553 1202
+12566 1203
+12575 1203
+12588 1204
+12598 1205
+12608 1206
+12620 1207
+12629 1208
+12648 1209
+12669 1211
+12688 1212
+12700 1214
+12721 1215
+12728 1216
+12735 1218
+12745 1221
+12754 1221
+12767 1222
+12787 1221
+12796 1221
+12809 1222
+12835 1224
+12858 0
+12861 1230
+12864 1231
+12874 1232
+12881 1233
+12896 1233
+12910 1234
+12919 1235
+12930 1236
+12952 1237
+12966 1239
+12977 1240
+13012 1242
+13046 1243
+13060 1244
+13087 1246
+13109 1249
+13122 0
+13125 1254
+13128 1255
+13131 1256
+13141 1257
+13156 1258
+13164 1260
+13177 0
+13180 1014
+13191 1015
+13202 1016
+13213 1017
+13224 1018
+13235 1019
+13246 1019
+13270 1020
+13286 1021
+13330 1021
+13354 1022
+13383 1022
+13415 1023
+13440 1023
+13472 1024
+13481 1025
+13490 1026
+13504 1027
+13518 1028
+13532 1029
+13535 1030
+13548 1031
+13562 1032
+13570 1034
+13578 1035
+13587 1036
+13595 1037
+13607 1039
+13623 0
+13666 0
+13693 0
+13707 0
+13742 0
+13764 0
+13786 0
+13811 0
+13845 0
+13865 0
+13868 93
+13897 93
+13922 94
+13941 0
+13944 952
+13950 953
+13956 954
+13996 955
+14006 956
+14017 957
+14045 958
+14078 960
+14101 961
+14129 962
+14152 964
+14184 965
+14193 966
+14230 968
+14262 970
+14278 0
+14335 0
+14402 0
+14487 0
+14608 0
+14765 0
 vars
 func __init 0
-func __startup 24
-func Program.getName 35
+func __startup 31
+func Program.getName 42
 this -20 8 0 ?
-func Program.setName 52
+func Program.setName 59
 this -28 8 0 ?
-func Program.addJump 67
+func Program.addJump 74
 this -28 8 0 ?
 target -20 8 0 string
-func Program.addJump$is 94
+func Program.addJump$is 101
 this -32 8 0 ?
 cond -24 4 0 integer
 target -20 8 0 string
 c 8 4 0 integer
-func Program.addWait 318
+func Program.addWait 325
 this -32 8 0 ?
 pol -24 4 0 integer
 src -20 4 0 integer
 index -16 4 0 integer
 s 8 4 0 integer
-func Program.addIn 612
+func Program.addIn 619
 this -28 8 0 ?
 src -20 4 0 integer
 bits -16 4 0 integer
 s 8 4 0 integer
-func Program.addOut 817
+func Program.addOut 824
 this -28 8 0 ?
 dst -20 4 0 integer
 bits -16 4 0 integer
 d 8 4 0 integer
-func Program.addPush 1068
+func Program.addPush 1075
 this -20 8 0 ?
-func Program.addPush$zz 1093
+func Program.addPush$zz 1100
 this -28 8 0 ?
 ifFull -20 4 0 boolean
 block -16 4 0 boolean
 w 8 4 0 integer
-func Program.addPull 1169
+func Program.addPull 1176
 this -20 8 0 ?
-func Program.addPull$zz 1194
+func Program.addPull$zz 1201
 this -28 8 0 ?
 ifEmpty -20 4 0 boolean
 block -16 4 0 boolean
 w 8 4 0 integer
-func Program.addMov 1270
+func Program.addMov 1277
 this -28 8 0 ?
 dst -20 4 0 integer
 src -16 4 0 integer
-func Program.addMov$iii 1298
+func Program.addMov$iii 1305
 this -32 8 0 ?
 dst -24 4 0 integer
 op -20 4 0 integer
 src -16 4 0 integer
 o 8 4 0 integer
-func Program.addIrq 1406
+func Program.addIrq 1413
 this -24 8 0 ?
 index -16 4 0 integer
-func Program.addIrq$ii 1451
+func Program.addIrq$ii 1458
 this -28 8 0 ?
 mode -20 4 0 integer
 index -16 4 0 integer
 m 8 4 0 integer
-func Program.addSet 1586
+func Program.addSet 1593
 this -28 8 0 ?
 dst -20 4 0 integer
 data -16 4 0 integer
 d 8 4 0 integer
-func Program.addNop 1796
+func Program.addNop 1803
 this -20 8 0 ?
-func Program.addWord 1824
+func Program.addWord 1831
 this -24 8 0 ?
 w -16 4 0 integer
-func Program.addLabel 1910
+func Program.addLabel 1917
 this -28 8 0 ?
 name -20 8 0 string
-func Program.addWrapTarget 2117
+func Program.addWrapTarget 2124
 this -20 8 0 ?
-func Program.addWrap 2135
+func Program.addWrap 2142
 this -20 8 0 ?
-func Program.side 2192
+func Program.side 2199
 this -24 8 0 ?
 v -16 4 0 integer
-func Program.delay 2281
+func Program.delay 2288
 this -24 8 0 ?
 cycles -16 4 0 integer
-func Program.setSideset 2390
+func Program.setSideset 2397
 this -24 8 0 ?
 bits -16 4 0 integer
-func Program.setSideset$izz 2409
+func Program.setSideset$izz 2416
 this -32 8 0 ?
 bits -24 4 0 integer
 optional -20 4 0 boolean
 pindirs -16 4 0 boolean
 total 0 4 0 integer
-func Program.getInstructions 2522
+func Program.setOutInit 2529
+this -28 8 0 ?
+states -20 8 0 ref
+func Program.setSetInit 2559
+this -28 8 0 ?
+states -20 8 0 ref
+func Program.setSidesetInit 2589
+this -28 8 0 ?
+states -20 8 0 ref
+func Program.getInstructions 2619
 this -20 8 0 ?
 out 8 8 0 ?
 total 16 4 0 integer
@@ -695,255 +1018,287 @@ at 36 4 0 integer
 d 40 4 0 integer
 f 44 4 0 integer
 s 48 4 0 integer
-func Program.getWrapTarget 3197
+func Program.getWrapTarget 3294
 this -20 8 0 ?
-func Program.getWrap 3243
+func Program.getWrap 3340
 this -20 8 0 ?
-func Program.__sideBits 3296
+func Program.__sideBits 3393
 this -20 8 0 ?
-func Program.__sideOpt 3316
+func Program.__sideOpt 3413
 this -20 8 0 ?
-func Program.__sidePindirs 3336
+func Program.__sidePindirs 3433
 this -20 8 0 ?
-func Program.name_ 3356
+func Program.__outInit 3453
 this -20 8 0 ?
-func Program.add_ 3387
+func Program.__setInit 3475
+this -20 8 0 ?
+func Program.__sideInit 3497
+this -20 8 0 ?
+func Program.name_ 3519
+this -20 8 0 ?
+func Program.add_ 3550
 this -24 8 0 ?
 w -16 4 0 integer
-func Program.jump_ 3532
+func Program.jump_ 3695
 this -32 8 0 ?
 c -24 4 0 integer
 target -20 8 0 string
-func Program.mov_ 3654
+func Program.mov_ 3817
 this -32 8 0 ?
 dst -24 4 0 integer
 o -20 4 0 integer
 src -16 4 0 integer
 d 8 4 0 integer
 s 12 4 0 integer
-func Program.bits_ 4063
+func Program.bits_ 4226
 this -32 8 0 ?
 op -24 8 0 string
 bits -16 4 0 integer
-func Program.irqIndex_ 4152
+func Program.irqIndex_ 4315
 this -32 8 0 ?
 op -24 8 0 string
 index -16 4 0 integer
-func Program.label_ 4264
+func Program.label_ 4427
 this -28 8 0 ?
 name -20 8 0 string
 i 4 4 0 integer
-func Program.last_ 4348
+func Program.last_ 4511
 this -28 8 0 ?
 op -20 8 0 string
-func Program.__init 4397
+func Program.init_ 4560
+this -40 8 0 ?
+op -32 8 0 string
+states -24 8 0 ref
+tope -16 4 0 integer
+c 8 8 0 ?
+i 16 4 0 integer
+s 20 4 0 integer
+func Program.__init 4856
 this -28 8 0 ?
 name -20 8 0 string
-func __cls_new_Program(s) 4588
+func __cls_new_Program(s) 5047
 name -20 8 0 string
-func __cls_init_Program(s) 4621
+func __cls_init_Program(s) 5080
 this -28 8 0 ?
 name -20 8 0 string
-func __cls_m_Program#addWord(i)LmodPio/Program; 4638
-this -24 8 0 ?
-w -16 4 0 integer
-func __cls_m_Program#addWrap()V 4659
+func __cls_m_Program#addWrap()V 5097
 this -20 8 0 ?
-func __cls_m_Program#addWrapTarget()V 4673
-this -20 8 0 ?
-func __cls_m_Program#__sideOpt()z 4687
-this -20 8 0 ?
-func __cls_m_Program#addMov(ii)LmodPio/Program; 4704
+func __cls_m_Program#setOutInit([i)V 5111
+this -28 8 0 ?
+states -20 8 0 ref
+func __cls_m_Program#addMov(ii)LmodPio/Program; 5128
 this -28 8 0 ?
 dst -20 4 0 integer
 src -16 4 0 integer
-func __cls_m_Program#addMov(iii)LmodPio/Program; 4727
+func __cls_m_Program#addMov(iii)LmodPio/Program; 5151
 this -32 8 0 ?
 dst -24 4 0 integer
 op -20 4 0 integer
 src -16 4 0 integer
-func __cls_m_Program#getWrap()i 4752
+func __cls_m_Program#getInstructions()[i 5176
 this -20 8 0 ?
-func __cls_m_Program#getInstructions()[i 4769
+func __cls_m_Program#addPull()LmodPio/Program; 5195
 this -20 8 0 ?
-func __cls_m_Program#addPull()LmodPio/Program; 4788
-this -20 8 0 ?
-func __cls_m_Program#addPull(zz)LmodPio/Program; 4807
+func __cls_m_Program#addPull(zz)LmodPio/Program; 5214
 this -28 8 0 ?
 ifEmpty -20 4 0 boolean
 block -16 4 0 boolean
-func __cls_m_Program#addLabel(s)V 4830
+func __cls_m_Program#addLabel(s)V 5237
 this -28 8 0 ?
 name -20 8 0 string
-func __cls_m_Program#__sideBits()i 4847
-this -20 8 0 ?
-func __cls_m_Program#addPush()LmodPio/Program; 4864
-this -20 8 0 ?
-func __cls_m_Program#addPush(zz)LmodPio/Program; 4883
-this -28 8 0 ?
-ifFull -20 4 0 boolean
-block -16 4 0 boolean
-func __cls_m_Program#addOut(ii)LmodPio/Program; 4906
-this -28 8 0 ?
-dst -20 4 0 integer
-bits -16 4 0 integer
-func __cls_m_Program#addNop()LmodPio/Program; 4929
-this -20 8 0 ?
-func __cls_m_Program#setSideset(i)V 4948
-this -24 8 0 ?
-bits -16 4 0 integer
-func __cls_m_Program#setSideset(izz)V 4964
-this -32 8 0 ?
-bits -24 4 0 integer
-optional -20 4 0 boolean
-pindirs -16 4 0 boolean
-func __cls_m_Program#side(i)LmodPio/Program; 4984
-this -24 8 0 ?
-v -16 4 0 integer
-func __cls_m_Program#addIn(ii)LmodPio/Program; 5005
+func __cls_m_Program#addIn(ii)LmodPio/Program; 5254
 this -28 8 0 ?
 src -20 4 0 integer
 bits -16 4 0 integer
-func __cls_m_Program#addJump(s)LmodPio/Program; 5028
-this -28 8 0 ?
-target -20 8 0 string
-func __cls_m_Program#addJump(is)LmodPio/Program; 5050
-this -32 8 0 ?
-cond -24 4 0 integer
-target -20 8 0 string
-func __cls_m_Program#addIrq(i)LmodPio/Program; 5074
+func __cls_m_Program#addIrq(i)LmodPio/Program; 5277
 this -24 8 0 ?
 index -16 4 0 integer
-func __cls_m_Program#addIrq(ii)LmodPio/Program; 5095
+func __cls_m_Program#addIrq(ii)LmodPio/Program; 5298
 this -28 8 0 ?
 mode -20 4 0 integer
 index -16 4 0 integer
-func __cls_m_Program#__sidePindirs()z 5118
+func __cls_m_Program#__sidePindirs()z 5321
 this -20 8 0 ?
-func __cls_m_Program#delay(i)LmodPio/Program; 5135
+func __cls_m_Program#delay(i)LmodPio/Program; 5338
 this -24 8 0 ?
 cycles -16 4 0 integer
-func __cls_m_Program#addSet(ii)LmodPio/Program; 5156
+func __cls_m_Program#addSet(ii)LmodPio/Program; 5359
 this -28 8 0 ?
 dst -20 4 0 integer
 data -16 4 0 integer
-func __cls_m_Program#getWrapTarget()i 5179
+func __cls_m_Program#getWrapTarget()i 5382
 this -20 8 0 ?
-func __cls_m_Program#addWait(iii)LmodPio/Program; 5196
+func __cls_m_Program#addWait(iii)LmodPio/Program; 5399
 this -32 8 0 ?
 pol -24 4 0 integer
 src -20 4 0 integer
 index -16 4 0 integer
-func PIO.getNumber 5221
-this -20 8 0 ?
-func PIO.setNumber 5236
+func __cls_m_Program#addWord(i)LmodPio/Program; 5424
 this -24 8 0 ?
-func PIO.stateMachine 5250
+w -16 4 0 integer
+func __cls_m_Program#addWrapTarget()V 5445
+this -20 8 0 ?
+func __cls_m_Program#__sideOpt()z 5459
+this -20 8 0 ?
+func __cls_m_Program#getWrap()i 5476
+this -20 8 0 ?
+func __cls_m_Program#__sideBits()i 5493
+this -20 8 0 ?
+func __cls_m_Program#addPush()LmodPio/Program; 5510
+this -20 8 0 ?
+func __cls_m_Program#addPush(zz)LmodPio/Program; 5529
+this -28 8 0 ?
+ifFull -20 4 0 boolean
+block -16 4 0 boolean
+func __cls_m_Program#addOut(ii)LmodPio/Program; 5552
+this -28 8 0 ?
+dst -20 4 0 integer
+bits -16 4 0 integer
+func __cls_m_Program#setSetInit([i)V 5575
+this -28 8 0 ?
+states -20 8 0 ref
+func __cls_m_Program#addNop()LmodPio/Program; 5592
+this -20 8 0 ?
+func __cls_m_Program#setSideset(i)V 5611
+this -24 8 0 ?
+bits -16 4 0 integer
+func __cls_m_Program#setSideset(izz)V 5627
+this -32 8 0 ?
+bits -24 4 0 integer
+optional -20 4 0 boolean
+pindirs -16 4 0 boolean
+func __cls_m_Program#side(i)LmodPio/Program; 5647
+this -24 8 0 ?
+v -16 4 0 integer
+func __cls_m_Program#addJump(s)LmodPio/Program; 5668
+this -28 8 0 ?
+target -20 8 0 string
+func __cls_m_Program#addJump(is)LmodPio/Program; 5690
+this -32 8 0 ?
+cond -24 4 0 integer
+target -20 8 0 string
+func __cls_m_Program#__outInit()[i 5714
+this -20 8 0 ?
+func __cls_m_Program#setSidesetInit([i)V 5733
+this -28 8 0 ?
+states -20 8 0 ref
+func __cls_m_Program#__setInit()[i 5750
+this -20 8 0 ?
+func __cls_m_Program#__sideInit()[i 5769
+this -20 8 0 ?
+func PIO.getNumber 5788
+this -20 8 0 ?
+func PIO.setNumber 5803
+this -24 8 0 ?
+func PIO.stateMachine 5817
 this -28 8 0 ?
 p -20 8 0 ref
-func PIO.stateMachine$iLProgram; 5293
+func PIO.stateMachine$iLProgram; 5860
 this -32 8 0 ?
 i -24 4 0 integer
 p -20 8 0 ref
-func PIO.freeInstructions 5393
+func PIO.freeInstructions 5960
 this -20 8 0 ?
-func PIO.freeMachines 5420
+func PIO.freeMachines 5987
 this -20 8 0 ?
-func PIO.name_ 5453
+func PIO.name_ 6020
 this -20 8 0 ?
-func PIO.free_ 5487
+func PIO.free_ 6054
 this -20 8 0 ?
 f 4 4 0 integer
-func PIO.__init 5540
+func PIO.__init 6107
 this -24 8 0 ?
 n -16 4 0 integer
-func __cls_new_PIO(i) 5607
+func __cls_new_PIO(i) 6174
 n -16 4 0 integer
-func __cls_init_PIO(i) 5639
+func __cls_init_PIO(i) 6206
 this -24 8 0 ?
 n -16 4 0 integer
-func __cls_m_PIO#freeMachines()i 5655
+func __cls_m_PIO#freeMachines()i 6222
 this -20 8 0 ?
-func __cls_m_PIO#stateMachine(LmodPio/Program;)LmodPio/StateMachine; 5672
+func __cls_m_PIO#stateMachine(LmodPio/Program;)LmodPio/StateMachine; 6239
 this -28 8 0 ?
 p -20 8 0 ref
-func __cls_m_PIO#stateMachine(iLmodPio/Program;)LmodPio/StateMachine; 5694
+func __cls_m_PIO#stateMachine(iLmodPio/Program;)LmodPio/StateMachine; 6261
 this -32 8 0 ?
 i -24 4 0 integer
 p -20 8 0 ref
-func __cls_m_PIO#freeInstructions()i 5718
+func __cls_m_PIO#freeInstructions()i 6285
 this -20 8 0 ?
-func StateMachine.getPio 5735
+func StateMachine.getPio 6302
 this -20 8 0 ?
-func StateMachine.setPio 5750
+func StateMachine.setPio 6317
 this -24 8 0 ?
-func StateMachine.getIndex 5764
+func StateMachine.getIndex 6331
 this -20 8 0 ?
-func StateMachine.setIndex 5779
+func StateMachine.setIndex 6346
 this -24 8 0 ?
-func StateMachine.getProgram 5793
+func StateMachine.getProgram 6360
 this -20 8 0 ?
-func StateMachine.setProgram 5810
+func StateMachine.setProgram 6377
 this -28 8 0 ?
-func StateMachine.setFreq 5825
+func StateMachine.setFreq 6392
 this -24 8 0 ?
 hz -16 4 0 integer
-func StateMachine.setOutPins 5898
+func StateMachine.setOutPins 6465
 this -28 8 0 ?
 base -20 4 0 integer
 count -16 4 0 integer
-func StateMachine.setSetPins 6019
+func StateMachine.setSetPins 6586
 this -28 8 0 ?
 base -20 4 0 integer
 count -16 4 0 integer
-func StateMachine.setInBase 6140
+func StateMachine.setInBase 6707
 this -24 8 0 ?
 pin -16 4 0 integer
-func StateMachine.setSidesetBase 6186
+func StateMachine.setSidesetBase 6753
 this -24 8 0 ?
 pin -16 4 0 integer
-func StateMachine.setJmpPin 6232
+func StateMachine.setJmpPin 6799
 this -24 8 0 ?
 pin -16 4 0 integer
-func StateMachine.setOutShift 6278
+func StateMachine.setOutShift 6845
 this -32 8 0 ?
 right -24 4 0 boolean
 autopull -20 4 0 boolean
 threshold -16 4 0 integer
-func StateMachine.setInShift 6400
+func StateMachine.setInShift 6967
 this -32 8 0 ?
 right -24 4 0 boolean
 autopush -20 4 0 boolean
 threshold -16 4 0 integer
-func StateMachine.setFifoJoin 6522
+func StateMachine.setFifoJoin 7089
 this -24 8 0 ?
 join -16 4 0 integer
-func StateMachine.active 6617
+func StateMachine.__syncBypass 7184
+this -24 8 0 ?
+pin -16 4 0 integer
+func StateMachine.active 7263
 this -24 8 0 ?
 on -16 4 0 boolean
 r 4 4 0 integer
-func StateMachine.isActive 6895
+func StateMachine.isActive 7550
 this -20 8 0 ?
-func StateMachine.restart 6915
+func StateMachine.restart 7570
 this -20 8 0 ?
-func StateMachine.exec 6949
+func StateMachine.exec 7604
 this -24 8 0 ?
 instr -16 4 0 integer
-func StateMachine.put 7046
+func StateMachine.put 7701
 this -24 8 0 ?
 value -16 4 0 integer
-func StateMachine.get 7095
+func StateMachine.get 7750
 this -20 8 0 ?
-func StateMachine.rxLevel 7190
+func StateMachine.rxLevel 7845
 this -20 8 0 ?
-func StateMachine.txLevel 7236
+func StateMachine.txLevel 7891
 this -20 8 0 ?
-func StateMachine.transfer 7288
+func StateMachine.transfer 7943
 this -40 8 0 ?
 tx -32 8 0 ref
 rx -24 8 0 ref
 n -16 4 0 integer
-func StateMachine.transfer$[i[iiiii 7321
+func StateMachine.transfer$[i[iiiii 7976
 this -52 8 0 ?
 tx -44 8 0 ref
 rx -36 8 0 ref
@@ -952,26 +1307,41 @@ shiftOut -24 4 0 integer
 shiftIn -20 4 0 integer
 mask -16 4 0 integer
 r 8 4 0 integer
-func StateMachine.release 7713
+func StateMachine.release 8368
 this -20 8 0 ?
-func StateMachine.__dtor 7812
+func StateMachine.__dtor 8467
 this -20 8 0 ?
-func StateMachine.name_ 7835
+func StateMachine.name_ 8490
 this -20 8 0 ?
-func StateMachine.vivo_ 7882
+func StateMachine.vivo_ 8537
 this -20 8 0 ?
-func StateMachine.parada_ 7924
+func StateMachine.parada_ 8579
 this -28 8 0 ?
 op -20 8 0 string
-func StateMachine.pin_ 7980
+func StateMachine.pin_ 8635
 this -32 8 0 ?
 op -24 8 0 string
 pin -16 4 0 integer
-func StateMachine.umbral_ 8053
+func StateMachine.umbral_ 8708
 this -32 8 0 ?
 op -24 8 0 string
 threshold -16 4 0 integer
-func StateMachine.__init 8126
+func StateMachine.pinesInit_ 8781
+this -20 8 0 ?
+m 0 4 0 integer
+d 4 4 0 integer
+v 8 4 0 integer
+g 12 4 0 integer
+st 16 8 0 ?
+base 24 4 0 integer
+cuantos 28 4 0 integer
+grupo 32 8 0 string
+como 40 8 0 string
+np 48 8 0 string
+i 56 4 0 integer
+p 60 4 0 integer
+b 64 4 0 integer
+func StateMachine.__init 9411
 this -40 8 0 ?
 pio -32 8 0 ref
 i -24 4 0 integer
@@ -980,59 +1350,62 @@ code 4 8 0 ?
 sm 12 4 0 integer
 off 16 4 0 integer
 libres 20 4 0 integer
-func __cls_new_StateMachine(LmodPio/PIO;iLmodPio/Program;) 8793
+func __cls_new_StateMachine(LmodPio/PIO;iLmodPio/Program;) 10118
 pio -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
-func __cls_init_StateMachine(LmodPio/PIO;iLmodPio/Program;) 8831
+func __cls_init_StateMachine(LmodPio/PIO;iLmodPio/Program;) 10156
 this -40 8 0 ?
 pio -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
-func __cls_m_StateMachine#release()V 8853
+func __cls_m_StateMachine#release()V 10178
 this -20 8 0 ?
-func __cls_m_StateMachine#isActive()z 8867
+func __cls_m_StateMachine#isActive()z 10192
 this -20 8 0 ?
-func __cls_m_StateMachine#put(i)V 8884
+func __cls_m_StateMachine#put(i)V 10209
 this -24 8 0 ?
 value -16 4 0 integer
-func __cls_m_StateMachine#__dtor()V 8900
+func __cls_m_StateMachine#__dtor()V 10225
 this -20 8 0 ?
-func __cls_m_StateMachine#get()i 8914
+func __cls_m_StateMachine#get()i 10239
 this -20 8 0 ?
-func __cls_m_StateMachine#txLevel()i 8931
+func __cls_m_StateMachine#txLevel()i 10256
 this -20 8 0 ?
-func __cls_m_StateMachine#setFifoJoin(i)V 8948
+func __cls_m_StateMachine#setFifoJoin(i)V 10273
 this -24 8 0 ?
 join -16 4 0 integer
-func __cls_m_StateMachine#restart()V 8964
+func __cls_m_StateMachine#restart()V 10289
 this -20 8 0 ?
-func __cls_m_StateMachine#setJmpPin(i)V 8978
+func __cls_m_StateMachine#setJmpPin(i)V 10303
 this -24 8 0 ?
 pin -16 4 0 integer
-func __cls_m_StateMachine#active(z)V 8994
+func __cls_m_StateMachine#active(z)V 10319
 this -24 8 0 ?
 on -16 4 0 boolean
-func __cls_m_StateMachine#setOutPins(ii)V 9010
+func __cls_m_StateMachine#setOutPins(ii)V 10335
 this -28 8 0 ?
 base -20 4 0 integer
 count -16 4 0 integer
-func __cls_m_StateMachine#setSidesetBase(i)V 9028
+func __cls_m_StateMachine#setSidesetBase(i)V 10353
 this -24 8 0 ?
 pin -16 4 0 integer
-func __cls_m_StateMachine#setFreq(i)V 9044
+func __cls_m_StateMachine#__syncBypass(i)V 10369
+this -24 8 0 ?
+pin -16 4 0 integer
+func __cls_m_StateMachine#setFreq(i)V 10385
 this -24 8 0 ?
 hz -16 4 0 integer
-func __cls_m_StateMachine#setSetPins(ii)V 9060
+func __cls_m_StateMachine#setSetPins(ii)V 10401
 this -28 8 0 ?
 base -20 4 0 integer
 count -16 4 0 integer
-func __cls_m_StateMachine#transfer([i[ii)i 9078
+func __cls_m_StateMachine#transfer([i[ii)i 10419
 this -40 8 0 ?
 tx -32 8 0 ref
 rx -24 8 0 ref
 n -16 4 0 integer
-func __cls_m_StateMachine#transfer([i[iiiii)i 9103
+func __cls_m_StateMachine#transfer([i[iiiii)i 10444
 this -52 8 0 ?
 tx -44 8 0 ref
 rx -36 8 0 ref
@@ -1040,47 +1413,226 @@ n -28 4 0 integer
 shiftOut -24 4 0 integer
 shiftIn -20 4 0 integer
 mask -16 4 0 integer
-func __cls_m_StateMachine#setOutShift(zzi)V 9134
+func __cls_m_StateMachine#setOutShift(zzi)V 10475
 this -32 8 0 ?
 right -24 4 0 boolean
 autopull -20 4 0 boolean
 threshold -16 4 0 integer
-func __cls_m_StateMachine#rxLevel()i 9154
+func __cls_m_StateMachine#rxLevel()i 10495
 this -20 8 0 ?
-func __cls_m_StateMachine#setInBase(i)V 9171
+func __cls_m_StateMachine#setInBase(i)V 10512
 this -24 8 0 ?
 pin -16 4 0 integer
-func __cls_m_StateMachine#exec(i)V 9187
+func __cls_m_StateMachine#exec(i)V 10528
 this -24 8 0 ?
 instr -16 4 0 integer
-func __cls_m_StateMachine#setInShift(zzi)V 9203
+func __cls_m_StateMachine#setInShift(zzi)V 10544
 this -32 8 0 ?
 right -24 4 0 boolean
 autopush -20 4 0 boolean
 threshold -16 4 0 integer
-func rel 9223
+func PioSPI.getPio 10564
+this -20 8 0 ?
+func PioSPI.setPio 10579
+this -24 8 0 ?
+func PioSPI.getSck 10593
+this -20 8 0 ?
+func PioSPI.setSck 10608
+this -24 8 0 ?
+func PioSPI.getMosi 10622
+this -20 8 0 ?
+func PioSPI.setMosi 10637
+this -24 8 0 ?
+func PioSPI.getMiso 10651
+this -20 8 0 ?
+func PioSPI.setMiso 10666
+this -24 8 0 ?
+func PioSPI.getBaudrate 10680
+this -20 8 0 ?
+func PioSPI.setBaudrate 10695
+this -24 8 0 ?
+func PioSPI.getMode 10709
+this -20 8 0 ?
+func PioSPI.setMode 10724
+this -24 8 0 ?
+func PioSPI.__dtor 10738
+this -20 8 0 ?
+func PioSPI.write 10761
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func PioSPI.read 10850
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func PioSPI.transfer 10939
+this -40 8 0 ?
+tx -32 8 0 ref
+rx -24 8 0 ref
+count -16 4 0 integer
+func PioSPI.__devOpen 11045
+this -32 8 0 ?
+cs -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func PioSPI.__devXfer 11160
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+op -40 4 0 integer
+tx -36 8 0 ref
+ntx -28 4 0 integer
+rx -24 8 0 ref
+nrx -16 4 0 integer
+func PioSPI.__devRun 11574
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+nom 8 8 0 string
+sale 16 4 0 integer
+entra 20 4 0 integer
+i 24 4 0 integer
+k 28 4 0 integer
+n 32 4 0 integer
+func PioSPI.name_ 11926
+this -20 8 0 ?
+func PioSPI.close_ 11986
+this -20 8 0 ?
+func PioSPI.drop_ 12025
+this -20 8 0 ?
+func PioSPI.prepara_ 12113
+this -28 8 0 ?
+hz -20 4 0 integer
+mode -16 4 0 integer
+sm 4 8 0 ?
+e 12 8 0 ?
+func PioSPI.run_ 12513
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+pt 4 4 0 integer
+pr 8 4 0 integer
+i 12 4 0 integer
+k 20 4 0 integer
+n 24 4 0 integer
+func PioSPI.xfer_ 12858
+this -48 8 0 ?
+tx -40 8 0 ref
+pt -32 4 0 integer
+rx -28 8 0 ref
+pr -20 4 0 integer
 n -16 4 0 integer
-func __strconcat 9299
+hecho 0 4 0 integer
+k 4 4 0 integer
+src 8 8 0 ?
+func PioSPI.bytes_ 13122
+this -32 8 0 ?
+ops -24 8 0 ref
+nops -16 4 0 integer
+t 4 4 0 integer
+i 8 4 0 integer
+func PioSPI.__init 13177
+this -48 8 0 ?
+pio -40 8 0 ref
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+i 4 4 0 integer
+func __cls_new_PioSPI(LmodPio/PIO;iiiii) 13623
+pio -40 8 0 ref
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __cls_init_PioSPI(LmodPio/PIO;iiiii) 13666
+this -48 8 0 ?
+pio -40 8 0 ref
+sck -32 4 0 integer
+mosi -28 4 0 integer
+miso -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func __cls_m_PioSPI#__dtor()V 13693
+this -20 8 0 ?
+func __cls_m_PioSPI#__devXfer(iiii[ii[ii)i 13707
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+op -40 4 0 integer
+tx -36 8 0 ref
+ntx -28 4 0 integer
+rx -24 8 0 ref
+nrx -16 4 0 integer
+func __cls_m_PioSPI#write([ii)i 13742
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_PioSPI#read([ii)i 13764
+this -32 8 0 ?
+data -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_PioSPI#transfer([i[ii)i 13786
+this -40 8 0 ?
+tx -32 8 0 ref
+rx -24 8 0 ref
+count -16 4 0 integer
+func __cls_m_PioSPI#__devRun(iii[ii[i[i)i 13811
+this -60 8 0 ?
+cs -52 4 0 integer
+baudrate -48 4 0 integer
+mode -44 4 0 integer
+ops -40 8 0 ref
+nops -32 4 0 integer
+tx -28 8 0 ref
+rx -20 8 0 ref
+func __cls_m_PioSPI#__devOpen(iii)V 13845
+this -32 8 0 ?
+cs -24 4 0 integer
+baudrate -20 4 0 integer
+mode -16 4 0 integer
+func rel 13865
+n -16 4 0 integer
+func __spiPrograma 13941
+mode -16 4 0 integer
+reposo 8 4 0 integer
+activo 12 4 0 integer
+p 16 8 0 ?
+func __strconcat 14278
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat3 9356
+func __strconcat3 14335
 s0 -36 8 0 ?
 s1 -28 8 0 ?
 s2 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat4 9423
+func __strconcat4 14402
 s0 -44 8 0 ?
 s1 -36 8 0 ?
 s2 -28 8 0 ?
 s3 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat6 9508
+func __strconcat6 14487
 s0 -60 8 0 ?
 s1 -52 8 0 ?
 s2 -44 8 0 ?
@@ -1089,7 +1641,7 @@ s4 -28 8 0 ?
 s5 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat8 9629
+func __strconcat8 14608
 s0 -76 8 0 ?
 s1 -68 8 0 ?
 s2 -60 8 0 ?
@@ -1100,7 +1652,7 @@ s6 -28 8 0 ?
 s7 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strequals 9786
+func __strequals 14765
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?

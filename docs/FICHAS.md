@@ -87,7 +87,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; falta verlo en las otras familias, y el `Ad7177` |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
-| **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); la 3, los buses, por hacer |
+| **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -14964,8 +14964,32 @@ análisis y las fases, en `notas/V9_H6_pio.md`.
   - **Queda de la fase 2:** los pines del 32 al 47 (el RP2350B pide la base 16 de la PIO): todavía no, la máquina no
     arranca y lo dice al diagnóstico. Y en la Pico 2, la zona de packs con 160 KB libres (dos `Stdlib` borrados): la
     próxima vez, formatearla.
-- **Falta:** la fase 3 (`PioSPI` con el contrato del SPI y el BME688; después `PioUART` y `PioI2C`) y la documentación
-  (`referencia.html`).
+- **La fase 3, los buses: `PioSPI`, hecho** (29-nov; Eduardo: *«OK, fase 3»* y, a la propuesta, *«OK»*):
+  `modPio.PioSPI(pio, sck, mosi, miso, baudrate, mode)`, un `Spi.SPI` como `HardSPI` y `SoftSPI` —sólo cambia el
+  constructor, que recibe la PIO—, con `write`, `read`, `transfer` y `openDevice` (el CS, por GPIO). Gasta una máquina;
+  su programa, el de la SDK (`spi_cpha0`, 2 instrucciones; `spi_cpha1`, 3), escrito con el writer, y CPOL con el
+  side-set al revés (la SDK invierte la salida del pin): cuatro programas (`modPio.__spiPrograma`, con los códigos de
+  `pioasm`), cada uno cargado una vez en su PIO. 4 ciclos de la PIO por bit (hasta 37,5 MHz). Un dispositivo con otra
+  velocidad le cambia el divisor; con otro modo, la máquina cambia de programa. Los bytes, por `transfer`, en tramos de
+  64. MISO, de entrada por la HAL (en el RP2350, un pad sin configurar se lee 0).
+  - **Lo que le faltaba a la PIO:** el estado de los pines al arrancar, como MicroPython (`out_init`, `set_init`,
+    `sideset_init`): `Program.setOutInit`, `setSetInit` y `setSidesetInit`, con `modPio.OUT_LOW`, `OUT_HIGH`, `IN_LOW` e
+    `IN_HIGH` (ya no hace falta el `set pindirs` del principio); y, interno (`StateMachine.__syncBypass`), MISO sin el
+    sincronizador de la entrada, como la SDK. La configuración de una máquina, de 20 a 24 enteros; en el PC, la línea
+    `start` dice `init=…` y `bypass=…`. Al arrancar, los pines de IN y JMP, con la entrada pasando.
+  - **Las pruebas:** `samples/PioSpiContrato.bp`, al corpus: la secuencia de `SpiContrato`, copiada sin tocarla, con
+    `HardSPI` y con `PioSPI`; en la Pico 2 W con el BME688, **40 de 40** (el id, la calibración, un registro escrito y
+    releído, el modo 3 y los errores), dos veces seguidas. `PioCodigos`, con los cuatro programas y tres errores de los
+    `set…Init`; `PioMaquinas`, con el estado de los pines y dos errores; `PioPlaca`, 22 de 22 (el espejo sin `set
+    pindirs`, un pin a 1 que lee otra máquina, y libre al soltarlo). Medido (500 lecturas de un registro; 2560 bytes): el
+    registro, 0,98 ms (`HardSPI`, 0,25; `SoftSPI`, 1,49); los bytes, 35 ms a 1 MHz y 16 a 10 MHz (`HardSPI`, 26 y 4;
+    `SoftSPI`, 1176): a 10 MHz, 500 de 500 en los modos 0 y 3. Las cinco ESP32 y las dos STM32, compiladas. La red, VERDE: la paridad 225, MOD8 216 (los 9 SKIP de siempre), dos workers 225, las pruebas de C 117 de 117, el micro simulado 16 de 16, la sombra 15 de 15 y el estrés.
+  - **Visto de paso, la errata RP2350-E9:** un pin que estaba a 1 y vuelve al reset (de entrada, con su pull-down) se
+    queda a unos 2,2 V y se lee 1. La prueba no lo da por 0: mira que queda libre.
+  - **La zona de packs de la Pico 2, formateada** (Eduardo: *«OK»*; le quedaban 160 KB, con dos `Stdlib` borrados, y el
+    nuevo no cabía): grabado el `Stdlib.pack` nuevo, y quitado de `/lib` el `modPio.mod` que se subió para probar antes.
+    Con el del pack, otra vez 40 de 40 y 22 de 22.
+- **Falta:** `PioUART` y `PioI2C`; los pines del 32 al 47 del RP2350B; y la documentación (`referencia.html`).
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 

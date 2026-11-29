@@ -3,7 +3,9 @@
 // con desplazamientos y en tramos), una máquina que no contesta (el plazo de transfer: un error, sin colgarse), un pin
 // que se escribe y se lee a sí mismo por la PIO (el GP15: que no tenga nada conectado), sus pines en la HAL («el pin 15
 // es de la PIO 0», y libre al soltarla), dos máquinas con el mismo programa (cargado una vez), exec y restart, y la
-// frecuencia más baja que llega. En el PC no hay PIO de verdad: lo dice y acaba.
+// frecuencia más baja que llega. Y (la fase 3) el estado de los pines al arrancar: el espejo sin su
+// `set pindirs`, con el pin de salida por setOutInit, y un pin a 1 por setSetInit, que lee otra máquina
+// (y a 0 cuando se suelta). En el PC no hay PIO de verdad: lo dice y acaba.
 module PioPlaca
 
   import Core
@@ -66,6 +68,34 @@ module PioPlaca
     p.addWrap()
     return p
   end espejo
+
+  // el espejo, sin el `set pindirs` del principio: el pin, de salida y a 0 por setOutInit (la fase 3)
+  function espejoInit(): modPio.Program
+    var p: modPio.Program := modPio.Program("espejo con setOutInit")
+    p.addPull()
+    p.addOut(modPio.PINS, 1).delay(3)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    p.setOutInit([modPio.OUT_LOW])
+    return p
+  end espejoInit
+
+  // sólo pull, con su pin de SET a 1 desde el principio
+  function alto(): modPio.Program
+    var p: modPio.Program := modPio.Program("alto")
+    p.addPull()
+    p.setSetInit([modPio.OUT_HIGH])
+    return p
+  end alto
+
+  // lee un pin por cada palabra
+  function lector(): modPio.Program
+    var p: modPio.Program := modPio.Program("lector")
+    p.addPull()
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    return p
+  end lector
 
   function una(p: modPio.Program): integer
     return p.getInstructions()[0]
@@ -159,6 +189,41 @@ module PioPlaca
     catch e3: RuntimeError
       mira("y libre al soltarla", false, e3.msg)
     endtry
+
+    print "== el estado de los pines al arrancar (la fase 3)"
+    var si: modPio.StateMachine := pio0.stateMachine(espejoInit())
+    si.setOutPins(LIBRE, 1)
+    si.setInBase(LIBRE)
+    si.setOutShift(true, false, 32)
+    si.active(true)
+    si.put(1)
+    var i1: integer := si.get()
+    si.put(0)
+    var i2: integer := si.get()
+    si.put(1)
+    var i3: integer := si.get()
+    mira("sin set pindirs, con setOutInit: 1, 0 y 1", i1 == 1 and i2 == 0 and i3 == 1, intToString(i1) + ", " + intToString(i2) + ", " + intToString(i3))
+    si.release()
+    var al: modPio.StateMachine := pio0.stateMachine(alto())
+    al.setSetPins(LIBRE, 1)
+    al.active(true)
+    var le: modPio.StateMachine := pio0.stateMachine(lector())
+    le.setInBase(LIBRE)
+    le.active(true)
+    le.put(0)
+    var l1: integer := le.get()
+    mira("setSetInit a 1: la otra máquina lo lee a 1", l1 == 1, intToString(l1))
+    // Al soltarla el pin vuelve al reset (de entrada, con su pull-down), pero no se mira que lea 0: en el
+    // RP2350, un pin que estaba a 1 se queda a unos 2,2 V con el pull-down (la errata E9). Se mira que queda
+    // libre: un Gpio.Pin lo toma y lo pone a 0, y la otra máquina lo lee.
+    al.release()
+    var g: Gpio.Pin := Gpio.Pin(LIBRE, Gpio.Pin.OUTPUT)
+    g.off()
+    le.put(0)
+    var l2: integer := le.get()
+    mira("y al soltarla, libre: un Gpio.Pin lo pone a 0 y la otra máquina lo lee", l2 == 0, intToString(l2))
+    g.release()
+    le.release()
 
     print "== dos máquinas, un programa"
     var f0: integer := pio0.freeInstructions()

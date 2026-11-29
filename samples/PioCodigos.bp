@@ -202,6 +202,12 @@ module PioCodigos
         sm.setSideset(5, true, false)
       elseif caso == 19 then
         sm.getInstructions()
+      elseif caso == 20 then
+        sm.setSetInit([modPio.OUT_LOW, modPio.OUT_LOW, modPio.OUT_LOW, modPio.OUT_LOW, modPio.OUT_LOW, modPio.OUT_LOW])
+      elseif caso == 21 then
+        sm.setOutInit([modPio.PINS])
+      elseif caso == 22 then
+        sm.setSidesetInit(newIntArray(0))
       endif
       mal := mal + 1
       print nombre + ": SIN ERROR"
@@ -218,6 +224,10 @@ module PioCodigos
     compara("uart_tx", uartTx(), [0x9fa0, 0xf727, 0x6001, 0x0642], 0, 3)
     compara("uart_rx", uartRx(), [0x2020, 0xea27, 0x4001, 0x0642, 0x00c8, 0xc014, 0x20a0, 0x0000, 0x8020], 0, 8)
     compara("blink_1hz (MicroPython)", blink(), [0xe001, 0xe63f, 0xbd42, 0x0042, 0xe000, 0xe63f, 0xbd42, 0x0046], 0, 7)
+    compara("PioSPI, el modo 0 (spi_cpha0)", modPio.__spiPrograma(0), [0x6101, 0x5101], 0, 1)
+    compara("PioSPI, el modo 1 (spi_cpha1)", modPio.__spiPrograma(1), [0x6021, 0xb101, 0x4001], 0, 2)
+    compara("PioSPI, el modo 2 (el 0, con el side-set al revés)", modPio.__spiPrograma(2), [0x7101, 0x4101], 0, 1)
+    compara("PioSPI, el modo 3 (el 1, con el side-set al revés)", modPio.__spiPrograma(3), [0x7021, 0xa101, 0x5001], 0, 2)
     compara("todas las instrucciones", todo(), [0x1473, 0x19b3, 0x00f3, 0x2085, 0x2052, 0x4060, 0x40c3, 0x6084, 0x60f0, 0x60a5, 0x8040, 0x80e0, 0xa0cf, 0xa0f6, 0xa085, 0xa0a2, 0xc043, 0xc031, 0xe087, 0xff40], 0, 19)
     falla("una etiqueta que no existe", 1)
     falla("33 instrucciones", 2)
@@ -238,6 +248,9 @@ module PioCodigos
     falla("WAIT con polaridad 2", 17)
     falla("side-set de 6 bits", 18)
     falla("un programa vacío", 19)
+    falla("setSetInit de 6 pines", 20)
+    falla("un estado de pin que no vale", 21)
+    falla("setSidesetInit sin pines", 22)
     print "bien:", bien, " mal:", mal
   end main
 

@@ -41,11 +41,13 @@
 // hay PIO. En el PC sólo se escribe el programa (Eduardo, 2-oct): las máquinas escriben por la salida
 // lo que harían, y lo leído es 0, como el I2C y el SPI.
 //
-// Lo que viene (la fase 3): PioSPI, PioI2C y PioUART, los buses sobre una PIO.
+// LOS BUSES (la fase 3): PioSPI, un Spi.SPI en una máquina (ver su clase). Lo que viene: PioUART y
+// PioI2C.
 // ============================================================
 module modPio
 
   import Core
+  import Spi
 
   // ---- los operandos (simbólicos: cada instrucción los pasa a su código)
   public const PINS:     integer := 1
@@ -79,6 +81,12 @@ module modPio
   public const JOIN_NONE: integer := 0
   public const JOIN_TX:   integer := 1
   public const JOIN_RX:   integer := 2
+  // el estado de un pin al arrancar la máquina (setOutInit, setSetInit y setSidesetInit; los de
+  // MicroPython): de salida, a 0 o a 1; o de entrada, con el 0 o el 1 para cuando salga
+  public const OUT_LOW:  integer := 61
+  public const OUT_HIGH: integer := 62
+  public const IN_LOW:   integer := 63
+  public const IN_HIGH:  integer := 64
 
   // El índice relativo de IRQ y WAIT IRQ: el número de la máquina se suma (módulo 4).
   public function rel(n: integer): integer
@@ -168,6 +176,10 @@ module modPio
     var sideBits_:    integer
     var sideOpt_:     boolean
     var sidePindirs_: boolean
+    // el estado de sus pines al arrancar, por grupo (null: no lo dice)
+    var outInit_:  integer[]
+    var setInit_:  integer[]
+    var sideInit_: integer[]
 
     public function Program(name: string)
       if name == null or name == "" then throw RuntimeError("modPio.Program: falta su nombre")
@@ -388,6 +400,22 @@ module modPio
       this.sidePindirs_ := pindirs
     end setSideset
 
+    // El estado de sus pines al arrancar la máquina (los de MicroPython: out_init, set_init y
+    // sideset_init), uno por pin del grupo desde su base: OUT_LOW, OUT_HIGH, IN_LOW o IN_HIGH. Sin
+    // ellos, los pines se quedan como estén (de entrada, al principio): el programa los pone con
+    // `set pindirs` o `out pindirs`.
+    public function setOutInit(states: integer[])
+      this.outInit_ := this.init_("setOutInit", states, 32)
+    end setOutInit
+
+    public function setSetInit(states: integer[])
+      this.setInit_ := this.init_("setSetInit", states, 5)
+    end setSetInit
+
+    public function setSidesetInit(states: integer[])
+      this.sideInit_ := this.init_("setSidesetInit", states, 5)
+    end setSidesetInit
+
     // ---- el programa, resuelto: lo que se carga (lo usan las pruebas y la máquina)
 
     // Las instrucciones, codificadas: las etiquetas resueltas, y el retardo y el side-set en su sitio.
@@ -449,6 +477,19 @@ module modPio
     public function __sidePindirs(): boolean
       return this.sidePindirs_
     end __sidePindirs
+
+    // El estado de sus pines al arrancar, por grupo (internos; null: no lo dice).
+    public function __outInit(): integer[]
+      return this.outInit_
+    end __outInit
+
+    public function __setInit(): integer[]
+      return this.setInit_
+    end __setInit
+
+    public function __sideInit(): integer[]
+      return this.sideInit_
+    end __sideInit
 
     // ---- internos
 
@@ -516,6 +557,21 @@ module modPio
     function last_(op: string)
       if this.n_ == 0 then throw RuntimeError(this.name_() + ": " + op + ": no hay ninguna instrucción antes")
     end last_
+
+    // Los estados de un grupo, comprobados y copiados (quien los dio puede cambiar su array).
+    function init_(op: string, states: integer[], tope: integer): integer[]
+      if states == null then throw RuntimeError(this.name_() + ": " + op + ": falta el estado de los pines")
+      if len(states) < 1 or len(states) > tope then throw RuntimeError(this.name_() + ": " + op + ": de 1 a " + intToString(tope) + " pines (" + intToString(len(states)) + ")")
+      var c: integer[] := newIntArray(len(states))
+      var i: integer := 0
+      while i < len(states) do
+        var s: integer := states[i]
+        if s != OUT_LOW and s != OUT_HIGH and s != IN_LOW and s != IN_HIGH then throw RuntimeError(this.name_() + ": " + op + ": el estado " + intToString(i) + " no vale (OUT_LOW, OUT_HIGH, IN_LOW, IN_HIGH)")
+        c[i] := s
+        i := i + 1
+      endwh
+      return c
+    end init_
 
   end Program
 
@@ -604,7 +660,7 @@ module modPio
         throw RuntimeError("PIO " + intToString(this.pio) + ": el programa «" + p.name + "» (" + intToString(len(code)) + " instrucciones) no cabe en las " + intToString(libres) + " que le quedan")
       endif
       this.offset_ := off
-      this.cfg_ := [p.getWrapTarget(), p.getWrap(), p.__sideBits(), 0, 0, 0, -1, 0, -1, 0, -1, -1, -1, 0, 0, 32, 0, 0, 32, JOIN_NONE]
+      this.cfg_ := [p.getWrapTarget(), p.getWrap(), p.__sideBits(), 0, 0, 0, -1, 0, -1, 0, -1, -1, -1, 0, 0, 32, 0, 0, 32, JOIN_NONE, 0, 0, 0, 0]
       if p.__sideOpt() then this.cfg_[3] := 1
       if p.__sidePindirs() then this.cfg_[4] := 1
     end StateMachine
@@ -688,12 +744,22 @@ module modPio
       this.cfg_[19] := join
     end setFifoJoin
 
+    // Sin el sincronizador de la entrada en `pin` (interno, para PioSPI): la PIO lo lee sin sus 2
+    // ciclos de retraso, para un bus síncrono rápido (la SDK, en su SPI: «SPI is synchronous, so
+    // bypass input synchroniser to reduce input delay»). Hasta el pin 31.
+    public function __syncBypass(pin: integer)
+      this.parada_("__syncBypass")
+      this.pin_("__syncBypass", pin)
+      if pin < 32 then this.cfg_[23] := this.cfg_[23] | (1 shl pin)
+    end __syncBypass
+
     // ---- la máquina
 
     // Arrancarla (con su configuración, la de ahora) o pararla.
     public function active(on: boolean)
       this.vivo_()
       if on and not this.running_ then
+        this.pinesInit_()
         var r: integer := __pioStart(this.pio, this.index, this.offset_, this.cfg_)
         if r == OCUPADA then throw RuntimeError(this.name_() + ": la frecuencia " + intToString(this.cfg_[5]) + " Hz es demasiado baja (el divisor del reloj no llega)")
         if r == SIN_PIO then throw RuntimeError(this.name_() + ": la frecuencia " + intToString(this.cfg_[5]) + " Hz es más alta que el reloj del sistema")
@@ -813,6 +879,387 @@ module modPio
       if threshold < 1 or threshold > 32 then throw RuntimeError(this.name_() + ": " + op + ": el umbral va de 1 a 32 bits (" + intToString(threshold) + ")")
     end umbral_
 
+    // El estado de los pines al arrancar: el del programa (sus set…Init) en las bases de ahora, en
+    // las casillas 20 (cuáles), 21 (de salida) y 22 (a 1) de cfg_. Hasta el pin 31.
+    function pinesInit_()
+      var m: integer := 0
+      var d: integer := 0
+      var v: integer := 0
+      var g: integer := 0
+      while g < 3 do
+        var st: integer[] := this.program.__outInit()
+        var base: integer := this.cfg_[6]
+        var cuantos: integer := this.cfg_[7]
+        var grupo: string := "OUT"
+        var como: string := "setOutPins"
+        if g == 1 then
+          st := this.program.__setInit()
+          base := this.cfg_[8]
+          cuantos := this.cfg_[9]
+          grupo := "SET"
+          como := "setSetPins"
+        elseif g == 2 then
+          st := this.program.__sideInit()
+          base := this.cfg_[11]
+          cuantos := this.cfg_[2]
+          grupo := "side-set"
+          como := "setSidesetBase"
+        endif
+        if st != null then
+          var np: string := intToString(len(st)) + " pines"
+          if len(st) == 1 then np := "1 pin"
+          if base < 0 then throw RuntimeError(this.name_() + ": el programa «" + this.program.name + "» pone el estado de " + np + " de " + grupo + " y la máquina no los tiene (" + como + ")")
+          if len(st) > cuantos then throw RuntimeError(this.name_() + ": el programa «" + this.program.name + "» pone el estado de " + np + " de " + grupo + " y la máquina tiene " + intToString(cuantos))
+          var i: integer := 0
+          while i < len(st) do
+            var p: integer := base + i
+            if p < 32 then
+              var b: integer := 1 shl p
+              m := m | b
+              if st[i] == OUT_LOW or st[i] == OUT_HIGH then d := d | b
+              if st[i] == OUT_HIGH or st[i] == IN_HIGH then v := v | b
+            endif
+            i := i + 1
+          endwh
+        endif
+        g := g + 1
+      endwh
+      this.cfg_[20] := m
+      this.cfg_[21] := d
+      this.cfg_[22] := v
+    end pinesInit_
+
   end StateMachine
+
+  // ---- para PioSPI: los intrínsecos de un pin (los de Gpio: su CS y su MISO; importar Gpio
+  // costaría su RAM), y el programa de cada modo.
+  public function __pinInit(pin: integer, mode: integer)
+    inline CALL_BUILTIN 78
+  end __pinInit
+  public function __pinWrite(pin: integer, value: integer)
+    inline CALL_BUILTIN 79
+  end __pinWrite
+  public function __pinRelease(pin: integer)
+    inline CALL_BUILTIN 254
+  end __pinRelease
+
+  // El programa de un modo SPI (interno): los de la SDK de la Pico, escritos con el writer —con la
+  // fase 0 (modos 0 y 2), spi_cpha0: el dato sale con el reloj en reposo y entra al pasar a activo;
+  // con la 1 (modos 1 y 3), spi_cpha1: sale al pasar a activo y entra al volver—. CPOL, el side-set
+  // al revés (la SDK invierte la salida del pin). 4 ciclos por bit, MSB primero; al arrancar, el
+  // reloj en su reposo y MOSI a 0, de salida. Lo para el `out`, sin palabras: con el reloj en reposo.
+  public function __spiPrograma(mode: integer): Program
+    var reposo: integer := mode shr 1
+    var activo: integer := 1 - reposo
+    var p: Program := Program("spi_modo" + intToString(mode))
+    p.setSideset(1)
+    if (mode & 1) == 0 then
+      p.addOut(PINS, 1).side(reposo).delay(1)
+      p.addIn(PINS, 1).side(activo).delay(1)
+    else
+      p.addOut(X, 1).side(reposo)
+      p.addMov(PINS, X).side(activo).delay(1)
+      p.addIn(PINS, 1).side(reposo)
+    endif
+    p.setOutInit([OUT_LOW])
+    if reposo == 0 then
+      p.setSidesetInit([OUT_LOW])
+    else
+      p.setSidesetInit([OUT_HIGH])
+    endif
+    return p
+  end __spiPrograma
+
+  // ============================================================
+  // Clase PioSPI — un bus SPI en una máquina de una PIO (V9 H6, la fase 3): en tres pines
+  // cualesquiera, como modSoftSpi.SoftSPI, pero con los bits en la PIO y los bytes en C (transfer).
+  //
+  //   import Spi
+  //   import modPio
+  //   var bus: Spi.SPI := modPio.PioSPI(modPio.PIO(0), 2, 3, 4, Spi.MHZ_1(), Spi.SPI.MODE0)  // sck, mosi, miso
+  //   var bme: Spi.Device := bus.openDevice(5, Spi.MHZ_1(), Spi.SPI.MODE0)                   // como con un HardSPI
+  //
+  // Es un Spi.SPI: los mismos métodos que el del periférico y los mismos errores; sólo cambia el
+  // constructor, que en vez del número del periférico recibe la PIO. Gasta una máquina suya, y su
+  // programa (2 o 3 instrucciones, el de su modo: __spiPrograma) se carga una vez en esa PIO aunque
+  // lo usen varios buses. 4 ciclos de la PIO por bit: a 150 MHz, hasta 37,5 MHz (el divisor no baja
+  // de 1). Un dispositivo con otra velocidad para la máquina y le cambia el divisor; con otro modo,
+  // la máquina cambia de programa (se suelta y se toma otra).
+  //
+  // Sin MISO (miso = -1), sólo escribe (lo leído, 0xFF). En reposo: el reloj, en el nivel de su
+  // modo; el CS de cada dispositivo, alto. MISO, sin el sincronizador de la entrada (como en la SDK:
+  // a 10 MHz, sus 2 ciclos movían el bit). Cada operación va ENTERA: otro hilo que use el mismo bus
+  // espera a que acabe. En el PC, las líneas [pio] de su máquina, y lo leído, cero.
+  // ============================================================
+  public class PioSPI extends Spi.SPI
+
+    public property pio:      integer    // su PIO (0..2)
+    public property sck:      integer
+    public property mosi:     integer
+    public property miso:     integer    // -1: sin MISO, sólo escribe
+    public property baudrate: integer    // la de write, read y transfer
+    public property mode:     integer    // 0..3
+
+    var pio_:   PIO
+    var sm_:    StateMachine     // la máquina, con el programa de modo_ a hz_
+    var modo_:  integer
+    var hz_:    integer
+    var lock_:  Mutex            // una operación a la vez
+    var tomoMiso_: boolean       // MISO, de entrada, es suyo
+    var tx_:    integer[]        // los tramos de cada operación (64 bytes)
+    var rx_:    integer[]
+    var ff_:    integer[]        // 0xFF: lo que se manda para leer
+
+    public function PioSPI(pio: PIO, sck: integer, mosi: integer, miso: integer, baudrate: integer, mode: integer)
+      this.sck      := sck
+      this.mosi     := mosi
+      this.miso     := miso
+      this.baudrate := baudrate
+      this.mode     := mode
+      if pio == null then throw RuntimeError(this.name_() + ": falta su PIO")
+      this.pio := pio.number
+      if sck == mosi or sck == miso or mosi == miso then throw RuntimeError(this.name_() + ": sck, mosi y miso tienen que ser pines distintos")
+      if baudrate < 1 or baudrate > 100000000 then throw RuntimeError(this.name_() + ": velocidad no válida (" + intToString(baudrate) + ")")
+      if mode < 0 or mode > 3 then throw RuntimeError(this.name_() + ": modo no válido (" + intToString(mode) + "): 0..3")
+      this.pio_  := pio
+      this.lock_ := Mutex()
+      this.tx_   := newIntArray(64)
+      this.rx_   := newIntArray(64)
+      this.ff_   := newIntArray(64)
+      var i: integer := 0
+      while i < 64 do
+        this.ff_[i] := 0xFF
+        i := i + 1
+      endwh
+      this.modo_ := -1
+      if miso >= 0 then
+        __pinInit(miso, 0)               // de entrada, por la HAL: el pad, configurado (la PIO lo lee)
+        this.tomoMiso_ := true
+      endif
+      this.prepara_(baudrate, mode)
+    end PioSPI
+
+    // Lo que tomó es suyo: lo suelta también el destructor (V7 #667).
+    public function ~PioSPI()
+      this.drop_()
+    end ~PioSPI
+
+    // ---- los métodos de un Spi.SPI (el CS, a mano)
+
+    public function write(data: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(data, count, "spi.write", "el array")
+      return this.run_(-1, this.baudrate, this.mode, [1, count], 1, data, null)
+    end write
+
+    public function read(data: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(data, count, "spi.read", "el array")
+      return this.run_(-1, this.baudrate, this.mode, [2, count], 1, null, data)
+    end read
+
+    public function transfer(tx: integer[], rx: integer[], count: integer): integer
+      this.check_()
+      Spi.__checkArray(rx, count, "spi.transfer", "el array rx")
+      Spi.__checkArray(tx, count, "spi.transfer", "el array tx")
+      return this.run_(-1, this.baudrate, this.mode, [3, count], 1, tx, rx)
+    end transfer
+
+    // ---- lo de sus dispositivos (lo llama el que da openDevice), con los textos del periférico
+
+    public function __devOpen(cs: integer, baudrate: integer, mode: integer)
+      this.check_()
+      if baudrate <= 0 then throw RuntimeError("Spi.Device: velocidad no válida (" + intToString(baudrate) + ")")
+      if mode < 0 or mode > 3 then throw RuntimeError("Spi.Device: modo no válido (" + intToString(mode) + "): 0..3")
+      __pinInit(cs, 1)
+      __pinWrite(cs, 1)
+    end __devOpen
+
+    public function __devXfer(cs: integer, baudrate: integer, mode: integer, op: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      this.check_()
+      if op == 1 then
+        Spi.__checkArray(tx, ntx, "spi.write", "el array")
+        this.run_(cs, baudrate, mode, [1, ntx], 1, tx, null)
+        return ntx
+      endif
+      if op == 2 then
+        Spi.__checkArray(rx, nrx, "spi.read", "el array")
+        this.run_(cs, baudrate, mode, [2, nrx], 1, null, rx)
+        return nrx
+      endif
+      if op == 3 then
+        Spi.__checkArray(rx, ntx, "spi.transfer", "el array rx")
+        Spi.__checkArray(tx, ntx, "spi.transfer", "el array tx")
+        this.run_(cs, baudrate, mode, [3, ntx], 1, tx, rx)
+        return ntx
+      endif
+      if op == 4 then
+        Spi.__checkArray(tx, ntx, "spi.writeRead", "el array tx")
+        Spi.__checkArray(rx, nrx, "spi.writeRead", "el array rx")
+        this.run_(cs, baudrate, mode, [1, ntx, 2, nrx], 2, tx, rx)
+        return nrx
+      endif
+      throw RuntimeError("Spi.Device: operación no válida")
+    end __devXfer
+
+    public function __devRun(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      this.check_()
+      var nom: string := "spi.execute"
+      if nops < 0 or nops > 0x10000 then throw RuntimeError(nom + ": número de operaciones no válido (" + intToString(nops) + ")")
+      Spi.__checkArray(ops, nops * 2, nom, "el array ops")
+      var sale:  integer := 0
+      var entra: integer := 0
+      var i: integer := 0
+      while i < nops do
+        var k: integer := ops[2 * i]
+        var n: integer := ops[2 * i + 1]
+        if k < 1 or k > 3 then throw RuntimeError(nom + ": la operación " + intToString(i + 1) + " no es válida (" + intToString(k) + ")")
+        if n < 0 then throw RuntimeError(nom + ": count negativo (" + intToString(n) + ")")
+        if k != 2 then sale := sale + n
+        if k != 1 then entra := entra + n
+        i := i + 1
+      endwh
+      Spi.__checkArray(tx, sale, nom, "el array tx")
+      Spi.__checkArray(rx, entra, nom, "el array rx")
+      return this.run_(cs, baudrate, mode, ops, nops, tx, rx)
+    end __devRun
+
+    // ---- para la base
+
+    function name_(): string
+      return "PioSPI " + intToString(this.sck) + "/" + intToString(this.mosi) + "/" + intToString(this.miso)
+    end name_
+
+    function close_()
+      this.lock_.lock()                // la operación que haya en marcha, entera
+      this.drop_()
+      this.lock_.unlock()
+    end close_
+
+    function drop_()
+      if this.sm_ != null then
+        this.sm_.release()
+        this.sm_ := null
+      endif
+      this.modo_ := -1
+      if this.tomoMiso_ then
+        this.tomoMiso_ := false
+        __pinRelease(this.miso)
+      endif
+    end drop_
+
+    // La máquina, para `hz` y `mode`: con el mismo modo, la misma (si cambia la velocidad, parada,
+    // con su divisor nuevo y otra vez en marcha); con otro, otra, con su programa. Si no arranca, se
+    // suelta: el error, el suyo («PIO 0, máquina 1: el pin 2 es del SPI 0»).
+    function prepara_(hz: integer, mode: integer)
+      if this.sm_ != null and this.modo_ == mode then
+        if this.hz_ != hz then
+          this.sm_.active(false)
+          this.sm_.setFreq(4 * hz)
+          this.sm_.active(true)
+          this.hz_ := hz
+        endif
+        return
+      endif
+      if this.sm_ != null then
+        this.sm_.release()
+        this.sm_ := null
+        this.modo_ := -1
+      endif
+      var sm: StateMachine := this.pio_.stateMachine(__spiPrograma(mode))
+      try
+        sm.setOutPins(this.mosi, 1)
+        sm.setSidesetBase(this.sck)
+        if this.miso >= 0 then
+          sm.setInBase(this.miso)
+          sm.__syncBypass(this.miso)
+        else
+          sm.setInBase(this.sck)       // sin MISO: lee su propio reloj (lo leído se cambia por 0xFF)
+        endif
+        sm.setOutShift(false, true, 8)   // MSB primero, una palabra por byte
+        sm.setInShift(false, true, 8)
+        sm.setFreq(4 * hz)
+        sm.active(true)
+      catch e: RuntimeError
+        sm.release()
+        throw e
+      endtry
+      this.sm_   := sm
+      this.modo_ := mode
+      this.hz_   := hz
+    end prepara_
+
+    // UNA transacción: el CS (si lo hay, >= 0) abajo de principio a fin, y sus operaciones —pares
+    // (tipo, bytes) en `ops`: 1 escribir de `tx`, 2 leer en `rx` (mandando 0xFF), 3 las dos a la
+    // vez; lo que se escribe y lo que se lee, seguido—. Devuelve los bytes, todos.
+    function run_(cs: integer, baudrate: integer, mode: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      var pt: integer := 0
+      var pr: integer := 0
+      var i:  integer := 0
+      this.lock_.lock()
+      try
+        this.check_()                  // otro hilo pudo soltarlo mientras se esperaba el turno
+        this.prepara_(baudrate, mode)
+        if cs >= 0 then __pinWrite(cs, 0)
+        while i < nops do
+          var k: integer := ops[2 * i]
+          var n: integer := ops[2 * i + 1]
+          if k == 1 then
+            this.xfer_(tx, pt, null, 0, n)
+            pt := pt + n
+          elseif k == 2 then
+            this.xfer_(null, 0, rx, pr, n)
+            pr := pr + n
+          else
+            this.xfer_(tx, pt, rx, pr, n)
+            pt := pt + n
+            pr := pr + n
+          endif
+          i := i + 1
+        endwh
+      finally
+        if cs >= 0 then __pinWrite(cs, 1)
+        this.lock_.unlock()
+      endtry
+      return this.bytes_(ops, nops)
+    end run_
+
+    // `n` bytes por la máquina, en tramos de 64: de `tx` desde `pt` (null: 0xFF) y lo que vuelve, a
+    // `rx` desde `pr` (null: se tira). Cada byte, arriba en su palabra; el que vuelve, abajo.
+    function xfer_(tx: integer[], pt: integer, rx: integer[], pr: integer, n: integer)
+      var hecho: integer := 0
+      while hecho < n do
+        var k: integer := n - hecho
+        if k > len(this.tx_) then k := len(this.tx_)
+        var src: integer[] := this.ff_
+        if tx != null then
+          move(tx, this.tx_, pt + hecho, 0, k)
+          src := this.tx_
+        endif
+        if rx == null then
+          this.sm_.transfer(src, null, k, 24, 0, 0xFF)
+        else
+          this.sm_.transfer(src, this.rx_, k, 24, 0, 0xFF)
+          if this.miso < 0 then
+            move(this.ff_, rx, 0, pr + hecho, k)
+          else
+            move(this.rx_, rx, 0, pr + hecho, k)
+          endif
+        endif
+        hecho := hecho + k
+      endwh
+    end xfer_
+
+    function bytes_(ops: integer[], nops: integer): integer
+      var t: integer := 0
+      var i: integer := 0
+      while i < nops do
+        t := t + ops[2 * i + 1]
+        i := i + 1
+      endwh
+      return t
+    end bytes_
+
+  end PioSPI
 
 end modPio

@@ -42,6 +42,16 @@ module PioMaquinas
     return p
   end parpadeo
 
+  // un SET y un OUT, con el estado de sus pines al arrancar (fase 3)
+  function iniciado(): modPio.Program
+    var p: modPio.Program := modPio.Program("iniciado")
+    p.addSet(modPio.PINS, 0)
+    p.addOut(modPio.PINS, 2)
+    p.setSetInit([modPio.OUT_HIGH])
+    p.setOutInit([modPio.OUT_LOW, modPio.IN_HIGH])
+    return p
+  end iniciado
+
   // n NOP: para llenar la memoria
   function relleno(n: integer): modPio.Program
     var p: modPio.Program := modPio.Program("relleno")
@@ -123,6 +133,15 @@ module PioMaquinas
       elseif caso == 16 then
         c := pio1.stateMachine(eco())
         c.setOutShift(true, true, 33)
+      elseif caso == 17 then
+        c := pio1.stateMachine(iniciado())
+        c.setSetPins(20, 1)
+        c.setOutPins(21, 1)
+        c.active(true)
+      elseif caso == 18 then
+        c := pio1.stateMachine(iniciado())
+        c.setOutPins(21, 2)
+        c.active(true)
       endif
       mal := mal + 1
       print nombre + ": SIN ERROR"
@@ -167,6 +186,11 @@ module PioMaquinas
     b.setJmpPin(14)
     b.setFifoJoin(modPio.JOIN_TX)
     b.active(true)
+    var ini: modPio.StateMachine := modPio.PIO(2).stateMachine(iniciado())
+    ini.setSetPins(20, 1)
+    ini.setOutPins(21, 2)
+    ini.active(true)
+    ini.release()
 
     print "== put, get, lo que espera, transfer, exec, restart"
     a.put(0x41)
@@ -205,6 +229,8 @@ module PioMaquinas
     falla("la máquina 4", 14, pio0, luz, a, b)
     falla("exec de 17 bits", 15, pio0, luz, a, b)
     falla("un umbral de 33 bits", 16, pio0, luz, a, b)
+    falla("más estados de pines que pines", 17, pio0, luz, a, b)
+    falla("el estado de unos pines que no tiene", 18, pio0, luz, a, b)
     libres(pio0)
     libres(modPio.PIO(1))
 

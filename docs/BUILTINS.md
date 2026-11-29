@@ -849,7 +849,7 @@ La prueba: `samples/UartPcPar.bp`, con un par de puertos unidos (COM40 ↔ COM41
 | 345 | `__pioClaim` | `(pio: integer, sm: integer): integer` | ocupa la máquina `sm` (0–3) de la PIO `pio` (0–2), o la primera libre (-1): su número, o un error |
 | 346 | `__pioAdd` | `(pio: integer, code: integer[], n: integer): integer` | carga un programa (una instrucción por casilla, con los saltos relativos a su principio): su sitio; si ya estaba en esa PIO, el mismo, y uno más que lo usa |
 | 347 | `__pioRemove` | `(pio: integer, offset: integer)` | uno menos que usa el programa de `offset`; sin nadie, sale de la memoria |
-| 348 | `__pioStart` | `(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer` | la configura (`cfg`, 20 enteros: el `cfg_` de `StateMachine`) y la arranca, con sus pines de OUT, SET y el side-set: 0, o un error |
+| 348 | `__pioStart` | `(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer` | la configura (`cfg`, 24 enteros: el `cfg_` de `StateMachine`; desde la fase 3, con el estado de sus pines al arrancar —cuáles, los de salida y los que van a 1— y los que lee sin el sincronizador de la entrada) y la arranca, con sus pines de OUT, SET y el side-set: 0, o un error |
 | 349 | `__pioStop` | `(pio: integer, sm: integer)` | la para |
 | 350 | `__pioRestart` | `(pio: integer, sm: integer)` | lo de dentro, a cero, y al principio de su programa |
 | 351 | `__pioExec` | `(pio: integer, sm: integer, instr: integer)` | ejecuta una instrucción, ya |
@@ -875,7 +875,8 @@ de miVM: las líneas `[pio] …`, con lo leído a 0, iguales en las dos VMs. En 
 frecuencia, contra el reloj del sistema (en el PC, 150 MHz, el del RP2350): de 2289 Hz a 150 MHz. Un transfer, en
 tramos de 32 palabras (una línea por tramo en el PC); en la placa, con un plazo de 100 ms sin avanzar. La validación de
 los arrays, la de los buses (`pio.add: …`, `pio.start: …`, `pio.transfer: …`). Las pruebas: `samples/PioMaquinas.bp`
-(el PC, en la red) y `samples/PioPlaca.bp` (la Pico 2).
+(el PC, en la red) y `samples/PioPlaca.bp` (la Pico 2); y con el bus encima, `modPio.PioSPI` (la fase 3),
+`samples/PioSpiContrato.bp`, el contrato del SPI frente a `Spi.HardSPI` (en la red, y con un BME688 en la Pico 2).
 
 ---
 
