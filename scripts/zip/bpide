@@ -1,0 +1,5 @@
+#!/bin/sh
+# bpide: el IDE de BasicPlus en Linux (y macOS); en Windows, bpide.bat. V9 #921.
+# Plantilla: scripts/montar-zip.sh pone el nombre del jar (@JAR@).
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec java -Dfile.encoding=UTF-8 -jar "$DIR/@JAR@" "$@"

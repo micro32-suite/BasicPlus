@@ -71,6 +71,10 @@ rm -rf "$OUT"; mkdir -p "$OUT"/{bin,packs,guiones,docs,firmware,bpstdlib,bpdevic
 # --- el IDE -----------------------------------------------------------------
 cp "$JAR" "$OUT/"
 printf '@echo off\r\njava -jar "%%~dp0BpIde-%s.jar" %%*\r\n' "$VER" > "$OUT/bpide.bat"
+# V9 #921 — y en Linux (y macOS), bpide: el IDE no traía lanzador fuera de Windows. Su plantilla, en scripts/zip/,
+# como la de bp.
+sed -e 's/\r$//' -e "s/@JAR@/BpIde-${VER}.jar/" "$RAIZ/scripts/zip/bpide" > "$OUT/bpide"
+chmod +x "$OUT/bpide"
 
 # --- bp: la línea de órdenes (V9 #853) ----------------------------------------
 # La documentación manda teclear `bp build` y `bp run`; hasta V9 mandaba `java -jar basicplus-frontend.jar` y

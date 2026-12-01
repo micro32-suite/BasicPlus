@@ -67,7 +67,10 @@ pocos puertos. Y poco más, con eso será suficiente.»* Cinco temas; los hitos,
   con la salida de la consola; después, el depurador.
 - **Y una placa, cuando llegue: la ESP32-S31 con su pantalla** (Eduardo: *«Es casi una P4 pero con la radio
   integrada. A partir de lo que tenemos no creo que nos cueste mucho tener una imagen para esa placa»*): 16 MB de
-  PSRAM y 16 MB de flash; la pantalla, de 4,3" o de 5" (por confirmar cuando llegue).
+  PSRAM y 16 MB de flash; la pantalla, de 4,3" o de 5" (por confirmar cuando llegue). El 1-dic, a punto de llegar: *«Será un
+  buen ejercicio crear una imagen. Con ella tendremos 4 placas ESP32 con pantalla: la C6, la C5, la S31 y las P4. La S31
+  se sitúa un poco por debajo de la P4 pero incluye Wifi y Bluetooth, es una buena opción.»* Su papel: *«un equipo con
+  pantalla mediana y radio, y la P4 cuando quieras pantallas grandes o el máximo de memoria y CPU»*.
 
 **El orden** (Eduardo, ese mismo día): *«Igual es mejor empezar por los pendientes, no me gusta tener tantos abiertos.
 Hacemos una primera tanda cerrando unos cuantos y después vamos haciendo el resto de temas. El orden lo vamos
@@ -14898,6 +14901,9 @@ C3 y la C6; *«OK»*).
   con el equipo cargado; sola, PASS (`#918`). La paridad, 221; MOD8, 212 y los 9 de siempre; dos workers, 221.
 - **Falta:** la VM-Java en Linux (pide un JDK en la Ubuntu de WSL); ver en una placa que `PcUART` da su error (con las
   imágenes nuevas, en un lote); y `#919`, la VM-C del PC en Linux, que no compila ni lee rutas del PC tal cual.
+  **1-dic** (`#921`): `#919`, hecha y cerrada (`d069c1e` de `runtime`); y la Ubuntu de WSL ya tiene JDK (el OpenJDK 8),
+  con la VM-Java corriendo programas desde el IDE y con `bp`. Falta aún `UartPcPar` en la VM-Java de Linux; para un
+  puerto de verdad, el cable USB-TTL de Eduardo ya llega a la Ubuntu (`ttyUSB0`, por `usbipd`).
 - **Para qué** (Eduardo, al acabar el día): *«la importancia de poder utilizar un puerto serie es que podemos comunicar
   con las placas, podemos utilizar un adaptador USB-TTL o un adaptador USB-RS485 y comunicar con otros dispositivos, etc.
   Así que nos da mucho juego.»* Visto para después: un USB-RS485 que lleve el sentido de la línea por RTS (los hay; casi
@@ -15634,6 +15640,96 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### ⏳ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`: por ver en Windows con Eduardo)
+
+- **El icono:** uC32, un chip sobre azul, en `docs/iconos`: el SVG, el `.ico` de Windows (del 16 al 256) y los PNG del 16
+  al 512 (el `.zip`, lo mismo junto).
+- **Hecho:** las dos ventanas del IDE (la principal y «Gestión de placa») lo llevan, y los diálogos, el de su ventana
+  (`Iconos`). Los PNG del 16 al 256 los copia el pom de `docs/iconos` al jar al compilar, como el manual. **Probado:**
+  `Iconos` lee los seis del jar y una ventana los lleva, en Windows y en Linux.
+- **En WSLg no se ve** (Eduardo: *«no veo el icono»*): la ventana lo lleva (su `_NET_WM_ICON`, leído de sus propiedades
+  de X: del 16 al 128), pero la barra de título la pinta el gestor de ventanas de WSLg (Weston, WSLg 1.0.66), que no lo
+  usa (no está en su `_NET_SUPPORTED`) y pone uno suyo. En Windows y en un escritorio Linux, sí. En WSLg, lo que queda es
+  un `.desktop` con el icono (WSLg lleva los `.desktop` al menú Inicio de Windows): por probar, con el ZIP de Linux.
+- **Queda:** en los ZIP, el icono del lanzador: en Linux, un `.desktop` con el PNG (con el ZIP de Linux, `#921`); en
+  Windows, `bpide.bat` no lleva icono (un acceso directo, con el `.ico`). Y la ventana de un programa con GUI en la VM-Java
+  sigue con la taza: es la del programa.
+
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; quedan el 5, el 6, el 7 y el 10)
+
+Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
+Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
+`gcc` hasta que Eduardo puso `build-essential`), con la VM-C y el micro simulado de Linux compilados del árbol de hoy en
+su `bin/` (sin ventana).
+
+- **Funciona:** el IDE se ve bien (Eduardo: *«Se ve bien»*); compila y ejecuta en la VM-Java (con las rutas de Linux:
+  `~/.basicplus/flash/app` y la stdlib del ZIP), en el micro simulado (la VM-C de Linux haciendo de placa: el pack, XIP)
+  y el Run en la placa con el micro simulado. Y `bp`, por línea de órdenes: lo mismo.
+- **Lo que falla:**
+  1. El IDE no arranca con el OpenJDK de Ubuntu: `AWTError: Assistive Technology not found:
+     org.GNOME.Accessibility.AtkWrapper` (su `accessibility.properties` nombra la de GNOME sin instalarla). Para probar,
+     con `-Djavax.accessibility.assistive_technologies=`.
+  2. El ZIP no trae lanzador del IDE para Linux: sólo `bpide.bat`.
+  3. «Run Window (VM-C)» busca sólo `bpgenvm-c.exe`; y la VM-C de Linux no carga un programa por su ruta absoluta
+     (`#919`: `bp run --c` lo da).
+  4. Compilar la VM-C en Linux pide `-D_GNU_SOURCE` y `-lm` a mano (`#919`); y `make sim` lo llama `bpvm-sim.exe`
+     también en Linux (y `SimRunner` busca primero el `.exe`: en un `bin/` con los dos, cogería el de Windows).
+  5. La ventana de la GUI (LVGL con la SDL2) en Linux: el `Makefile` sólo sabe usar la SDL2 de MinGW.
+  6. No hay ZIP de Linux.
+  7. Con el Explorer conectado a la VM-Java del PC (la del IDE, haciendo de placa), «en la placa» no sube a `/lib`: su
+     sandbox rechaza `/lib/Core.mod` (en Linux, «path absoluto rechazado por sandbox»; por el código, en Windows
+     también, «path escapa del workdir»).
+  8. Eduardo, con una captura: *«tiene menos resolución que la de Windows»*. No es la escala (Windows al 100 %, la
+     pantalla de 1920×1200): sin escritorio (WSLg no lo da), Java no suaviza el texto y pone el aspecto Metal, en
+     negrita; y «Consolas» no está, y Java pone Dialog, que es proporcional (la `i`, 3 px; la `W`, 11): el editor y la
+     consola, con letra de palo.
+  9. Eduardo: *«el lado izquierdo no se puede reducir y hay poco espacio para el código»*. Los doce botones del panel de
+     la placa en fila eran el mínimo del lado izquierdo (en Linux, 968 px de 1920; en Windows, 790), y el divisor no
+     pasaba de ahí.
+  10. Eduardo: *«En los puertos muestra 'ttyS0' 'ttyS1' ... pero como se cual es el puerto?»*. Los `ttyS0`…`ttyS7` de la
+     Ubuntu de WSL no son de nadie (en `/sys`, «platform» y de tipo 0: sin hardware detrás), y el IDE los lista todos. La
+     placa, en Linux, sale como `ttyACM0` (la Pico, las ESP32 con USB propio, la Nucleo) o `ttyUSB0` (con un chip
+     USB-serie). Y en WSL2 no llega el USB de Windows: la Pico 2 (el COM11, USB 2E8A:0009) no se ve en la Ubuntu; hace
+     falta `usbipd-win`, que no está instalado. Que la placa no salga es de WSL (Eduardo: *«en la práctica solo nos
+     afecta a nosotros»*); los `ttyS` vacíos, también en un Linux real (en Ubuntu, del 0 al 31). **Una mejora, no un
+     fallo** (Eduardo: *«no es crítico pero hace la vida más fácil a los usuarios»*); en sus programas él enseña sólo
+     `ttyUSB` y `ttyACM`, y duda si dejarlo opcional, *«por si aparecen otros puertos»*. **La regla** (Eduardo: *«si»*),
+     sin opción: se ocultan sólo los `ttyS` que el kernel marca sin UART detrás (`/sys/class/tty/ttySN/type` a 0); lo
+     demás sale (un `ttyS` de verdad, el `ttyAMA0` de una Raspberry, un `rfcomm`), los USB primero y con su nombre.
+     Un caso a cubrir, el cable USB-TTL de Eduardo (a la UART de un micro): `ttyUSB` con un chip FTDI, CP210x, CH340 o
+     PL2303; `ttyACM` con uno CDC-ACM (CH9102, o una Pico haciendo de adaptador). El suyo, un FTDI FT232R (USB 0403:6001;
+     en Windows, el COM18, «USB Serial Port»): en Linux, `ttyUSB0`, y su nombre por USB, «FT232R USB UART».
+- **El orden** (Eduardo: *«OK»*): primero lo que hace que el IDE arranque y ejecute en Linux —el 1, el 2 y el 3, con la
+  regla de las rutas de `#919`—; después, el ZIP de Linux.
+- **Hecho** (`9a957e2` de `toolchain`, `d069c1e` de `runtime` y el lanzador en BasicPlus; en el IDE, por ver con Eduardo):
+  - El 1: la VM-Java quita la que no está antes de cargar AWT (`Asistencia`); el IDE, por el Toolkit (su ventana es un
+    JFrame y, al cargarse la clase, AWT ya ha leído qué cargar): sigue sin ella, y lo dice (*«bpide: Assistive
+    Technology not found: …: se sigue sin ella (la trae el paquete libatk-wrapper-java-jni)»*). **Probado:** el IDE
+    arranca en la Ubuntu sin el `-D`; un programa con GUI en la VM-Java, también.
+  - El 2: `bpide`, con su plantilla en `scripts/zip/` como la de `bp`; `montar-zip.sh` lo pone en el ZIP.
+  - El 3 (y `#919`): la VM-C y el micro simulado, con el nombre de cada sistema (`IdePrefs.ejecutable`). Las rutas, con
+    la regla B de Eduardo (*«B»*): las que da el PC son del PC; las de un programa BP, de la placa. Fuera de Windows, el
+    `main` de la VM-C del PC marca las suyas —el programa, `--libdir` y `--basedir`— con `pc:` (`BPVM_FS_MARCA_PC`), y
+    `fs_host.c` las usa tal cual. **Probado** en Linux: `bp run --c samples/hello.bp`, y la orden de «Run Window
+    (VM-C)», a mano (sin ventana: es el 5).
+  - El 4: el `Makefile`, fuera de Windows, `-D_GNU_SOURCE` y `-lpthread -lm`, y `make sim` sin `.exe`. **Probado:**
+    `make` y `make sim` en Linux, sin avisos; y `make` en Windows.
+  - El 8: sin escritorio (`XDG_CURRENT_DESKTOP` vacío) y si nadie lo ha dicho, el texto suavizado
+    (`awt.useSystemAAFontSettings=on`; con escritorio, el que diga él); y la letra fija, `IdePrefs.letraFija`: Consolas
+    si está, y si no, la Monospaced de Java (DejaVu Sans Mono). **Probado** en un banco, en Linux: el texto de una
+    etiqueta, 163 colores (sin suavizar, 2).
+  - El 9: las filas de la barra del panel de la placa, si no caben, siguen debajo (`FilaPartida`), y la barra de estado
+    no pone ancho mínimo: el mínimo baja a 296 px en Linux y a 232 en Windows. El arranque, como siempre: el divisor, al
+    ancho de la barra en una fila. **Probado** en un banco, en Windows y en Linux: de una fila a 200 px, ningún botón
+    fuera. Y el IDE recuerda dónde se deja el divisor (Eduardo: *«si»*): al soltarlo se guarda (`IdePrefs.ladoIzquierdo`)
+    y al arrancar sale ahí; si nunca se movió, el de siempre. **Probado** con el IDE entero (Eduardo, con la versión
+    nueva: *«no puedo reducir la columna de la izquierda»*): el mínimo del lado izquierdo, 298 px en Linux y 234 en
+    Windows; arrastrado con el ratón de X en WSLg (`Robot`), de 970 a 345; y recordado, con unas preferencias de prueba:
+    arrastrado a 400, y el arranque siguiente, en 400 (en Linux y en Windows).
+- **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS.
+- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`), el 7 y el 10 (una
+  mejora, con su regla decidida; después de cerrar lo de hoy).
+
 #### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
 
 - **Lo que pasa:** en SPI la memoria del BME688 va en dos páginas, que elige el bit 4 de 0x73. `Bme688Spi.bp` (las medidas)
@@ -15642,7 +15738,7 @@ mantiene sola.»*
 - **El arreglo propuesto:** antes de leer el id, la página alta (leer 0x73 y escribirlo con el bit 4 a 0), como ya hace el
   contrato del SPI (`samples/SpiContrato.bp`). Son tres samples de prueba de la placa.
 
-#### 🔵 `#919` — la VM-C del PC en Linux: no compila tal cual (`CLOCK_MONOTONIC` sin `_GNU_SOURCE`, y sin `-lm`) y con una ruta absoluta del PC no encuentra el programa ni la stdlib (abierta el 28-nov, en el H5, al probar la UART del PC en la Ubuntu de WSL · **por decidir**)
+#### ✅ `#919` — la VM-C del PC en Linux: no compila tal cual (`CLOCK_MONOTONIC` sin `_GNU_SOURCE`, y sin `-lm`) y con una ruta absoluta del PC no encuentra el programa ni la stdlib (abierta el 28-nov, en el H5, al probar la UART del PC en la Ubuntu de WSL · **decidido** el 1-dic, la regla B de Eduardo: *«B»* · hecha con `#921` y **CERRADA** el mismo día, `d069c1e` de `runtime`)
 
 - **Lo que pasó:** compilada en Linux (gcc 13, en WSL), `platform_pthread.c` no compila con `-std=c99`: glibc no declara
   `CLOCK_MONOTONIC` ni `CLOCK_REALTIME` sin `_POSIX_C_SOURCE` o `_GNU_SOURCE`; y el enlace pide `-lm` (en Windows, las
@@ -15656,8 +15752,10 @@ mantiene sola.»*
 - **Por decidir:** lo de compilar es pequeño (`_POSIX_C_SOURCE` en `platform_pthread.c`, o `_GNU_SOURCE` en el `Makefile`
   fuera de Windows, y `-lm`); lo de las rutas pide una regla, por ejemplo que sea de la placa sólo lo que empieza por sus
   carpetas (`/app`, `/lib`, `/sys`…) y lo demás, del PC.
+- **Decidido** (Eduardo, 1-dic, la regla «por quién la da»: *«B»*): las rutas que da el PC son del PC; las de un
+  programa BP, de la placa. **Hecho** con `#921` (su punto 3; y lo de compilar, su punto 4).
 
-#### 🔵 `#918` — en la red, un sabotaje de `test-cola` no llegó a arrancar (salida 127) y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · **esporádico, una vez: apuntado, con su rastro puesto**)
+#### 🔵 `#918` — en la red, un sabotaje de `test-cola` no llegó a arrancar (salida 127) y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico, una vez: apuntado, con su rastro puesto · **el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s—: por decidir**)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
   --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
@@ -15683,6 +15781,12 @@ mantiene sola.»*
   `#829`, `#830` y `#831`), de noviembre.
 - **La red siguiente** (29-nov, la del SPI del H3, con el equipo tranquilo): VERDE, y las pruebas de C, 117 de 117: cupo.
   Un dato a favor de la carga; no la cierra (sigue en mirarlo, sola y en la red).
+- **1-dic, otra vez 124** (la red de `#921`, lenta: 21:41): la pasada buena, OK; cortada en los sabotajes 3 y 4. Es el
+  `timeout 300` que `compat.sh` le pone a `make test-cola` entero (la pasada buena lleva además el suyo, 240, del
+  `Makefile`). **Sola, enseguida y con el equipo tranquilo:** PASS, con sus veintiún sabotajes rojos, en **287 s**; el
+  28-nov, sola, 294. Ya no cabe con margen ni sin carga (13 s sobre 300): no es la carga, es que la prueba ha crecido
+  (195 s el 23-oct; los sabotajes 21 a 24, de noviembre). **Por decidir:** subirle su tope en `compat.sh`, o partirla en
+  dos (la pasada buena y los sabotajes). No se cierra hasta que quepa con margen.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 
