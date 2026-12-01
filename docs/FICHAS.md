@@ -1771,6 +1771,12 @@ caché del XIP.
   +77 %). Con dos hilos, la de dos núcleos gana en las dos. **Para V9:** saber por qué imprimir va tan lento con la de dos
   núcleos en la Pico 2 (la pista de siempre: el otro núcleo ejecuta desde la flash y compiten por la caché del XIP; y el
   camino de la salida, que cruza de un núcleo al otro). Las dos placas, con la imagen de dos núcleos otra vez.
+- **1-dic, un dato frente a una STM32** (Eduardo: *«tienes la nucleo y la metro conectadas por si quieres comparar»*):
+  `Bench.mod` (`fib(28)` interpretado), dos veces, con la imagen de la 8.5. La Metro (150 MHz, el heap de la VM en la
+  PSRAM): 9361 y 9445 ms. La Nucleo-U575 (el mismo núcleo, Cortex-M33, a 160 MHz, con la flash y la RAM dentro): 8054 y
+  8054. La Nucleo, un 14 % por delante; a igual reloj, un 9 %; sin lo que cuesta la PSRAM (un 4 % en `fib(28)`, el
+  31-ago), un 5 %, del orden de lo que costaba la imagen de dos núcleos en la Metro el 15-nov (+3,5 %): casi a la par.
+  Eduardo lo recordaba así: *«bastante parejos […] la núcleo ganaba ligeramente»*.
 
 #### ✅ `#666` — lo que un programa enciende —PWM, contador de pulsos, NeoPixel— sigue encendido y OCUPADO después de su RUN: el PWM sigue sacando la señal, y en las ESP los canales no se sueltan (abierta el 7-oct, al pasar la ronda de V7 en la C6; SUELTA · **CERRADA el 9-oct**, con `#667` y `#668`: la C3, la última)
 
