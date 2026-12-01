@@ -15646,6 +15646,20 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **por decidir**)
+
+- **Lo visto:** `bp run --placa=COM5 samples/benchmarks/Bench.bp`: «fib(28) AOT = 317811 in 8057 ms», lo mismo que el
+  interpretado (8054); en la Metro, igual. Eduardo: *«Lo de que no funciona el native, por que?»*.
+- **La causa:** `bp run --placa` lo hace `PlacaCli`, del jar del IDE: compila el `.mod` y lo sube, pero no pasa las
+  funciones `native` por el gcc de la placa (`AotBuild`, el `.mdn`). Eso sólo lo hace el IDE, en su «Run on Device»
+  (`FrmMain.runAotPass`, con la receta que da la placa: aquí, `ARMV8M_MAIN_SOFTFP`, y el gcc de ARM está en este PC).
+  Sin `.mdn`, la función `native` corre interpretada: el mismo resultado y el mismo tiempo. Y no se dice: es lo del
+  hallazgo 40 de H13, que en el IDE ya avisa.
+- **Por qué importa:** la IA trabaja con `bp` además de con el IDE; un programa con `native` iría interpretado en la placa
+  sin que nadie lo supiera.
+- **Por decidir:** que `bp run --placa` haga el mismo paso que el IDE, o, al menos, que diga que las `native` van
+  interpretadas (y por qué: sin gcc, sin receta…).
+
 #### ⏳ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`: por ver en Windows con Eduardo)
 
 - **El icono:** uC32, un chip sobre azul, en `docs/iconos`: el SVG, el `.ico` de Windows (del 16 al 256) y los PNG del 16
