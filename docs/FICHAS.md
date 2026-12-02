@@ -15034,10 +15034,15 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   en español, si es 'en-xx' en inglés y si no es ninguno de los 2 por defecto»*); los ficheros, en UTF-8 (*«La
   codificación UTF-8»*), que el IDE lee así (Java 8 los leería en ISO-8859-1). Y para cambiarlo a mano, en el menú: se
   guarda en las preferencias y vale al volver a abrir el IDE.
-- **Propuesto, sin decir todavía:** el alcance (la ventana, la consola y los comandos), las explicaciones de los
-  comandos —y con ellas la IA— en el idioma del IDE, y la ayuda (F1) en su idioma: se verán en su fase. Y una prueba:
-  las mismas claves y los mismos huecos en cada idioma. Por fases: H7.1, el mecanismo y la ventana; H7.2, la consola;
-  H7.3, los comandos; H7.4, la ayuda y el censo final.
+- **Lo que va a la IA, siempre en inglés** (Eduardo, 2-dic, en lugar de lo propuesto —en el idioma del IDE—: *«Lo que
+  va a la IA yo lo dejaría siempre en inglés, así no tendrá lidiar con diferentes idiomas»*): las explicaciones de los
+  comandos y de sus parámetros (lo que lee al conectarse), sus títulos, lo que contestan los comandos cuando los llama
+  ella y los mensajes del servidor para la IA. Lo que ve la persona sigue en el idioma del IDE: la ventana, la consola
+  (también sus líneas «[ia]») y la pregunta de antes de lo que no se deshace. Por ver en H7.3: un mismo resultado va a
+  los dos (la IA lo recibe; desde la ventana, sale en un diálogo).
+- **Propuesto, sin decir todavía:** el alcance (la ventana, la consola y los comandos) y la ayuda (F1) en su idioma:
+  se verán en su fase. Y una prueba: las mismas claves y los mismos huecos en cada idioma. Por fases: H7.1, el mecanismo
+  y la ventana; H7.2, la consola; H7.3, los comandos; H7.4, la ayuda y el censo final.
 - **H7.1, la prueba** (Eduardo, 2-dic: *«Haz una pequeña prueba, por ejemplo traduciendo los botones del formulario
   principal y ver como funciona. Si todo va bién luego puedes continuar con el resto»*): hecha el 2-dic (`3c8d949` en
   `toolchain`). `Textos` —los ficheros de cada clase, en UTF-8; los huecos; una clave que falta, a la vista: `‹clave›`—;
