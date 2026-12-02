@@ -15789,6 +15789,21 @@ mantiene sola.»*
 - **Por decidir:** si se traducen —el compilador, con su propio mecanismo; las VMs, la Java y la C, y en la C el tamaño
   de los textos en las placas— o si basta con decirle a la IA en qué idioma le llega cada cosa (Eduardo, 2-dic: *«A la
   IA igual le iría bien saber si los mensajes están en un idioma para no tener que investigar»*; eso, en el H7.3).
+- **Decidido** (Eduardo, 2-dic, al acabar el H7): se traducen, con recursos. *«Los mensajes deberían hacerse con
+  resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que
+  queramos y se cargan al arrancar.»* Y en las placas: *«En la VM-C de los micros los mensajes no se cargan en RAM,
+  directamente de la flash.»*
+- **El censo** (2-dic; las cadenas que parecen una frase en español, sin comentarios): el compilador (`lexer-java`),
+  unas 2 190 (85 KB; de ellas, unas 150 van en código emitido o en volcados, no son mensajes); la VM-Java, unas 830
+  (26 KB; unas 220, el mensaje de una excepción que ve el programa); la VM-C, unas 1 190 en `src/` (49 KB: unas 110,
+  excepciones que ve el programa —3,4 KB—; unas 120, errores que manda al IDE por el cable —3,8 KB—; unas 265,
+  diagnóstico y log —14,5 KB—; el resto, formatos y trozos) y unas 380 en los firmwares (19 KB, casi todo log). Más que
+  el IDE (1 300–1 500). Por dónde salen: el compilador escribe sus errores en texto («fichero:línea:columna: error
+  sintáctico: …») y el IDE los lee con una expresión que busca esas palabras en español; el mensaje de una excepción lo
+  imprime el programa si quiere, así que va al `stdout` y lo compara la paridad: el mismo texto en las dos VMs.
+- **Por decidir, para empezar:** si es un hito; en las placas, la tabla en la imagen (las dos lenguas siempre, la que
+  diga el entorno) o un fichero en la zona de packs, leído de la flash como un pack; el idioma de `bp` (`#925`); y si
+  las trazas de diagnóstico y el log de la placa se quedan en español, como en el IDE.
 
 #### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **por decidir**)
 
