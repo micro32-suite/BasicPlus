@@ -62,7 +62,8 @@ pocos puertos. Y poco más, con eso será suficiente.»* Cinco temas; los hitos,
   le promete nada del lenguaje; se estudia qué es razonable llevar a JC.
 - **El IDE en dos idiomas:** todos sus textos como recursos y el cambio fácil entre inglés y español (otro idioma,
   después de V9). Hoy, unos doscientos textos a la vista en 11 de sus 50 ficheros (contados por encima), sin
-  `ResourceBundle`, y la ventana mezcla los dos idiomas.
+  `ResourceBundle`, y la ventana mezcla los dos idiomas. Es el **H7** (2-dic); el censo de ese día, bastante más: unos
+  1 300–1 500 textos que ve el usuario (la ventana, la consola y los comandos).
 - **La IA maneja el IDE:** `#728`, por donde quedó dicho el 24-oct: compilar y ejecutar (PC, micro simulado y placa)
   con la salida de la consola; después, el depurador.
 - **Y una placa, cuando llegue: la ESP32-S31 con su pantalla** (Eduardo: *«Es casi una P4 pero con la radio
@@ -91,6 +92,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
+| **H7** | **el IDE en dos idiomas** (Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y español»*): todos sus textos como recursos, y el cambio de idioma; otro idioma, después de V9 | ⏳ abierto el 2-dic (*«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*); el censo, hecho (unos 1 300–1 500 textos que ve el usuario); el mecanismo, decidido el 2-dic (la convención de Swing y las carpetas de Maven: cada clase con sus ficheros, `FrmMain.properties`, `FrmMain_en`, `FrmMain_es`, en un paquete `resources` de `src/main/resources`, y claves `componente.text`; el de por defecto, el inglés; el idioma, el del sistema al arrancar; en UTF-8); las fases, propuestas (`notas/V9_H7_idiomas.md`) |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -15002,6 +15004,45 @@ análisis y las fases, en `notas/V9_H6_pio.md`.
     nuevo no cabía): grabado el `Stdlib.pack` nuevo, y quitado de `/lib` el `modPio.mod` que se subió para probar antes.
     Con el del pack, otra vez 40 de 40 y 22 de 22.
 - **Falta:** `PioUART` y `PioI2C`; los pines del 32 al 47 del RP2350B; y la documentación (`referencia.html`).
+
+#### 🧩 H7 — el IDE en dos idiomas (abierto el 2-dic; Eduardo: *«Date un hito, el siguiente»*)
+
+Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y
+español. En un futuro podemos añadir algún idioma adicional pero no en V9.»* Y el 2-dic: *«El IDE, pongamos los textos en
+resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*. El análisis, en
+`notas/V9_H7_idiomas.md`.
+
+- **El censo** (2-dic, `notas/V9_H7_idiomas/censo.py`): unos 1 300–1 500 textos distintos que ve el usuario —la
+  ventana, ~280; la consola del IDE, ~400; los comandos (la etiqueta del botón, su globo, que es también lo que lee la IA
+  por MCP, sus parámetros y sus resultados), ~490; otros, ~100; y parte de ~500 sin clasificar—, muchos en trozos de una
+  frase: del orden de mil claves. No se traducen las trazas de diagnóstico, `bp` ni lo que dicen el compilador y las VMs.
+  Más que los «unos doscientos» del 21-nov, contados por encima.
+- **El mecanismo, la convención de Swing** (Eduardo, 2-dic, al leer lo propuesto —dos ficheros para todo el IDE, con
+  claves inventadas—: *«Una clave en la forma 'miclave.text' '=' y su valor. Luego los ficheros de resources se suelen
+  llamar igual que el formulario. Hay uno por defecto ej. 'miform.properties' y luego uno por cada idioma
+  'miform_en.properties' 'miform_es.properties'»*): cada clase con textos —los formularios y las demás, unas 30— con sus
+  ficheros, que se llaman como ella, con las carpetas de Maven (Eduardo, 2-dic, con las de uno de sus proyectos: *«Y
+  luego hay que seguir las convenciones de Maven, el código fuente de Java y los ficheros de resources van en diferentes
+  carpetas»*): el código en `src/main/java/com/mycompany/bpide/` y sus textos en un paquete `resources` bajo el suyo,
+  `src/main/resources/com/mycompany/bpide/resources/` (`FrmMain.properties`, `FrmMain_en`, `FrmMain_es`); las claves,
+  `componente.propiedad` (`jMenu1.text`, `….toolTipText`) y los mensajes, `nombre.text`, con
+  sus huecos (`{0}`), que pone el IDE sin `MessageFormat`; el idioma, en el menú y en las preferencias, se fija al
+  arrancar, antes de la ventana (`Locale.setDefault`), y Java escoge el fichero —y sus propios diálogos, Sí/No y el de
+  abrir ficheros, también cambian: Java 8 los trae en español—; el cambio, al reiniciar el IDE.
+- **Decidido** (Eduardo, 2-dic): el de por defecto, el inglés (*«Si, por defecto en inglés»*), y `_en`, sin nada
+  propio; el idioma, el del sistema al arrancar (*«El Idioma lo puede leer del SO al arrancar el programa. Si es 'es-xx'
+  en español, si es 'en-xx' en inglés y si no es ninguno de los 2 por defecto»*); los ficheros, en UTF-8 (*«La
+  codificación UTF-8»*), que el IDE lee así (Java 8 los leería en ISO-8859-1). Y para cambiarlo a mano, en el menú: se
+  guarda en las preferencias y vale al volver a abrir el IDE.
+- **Propuesto, sin decir todavía:** el alcance (la ventana, la consola y los comandos), las explicaciones de los
+  comandos —y con ellas la IA— en el idioma del IDE, y la ayuda (F1) en su idioma: se verán en su fase. Y una prueba:
+  las mismas claves y los mismos huecos en cada idioma. Por fases: H7.1, el mecanismo y la ventana; H7.2, la consola;
+  H7.3, los comandos; H7.4, la ayuda y el censo final.
+- **Trampas vistas:** las pestañas «Errores» y «Variables» se buscan por el texto de su título (`findTabByTitlePrefix`);
+  lo que genera NetBeans: sólo 8 textos (`FrmMain.form`: File, Load, Save, Exit, Edit, Run y las pestañas Consola y
+  Errores; `FrmBoard.form`, ninguno; lo demás de la ventana se construye en el código), con el i18n del propio NetBeans
+  —el `.form` guarda la clave, y abrirlo en el diseñador no la pierde—; las frases partidas con `+` (el orden de las
+  palabras cambia de un idioma a otro: una frase, una clave); los plurales.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
