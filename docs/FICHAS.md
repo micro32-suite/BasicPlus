@@ -15038,7 +15038,11 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   va a la IA yo lo dejaría siempre en inglés, así no tendrá lidiar con diferentes idiomas»*): las explicaciones de los
   comandos y de sus parámetros (lo que lee al conectarse), sus títulos, lo que contestan los comandos cuando los llama
   ella y los mensajes del servidor para la IA; y la guía para la IA, la que deja el IDE en su carpeta y `AGENTS.md` del
-  ZIP (*«Si, la guía para la IA puede ir en inglés perfectamente»*). Lo que ve la persona sigue en el idioma del IDE: la ventana, la consola
+  ZIP (*«Si, la guía para la IA puede ir en inglés perfectamente»*); y decirle en qué idioma le llega cada cosa
+  (*«A la IA igual le iría bien saber si los mensajes están en un idioma para no tener que investigar»*: lo que no es del
+  IDE —el compilador, las VMs, `bp`— sigue en español: `#924` y `#925`). El mecanismo propuesto, aceptado *«de
+  momento»* (2-dic): lo sólo de la IA, en el fichero por defecto (el inglés) y sin `_es`; un resultado lleva su clave y
+  sus datos, y lo escribe quien lo recibe. Lo que ve la persona sigue en el idioma del IDE: la ventana, la consola
   (también sus líneas «[ia]») y la pregunta de antes de lo que no se deshace. Por ver en H7.3: un mismo resultado va a
   los dos (la IA lo recibe; desde la ventana, sale en un diálogo).
 - **Propuesto, sin decir todavía:** el alcance (la ventana, la consola y los comandos) y la ayuda (F1) en su idioma:
@@ -15734,6 +15738,25 @@ mantiene sola.»*
 - **A quién le pasa:** a quien actualice con proyectos compilados por una versión de otro formato; el ZIP no trae `out/`.
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
+
+#### 🔵 `#925` — `bp` habla en español, y lo que comparte con el IDE, en el idioma del sistema (abierta el 2-dic, al hacer el H7.2 · fuera del IDE: Eduardo, *«Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · **por decidir**)
+
+- **Lo visto:** `bp` (`PlacaCli` y los demás de la línea de órdenes) escribe sus mensajes en español. La subida a la placa,
+  `Despliegue`, la comparte con el IDE (`#857`) y desde el H7.2 va por recursos (`422a1a6` de `toolchain`): en `bp`, que
+  no tiene menú de idioma ni preferencias, sale en el idioma del sistema. Con el sistema en inglés, `bp` mezcla los dos.
+- **Por qué importa:** a `bp` lo usa también la IA, y lo decidido en el H7 es que lo que va a la IA vaya en inglés.
+- **Por decidir:** el idioma de `bp` —el del sistema, como el IDE sin elegir, o el inglés siempre, por la IA— y pasar a
+  recursos sus propios mensajes.
+
+#### 🔵 `#924` — los mensajes del compilador y de las VMs, sólo en español (abierta el 2-dic, al hacer el H7 · fuera del IDE: Eduardo, *«Pero de momento nos centramos en el IDE. Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · **por decidir**)
+
+- **Lo visto:** desde el H7 el IDE habla en inglés y en español, pero lo que no es suyo sigue sólo en español: los
+  errores y avisos del compilador (`lexer-java`), y lo que dicen las dos VMs (los errores de carga y de enlace, las
+  excepciones…). Lo ve quien usa el IDE en inglés, en la consola y en la tabla de errores, y le llega a la IA en los
+  errores de compilar y de ejecutar (y en la «salida», la consola tal cual).
+- **Por decidir:** si se traducen —el compilador, con su propio mecanismo; las VMs, la Java y la C, y en la C el tamaño
+  de los textos en las placas— o si basta con decirle a la IA en qué idioma le llega cada cosa (Eduardo, 2-dic: *«A la
+  IA igual le iría bien saber si los mensajes están en un idioma para no tener que investigar»*; eso, en el H7.3).
 
 #### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **por decidir**)
 
