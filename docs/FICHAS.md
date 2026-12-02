@@ -15037,7 +15037,8 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
 - **Lo que va a la IA, siempre en inglés** (Eduardo, 2-dic, en lugar de lo propuesto —en el idioma del IDE—: *«Lo que
   va a la IA yo lo dejaría siempre en inglés, así no tendrá lidiar con diferentes idiomas»*): las explicaciones de los
   comandos y de sus parámetros (lo que lee al conectarse), sus títulos, lo que contestan los comandos cuando los llama
-  ella y los mensajes del servidor para la IA. Lo que ve la persona sigue en el idioma del IDE: la ventana, la consola
+  ella y los mensajes del servidor para la IA; y la guía para la IA, la que deja el IDE en su carpeta y `AGENTS.md` del
+  ZIP (*«Si, la guía para la IA puede ir en inglés perfectamente»*). Lo que ve la persona sigue en el idioma del IDE: la ventana, la consola
   (también sus líneas «[ia]») y la pregunta de antes de lo que no se deshace. Por ver en H7.3: un mismo resultado va a
   los dos (la IA lo recibe; desde la ventana, sale en un diálogo).
 - **Propuesto, sin decir todavía:** el alcance (la ventana, la consola y los comandos) y la ayuda (F1) en su idioma:
