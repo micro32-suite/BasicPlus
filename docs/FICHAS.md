@@ -93,6 +93,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
 | **H7** | **el IDE en dos idiomas** (Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y español»*): todos sus textos como recursos, y el cambio de idioma; otro idioma, después de V9 | ⏳ abierto el 2-dic (*«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*); el censo, hecho (unos 1 300–1 500 textos que ve el usuario); el mecanismo, decidido el 2-dic (la convención de Swing y las carpetas de Maven: cada clase con sus ficheros, `FrmMain.properties`, `FrmMain_en`, `FrmMain_es`, en un paquete `resources` de `src/main/resources`, y claves `componente.text`; el de por defecto, el inglés; el idioma, el del sistema al arrancar; en UTF-8); las fases, propuestas (`notas/V9_H7_idiomas.md`); **H7.1, la prueba** (los 18 botones de la barra, el mecanismo y el menú del idioma), hecha el 2-dic (`3c8d949` en `toolchain`), a falta de verla Eduardo; y **la ventana principal**, entera (`2974ad5` y `8e63a63`); y **las demás ventanas y diálogos** (`d422bc1`): **H7.1 hecho**, a falta de verlo Eduardo; **H7.2, la consola, hecho** (`d2f918b`, `0f62265`, `422a1a6`); **H7.3, los comandos, hecho** (`b12cf78`, `918fcc2`, `4a75927`, `ff3923a`, `ebe9232`, `1a80a9f`, `b3027f6`, `2d4e908`: lo que va a la IA, en inglés; lo que lee la persona, en el idioma del IDE); **H7.4, la ayuda en su idioma y el censo final, hecho** (`a438119`): **las cuatro fases, hechas**, a falta de que lo vea Eduardo para cerrar el hito |
+| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`) |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -15128,6 +15129,30 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   —el `.form` guarda la clave, y abrirlo en el diseñador no la pierde—; las frases partidas con `+` (el orden de las
   palabras cambia de un idioma a otro: una frase, una clave); los plurales.
 
+#### 🧩 H8 — los mensajes del compilador y de las VMs, en dos idiomas (abierto el 2-dic; Eduardo: *«OK, un hito H8»*)
+
+- **De dónde sale** (`#924`): tras el H7 el IDE habla en inglés y en español, pero lo que dicen el compilador y las VMs
+  sigue sólo en español. Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En
+  este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar.»*
+- **En las placas** (Eduardo, 2-dic): *«En la VM-C de los micros los mensajes no se cargan en RAM, directamente de la
+  flash.»* Y el idioma, al grabar: *«Suponiendo que en los micros el sistema embebido OS + VM tuviese un idioma, sería
+  en el momento de grabar en el que se elegiría el idioma. ¿Donde va? No lo se pero en flash. En la zona de packs no es
+  buena idea porque a veces hay que formatearla y se pueden perder los mensajes.»* Dónde, en la flash de cada familia:
+  por analizar en su fase.
+- **El censo**, en `#924`: el compilador, unas 2 190 frases; la VM-Java, 830; la VM-C, 1 190 en `src/` y 380 en los
+  firmwares (casi todo log).
+- **Lo propuesto** (2-dic): un fichero de mensajes por pieza, con el nombre que se quiera (`Compilador.properties` y
+  `Compilador_es.properties`), que se carga al arrancar; los mensajes de las excepciones que ve el programa —que compara
+  la paridad: el mismo texto en las dos VMs—, en un fichero que comparten las dos (la VM-Java lo lee; la VM-C genera de
+  él su tabla, como `gen_builtins.py`); y lo que va a la IA, en inglés también aquí, como en el H7: el compilador da
+  cada error con su clave y sus datos, y el IDE lo escribe en su idioma en la tabla y en inglés para la IA (hoy el IDE
+  reconoce un error buscando en su línea «error sintáctico»: cambia con él).
+- **Las fases**, de lo barato a lo caro (Java → C → placa): **H8.1**, el compilador y el IDE; **H8.2**, la VM-Java;
+  **H8.3**, la VM-C del PC, con el fichero compartido y la paridad; **H8.4**, los firmwares (dónde va en la flash, y el
+  idioma elegido al grabar); **H8.5**, `bp` (`#925`, su idioma).
+- **Fuera, de momento** (Eduardo, 2-dic: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero
+  apuntalo como pendiente»*): las trazas de diagnóstico y el log de la placa (`#926`).
+
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
 El análisis, el del 23-nov (`notas/V9_H1_ia.md`, «H1.8»):
@@ -15771,6 +15796,14 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
+
+- **Lo visto:** lo que el IDE, el compilador y las VMs escriben para quien los desarrolla —las trazas a la salida de
+  errores (`diag()`, `System.err`) y el log de la placa (`log=1`, `bpvm_diag`)— sigue en español. En la VM-C, unas 265
+  frases (14,5 KB); en el IDE, las que dejó el H7 a propósito.
+- **Por qué no ahora:** las lee quien arregla BasicPlus, no quien lo usa; y en la placa ocupan flash. Se verá después
+  del H8.
+
 #### 🔵 `#925` — `bp` habla en español, y lo que comparte con el IDE, en el idioma del sistema (abierta el 2-dic, al hacer el H7.2 · fuera del IDE: Eduardo, *«Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · **por decidir**)
 
 - **Lo visto:** `bp` (`PlacaCli` y los demás de la línea de órdenes) escribe sus mensajes en español. La subida a la placa,
@@ -15780,7 +15813,7 @@ mantiene sola.»*
 - **Por decidir:** el idioma de `bp` —el del sistema, como el IDE sin elegir, o el inglés siempre, por la IA— y pasar a
   recursos sus propios mensajes.
 
-#### 🔵 `#924` — los mensajes del compilador y de las VMs, sólo en español (abierta el 2-dic, al hacer el H7 · fuera del IDE: Eduardo, *«Pero de momento nos centramos en el IDE. Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · **por decidir**)
+#### 🔵 `#924` — los mensajes del compilador y de las VMs, sólo en español (abierta el 2-dic, al hacer el H7 · fuera del IDE: Eduardo, *«Pero de momento nos centramos en el IDE. Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · **decidida el 2-dic: el H8**)
 
 - **Lo visto:** desde el H7 el IDE habla en inglés y en español, pero lo que no es suyo sigue sólo en español: los
   errores y avisos del compilador (`lexer-java`), y lo que dicen las dos VMs (los errores de carga y de enlace, las
@@ -15804,6 +15837,9 @@ mantiene sola.»*
 - **Por decidir, para empezar:** si es un hito; en las placas, la tabla en la imagen (las dos lenguas siempre, la que
   diga el entorno) o un fichero en la zona de packs, leído de la flash como un pack; el idioma de `bp` (`#925`); y si
   las trazas de diagnóstico y el log de la placa se quedan en español, como en el IDE.
+- **Decidido el mismo día** (Eduardo): *«OK, un hito H8»*; en las placas, en la flash pero no en la zona de packs
+  (*«a veces hay que formatearla y se pueden perder los mensajes»*), con el idioma elegido al grabar; las
+  trazas y el log, más adelante (`#926`); el idioma de `bp`, en su fase (`#925`). Sigue en el H8.
 
 #### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **por decidir**)
 
