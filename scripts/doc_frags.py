@@ -523,7 +523,7 @@ def compilar(work, nombre, ext=".bp"):
     if os.path.exists(mod):
         os.remove(mod)
     try:
-        r = subprocess.run(["java", "-jar", JAR, nombre + ext, "--compile", ".", "--backend=mivm"],
+        r = subprocess.run(["java", "-Dbasicplus.idioma=es", "-jar", JAR, nombre + ext, "--compile", ".", "--backend=mivm"],
                            cwd=work, capture_output=True, timeout=120)
         log = decodificar(r.stdout) + decodificar(r.stderr)
         rc = r.returncode

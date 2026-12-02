@@ -26,7 +26,9 @@ WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 # fichero | trozo del mensaje que DEBE aparecer
 # El trozo se elige por lo que NO debería cambiar aunque se reescriba la frase:
 # el nombre del símbolo, el número fuera de rango, la regla. Nada de acentos, que
-# la consola de Windows los destroza y el grep dejaría de casar por el terminal.
+# la consola de Windows los destroza y el grep dejaría de casar por el terminal. Y en
+# español: el compilador y las VMs hablan en el idioma del sistema (V9 H8), y aquí se fija con
+# -Dbasicplus.idioma=es.
 CASOS="
 BadSyntax|se esperaba una expresi
 DefaultParamsBad|debe ser una constante literal
@@ -202,7 +204,7 @@ while IFS='|' read -r nombre esperado; do
         printf '  NO ESTA  %-28s\n' "$nombre"; mal=$((mal+1)); continue
     fi
     rm -rf "$WORK"; mkdir -p "$WORK"
-    salida="$(java -jar "$FE" "$bp" --compile "$WORK" --backend=mivm --max-errores=0 2>&1)"   # todos (#860 c)
+    salida="$(java -Dbasicplus.idioma=es -jar "$FE" "$bp" --compile "$WORK" --backend=mivm --max-errores=0 2>&1)"   # todos (#860 c)
 
     if [ -n "$(ls "$WORK"/*.mod 2>/dev/null)" ]; then
         printf '  COMPILA  %-28s <- tenia que FALLAR: se ha perdido la regla\n' "$nombre"
@@ -227,9 +229,9 @@ VMC="$RAIZ/bpgenvm-c/build/bpgenvm-c"; [ -f "$VMC.exe" ] && VMC="$VMC.exe"
 largo="$(printf '%0128d' 0 | tr 0 x)"   # 128 bytes
 esperado="el argumento no cabe: 128 bytes (el tope es 127)"
 rm -rf "$WORK"; mkdir -p "$WORK"
-java -jar "$FE" "$RAIZ/samples/ArgDemo.bp" --compile "$WORK" --backend=mivm >/dev/null 2>&1
+java -Dbasicplus.idioma=es -jar "$FE" "$RAIZ/samples/ArgDemo.bp" --compile "$WORK" --backend=mivm >/dev/null 2>&1
 for vm in VM-Java VM-C; do
-    if [ "$vm" = VM-Java ]; then salida="$(cd "$WORK" && java -jar "$VMJ" ArgDemo.mod "$largo" 2>&1)"; rc=$?
+    if [ "$vm" = VM-Java ]; then salida="$(cd "$WORK" && java -Dbasicplus.idioma=es -jar "$VMJ" ArgDemo.mod "$largo" 2>&1)"; rc=$?
     else                         salida="$(cd "$WORK" && "$VMC" ArgDemo.mod "$largo" 2>&1)"; rc=$?; fi
     if [ "$rc" -eq 2 ] && printf '%s' "$salida" | grep -qF "$esperado"; then
         printf '  OK       %-28s %s\n' "argumento largo, $vm" "$esperado"; ok=$((ok+1))

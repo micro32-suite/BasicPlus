@@ -152,7 +152,7 @@ def bp_test(bpbuild):
     """`bp test` sobre un proyecto (el jar del compilador lleva bp y la VM Java; la VM-C, la de bpgenvm-c/build).
     Devuelve (ok, salida)."""
     try:
-        r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", JAR, "basicplus.bp.Bp", "test", bpbuild],
+        r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dbasicplus.idioma=es", "-cp", JAR, "basicplus.bp.Bp", "test", bpbuild],
                            cwd=os.path.dirname(bpbuild), capture_output=True, timeout=900)
         salida = decodificar(r.stdout) + decodificar(r.stderr)
         return r.returncode == 0, salida
@@ -190,7 +190,7 @@ def compilar(ruta, work):
     if modulo and os.path.exists(mod):
         os.remove(mod)
     try:
-        r = subprocess.run(["java", "-jar", JAR, os.path.join(RAIZ, ruta), "--compile", work, "--backend=mivm"],
+        r = subprocess.run(["java", "-Dbasicplus.idioma=es", "-jar", JAR, os.path.join(RAIZ, ruta), "--compile", work, "--backend=mivm"],
                            cwd=work, capture_output=True, timeout=180)
         log = decodificar(r.stdout) + decodificar(r.stderr)
         rc = r.returncode

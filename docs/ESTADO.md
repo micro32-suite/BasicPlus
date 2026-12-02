@@ -37,6 +37,14 @@
 > - **Los commits** (V9 abierta: sin push): en `toolchain`, los de H7.1 a H7.3 (en FICHAS, su fila); en BasicPlus, los punteros, FICHAS y la guía.
 > - **H7.4:** F1 abre `docs/en/` con el IDE en inglés; y el censo final sacó lo que quedaba (lo que se le cuenta a la IA que abre el IDE con `--ia`, los avisos del AOT, el micro simulado que falta…). Queda en español, a propósito, lo que no es una frase del IDE (trazas, marcas que reconocen un mensaje de la VM o de la placa).
 > - **El H8, abierto** (*«OK, un hito H8»*): los mensajes del compilador y de las VMs, en dos idiomas, con recursos (*«el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*); en las placas, de la flash (*«no se cargan en RAM»*), con el idioma elegido al grabar y fuera de la zona de packs (*«a veces hay que formatearla»*); las trazas y el log, más adelante (`#926`). La prueba del H8.1, hecha: los errores léxicos, de punta a punta hasta la IA (en inglés).
+> - **H8.1, el compilador** (*«si, sigue»*): hecho —los errores sintácticos de BP y de JC, los semánticos (392 claves, con
+>   sus pistas), lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el
+>   AOT—, siete commits en `toolchain`. Cada paso, con una prueba de antes y después: los 886 fuentes del corpus
+>   compilados en español, la misma salida byte a byte; las 467 pruebas; en inglés, sin una clave que falte. Lo que
+>   el compilador mete en lo que produce (el .mod, el C del AOT, el .bp de un DAO) no cambia con el idioma.
+> - **Mi tropiezo:** una palabra que va como dato, y no en la frase, se le escapa al ayudante que pasa las frases a
+>   recursos: «-- cargado import 'Core' desde caché en memoria» salió en inglés con «caché en memoria» dentro. Lo
+>   cazó la pasada en inglés del corpus, que busca restos en español; por eso va en cada paso.
 > - **El traspaso:** las cuatro fases del H7, hechas; para cerrarlo, que Eduardo vea el IDE en inglés (Ayuda → Idioma, y volver a abrirlo; o un sistema en inglés). Las pruebas del IDE, en un idioma u otro: cada `*Smoke` con `java -Duser.language=en -Duser.home=<una carpeta de pruebas> -cp toolchain/BpIde/target/BpIde-8.5.jar com.mycompany.bpide.<X>` (`TextosSmoke` lleva la carpeta de las fuentes; `SubidaSmoke`, un destino: el micro simulado).
 
 > **1-dic** — **El IDE en Linux (`#921`): probado en la Ubuntu de WSL y hecho lo que no le dejaba arrancar ni ejecutar, el aspecto y el lado izquierdo que no se estrechaba; el icono del IDE (`#922`); y el cable USB-TTL, en la Ubuntu.**
