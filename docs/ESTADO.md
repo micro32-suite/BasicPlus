@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
+> - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
+>   `a / b` o un `a mod b` de 32 bits, por el `idiv64` (o el `imod64`) de los helpers, con el divisor a 0: lanzan el
+>   error del intérprete, con el texto de la tabla. Sólo el emisor; vale con el firmware de hoy. Las estrechas, con
+>   `#927` (piden una primitiva, y las primitivas salen de `Core`).
+> - **La prueba:** el C de las natives de las pruebas, antes y después: sólo cambia esa rama, en las tres que dividen
+>   entre una variable; los `.mod` y `.dbg`, idénticos. Las 467 pruebas del compilador; `test-aoterrores`, ahora
+>   también con la VM en inglés (lo mismo con el AOT que sin él, menos la estrecha), y las pruebas de C enteras, 117 de
+>   117.
+> - **El traspaso:** lo de antes (probar el H8.4 en las placas, cuando estén en el banco; el H8.5, `#926` y `#927`,
+>   que se lleva las estrechas de `#928`). Los commits: `f260f0f` en `toolchain`, `aff1819` en `runtime`, y el de
+>   BasicPlus (V9 abierta: sin push).
+
 > **3-dic** — **El H8.4, hecho a falta de las placas: hablan el idioma de su ENV (`idioma=es|en`; sin la clave, inglés), y el micro simulado, también.**
 > - **Lo hecho** (Eduardo, *«OK, si a todo lo de H8.4»*), en el orden acordado: la clave, leída al arrancar, antes que
 >   nada; lo que sólo dicen las placas, a la tabla (109 claves más: 684), en siete grupos, censados los 74 `.c` de los

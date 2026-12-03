@@ -724,8 +724,9 @@ Lo mismo que el 128, con su **tipo**: el número de la tabla de los errores de l
 
 Todas hijas de `RuntimeError`; con un `Core` de antes, sin ellas, `RuntimeError`. Lo usan el compilador (el `this` null
 de un método privado, `#752`) y la stdlib (`List`, con su `IndexError`); y una `native`, desde el C que escribe el AOT
-(una división de 32 bits por cero, una conversión estrecha, el `this` null), por `call_builtin`: sin tocar la ABI del
-`.mdn`. Con una VM anterior, «builtin 308 no soportado», un `RuntimeError`, y sólo en el camino del error.
+(una conversión estrecha, el `this` null), por `call_builtin`: sin tocar la ABI del `.mdn`. Con una VM anterior,
+«builtin 308 no soportado», un `RuntimeError`, y sólo en el camino del error. Una división de 32 bits por cero, desde V9
+(`#928`), ya no va por aquí: la lanza el `idiv64`/`imod64` de los helpers, con el texto de la tabla de la VM.
 
 ## 309–324 — el Bluetooth  *(V8, H2, 8-nov)*
 
