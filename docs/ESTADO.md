@@ -41,10 +41,15 @@
 > - **Mis tropiezos:** el include de la tabla en `heap.c`, dentro de un `#ifdef BPVM_GUI`: el PC lo compilaba y la
 >   Pico no; lo cazó la medida de la pila con la orden del firmware. Y el texto que el servidor del IDE da a la IA al
 >   conectarse decía, desde el H8.1, que los mensajes del compilador y de las VMs le llegan en español: corregido.
-> - **El traspaso:** sigue el H8.4, los firmwares (dónde va la tabla en la flash de cada familia, el idioma elegido al
->   grabar, lo que sólo dicen las placas, y el banco de pruebas en la placa: el intérprete cambió de tamaño), y el H8.5
->   (`bp`, `#925`). Los commits: `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`, y el de BasicPlus (V9
->   abierta: sin push).
+> - **El H8.4, decidido** (Eduardo: *«Si solamente es para los mensajes de error solo se necesitan de cuanto en cuanto
+>   […] No hace falta que estén en memoria»*; *«El idioma por defecto sería el inglés, pero si, sería una buena
+>   opción»*): la tabla, en la imagen, como ya está —en la flash, leída sólo cuando hay un error—; el idioma, una clave
+>   del ENV (`idioma`), y sin ella, el inglés. Y `#927`, nueva: los mensajes de los módulos (la stdlib en BP), con un
+>   resource en el .mod o en los packs (*«Aquí no pasa nada que se grabe en archivos»*), por analizar.
+> - **El traspaso:** sigue el H8.4 (leer la clave al arrancar, lo que sólo dicen las placas, el micro simulado como
+>   una placa, `tanda.py` con el idioma de cada placa, y probarlo en las placas, con el banco de pruebas: el intérprete
+>   cambió de tamaño), y el H8.5 (`bp`, `#925`). Los commits: `17ce026` en `runtime`, `984f2a8` y `de73430` en
+>   `toolchain`, y el de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **El H8.2: los mensajes de la VM-Java, en recursos —lo que dicen las dos VMs, en el fichero del que la VM-C sacará su tabla—.**
 > - **La decisión** (Eduardo, *«Continuamos, H8.2»*): de las ~700 frases de miVM, las que comparten las dos VMs —las
