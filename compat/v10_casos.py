@@ -39,8 +39,8 @@ def app(d, name, src, libdirs, formato=9):
     rc, o, e = sh(['java', '-jar', FE, name + '.bp', '--compile', '.', '--backend=mivm', '--formato=%d' % formato], d)
     return rc, o + e
 def run(d, mod):
-    rj, oj, ej = sh(['java', '-Djava.awt.headless=true', '-jar', JVM, '--no-config', mod], d)
-    rc, oc, ec = sh([CVM, '--libdir=' + (STD9 or ROOT + '/bpstdlib'), mod], d)
+    rj, oj, ej = sh(['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', JVM, '--no-config', mod], d)
+    rc, oc, ec = sh([CVM, '--idioma=es', '--libdir=' + (STD9 or ROOT + '/bpstdlib'), mod], d)
     return filt(oj), filt(oc), rj, rc, ej, ec
 
 res = []

@@ -50,7 +50,7 @@ def ok(c, m):
 def arrancar(sim, packs, port, tmp):
     flash = os.path.join(tmp, "sim.flash")
     errf = open(os.path.join(tmp, "sim.stderr.txt"), "w+b")
-    proc = subprocess.Popen([sim, "--port=%d" % port, "--flash-file=" + flash,
+    proc = subprocess.Popen([sim, "--idioma=es", "--port=%d" % port, "--flash-file=" + flash,
                              "--mem=1M", "--flash=4M", "--no-screen"] + ["--pack=" + p for p in packs],
                             stdout=subprocess.DEVNULL, stderr=errf)
     sock = None

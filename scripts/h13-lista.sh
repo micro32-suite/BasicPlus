@@ -143,7 +143,8 @@ while IFS='|' read -r g bp desc modo; do
     # sample parecía roto y el roto era el arnés.
     cp -n "$STD"/*.mod "$WORK/" 2>/dev/null
 
-    salida="$(cd "$WORK" && timeout 90 "$VMC" "$(basename "$mod")" 2>&1)"; rc=$?
+    # V9 H8.3: la VM-C habla el idioma del sistema; aquí, el español (el grep de abajo busca «no atrapada»).
+    salida="$(cd "$WORK" && timeout 90 "$VMC" --idioma=es "$(basename "$mod")" 2>&1)"; rc=$?
     # Los que TERMINAN mal a propósito (excepción sin atrapar) aprueban al revés.
     if [ "${modo:-}" = "peta" ]; then
         if [ $rc -ne 0 ]; then

@@ -86,7 +86,7 @@ RX_ENLACE = re.compile(r'enlace: (\d+) modulos, (\d+) busquedas, (\d+) strcmp, (
 RX_TARDIO = re.compile(r'enlace tardio: (\d+) clases? construidas?, (\d+) refs, (\d+) bytes de arena')
 def medir(vm, d, raiz):
     env = dict(os.environ); env['BPVM_GUI_SHOT_MS'] = '1'
-    args = ['java', '-Djava.awt.headless=true', '-jar', JVM, os.path.basename(raiz)] if vm == 'java' else [CVM, os.path.basename(raiz)]
+    args = ['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', JVM, os.path.basename(raiz)] if vm == 'java' else [CVM, '--idioma=es', os.path.basename(raiz)]
     try:
         p = subprocess.run(args, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, env=env)
         err = p.stderr.decode('utf-8', 'replace')

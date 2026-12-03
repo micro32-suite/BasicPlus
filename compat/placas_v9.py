@@ -118,7 +118,7 @@ def main():
             if d is None: raise SystemExit('%s no compila en MOD%d: %s' % (item, f, raiz))
             prog[(item, f)] = (d, raiz)
     d, raiz = prog[('samples/CoreRefs.bp', 9)]
-    esp_core = filt(v9m.sh(['java', '-Djava.awt.headless=true', '-jar', v9m.JVM, os.path.basename(raiz)], d, 30)[1])
+    esp_core = filt(v9m.sh(['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', v9m.JVM, os.path.basename(raiz)], d, 30)[1])
     print('esperado CoreRefs (miVM host, MOD9):', repr(esp_core))
     def mod(item, f, nombre): return os.path.join(prog[(item, f)][0], nombre + '.mod')
     def libs(f, nombres): return [(os.path.join(std[f], m + '.mod'), '/app/%s.mod' % m) for m in nombres]

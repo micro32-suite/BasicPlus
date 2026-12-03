@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **3-dic** — **El H8.3: la VM-C del PC, en dos idiomas —sus mensajes, de una tabla generada del fichero que comparte con la VM-Java—.**
+> - **Lo hecho** (Eduardo, *«OK, sigue»*): lo que dice la VM-C sale de una tabla que genera `scripts/gen_mensajes.py`
+>   de `mensajes/Vm` (el de las dos VMs, el del H8.2) y `mensajes/VmC` (lo suyo): 575 claves. En el PC, la VM-C y el
+>   micro simulado hablan el idioma del sistema o el de `--idioma=`; el IDE y `bp` les pasan el suyo. Las placas
+>   llevan la tabla en la flash (los dos idiomas; en RAM, 4 B) y hablan español hasta el H8.4.
+> - **La prueba:** el corpus de paridad en la VM-C antes y después, en español: lo mismo byte a byte (salvo la carrera
+>   de siempre de AirWifi); en inglés, lo mismo que la VM-Java en inglés. La red, con el español fijado en las dos VMs
+>   y un frente nuevo (la tabla, al día): verde salvo `test-cola`, cortada por su tope (`#918`; sola, PASS en 266 s).
+>   La pila, medida con la orden de la Pico. Las imágenes de todas las placas, compiladas (sin grabar): la Pico, 34 KB
+>   más de flash frente al HEAD; la Metro libera 9 KB de SRAM (sus frases en español estaban allí); la C5, con un 9 %
+>   libre en su partición.
+> - **Mis tropiezos:** el include de la tabla en `heap.c`, dentro de un `#ifdef BPVM_GUI`: el PC lo compilaba y la
+>   Pico no; lo cazó la medida de la pila con la orden del firmware. Y el texto que el servidor del IDE da a la IA al
+>   conectarse decía, desde el H8.1, que los mensajes del compilador y de las VMs le llegan en español: corregido.
+> - **El traspaso:** sigue el H8.4, los firmwares (dónde va la tabla en la flash de cada familia, el idioma elegido al
+>   grabar, lo que sólo dicen las placas, y el banco de pruebas en la placa: el intérprete cambió de tamaño), y el H8.5
+>   (`bp`, `#925`). Los commits: `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`, y el de BasicPlus (V9
+>   abierta: sin push).
+
 > **3-dic** — **El H8.2: los mensajes de la VM-Java, en recursos —lo que dicen las dos VMs, en el fichero del que la VM-C sacará su tabla—.**
 > - **La decisión** (Eduardo, *«Continuamos, H8.2»*): de las ~700 frases de miVM, las que comparten las dos VMs —las
 >   excepciones que ve el programa, la carga y el enlace— tienen que salir iguales en las dos; elegida *«Java

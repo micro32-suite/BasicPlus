@@ -232,7 +232,7 @@ rm -rf "$WORK"; mkdir -p "$WORK"
 java -Dbasicplus.idioma=es -jar "$FE" "$RAIZ/samples/ArgDemo.bp" --compile "$WORK" --backend=mivm >/dev/null 2>&1
 for vm in VM-Java VM-C; do
     if [ "$vm" = VM-Java ]; then salida="$(cd "$WORK" && java -Dbasicplus.idioma=es -jar "$VMJ" ArgDemo.mod "$largo" 2>&1)"; rc=$?
-    else                         salida="$(cd "$WORK" && "$VMC" ArgDemo.mod "$largo" 2>&1)"; rc=$?; fi
+    else                         salida="$(cd "$WORK" && "$VMC" --idioma=es ArgDemo.mod "$largo" 2>&1)"; rc=$?; fi
     if [ "$rc" -eq 2 ] && printf '%s' "$salida" | grep -qF "$esperado"; then
         printf '  OK       %-28s %s\n' "argumento largo, $vm" "$esperado"; ok=$((ok+1))
     else

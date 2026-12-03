@@ -1,0 +1,185 @@
+# -*- coding: utf-8 -*-
+"""gen_mensajes.py — V9 H8.3 (3-dic): la tabla de los mensajes de la VM-C se GENERA de los ficheros de mensajes.
+
+Lo que dice la VM-C no está escrito en su código: está en dos ficheros de mensajes, como los de la VM-Java (H8.2), cada
+uno con su inglés (el de por defecto) y su español (`_es`), con los datos como {0}, {1}…:
+
+  toolchain/miVM/src/main/resources/edu/bpgenvm/mensajes/Vm   lo que dicen las DOS VMs con el mismo texto (las
+                                                              excepciones que ve el programa, la carga y el enlace):
+                                                              el mismo fichero que lee la VM-Java
+  bpgenvm-c/mensajes/VmC                                      lo que dice la VM-C sola
+
+y de ahí salen:
+
+  bpgenvm-c/include/bpvm_mensajes_ids.h el enum de C: BPVM_M_<clave> (el punto de la clave, «_»), con su texto en español
+  bpgenvm-c/src/bpvm_mensajes_tabla.c   las dos tablas: bpvm_msg_en y bpvm_msg_es
+
+Comprueba que cada clave está en los dos idiomas con los mismos datos, que no se repite entre los dos ficheros y que su
+nombre de C no choca con el de otra. Los textos van tal cual (UTF-8), con «??» escrito «?\\?» (con -std=c99, un «??» seguido
+de ciertos caracteres es un trígrafo).
+
+    python scripts/gen_mensajes.py            comprueba que lo generado está al día (sale 1 si no)
+    python scripts/gen_mensajes.py --escribir  genera los dos ficheros
+"""
+import io, os, re, sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FICHEROS = [
+    ("Vm",  os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "resources", "edu", "bpgenvm", "mensajes", "Vm")),
+    ("VmC", os.path.join(RAIZ, "bpgenvm-c", "mensajes", "VmC")),
+]
+IDS   = os.path.join(RAIZ, "bpgenvm-c", "include", "bpvm_mensajes_ids.h")
+TABLA = os.path.join(RAIZ, "bpgenvm-c", "src", "bpvm_mensajes_tabla.c")
+
+
+def lee_properties(ruta):
+    """Las claves de un .properties en UTF-8, en su orden, como las lee Java (Properties.load): comentarios con # o !,
+    la clave hasta el primer = o : (o espacio) sin escapar, y los escapes \\t \\n \\r \\f \\uXXXX y \\<carácter>; una
+    línea que acaba en una barra impar sigue en la siguiente."""
+    claves = []
+    with io.open(ruta, encoding="utf-8") as f:
+        lineas = f.read().split("\n")
+    i = 0
+    while i < len(lineas):
+        linea = lineas[i].rstrip("\r").lstrip(" \t\f")
+        i += 1
+        if not linea or linea[0] in "#!":
+            continue
+        while (len(linea) - len(linea.rstrip("\\"))) % 2 == 1 and i <= len(lineas):
+            siguiente = lineas[i].rstrip("\r").lstrip(" \t\f") if i < len(lineas) else ""
+            linea = linea[:-1] + siguiente
+            i += 1
+        # la clave: hasta un separador sin escapar
+        k, j = [], 0
+        while j < len(linea):
+            c = linea[j]
+            if c == "\\" and j + 1 < len(linea):
+                k.append(linea[j:j + 2]); j += 2; continue
+            if c in "=: \t\f":
+                break
+            k.append(c); j += 1
+        while j < len(linea) and linea[j] in " \t\f": j += 1
+        if j < len(linea) and linea[j] in "=:": j += 1
+        while j < len(linea) and linea[j] in " \t\f": j += 1
+        claves.append((des_escapa("".join(k)), des_escapa(linea[j:])))
+    return claves
+
+
+def des_escapa(s):
+    out, j = [], 0
+    while j < len(s):
+        c = s[j]
+        if c != "\\" or j + 1 >= len(s):
+            out.append(c); j += 1; continue
+        d = s[j + 1]
+        if d == "u":
+            out.append(chr(int(s[j + 2:j + 6], 16))); j += 6; continue
+        out.append({"t": "\t", "n": "\n", "r": "\r", "f": "\f"}.get(d, d)); j += 2
+    return "".join(out)
+
+
+def datos(texto):
+    return sorted(set(int(x) for x in re.findall(r"\{(\d+)\}", texto)))
+
+
+def literal_c(texto):
+    s = texto.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r")
+    s = s.replace("??", "?\\?")
+    return '"' + s + '"'
+
+
+def nombre_c(clave):
+    return "BPVM_M_" + clave.replace(".", "_")
+
+
+def lee_todo():
+    errores, todas, vistos_c = [], [], {}
+    for (nombre, base) in FICHEROS:
+        en = lee_properties(base + ".properties")
+        es = dict(lee_properties(base + "_es.properties"))
+        visto = set()
+        for (k, v) in en:
+            if k in visto:
+                errores.append("%s: la clave '%s', dos veces" % (nombre, k)); continue
+            visto.add(k)
+            if k not in es:
+                errores.append("%s: '%s' no está en español" % (nombre, k)); continue
+            if datos(v) != datos(es[k]):
+                errores.append("%s: '%s' lleva otros datos en inglés (%s) que en español (%s)" % (nombre, k, datos(v), datos(es[k])))
+            if not re.match(r"^[A-Za-z][A-Za-z0-9.]*$", k):
+                errores.append("%s: la clave '%s' no sirve de nombre de C" % (nombre, k))
+            c = nombre_c(k)
+            if c in vistos_c:
+                errores.append("%s: '%s' da el mismo nombre de C que '%s' de %s (%s)" % (nombre, k, vistos_c[c][1], vistos_c[c][0], c))
+            vistos_c[c] = (nombre, k)
+            todas.append((nombre, k, v, es[k]))
+        for k in es:
+            if k not in visto:
+                errores.append("%s: '%s' está en español y no en inglés" % (nombre, k))
+    return todas, errores
+
+
+CABECERA = ("/* GENERADO por scripts/gen_mensajes.py (V9 H8.3) de los ficheros de mensajes —mensajes/Vm, el de las dos VMs, y\n"
+            " * bpgenvm-c/mensajes/VmC, el de la VM-C—: NO SE TOCA A MANO. Un texto se cambia en su .properties y se vuelve a\n"
+            " * generar (python scripts/gen_mensajes.py --escribir). */\n")
+
+
+def genera(todas):
+    h = [CABECERA,
+         "#ifndef BPVM_MENSAJES_IDS_H\n#define BPVM_MENSAJES_IDS_H\n\n",
+         "/* Una clave de un fichero de mensajes: el índice de su texto en las tablas (bpvm_mensajes_tabla.c). Al lado, su\n"
+         " * texto en español; el dato {n} es el n-ésimo de bpvm_msgf. */\n",
+         "typedef enum {\n"]
+    fichero = None
+    for (nombre, k, en, es) in todas:
+        if nombre != fichero:
+            h.append("    /* -- mensajes/%s */\n" % nombre)
+            fichero = nombre
+        comentario = es.replace("*/", "* /").replace("\n", " ")
+        h.append("    %s,   /* %s */\n" % (nombre_c(k), comentario))
+    h.append("    BPVM_M__N\n} bpvm_msg_t;\n\n#endif\n")
+
+    t = [CABECERA, '#include "bpvm_mensajes.h"\n\n']
+    for (idioma, col, titulo) in (("en", 2, "inglés"), ("es", 3, "español")):
+        t.append("/* En %s. */\n" % titulo)
+        t.append("const char* const bpvm_msg_%s[BPVM_M__N] = {\n" % idioma)
+        for fila in todas:
+            t.append("    %s,\n" % literal_c(fila[col]))
+        t.append("};\n\n" if idioma == "en" else "};\n")
+    return "".join(h), "".join(t)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    escribir = "--escribir" in sys.argv
+    todas, errores = lee_todo()
+    if errores:
+        for e in errores: print("gen_mensajes: " + e)
+        return 1
+    h, t = genera(todas)
+    distintos = []
+    for (ruta, texto) in ((IDS, h), (TABLA, t)):
+        actual = io.open(ruta, encoding="utf-8").read() if os.path.exists(ruta) else None
+        if actual != texto:
+            distintos.append(ruta)
+            if escribir:
+                with io.open(ruta, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(texto)
+    n = {}
+    for fila in todas: n[fila[0]] = n.get(fila[0], 0) + 1
+    resumen = ", ".join("%s %d" % (k, v) for (k, v) in n.items())
+    if escribir:
+        print("gen_mensajes: %d claves (%s); %s" % (len(todas), resumen,
+              "escritos: " + ", ".join(os.path.relpath(r, RAIZ) for r in distintos) if distintos else "ya estaban al día"))
+        return 0
+    if distintos:
+        print("gen_mensajes: NO están al día (python scripts/gen_mensajes.py --escribir): "
+              + ", ".join(os.path.relpath(r, RAIZ) for r in distintos))
+        return 1
+    print("gen_mensajes: al día, %d claves (%s)" % (len(todas), resumen))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

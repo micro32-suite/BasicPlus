@@ -93,7 +93,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
 | **H7** | **el IDE en dos idiomas** (Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y español»*): todos sus textos como recursos, y el cambio de idioma; otro idioma, después de V9 | ⏳ abierto el 2-dic (*«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*); el censo, hecho (unos 1 300–1 500 textos que ve el usuario); el mecanismo, decidido el 2-dic (la convención de Swing y las carpetas de Maven: cada clase con sus ficheros, `FrmMain.properties`, `FrmMain_en`, `FrmMain_es`, en un paquete `resources` de `src/main/resources`, y claves `componente.text`; el de por defecto, el inglés; el idioma, el del sistema al arrancar; en UTF-8); las fases, propuestas (`notas/V9_H7_idiomas.md`); **H7.1, la prueba** (los 18 botones de la barra, el mecanismo y el menú del idioma), hecha el 2-dic (`3c8d949` en `toolchain`), a falta de verla Eduardo; y **la ventana principal**, entera (`2974ad5` y `8e63a63`); y **las demás ventanas y diálogos** (`d422bc1`): **H7.1 hecho**, a falta de verlo Eduardo; **H7.2, la consola, hecho** (`d2f918b`, `0f62265`, `422a1a6`); **H7.3, los comandos, hecho** (`b12cf78`, `918fcc2`, `4a75927`, `ff3923a`, `ebe9232`, `1a80a9f`, `b3027f6`, `2d4e908`: lo que va a la IA, en inglés; lo que lee la persona, en el idioma del IDE); **H7.4, la ayuda en su idioma y el censo final, hecho** (`a438119`): **las cuatro fases, hechas**, a falta de que lo vea Eduardo para cerrar el hito |
-| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad) |
+| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad); **H8.3, la VM-C del PC, hecha** (3-dic, `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`: lo que dice la VM-C, de una tabla generada de `mensajes/Vm` —el de las dos VMs— y `mensajes/VmC`, 575 claves; en el PC, el idioma del sistema o el de `--idioma=`, y el IDE y `bp` le pasan el suyo; las placas llevan la tabla en la flash y hablan español hasta el H8.4; en español, la misma salida byte a byte en los 225 programas del corpus, y en inglés, la de la VM-Java en inglés) |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -15204,6 +15204,51 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   método privado de un null,
   que el compilador mete en el programa (como todo lo que va en el .mod, no depende del idioma). Para traducirlos
   haría falta que un programa BP pudiera pedir un mensaje por su clave: por decidir.
+- **H8.3, la VM-C del PC** (3-dic, Eduardo: *«OK, sigue»*): hecho, `17ce026` en `runtime`, y `984f2a8` y `de73430`
+  en `toolchain`. Lo que dice la VM-C —las excepciones que ve el programa, la carga y el enlace, los errores que manda
+  al IDE por el cable, la ayuda de su línea de órdenes y la del micro simulado— sale de una tabla que genera
+  `scripts/gen_mensajes.py` de dos ficheros: `mensajes/Vm` (en miVM), el de las dos VMs, y `bpgenvm-c/mensajes/VmC`,
+  lo de la VM-C sola. 575 claves (Vm 247, VmC 328), en inglés y en español. La tabla (`src/bpvm_mensajes_tabla.c`) no
+  se toca a mano: un texto se cambia en su fichero y se vuelve a generar; la red mira que esté al día (un frente
+  nuevo, «mensajes»; a mano, `compat.sh check-mensajes`). En C, `bpvm_msg(id)` y `bpvm_msgf(…)`, con `{0}`… como en
+  la VM-Java y su propio formateador. Para que un texto sea el mismo en las dos VMs, la VM-Java cambió unos pocos: los
+  de los pines y los buses llevan el micro («host» en el PC; en la VM-C, el de su placa) y quién abrió el bus; y lo
+  que la VM-C no dice (la carga de un pack, el sandbox de las rutas, la ABI de un .mod) pasó a `MiVm`. **El idioma:**
+  en la biblioteca, el español (las placas, hasta el H8.4); `bpgenvm-c` y `bpvm-sim`, el del sistema o el de
+  `--idioma=es|en`; el IDE y `bp` les pasan el suyo, como a la VM-Java; y el IDE reconoce en los dos idiomas los dos
+  mensajes de la VM que mira (el módulo que no exporta lo que se le pide; la placa sin zona de packs). Lo de «mientras
+  llega el H8.3» ya no pasa: en el PC, las dos VMs hablan el mismo idioma. **La red**, con el español fijado en las
+  dos VMs (`-Dbasicplus.idioma=es` y `--idioma=es`): `compat.sh`, sus scripts de Python, los smokes del micro
+  simulado, `h13-errores.sh`, `h13-lista.sh`, `make test-guilleno`; y `tanda.py`, cuyo oráculo es la VM-C del PC (las
+  placas hablan español). **Probado:** los 225 programas del corpus de paridad en la VM-C, antes y después, en
+  español: la misma salida, los mismos errores y los mismos códigos, byte a byte (salvo AirWifi, por la carrera de
+  siempre de sus líneas de log); en inglés, la salida de la VM-C igual a la de la VM-Java en inglés: la paridad, en
+  los dos idiomas. La ayuda, igual que antes con la línea nueva de `--idioma`. Las pruebas de miVM, del compilador y
+  del IDE. La red entera, verde salvo `test-cola`, cortada por su tope ya en los sabotajes (`#918`; sola, PASS en
+  266 s). **La pila**, medida con la orden del firmware de la Pico (`-fstack-usage`), antes y después: los marcos del
+  bucle del intérprete y del despacho de las primitivas, iguales; en los caminos de error, el formateador
+  (`bpvm_msgv`, 312 B) en lugar de `vsnprintf`, y unas funciones de la carga y el enlace, de 8 a 80 B más
+  (`bpvm_link_desde`, 256 → 336, al cargar). **En las placas:** las imágenes llevan la tabla, los dos idiomas, en la
+  flash (`const`: lo he mirado en cada imagen), y hablan español hasta el H8.4. Compiladas todas, sin grabar: la Pico,
+  34 KB más frente al HEAD, y en RAM sólo los 4 B del idioma; la Metro (la imagen M, que guarda en la SRAM las
+  constantes del intérprete y de las primitivas) libera 9 KB de SRAM, sus frases en español, ahora en la tabla, en la
+  flash; las ESP32, de 36 a 46 KB más frente a las del 29-nov (la C5 se queda con un 9 % libre en su partición de
+  2 MB; las demás, del 27 % al 77 %); las dos STM32, bien.
+- **Queda para el H8.4:** dónde va la tabla en la flash de cada familia, el idioma elegido al grabar, y quitar de la
+  de las placas lo que sólo dice el PC (la ayuda de la línea de órdenes y la del micro simulado); los textos de `src/`
+  que sólo dicen las placas, todavía en español (la tarjeta SD, el cargador de los motores —con
+  `bpvm_npack_por_que_falta`, que reconoce un texto con `strstr`—, `gui_pack.c`, `bpvm_mdn_scan.c`, el plan del
+  arranque de `bpvm_mem.c`, con su tope de 64 B, la BIOS, `bpvm_boot2.c`, la SD por SPI y por SDMMC, los recursos de
+  SQLite) y los de los firmwares; y, al grabarlas, el banco de pruebas frente a la 8.5: el bucle del intérprete ha
+  cambiado de tamaño (824 B menos) y en la Pico el XIP es una lotería (`#734`). **Para `#926`:** las trazas, el log,
+  los fallos del FS que van al log y las líneas «sim: …» del micro simulado. **Se quedan como están**, a propósito:
+  los formatos que leen el IDE o las herramientas («=== traza: … ===», «=== RuntimeError: … ===», «load_mod», «No
+  space in heap», «OK», «IO error», «stack overflow», «bulk underrun») y los nombres que son datos (el teclado y el
+  ratón simulados del Bluetooth, «la red del PC»).
+- **Mis tropiezos:** el include de la tabla en `heap.c` cayó dentro de un `#ifdef BPVM_GUI` (detrás del último
+  include del fichero): el PC lo define y compilaba; la Pico, no. Lo cazó la medida de la pila con la orden del
+  firmware, antes de compilar las placas. Y el texto que el servidor del IDE da a la IA al conectarse seguía diciendo
+  que los mensajes del compilador y de las VMs le llegan en español, desde el H8.1: corregido, con la guía.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
@@ -16054,6 +16099,10 @@ su `bin/` (sin ventana).
   28-nov, sola, 294. Ya no cabe con margen ni sin carga (13 s sobre 300): no es la carga, es que la prueba ha crecido
   (195 s el 23-oct; los sabotajes 21 a 24, de noviembre). **Por decidir:** subirle su tope en `compat.sh`, o partirla en
   dos (la pasada buena y los sabotajes). No se cierra hasta que quepa con margen.
+- **3-dic, otra vez 124** (la red del H8.3: 22:28; mientras corría, yo compilaba fuentes de la Pico, de uno en uno,
+  para medir la pila): la pasada buena, OK; cortada en los sabotajes 3 y 4, como el 1-dic. **Sola, enseguida:** PASS,
+  con sus veintiún sabotajes rojos, en **266 s** (el 1-dic, 287): el H8.3 no la ha hecho más lenta, y sigue sin caber
+  con margen. Sigue por decidir.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

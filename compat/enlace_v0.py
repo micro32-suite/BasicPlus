@@ -19,7 +19,7 @@ RX_SIM = re.compile(r'tabla de simbolos: (\d+) simbolos(?:, (\d+) B de nombres, 
 RX_ENL = re.compile(r'enlace: (\d+) modulos, (\d+) busquedas, (\d+) strcmp, (\d+) us')
 
 def corre(vm, d, mod):
-    args = ['java', '-Djava.awt.headless=true', '-jar', vm, '--no-config', mod] if vm.endswith('.jar') else [vm, mod]
+    args = ['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', vm, '--no-config', mod] if vm.endswith('.jar') else [vm, '--idioma=es', mod]
     p = subprocess.run(args, cwd=d, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60)
     err = p.stderr.decode('utf-8', 'replace')
     ms, me = RX_SIM.search(err), RX_ENL.search(err)

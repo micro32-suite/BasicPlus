@@ -134,6 +134,11 @@ V2_C="$HERE/v2/bin/bpgenvm-c.exe"
 V3_FE="$ROOT/toolchain/lexer-java/target/basicplus-frontend.jar"
 V3_JAVA="$ROOT/toolchain/miVM/target/bpgenvm-1.0.jar"
 V3_C="$ROOT/bpgenvm-c/build/bpgenvm-c.exe"
+# V9 H8.3 — las VMs de ahora dicen sus mensajes en el idioma del sistema, o en el que se les pida (H8.2 y H8.3): la
+# red, que mira sus textos en español (sus esperados y sus grep), se lo pide a las dos; y sus smokes, a los micros
+# simulados que arrancan (--idioma=es). Las de V2 no conocen la opción.
+ES_J="-Dbasicplus.idioma=es"
+ES_C="--idioma=es"
 JAVA_OPC="$ROOT/toolchain/miVM/src/main/java/edu/bpgenvm/bytecode/OpCode.java"
 # --- Capsula V6: el ZIP publicado (dist/, versionado a proposito) ---
 V6_ZIP="$ROOT/dist/BasicPlus-6.0-win.zip"
@@ -211,17 +216,19 @@ run_vm() {  # $1=bin(.jar|.exe) $2=mod [$3...=opciones de la VM, p. ej. --smp=2]
   # (cada llamada borra SÓLO el suyo: la paridad llama dos veces seguidas, Java y C, y lee los dos después)
   # V8 #808 (8-nov) — y una flash NUEVA y vacía en cada ejecución (flash_red, arriba: la de su $WORK), sólo para las VMs de ahora: las
   # de V2 (gen) no conocen la opción.
-  local flash=()
+  local flash=() idioma=()
   if [ "$bin" = "$V3_JAVA" ] || [ "$bin" = "$V3_C" ]; then
     flash_red   # la de la $WORK de este grupo (9-nov: era una para los tres)
     rm -rf "${FLASH_RED:?}"; mkdir -p "$FLASH_RED"; flash=("$FLASH_ARG")
+    # V9 H8.3 — y en español (ES_J y ES_C, arriba): las de V2 tampoco conocen esta opción
+    case "$bin" in *.jar) idioma=("$ES_J") ;; *) idioma=("$ES_C") ;; esac
   fi
   case "$bin" in
     *.jar) rm -f "$WORK/.rc.java"
-           ( cd "$dir" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$bin" ${flash[@]+"${flash[@]}"} "$@" "$base" ${RUN_ARG:+"$RUN_ARG"} 2>"$err" | filt
+           ( cd "$dir" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true ${idioma[@]+"${idioma[@]}"} -jar "$bin" ${flash[@]+"${flash[@]}"} "$@" "$base" ${RUN_ARG:+"$RUN_ARG"} 2>"$err" | filt
              echo "${PIPESTATUS[0]}" > "$WORK/.rc.java" ) ;;
     *)     rm -f "$WORK/.rc.c"
-           ( cd "$dir" && timeout "$VM_TIMEOUT" "$bin" ${flash[@]+"${flash[@]}"} "$@" "$base" ${RUN_ARG:+"$RUN_ARG"} 2>"$err" | filt
+           ( cd "$dir" && timeout "$VM_TIMEOUT" "$bin" ${idioma[@]+"${idioma[@]}"} ${flash[@]+"${flash[@]}"} "$@" "$base" ${RUN_ARG:+"$RUN_ARG"} 2>"$err" | filt
              echo "${PIPESTATUS[0]}" > "$WORK/.rc.c" ) ;;
   esac
   # V8 #739 (2-nov) — y el aviso de una cadena que nace rota («MAL NACIDA»: no puede nacer ninguna; si nace, rojo).
@@ -715,7 +722,7 @@ check_estres() {
   printf '{\n  "memorySize": 98304,\n  "stackBase": 81920\n}\n' > "$E/justo.cfg"
   local justo="creados:  1600|errores:  0|leidos de otros:  true|muchas colectas:  true"
   for w in 1 2 4; do
-    ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$V3_JAVA" --config=justo.cfg --workers=$w HeapEstres.mod >"$E/j.$w" 2>"$E/je.$w" ); rc=$?
+    ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true $ES_J -jar "$V3_JAVA" --config=justo.cfg --workers=$w HeapEstres.mod >"$E/j.$w" 2>"$E/je.$w" ); rc=$?
     sal="$(filt < "$E/j.$w" | paste -sd'|')"
     if [ "$rc" -ne 0 ] || [ "$sal" != "$justo" ]; then
       fails=$((fails+1))
@@ -724,7 +731,7 @@ check_estres() {
   done
   for w in 0 1 2 4; do
     op=""; [ "$w" -gt 0 ] && op="--smp=$w"
-    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" --mem=81920 $op HeapEstres.mod >"$E/c.$w" 2>"$E/ce.$w" ); rc=$?
+    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $ES_C --mem=81920 $op HeapEstres.mod >"$E/c.$w" 2>"$E/ce.$w" ); rc=$?
     sal="$(filt < "$E/c.$w" | paste -sd'|')"
     if [ "$rc" -ne 0 ] || [ "$sal" != "$justo" ]; then
       fails=$((fails+1))
@@ -732,7 +739,7 @@ check_estres() {
     fi
   done
   for i in $(seq 1 "$ESTRES_VECES"); do
-    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" --nogc --smp=4 TablaHandles.mod >"$E/out.$i" 2>"$E/err.$i" ); rc=$?
+    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $ES_C --nogc --smp=4 TablaHandles.mod >"$E/out.$i" 2>"$E/err.$i" ); rc=$?
     sal="$(filt < "$E/out.$i" | grep -v 'GC DESACTIVADO' | paste -sd'|')"   # el aviso de --nogc no es del programa
     if [ "$rc" -ne 0 ] || [ "$sal" != "errores:  0" ]; then
       fails=$((fails+1))
@@ -740,13 +747,13 @@ check_estres() {
     fi
   done
   for i in $(seq 1 "$ESTRES_VECES"); do
-    ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$V3_JAVA" --workers=4 CedeCero.mod >"$E/cj.$i" 2>"$E/cje.$i" ); rc=$?
+    ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true $ES_J -jar "$V3_JAVA" --workers=4 CedeCero.mod >"$E/cj.$i" 2>"$E/cje.$i" ); rc=$?
     sal="$(filt < "$E/cj.$i" | paste -sd'|')"
     if [ "$rc" -ne 0 ] || [ "$sal" != "errores:  0" ]; then
       fails=$((fails+1))
       echo "  ✗ CedeCero miVM --workers=4, pasada $i: salida $rc, «$sal» — $(grep -m1 -E '^\[B1\]|HALT|excep' "$E/cje.$i")"
     fi
-    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" --smp=4 CedeCero.mod >"$E/cc.$i" 2>"$E/cce.$i" ); rc=$?
+    ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $ES_C --smp=4 CedeCero.mod >"$E/cc.$i" 2>"$E/cce.$i" ); rc=$?
     sal="$(filt < "$E/cc.$i" | paste -sd'|')"
     if [ "$rc" -ne 0 ] || [ "$sal" != "errores:  0" ]; then
       fails=$((fails+1))
@@ -756,8 +763,8 @@ check_estres() {
   local rueda="empieza A|empieza B|empieza C|acaba A|acaba B|acaba C|fin" quien
   for quien in "c:" "c:--smp=1" "j:--workers=1"; do
     op="${quien#*:}"
-    if [ "${quien%%:*}" = c ]; then ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?
-    else ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$V3_JAVA" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?; fi
+    if [ "${quien%%:*}" = c ]; then ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $ES_C $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?
+    else ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true $ES_J -jar "$V3_JAVA" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?; fi
     sal="$(filt < "$E/r.out" | paste -sd'|')"
     if [ "$rc" -ne 0 ] || [ "$sal" != "$rueda" ]; then
       fails=$((fails+1)); echo "  ✗ Rueda (#616) ${quien%%:*} ${op:-sin opciones}: salida $rc, «$sal»"
@@ -765,8 +772,8 @@ check_estres() {
   done
   for quien in "c:--smp=2" "c:--smp=4" "j:--workers=2" "j:--workers=4"; do
     op="${quien#*:}"
-    if [ "${quien%%:*}" = c ]; then ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?
-    else ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$V3_JAVA" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?; fi
+    if [ "${quien%%:*}" = c ]; then ( cd "$E" && timeout "$VM_TIMEOUT" "$V3_C" $ES_C $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?
+    else ( cd "$E" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true $ES_J -jar "$V3_JAVA" $op Rueda.mod >"$E/r.out" 2>"$E/r.err" ); rc=$?; fi
     sal="$(filt < "$E/r.out" | paste -sd'|')"
     # las tres «empieza» antes de la primera «acaba»; el orden entre ellas, libre
     if [ "$rc" -ne 0 ] || [ "$(filt < "$E/r.out" | head -3 | grep -c '^empieza')" != 3 ]; then
@@ -1116,8 +1123,8 @@ check_testc() {
 sombra_vm() {  # $1=jar|exe $2=cwd $3=libdir $4=mod [$5=args extra VM-C]
   local bin="$1" cwd="$2" lib="$3" mod="$4" extra="${5:-}" err="$WORK/.sombra.err"
   case "$bin" in
-    *.jar) ( cd "$cwd" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true -jar "$bin" --no-config ${lib:+--stdlibDir=$lib} "$mod" 2>"$err" | filt ) ;;
-    *)     ( cd "$cwd" && timeout "$VM_TIMEOUT" "$bin" ${lib:+--libdir=$lib} $extra "$mod" 2>"$err" | filt ) ;;
+    *.jar) ( cd "$cwd" && timeout "$VM_TIMEOUT" java -Djava.awt.headless=true $ES_J -jar "$bin" --no-config ${lib:+--stdlibDir=$lib} "$mod" 2>"$err" | filt ) ;;
+    *)     ( cd "$cwd" && timeout "$VM_TIMEOUT" "$bin" $ES_C ${lib:+--libdir=$lib} $extra "$mod" 2>"$err" | filt ) ;;
   esac
 }
 sombra_caso() {  # $1=etiqueta $2=cwd $3=libdir $4=mod $5=regex que DEBE salir $6=regex que NO debe salir
@@ -1174,8 +1181,8 @@ EOF
   # 4) sin /lib configurado, la stdlib ENTERA en el cwd NO cuenta: las dos dicen que falta Str.
   rm -f "$S/app/Str.mod"
   { local oj oc
-    oj="$( cd "$S/cwd" && java -Djava.awt.headless=true -jar "$V3_JAVA" --no-config ../app/Limpio.mod 2>&1 | grep -oE "falta el modulo 'Str'" | head -1 )"
-    oc="$( cd "$S/cwd" && "$V3_C" ../app/Limpio.mod 2>&1 | grep -oE "falta el modulo 'Str'" | head -1 )"
+    oj="$( cd "$S/cwd" && java -Djava.awt.headless=true $ES_J -jar "$V3_JAVA" --no-config ../app/Limpio.mod 2>&1 | grep -oE "falta el modulo 'Str'" | head -1 )"
+    oc="$( cd "$S/cwd" && "$V3_C" $ES_C ../app/Limpio.mod 2>&1 | grep -oE "falta el modulo 'Str'" | head -1 )"
     if [ "$oj" = "falta el modulo 'Str'" ] && [ "$oc" = "$oj" ]; then echo "  ok  el cwd no cuenta: las dos dicen «$oj»"
     else echo "  ✗ el cwd no cuenta: java=[$oj] c=[$oc]"; fails=$((fails+1)); fi
   }
@@ -1185,26 +1192,26 @@ EOF
       && java -cp "$PACKJAR" basicplus.pack.PackCli build --out "$S/AppPk.pack" --name AppPk --version 1 --date 0 "$S/app/Sombra.mod" Str.mod ) >"$S/pack.log" 2>&1 \
       || { echo "  ✗ no se pudo construir el pack: $S/pack.log"; return 1; }
     local o e
-    o="$( cd "$S" && "$V3_C" --libdir=lib2 --pack=StrPk.pack app/Sombra.mod 2>"$S/xip.err" | filt )"
+    o="$( cd "$S" && "$V3_C" $ES_C --libdir=lib2 --pack=StrPk.pack app/Sombra.mod 2>"$S/xip.err" | filt )"
     if printf '%s' "$o" | grep -q "VARIANTE:ff" && grep -q "cargado XIP desde pack" "$S/xip.err"; then echo "  ok  zona (VM-C): sin /lib/Str.mod, la Str del pack se carga XIP"
     else echo "  ✗ zona: esperaba XIP y VARIANTE:"; printf '%s\n' "$o" | head -3 | sed 's/^/       /'; grep -E "dep 'Str'|XIP" "$S/xip.err" | sed 's/^/       /'; fails=$((fails+1)); fi
     # ...y /lib la ECLIPSA cuando la tiene (sin aviso: /lib es la stdlib), y lo dice por el diag.
-    o="$( cd "$S" && "$V3_C" --libdir=lib --pack=StrPk.pack app/Limpio.mod 2>"$S/ecl.err" | filt )"
+    o="$( cd "$S" && "$V3_C" $ES_C --libdir=lib --pack=StrPk.pack app/Limpio.mod 2>"$S/ecl.err" | filt )"
     if printf '%s' "$o" | grep -q "toHex(255) = ff" && ! printf '%s' "$o" | grep -q "aviso" && grep -q "eclipsa al del pack" "$S/ecl.err"; then echo "  ok  zona (VM-C): /lib eclipsa al pack (y el diag lo dice)"
     else echo "  ✗ zona: /lib deberia eclipsar al pack:"; printf '%s\n' "$o" | head -3 | sed 's/^/       /'; fails=$((fails+1)); fi
     # V7 #650 (8-oct) — ...pero si /lib tiene los MISMOS bytes que el pack (tamaño y CRC), la del PACK: XIP, sin
     # copiarla a la RAM (Eduardo: «Misma versión, de momento mismo tamaño y CRC»).
     mkdir -p "$S/lib3"; cp "$S/lib2/"*.mod "$S/lib3/"; cp "$S/var/Str.mod" "$S/lib3/Str.mod"
-    o="$( cd "$S" && "$V3_C" --libdir=lib3 --pack=StrPk.pack app/Sombra.mod 2>"$S/igual.err" | filt )"
+    o="$( cd "$S" && "$V3_C" $ES_C --libdir=lib3 --pack=StrPk.pack app/Sombra.mod 2>"$S/igual.err" | filt )"
     if printf '%s' "$o" | grep -q "VARIANTE:ff" && grep -q "del FS es igual al del pack" "$S/igual.err" && grep -q "cargado XIP desde pack" "$S/igual.err" && ! grep -q "eclipsa al del pack" "$S/igual.err"; then echo "  ok  zona (VM-C): /lib con la MISMA Str que el pack: la del pack, XIP (#650)"
     else echo "  ✗ zona: con la misma Str en /lib y en el pack, esperaba la del pack (#650):"; grep -E "dep 'Str'|XIP|eclipsa|igual" "$S/igual.err" | sed 's/^/       /'; fails=$((fails+1)); fi
     # ...y un principal que SOLO vive en la zona arranca XIP con su pack primero.
-    o="$( cd "$S/vacio" && "$V3_C" --libdir=../lib2 --pack=../AppPk.pack Sombra.mod 2>"$S/zona.err" | filt )"
+    o="$( cd "$S/vacio" && "$V3_C" $ES_C --libdir=../lib2 --pack=../AppPk.pack Sombra.mod 2>"$S/zona.err" | filt )"
     if printf '%s' "$o" | grep -q "VARIANTE:ff" && grep -q "cargado XIP desde el pack 'AppPk'" "$S/zona.err" && grep -q "dep 'Str' -> pack EN EJECUCION" "$S/zona.err"; then echo "  ok  zona (VM-C): el principal que solo vive en la zona corre XIP, su pack primero"
     else echo "  ✗ zona: el principal de la zona:"; printf '%s\n' "$o" | head -3 | sed 's/^/       /'; grep -E "dep |XIP|load" "$S/zona.err" | sed 's/^/       /'; fails=$((fails+1)); fi
     # V7/H7 #606 — ...y con DOS workers: bpvm_run_smp buscaba el modulo del `main` con el rango viejo, vacio en XIP
     # («PC fuera de rango»); desde #606 la puesta a punto del RUN es una para los dos planificadores.
-    o="$( cd "$S/vacio" && "$V3_C" --smp=2 --libdir=../lib2 --pack=../AppPk.pack Sombra.mod 2>"$S/zona2.err" | filt )"
+    o="$( cd "$S/vacio" && "$V3_C" $ES_C --smp=2 --libdir=../lib2 --pack=../AppPk.pack Sombra.mod 2>"$S/zona2.err" | filt )"
     if printf '%s' "$o" | grep -q "VARIANTE:ff"; then echo "  ok  zona (VM-C): el principal de la zona corre XIP tambien con dos workers (#606)"
     else echo "  ✗ zona: el principal de la zona con --smp=2 (#606):"; printf '%s\n' "$o" | head -3 | sed 's/^/       /'; tail -2 "$S/zona2.err" | sed 's/^/       /'; fails=$((fails+1)); fi
     # V7/H7 #606 — ...y el manejador por RANURA (Forms: GUI_INVOKE_BY_SLOT) de una clase de la zona salta a SU
@@ -1230,7 +1237,7 @@ end SlotZona
 EOF
     if ( cd "$ROOT" && java -jar "$V3_FE" "$S/src/SlotZona.bp" --compile "$S/app" --backend=mivm ) >"$S/slot.log" 2>&1 \
        && ( cd "$S/app" && java -cp "$PACKJAR" basicplus.pack.PackCli build --out "$S/SlotPk.pack" --name SlotPk --version 1 --date 0 SlotZona.mod ) >>"$S/slot.log" 2>&1; then
-      o="$( cd "$S/vacio" && "$V3_C" --libdir=../lib --pack=../SlotPk.pack SlotZona.mod 2>"$S/slot.err" | filt )"
+      o="$( cd "$S/vacio" && "$V3_C" $ES_C --libdir=../lib --pack=../SlotPk.pack SlotZona.mod 2>"$S/slot.err" | filt )"
       if printf '%s' "$o" | grep -q "manejador de la zona llamado" && printf '%s' "$o" | grep -qx "fin"; then echo "  ok  zona (VM-C): el manejador por ranura de una clase de la zona salta a su codigo (#606)"
       else echo "  ✗ zona: el manejador por ranura de una clase de la zona (#606):"; printf '%s\n' "$o" | head -3 | sed 's/^/       /'; tail -2 "$S/slot.err" | sed 's/^/       /'; fails=$((fails+1)); fi
     else echo "  ✗ SlotZona no compila o no se empaqueta: $S/slot.log"; fails=$((fails+1)); fi
@@ -1281,7 +1288,7 @@ EOF
     ( cd "$S/res" && java -cp "$PACKJAR" basicplus.pack.PackCli build --out "$S/ResPk.pack" --name ResPk --version 1 --date 0 datos.txt ) >>"$S/pack.log" 2>&1 \
       || { echo "  ✗ no se pudo construir ResPk.pack"; return 1; }
     local o
-    o="$( cd "$S" && "$V3_C" --libdir=lib --pack=ResPk.pack app/Recurso.mod 2>/dev/null | filt )"
+    o="$( cd "$S" && "$V3_C" $ES_C --libdir=lib --pack=ResPk.pack app/Recurso.mod 2>/dev/null | filt )"
     if printf '%s' "$o" | grep -q "existe true" && printf '%s' "$o" | grep -q "tam 10" && printf '%s' "$o" | grep -q "lee DE-LA-ZONA"; then
       echo "  ok  recursos de la zona (VM-C): fileExists, fileSize y readFile ven el mismo fichero"
     else echo "  ✗ recursos de la zona:"; printf '%s\n' "$o" | head -4 | sed 's/^/       /'; fails=$((fails+1)); fi
@@ -1432,6 +1439,14 @@ check_mods_embebidos() {
   python "$ROOT/bpgenvm-c/scripts/check_mods_embebidos.py"
 }
 
+# V9 H8.3 (3-dic) — la tabla de mensajes de la VM-C (bpgenvm-c/src/bpvm_mensajes_tabla.c y su include/..._ids.h) se
+# GENERA de los ficheros de mensajes: mensajes/Vm (el de las dos VMs, en miVM) y bpgenvm-c/mensajes/VmC. Uno cambiado
+# sin regenerarla deja a la VM-C diciendo el texto de antes, y la paridad sólo lo ve si el corpus pasa por ese mensaje.
+check_mensajes() {
+  echo "-- la tabla de mensajes de la VM-C, la de sus ficheros (H8.3: si no, python scripts/gen_mensajes.py --escribir) --"
+  python "$ROOT/scripts/gen_mensajes.py"
+}
+
 # check_behaviour / check_opcodes / check_emit se conservan intactas arriba: son
 # el registro de lo que se verificaba contra V2 y siguen siendo reutilizables si
 # algun dia hay algo que comparar. Desde V4 NO se llaman (ver el aviso de abajo).
@@ -1494,7 +1509,8 @@ check_serie() {
   check_estres || fails=$((fails+1))
   check_packs_abi || fails=$((fails+1))
   check_mods_embebidos || fails=$((fails+1))
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida VERDE' || echo "$fails frente(s) en ROJO") =="
+  check_mensajes || fails=$((fails+1))
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1540,7 +1556,7 @@ frente() {   # $1=grupo $2=fichero, sin extension $3=nombre para el progreso $4.
 }
 mmss() { printf '%d:%02d' $(( $1 / 60 )) $(( $1 % 60 )); }
 seg_de() { cat "$LOGS/$1.seg" 2>/dev/null || echo 0; }
-FRENTES="01-paridad 02-mod7 03-fwd 04-norma 05-sim 06-testc 07-sombra 08-mod8 09-smp 10-estres 11-packs-abi 12-embebidos"
+FRENTES="01-paridad 02-mod7 03-fwd 04-norma 05-sim 06-testc 07-sombra 08-mod8 09-smp 10-estres 11-packs-abi 12-embebidos 13-mensajes"
 check() {
   aviso_v2
   exec 3>&1   # el progreso (progreso()): a la salida de `check`, no al registro de cada frente
@@ -1569,6 +1585,7 @@ check() {
     frente C 04-norma "norma" check_norma
     frente C 11-packs-abi "packs-abi" check_packs_abi
     frente C 12-embebidos "stdlib embebida" check_mods_embebidos
+    frente C 13-mensajes "mensajes" check_mensajes
     echo $(( SECONDS - t0 )) > "$LOGS/grupoC.seg" ) & pc=$!
   # Un Ctrl-C para los tres: en un script sin control de trabajos, lo que va con `&` no recibe el SIGINT.
   trap 'kill $pa $pb $pc 2>/dev/null; rm -rf "$WORK"; exit 130' INT TERM
@@ -1583,7 +1600,7 @@ check() {
     [ "$(cat "$LOGS/$f.rc" 2>/dev/null)" = 0 ] || fails=$((fails+1))
   done
   echo "  (en tres grupos a la vez: A, el corpus, $(mmss "$(seg_de grupoA)"); B, las pruebas de C, $(mmss "$(seg_de grupoB)"); C, lo demas, $(mmss "$(seg_de grupoC)"); y despues, solos, el sim, la sombra y el estres. En total, $(mmss $(( SECONDS - t0 ))))"
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida VERDE' || echo "$fails frente(s) en ROJO") =="
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1603,10 +1620,11 @@ case "${1:-}" in
   check-estres) check_estres ;;
   check-packs-abi) check_packs_abi ;;
   check-mods-embebidos) check_mods_embebidos ;;
+  check-mensajes) check_mensajes ;;   # V9 H8.3
   check-paridad) PAR_SAVE="${PARIDAD_GUARDA:-}"; [ -n "$PAR_SAVE" ] && mkdir -p "$PAR_SAVE"
               check_parity ;;   # V7/H9 (2-oct): sólo la paridad del corpus. V8 (#711): con PARIDAD_GUARDA=<dir>, el stdout
                                 # de cada sample (el de la VM-Java) queda en <dir>: el antes y el después de un cambio, que
                                 # la paridad sola no ve (si las dos VMs cambian igual, sigue verde)
   check-jc)   check_jc ;;          # V8 #698 (18-oct): el corpus, también en JC
-  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-paridad|check-jc}"; exit 2 ;;
+  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-mods-embebidos|check-mensajes|check-paridad|check-jc}"; exit 2 ;;
 esac

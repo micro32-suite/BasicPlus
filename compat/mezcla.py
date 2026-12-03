@@ -547,8 +547,8 @@ def filt(texto):
     return '\n'.join(out)
 
 def run_vm(vm, d, mod):
-    if vm.endswith('.jar'): args = ['java', '-Djava.awt.headless=true', '-jar', vm, '--no-config', mod]
-    else:                   args = [vm, mod]
+    if vm.endswith('.jar'): args = ['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', vm, '--no-config', mod]
+    else:                   args = [vm, '--idioma=es', mod]
     try: rc, out, err = sh(args, d)
     except subprocess.TimeoutExpired: return -99, '<timeout>'
     # V9 #855 — el error de enlace va por la salida de errores: aquí, detrás, para compararlo y clasificarlo
