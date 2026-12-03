@@ -15976,6 +15976,16 @@ mantiene sola.»*
   `imod64` lanzan el error del intérprete, con su clave y su clase); cambiaría sólo el emisor del AOT, y el `.mdn` de
   los packs con natives que dividen, al rehacerlos. Las estrechas no tienen helper: uno nuevo (la ABI del `.mdn`) o
   una primitiva nueva, por `call_builtin`; o se quedan en español, dicho, como lo de `#927`.
+- **Analizado** (3-dic, sin placas a mano; Eduardo, en remoto): **a quién le toca:** sólo a las natives de quien
+  programa. La única de la stdlib, la de `SQLite`, ni divide ni estrecha, y ningún pack lleva estos textos. **La
+  división:** el arreglo es sólo del emisor (el camino del cero, por `idiv64` e `imod64`); vale con el firmware de hoy
+  (la ABI 9 ya los tiene), y las pruebas del AOT que dividen (`test-aoterrores`, `test-aotswitch`, `test-aottuplas`)
+  podrían pasar también en inglés. **Las estrechas:** una primitiva nueva, como la 308 (`__throwError`, que el C del
+  AOT ya llama por `call_builtin`, sin tocar la ABI; con una VM anterior, «builtin no soportado», sólo en el camino
+  del error). Pero las primitivas salen de `Core.bp` (`gen_builtins.py`): una más cambia la interfaz de `Core`, y con
+  ella la stdlib entera, y la tienen que tener las dos VMs. **Propuesto:** la división, ya; las estrechas, con el
+  mecanismo de `#927` (un mensaje pedido por su clave), que serviría también para esto; hasta entonces, en español, y
+  dicho.
 
 #### 🔵 `#927` — los mensajes de los módulos (la stdlib, escrita en BP), sólo en español (abierta el 3-dic, al decidir el H8.4 · Eduardo: *«En los módulos no lo hemos pensado pero también se podría hacer, un resource que se incluye en el código compilado, o en los packs. Aquí no pasa nada que se grabe en archivos.»* · **por analizar**)
 

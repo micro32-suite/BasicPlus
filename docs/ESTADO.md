@@ -41,6 +41,10 @@
 >   que comparan el AOT con el intérprete, destaparon `#928`. Y el primer arreglo del aviso del «casi» guardaba su
 >   porqué en un búfer de 120 B, nuevo en las placas sin GUI (allí nadie lo pregunta, y el de antes lo quitaba el
 >   enlazador): lo delató la Pico, con 268 B más de RAM; ahora guarda el dato (de qué pack y por qué), 38 B.
+> - **Sin placas:** Eduardo, en remoto: *«Puedes grabar placas pero me parece que no hay ninguna conectada y estoy en
+>   remoto»*. Mirado: ninguna (sólo el COM1 de la placa base; ni un USB de las familias, ni una unidad extraíble). La
+>   prueba en las placas, cuando estén en el banco. Mientras, `#928`, analizado (en su ficha: sólo toca a las natives
+>   de quien programa; la división, ya; las estrechas, con `#927`), a la espera de su decisión.
 > - **El traspaso:** queda probarlo en las placas, con el OK de Eduardo para grabar, en los dos idiomas y sin la
 >   clave, y el banco frente a la 8.5 (`#734`); si sus placas llevan `idioma=es`; y decidir `#928`. Después, el H8.5
 >   (`bp`, `#925`), `#926` y `#927`. Los commits: `9e5f173` en `runtime`, `f3055f0` en `toolchain`, y el de BasicPlus (V9
