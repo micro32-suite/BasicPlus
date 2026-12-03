@@ -4,8 +4,9 @@ BasicPlus is a statically typed, object-oriented language **of its own**, for 32
 DEC's BASIC-PLUS, Visual Basic or classic BASIC: do not assume their syntax. Nor does it have Java's library. One
 bytecode (`.mod`) runs the same on the PC and on the boards. Read this page before writing code.
 
-The compiler speaks the system's language (inside the IDE, the IDE's), and its errors reach you in English through
-the IDE's tools. The VMs' messages are in Spanish, and so are most of `bp`'s. What the IDE tells you through its
+The compiler and the Java VM speak the system's language (inside the IDE, the IDE's); the compiler's errors reach
+you in English through the IDE's tools. The C VM's messages (the boards and the simulated micro) are still in
+Spanish, and so are most of `bp`'s. What the IDE tells you through its
 tools is in English, whatever language the person uses it in; the names of its tools, of their parameters and of the
 fields of their data are Spanish words ("imprime", "codigo"…), and "salida" is the IDE's console as the person sees
 it, in the IDE's language.

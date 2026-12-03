@@ -27,6 +27,22 @@
 
 ## Última sesión
 
+> **3-dic** — **El H8.2: los mensajes de la VM-Java, en recursos —lo que dicen las dos VMs, en el fichero del que la VM-C sacará su tabla—.**
+> - **La decisión** (Eduardo, *«Continuamos, H8.2»*): de las ~700 frases de miVM, las que comparten las dos VMs —las
+>   excepciones que ve el programa, la carga y el enlace— tienen que salir iguales en las dos; elegida *«Java
+>   primero»*: la VM-Java con el fichero compartido (`mensajes/Vm`), y la VM-C, que generará de él su tabla, en el
+>   H8.3. Lo de la VM-Java sola, en `mensajes/MiVm`. Las trazas y la simulación de los buses, como están (`#926`).
+>   El IDE arranca la VM con su idioma.
+> - **La prueba:** el corpus de paridad (225 programas) en la VM-Java antes y después, en español: lo mismo byte a
+>   byte (salida, errores y códigos; el tiempo del enlace, que cambia de una vez a otra, normalizado). En inglés,
+>   ninguna clave que falte. Las pruebas de miVM, del compilador y del IDE, bien.
+> - **Mi tropiezo:** la primera línea base salió con todos los programas en error: la VM no encontraba `Core.mod`;
+>   el arnés de la red copia la stdlib junto a cada programa y le pasa su argumento, y el mío no. Rehecho como el
+>   suyo, y repetido dos veces para ver qué cambia solo (sólo el tiempo del enlace).
+> - **El traspaso:** sigue el H8.3, la VM-C del PC con su tabla generada del fichero compartido, la paridad en los
+>   dos idiomas y la red con el español fijado en las dos VMs. Commit `3bbf4c5` en `toolchain` y el puntero
+>   en BasicPlus (V9 abierta: sin push).
+
 > **2-dic** — **El H7, el IDE en dos idiomas: abierto, con el mecanismo de Swing que pidió Eduardo, y hechas sus cuatro fases —la ventana, la consola, los comandos (con lo que va a la IA siempre en inglés) y la ayuda en su idioma, con el censo final—.**
 > - **El hito** (Eduardo, tras la lista de pendientes: *«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*): el H7. El censo, unos 1 300–1 500 textos que ve el usuario.
 > - **El mecanismo, el de Eduardo** (*«Una clave en la forma 'miclave.text' '=' y su valor»*, un fichero por formulario, y las carpetas de Maven): cada clase con los suyos (`Clase.properties`, el inglés y el de por defecto; `_en`, sin nada propio; `_es`), en UTF-8; el idioma, el del sistema al arrancar (*«Si es 'es-xx' en español, si es 'en-xx' en inglés y si no es ninguno de los 2 por defecto»*) o el de Ayuda → Idioma, que vale al volver a abrir el IDE.
