@@ -15301,12 +15301,13 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
     para la IA (la del ZIP y la del IDE) y en lo que el servidor del IDE le dice al conectarse: las placas y el micro
     simulado hablan el idioma de su `idioma`, y sin la clave, inglés.
   - **Probado:** las pruebas de C (las que miran textos de la VM, con el español fijado; la del arranque, con la clave:
-    sin ella, `es`, `ES`, `en`, `fr`, un valor que no cabe, y el arranque que la lee); la red entera, verde salvo cinco pruebas de C que miraban textos de la VM en español sin fijar el idioma; fijado, las pruebas de C enteras, 117 de 117, y `test-cola` (`#918`), verde.
-    Compiladas las nueve imágenes, sin grabar; frente a las del H8.3: la Pico, 784 B más de `text`; la Nucleo, 1,9 KB,
-    y la DK2, 1,4 KB; los `.bin` de las ESP32, de 512 B menos (la C5, que se queda con un 9 % libre) a 1,3 KB más (la
-    S3). En RAM,
-    unos 40 B (el aviso del «casi», como dato); el porqué de una placa sin SD pasa de `.data` a `.bss`: la misma RAM,
-    sin su texto inicial en la flash. La pila, medida con la orden del firmware de la Pico (`-fstack-usage`), antes y
+    sin ella, `es`, `ES`, `en`, `fr`, un valor que no cabe, y el arranque que la lee); la red entera, verde salvo cinco
+    pruebas de C que miraban textos de la VM en español sin fijar el idioma; fijado, las pruebas de C enteras, 117 de
+    117, y `test-cola` (`#918`), verde. Compiladas las nueve imágenes, sin grabar; frente a las del H8.3: la Pico,
+    784 B más de `text`; la Nucleo, 1,9 KB, y la DK2, 1,4 KB; los `.bin` de las ESP32, de 512 B menos (la C5, que se
+    queda con un 9 % libre) a 1,3 KB más (la S3). En RAM, unos 40 B (el aviso del «casi», como dato); el porqué de una
+    placa sin SD pasa de `.data` a `.bss`: la misma RAM, sin su texto inicial en la flash. La pila, medida con la
+    orden del firmware de la Pico (`-fstack-usage`), antes y
     después: los marcos que cambian, de 4 a 24 B más (el que más, `envia`, la respuesta de la SD), y
     `bpvm_npack_por_que_falta`, 200 B menos; los de `pico/` (el REPL, el `main`, el gestor), iguales.
   - **Visto en la red:** `#928`, nueva: en inglés, la división por cero y las conversiones estrechas de una native (su

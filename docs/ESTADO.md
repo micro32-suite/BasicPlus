@@ -32,9 +32,10 @@
 >   nada; lo que sólo dicen las placas, a la tabla (109 claves más: 684), en siete grupos, censados los 74 `.c` de los
 >   firmwares; lo que sólo dice el PC, fuera de sus imágenes; el micro simulado, como una placa (el IDE ya no le pasa
 >   `--idioma`); y `tanda.py` y `placas_v9.py`, con el idioma de cada placa.
-> - **La prueba:** la red entera (verde salvo cinco pruebas de C que miraban textos de la VM en español sin fijar el idioma; fijado, las pruebas de C enteras, 117 de 117, y `test-cola` (`#918`), verde), `tanda.py` contra el micro simulado en los dos idiomas (con un control
->   negativo), la pila medida en la Pico, y las nueve imágenes compiladas, mirado en cada una que lleva la tabla y no
->   lo del PC.
+> - **La prueba:** la red entera (verde salvo cinco pruebas de C que miraban textos de la VM en español sin fijar el
+>   idioma; fijado, las pruebas de C enteras, 117 de 117, y `test-cola` (`#918`), verde), `tanda.py` contra el micro
+>   simulado en los dos idiomas (con un control negativo), la pila medida en la Pico, y las nueve imágenes compiladas,
+>   mirado en cada una que lleva la tabla y no lo del PC.
 > - **Mis tropiezos:** antes de la red no pasé las pruebas de C enteras, y cinco miraban textos de la VM en español sin
 >   fijar el idioma (la biblioteca habla ahora inglés si nadie dice otro): la red las dio en rojo. Dos de ellas, las
 >   que comparan el AOT con el intérprete, destaparon `#928`. Y el primer arreglo del aviso del «casi» guardaba su
