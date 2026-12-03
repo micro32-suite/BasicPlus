@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT + '/bpgenvm-c/tools')
 import v9_medidas as v9m, wire_serie
 
-AVISO_SOMBRA = re.compile(r"^aviso: '\w+' cargado desde /app, tapa al de /lib$")
+AVISO_SOMBRA = re.compile(r"^(?:aviso: '\w+' cargado desde /app, tapa al de /lib|"
+                          r"warning: '\w+' loaded from /app, it hides the one in /lib)$")   # V9 H8.4: en los dos idiomas
 def filt(t, sin_aviso=True):
     return '\n'.join(ln.rstrip() for ln in t.splitlines() if ln.strip() and not re.search(r'INICIANDO|FIN DE|heapStart', ln) and not (sin_aviso and AVISO_SOMBRA.match(ln.strip())))
 
@@ -29,6 +30,8 @@ class Placa:
         self.conectar()
         self.w.send('ENV_LS'); r = self.w.esperar('ENV_LS_REPLY', 10) or {}
         env = {e.get('key'): str(e.get('value')) for e in (r.get('entries') or r.get('vars') or [])}
+        self.idioma = 'es' if env.get('idioma', '').strip().lower() == 'es' else 'en'   # V9 H8.4: sin la clave, inglés
+        print('  [%s] habla %s (su ENV): lo esperado, en el mismo' % (nombre, self.idioma))
         if env.get('log', '0').lower() not in ('1', 'true', 'on'):
             self.log_toque = True; self.log_era = env.get('log')
             self.w.send('ENV_SET', key='log', value='1'); self.w.esperar('ENV_SET_REPLY', 10)
@@ -92,6 +95,7 @@ def caso(placa, etiqueta, mods, raiz, esperado, secs, matar):
     salida = filt(out or ''); sombra = any(AVISO_SOMBRA.match(ln.strip()) for ln in (out or '').splitlines())
     ex = ex or {}
     print('  EXITED: %s' % json.dumps({k: ex.get(k) for k in ('status', 'exitCode', 'elapsedMs', 'errorMessage') if ex.get(k) is not None}, ensure_ascii=False))
+    if isinstance(esperado, dict): esperado = esperado[placa.idioma]   # V9 H8.4: en el idioma de la placa
     if esperado is None: veredicto = 'sin esperado fijo'
     else: veredicto = 'ESPERADO OK' if salida == esperado else 'DISTINTO DE LO ESPERADO'
     print('  stdout: %s -> %s%s' % (repr(salida[:150]), veredicto, ' (+ el aviso «tapa al de /lib»)' if sombra else ''))
@@ -118,8 +122,10 @@ def main():
             if d is None: raise SystemExit('%s no compila en MOD%d: %s' % (item, f, raiz))
             prog[(item, f)] = (d, raiz)
     d, raiz = prog[('samples/CoreRefs.bp', 9)]
-    esp_core = filt(v9m.sh(['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=es', '-jar', v9m.JVM, os.path.basename(raiz)], d, 30)[1])
-    print('esperado CoreRefs (miVM host, MOD9):', repr(esp_core))
+    # V9 H8.4: lo esperado, en los dos idiomas; cada placa, el suyo (caso). CoreRefs imprime un mensaje de la VM
+    # («División por cero» / «Division by zero»).
+    esp_core = {i: filt(v9m.sh(['java', '-Djava.awt.headless=true', '-Dbasicplus.idioma=' + i, '-jar', v9m.JVM, os.path.basename(raiz)], d, 30)[1]) for i in ('en', 'es')}
+    print('esperado CoreRefs (miVM host, MOD9):', repr(esp_core['en']), '| en español:', repr(esp_core['es']))
     def mod(item, f, nombre): return os.path.join(prog[(item, f)][0], nombre + '.mod')
     def libs(f, nombres): return [(os.path.join(std[f], m + '.mod'), '/app/%s.mod' % m) for m in nombres]
     filas = []

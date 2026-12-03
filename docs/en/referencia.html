@@ -4232,7 +4232,7 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   on the toolbar; <a href="guia-ide.html#entorno">IDE guide §9.3</a>). A program reads any of
   them with <code>Machine.getEnv("key")</code> (<a href="#stdlib-pico">§14.9</a>), from the
   flash and without rebooting; on the PC, always <code>""</code>. This is the full list of the
-  ones V8's firmware reads.
+  ones V9's firmware reads.
 </p>
 <p>
   <strong>How they are written.</strong> Keys are case-insensitive. Numbers go in decimal or with
@@ -4277,6 +4277,8 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <tr><td><code>bt</code></td><td><code>1</code> / <code>0</code></td><td>1: it is switched on at boot and waits for the remembered devices of <code>/sys/bluetooth.json</code> (<a href="#stdlib-air-bt">§14.19</a>). 0: it is not, even if the file says <code>"autoStart": true</code>. Without the key, the file decides; and without a file, it stays off</td><td>P4 · S3 · C5</td><td>at boot</td></tr>
   <tr><td colspan="5"><strong>Storage</strong></td></tr>
   <tr><td><code>part.fs.size</code></td><td>bytes, a multiple of the sector (4 KB; on the STM32s, 8 KB)</td><td>The size of the file system; the packs take the rest of the zone. Not edited by hand: the IDE's partition wizard sets it</td><td>all except the C5 and the Waveshare P4 (32 MB: the file system goes on top)</td><td>at boot</td></tr>
+  <tr><td colspan="5"><strong>Language</strong></td></tr>
+  <tr><td><code>idioma</code></td><td><code>es</code> / <code>en</code> (en)</td><td>The language the board speaks: the messages of the VM's exceptions and what it answers the IDE —the cable's errors, why it started degraded, the SD card's state…—. Without the key, English; another value is reported in the log, and it speaks English too. The standard library's exceptions and the board's log are still in Spanish. The IDE's simulated micro reads it the same way</td><td>all</td><td>at boot</td></tr>
   <tr><td colspan="5"><strong>Diagnostics</strong></td></tr>
   <tr><td><code>log</code></td><td><code>1</code> / <code>0</code> (0)</td><td>1: the flash log keeps recording after boot —each RUN, the heartbeat…—. The boot is always recorded</td><td>all</td><td>at boot</td></tr>
   <tr><td><code>gc</code></td><td><code>1</code> / <code>0</code> (1)</td><td>0 turns the garbage collector off for that RUN</td><td>all</td><td>on each RUN</td></tr>

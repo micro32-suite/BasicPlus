@@ -2267,7 +2267,7 @@ Machine code of a module's `native function`s (see [§8.3](manual.html.md#funcio
 <a id="env"></a>
 ## A. The ENV keys
 
-The ENV is the set of `key=value` settings that live in the board's flash, outside the file system: the firmware reads them and the IDE edits them (**Entorno** on the toolbar; [IDE guide §9.3](guia-ide.html.md#entorno)). A program reads any of them with `Machine.getEnv("key")` ([§14.9](#stdlib-pico)), from the flash and without rebooting; on the PC, always `""`. This is the full list of the ones V8's firmware reads.
+The ENV is the set of `key=value` settings that live in the board's flash, outside the file system: the firmware reads them and the IDE edits them (**Entorno** on the toolbar; [IDE guide §9.3](guia-ide.html.md#entorno)). A program reads any of them with `Machine.getEnv("key")` ([§14.9](#stdlib-pico)), from the flash and without rebooting; on the PC, always `""`. This is the full list of the ones V9's firmware reads.
 
 **How they are written.** Keys are case-insensitive. Numbers go in decimal or with `0x` (a leading 0 changes nothing: `stack=064` is 64 KB). Yes/no values are `1` or `0` (`si`, `yes`, `true` and `on` also work). No spaces around the `=`. **When they take effect.** Those read at boot need a reset. Those read on each RUN apply to the next program. The screen ones are read when the GUI starts (the first `Gui.Screen()`), which in practice also means a reset.
 
@@ -2304,6 +2304,8 @@ The ENV is the set of `key=value` settings that live in the board's flash, outsi
 | `bt` | `1` / `0` | 1: it is switched on at boot and waits for the remembered devices of `/sys/bluetooth.json` ([§14.19](#stdlib-air-bt)). 0: it is not, even if the file says `"autoStart": true`. Without the key, the file decides; and without a file, it stays off | P4 · S3 · C5 | at boot |
 | **Storage** |  |  |  |  |
 | `part.fs.size` | bytes, a multiple of the sector (4 KB; on the STM32s, 8 KB) | The size of the file system; the packs take the rest of the zone. Not edited by hand: the IDE's partition wizard sets it | all except the C5 and the Waveshare P4 (32 MB: the file system goes on top) | at boot |
+| **Language** |  |  |  |  |
+| `idioma` | `es` / `en` (en) | The language the board speaks: the messages of the VM's exceptions and what it answers the IDE —the cable's errors, why it started degraded, the SD card's state…—. Without the key, English; another value is reported in the log, and it speaks English too. The standard library's exceptions and the board's log are still in Spanish. The IDE's simulated micro reads it the same way | all | at boot |
 | **Diagnostics** |  |  |  |  |
 | `log` | `1` / `0` (0) | 1: the flash log keeps recording after boot —each RUN, the heartbeat…—. The boot is always recorded | all | at boot |
 | `gc` | `1` / `0` (1) | 0 turns the garbage collector off for that RUN | all | on each RUN |

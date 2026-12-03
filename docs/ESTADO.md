@@ -27,6 +27,24 @@
 
 ## Última sesión
 
+> **3-dic** — **El H8.4, hecho a falta de las placas: hablan el idioma de su ENV (`idioma=es|en`; sin la clave, inglés), y el micro simulado, también.**
+> - **Lo hecho** (Eduardo, *«OK, si a todo lo de H8.4»*), en el orden acordado: la clave, leída al arrancar, antes que
+>   nada; lo que sólo dicen las placas, a la tabla (109 claves más: 684), en siete grupos, censados los 74 `.c` de los
+>   firmwares; lo que sólo dice el PC, fuera de sus imágenes; el micro simulado, como una placa (el IDE ya no le pasa
+>   `--idioma`); y `tanda.py` y `placas_v9.py`, con el idioma de cada placa.
+> - **La prueba:** la red entera (verde salvo cinco pruebas de C que miraban textos de la VM en español sin fijar el idioma; fijado, las pruebas de C enteras, 117 de 117, y `test-cola` (`#918`), verde), `tanda.py` contra el micro simulado en los dos idiomas (con un control
+>   negativo), la pila medida en la Pico, y las nueve imágenes compiladas, mirado en cada una que lleva la tabla y no
+>   lo del PC.
+> - **Mis tropiezos:** antes de la red no pasé las pruebas de C enteras, y cinco miraban textos de la VM en español sin
+>   fijar el idioma (la biblioteca habla ahora inglés si nadie dice otro): la red las dio en rojo. Dos de ellas, las
+>   que comparan el AOT con el intérprete, destaparon `#928`. Y el primer arreglo del aviso del «casi» guardaba su
+>   porqué en un búfer de 120 B, nuevo en las placas sin GUI (allí nadie lo pregunta, y el de antes lo quitaba el
+>   enlazador): lo delató la Pico, con 268 B más de RAM; ahora guarda el dato (de qué pack y por qué), 38 B.
+> - **El traspaso:** queda probarlo en las placas, con el OK de Eduardo para grabar, en los dos idiomas y sin la
+>   clave, y el banco frente a la 8.5 (`#734`); si sus placas llevan `idioma=es`; y decidir `#928`. Después, el H8.5
+>   (`bp`, `#925`), `#926` y `#927`. Los commits: `9e5f173` en `runtime`, `f3055f0` en `toolchain`, y el de BasicPlus (V9
+>   abierta: sin push).
+
 > **3-dic** — **El H8.3: la VM-C del PC, en dos idiomas —sus mensajes, de una tabla generada del fichero que comparte con la VM-Java—.**
 > - **Lo hecho** (Eduardo, *«OK, sigue»*): lo que dice la VM-C sale de una tabla que genera `scripts/gen_mensajes.py`
 >   de `mensajes/Vm` (el de las dos VMs, el del H8.2) y `mensajes/VmC` (lo suyo): 575 claves. En el PC, la VM-C y el

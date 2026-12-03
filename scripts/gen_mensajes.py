@@ -18,6 +18,10 @@ Comprueba que cada clave está en los dos idiomas con los mismos datos, que no s
 nombre de C no choca con el de otra. Los textos van tal cual (UTF-8), con «??» escrito «?\\?» (con -std=c99, un «??» seguido
 de ciertos caracteres es un trígrafo).
 
+V9 H8.4: lo que sólo dice el PC —las claves que empiezan por «cli.» (la línea de órdenes de la VM-C) y «sim.» (la del
+micro simulado)— va al final, después de BPVM_M__N_PLACA, y en la tabla dentro de un #if BPVM_MSG_PC: en las placas no
+está (bpvm_mensajes.h). Una clave de éstas, en una placa, da "".
+
     python scripts/gen_mensajes.py            comprueba que lo generado está al día (sale 1 si no)
     python scripts/gen_mensajes.py --escribir  genera los dos ficheros
 """
@@ -30,6 +34,11 @@ FICHEROS = [
 ]
 IDS   = os.path.join(RAIZ, "bpgenvm-c", "include", "bpvm_mensajes_ids.h")
 TABLA = os.path.join(RAIZ, "bpgenvm-c", "src", "bpvm_mensajes_tabla.c")
+SOLO_PC = ("cli.", "sim.")   # V9 H8.4: lo que sólo dice el PC (su línea de órdenes): en las placas, fuera de la tabla
+
+
+def solo_pc(clave):
+    return clave.startswith(SOLO_PC)
 
 
 def lee_properties(ruta):
@@ -116,6 +125,8 @@ def lee_todo():
         for k in es:
             if k not in visto:
                 errores.append("%s: '%s' está en español y no en inglés" % (nombre, k))
+    # V9 H8.4: las del PC, al final (en su orden): las placas tienen la tabla hasta BPVM_M__N_PLACA
+    todas = [f for f in todas if not solo_pc(f[1])] + [f for f in todas if solo_pc(f[1])]
     return todas, errores
 
 
@@ -131,20 +142,37 @@ def genera(todas):
          " * texto en español; el dato {n} es el n-ésimo de bpvm_msgf. */\n",
          "typedef enum {\n"]
     fichero = None
+    pc = False
     for (nombre, k, en, es) in todas:
-        if nombre != fichero:
+        sufijo = ""
+        if solo_pc(k) and not pc:   # V9 H8.4: desde aquí, sólo el PC
+            h.append("    BPVM_M__N_PLACA,   /* las de antes, en todas; las de después, sólo en el PC */\n")
+            h.append("    /* -- sólo el PC: la línea de órdenes de la VM-C (cli.*) y la del micro simulado (sim.*) */\n")
+            sufijo = " = BPVM_M__N_PLACA"
+            pc = True
+        elif nombre != fichero and not pc:
             h.append("    /* -- mensajes/%s */\n" % nombre)
-            fichero = nombre
+        fichero = nombre
         comentario = es.replace("*/", "* /").replace("\n", " ")
-        h.append("    %s,   /* %s */\n" % (nombre_c(k), comentario))
-    h.append("    BPVM_M__N\n} bpvm_msg_t;\n\n#endif\n")
+        h.append("    %s%s,   /* %s */\n" % (nombre_c(k), sufijo, comentario))
+    if not pc:
+        h.append("    BPVM_M__N_PLACA,\n")
+        h.append("    BPVM_M__N = BPVM_M__N_PLACA\n} bpvm_msg_t;\n\n#endif\n")
+    else:
+        h.append("    BPVM_M__N\n} bpvm_msg_t;\n\n#endif\n")
 
     t = [CABECERA, '#include "bpvm_mensajes.h"\n\n']
     for (idioma, col, titulo) in (("en", 2, "inglés"), ("es", 3, "español")):
         t.append("/* En %s. */\n" % titulo)
-        t.append("const char* const bpvm_msg_%s[BPVM_M__N] = {\n" % idioma)
+        t.append("const char* const bpvm_msg_%s[BPVM_M__N_TABLA] = {\n" % idioma)
+        pc = False
         for fila in todas:
+            if solo_pc(fila[1]) and not pc:
+                t.append("#if BPVM_MSG_PC   /* sólo el PC: en las placas, la tabla acaba aquí */\n")
+                pc = True
             t.append("    %s,\n" % literal_c(fila[col]))
+        if pc:
+            t.append("#endif\n")
         t.append("};\n\n" if idioma == "en" else "};\n")
     return "".join(h), "".join(t)
 

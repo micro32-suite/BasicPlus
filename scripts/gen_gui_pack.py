@@ -100,22 +100,22 @@ static int resolver(void) {
          * sello de otra imagen…), se dice eso: «no tiene el pack» salía también entonces, y engañaba. Corto: el EXITED
          * recorta el mensaje a unos 90 caracteres. */
         const char* porque = bpvm_npack_por_que_falta("lvgl");
-        if (porque) snprintf(s_motivo, sizeof s_motivo, "el pack de la GUI esta, pero su motor no cargo: %s", porque);
-        else        snprintf(s_motivo, sizeof s_motivo, "esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)");
+        if (porque) bpvm_msgf(s_motivo, sizeof s_motivo, BPVM_M_gui_packSinMotor, "%s", porque);
+        else        snprintf(s_motivo, sizeof s_motivo, "%s", bpvm_msg(BPVM_M_gui_sinPackLvgl));
         s_estado = -1; decir(); return 0;
     }
     if (api == s_api_mala) return 0;       /* la misma tabla que no valía: su motivo ya está dicho */
     s_dicho = 0;
     const char* mal = bpvm_pack_api_verify(api, BPVM_GUI_MARCA, BPVM_GUI_API_VER);
     if (mal) {
-        snprintf(s_motivo, sizeof s_motivo, "el pack 'LVGL' no vale: %s (API v%u, se esperaba v%u)", mal, (unsigned) api->version, (unsigned) BPVM_GUI_API_VER);
+        bpvm_msgf(s_motivo, sizeof s_motivo, BPVM_M_gui_packNoVale, "%s %u %u", mal, (unsigned) api->version, (unsigned) BPVM_GUI_API_VER);
         s_estado = -1; s_api_mala = api; decir(); return 0;
     }
     bpvm_pack_fn_t* ranuras = (bpvm_pack_fn_t*) (void*) &s_t;   /* la struct son punteros a función, en orden */
     for (int i = 0; i < BPVM_GUI_N_FUNCS; i++) {
         bpvm_pack_fn_t f = bpvm_pack_api_find(api, BPVM_GUI_NOMBRES[i]);
         if (f == 0) {
-            snprintf(s_motivo, sizeof s_motivo, "al pack 'LVGL' le falta '%s'", BPVM_GUI_NOMBRES[i]);
+            bpvm_msgf(s_motivo, sizeof s_motivo, BPVM_M_gui_packLeFalta, "%s", BPVM_GUI_NOMBRES[i]);
             s_estado = -1; s_api_mala = api; decir(); return 0;
         }
         ranuras[i] = f;
@@ -190,6 +190,7 @@ def generar(fns):
     t.append('#include "bpvm_alloc.h"')
     t.append('#include "bpvm.h"')
     t.append('#include "bpvm_npack.h"       /* V7 #682: bpvm_npack_por_que_falta — el pack está pero su motor no cargó */')
+    t.append('#include "bpvm_mensajes.h"    /* V9 H8.4: los porqués, de la tabla de mensajes (en el idioma de la placa) */')
     t.append('#include <string.h>')
     t.append('#include <stdio.h>')
     t.append('')
@@ -205,7 +206,7 @@ def generar(fns):
     t.append('     * mensaje a 90 caracteres con la clase delante (exceptions.c), y la primera')
     t.append('     * versión se quedaba en «graba el pack del dri» (medido en la C5, 23-sep). */')
     t.append('    if (ok && bpvm_bios_busca(BPVM_PANT_MARCA) == 0) {')
-    t.append('        snprintf(s_motivo, sizeof s_motivo, "no hay driver de pantalla (\'PANT\'): graba el pack del driver de esta placa");')
+    t.append('        snprintf(s_motivo, sizeof s_motivo, "%s", bpvm_msg(BPVM_M_gui_sinDriver));')
     t.append('        bpvm_diag("GUI: %s", s_motivo);')
     t.append('        if (motivo) *motivo = s_motivo;')
     t.append('        return 0;')
@@ -221,13 +222,13 @@ def generar(fns):
     t.append('        const char* mal = bpvm_pant_resolver(pant, &p);')
     t.append('        const char* e = mal ? 0 : (p.estado ? p.estado() : 0);')
     t.append('        if (mal) {')
-    t.append('            snprintf(s_motivo, sizeof s_motivo, "el driver de pantalla (\'PANT\') no vale: %s", mal);')
+    t.append('            bpvm_msgf(s_motivo, sizeof s_motivo, BPVM_M_gui_driverNoVale, "%s", mal);')
     t.append('            bpvm_diag("GUI: %s", s_motivo);')
     t.append('            if (motivo) *motivo = s_motivo;')
     t.append('            return 0;')
     t.append('        }')
     t.append('        if (e && *e) {')
-    t.append('            snprintf(s_motivo, sizeof s_motivo, "pantalla: %s", e);')
+    t.append('            bpvm_msgf(s_motivo, sizeof s_motivo, BPVM_M_gui_pantallaDice, "%s", e);')
     t.append('            bpvm_diag("GUI: %s", s_motivo);')
     t.append('            if (motivo) *motivo = s_motivo;')
     t.append('            return 0;')

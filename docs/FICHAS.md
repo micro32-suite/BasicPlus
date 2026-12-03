@@ -93,7 +93,7 @@ en §ABIERTAS, en el bloque de V9:
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
 | **H7** | **el IDE en dos idiomas** (Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y español»*): todos sus textos como recursos, y el cambio de idioma; otro idioma, después de V9 | ⏳ abierto el 2-dic (*«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*); el censo, hecho (unos 1 300–1 500 textos que ve el usuario); el mecanismo, decidido el 2-dic (la convención de Swing y las carpetas de Maven: cada clase con sus ficheros, `FrmMain.properties`, `FrmMain_en`, `FrmMain_es`, en un paquete `resources` de `src/main/resources`, y claves `componente.text`; el de por defecto, el inglés; el idioma, el del sistema al arrancar; en UTF-8); las fases, propuestas (`notas/V9_H7_idiomas.md`); **H7.1, la prueba** (los 18 botones de la barra, el mecanismo y el menú del idioma), hecha el 2-dic (`3c8d949` en `toolchain`), a falta de verla Eduardo; y **la ventana principal**, entera (`2974ad5` y `8e63a63`); y **las demás ventanas y diálogos** (`d422bc1`): **H7.1 hecho**, a falta de verlo Eduardo; **H7.2, la consola, hecho** (`d2f918b`, `0f62265`, `422a1a6`); **H7.3, los comandos, hecho** (`b12cf78`, `918fcc2`, `4a75927`, `ff3923a`, `ebe9232`, `1a80a9f`, `b3027f6`, `2d4e908`: lo que va a la IA, en inglés; lo que lee la persona, en el idioma del IDE); **H7.4, la ayuda en su idioma y el censo final, hecho** (`a438119`): **las cuatro fases, hechas**, a falta de que lo vea Eduardo para cerrar el hito |
-| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad); **H8.3, la VM-C del PC, hecha** (3-dic, `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`: lo que dice la VM-C, de una tabla generada de `mensajes/Vm` —el de las dos VMs— y `mensajes/VmC`, 575 claves; en el PC, el idioma del sistema o el de `--idioma=`, y el IDE y `bp` le pasan el suyo; las placas llevan la tabla en la flash y hablan español hasta el H8.4; en español, la misma salida byte a byte en los 225 programas del corpus, y en inglés, la de la VM-Java en inglés); **H8.4, decidido** (3-dic: la tabla, en la imagen, leída de la flash sólo cuando hay un error; el idioma, una clave del ENV, `idioma`, y por defecto el inglés); los mensajes de los módulos, aparte: `#927` |
+| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad); **H8.3, la VM-C del PC, hecha** (3-dic, `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`: lo que dice la VM-C, de una tabla generada de `mensajes/Vm` —el de las dos VMs— y `mensajes/VmC`, 575 claves; en el PC, el idioma del sistema o el de `--idioma=`, y el IDE y `bp` le pasan el suyo; las placas llevan la tabla en la flash y hablan español hasta el H8.4; en español, la misma salida byte a byte en los 225 programas del corpus, y en inglés, la de la VM-Java en inglés); **H8.4, decidido** (3-dic: la tabla, en la imagen, leída de la flash sólo cuando hay un error; el idioma, una clave del ENV, `idioma`, y por defecto el inglés); **H8.4, hecho a falta de las placas** (3-dic, `9e5f173` en `runtime` y `f3055f0` en `toolchain`: el idioma de cada placa, el de su ENV, leído al arrancar; lo que sólo dicen las placas, a la tabla —684 claves—, y fuera de sus imágenes lo que sólo dice el PC; el micro simulado, como una placa; `tanda.py`, con el idioma de cada una; compiladas las nueve imágenes, sin grabar: falta probarlo en las placas, con el OK de Eduardo; en la red, `#928`: en inglés, el texto que el AOT escribe en una native no es el del intérprete); los mensajes de los módulos, aparte: `#927` |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -15262,6 +15262,58 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   clave al arrancar; lo que sólo dicen las placas; quitar de ellas lo que sólo usa el PC; el micro simulado, que es
   una placa (su ENV); `tanda.py` y lo que compara las placas con el PC, con el idioma de cada placa; y probarlo en las
   placas. **Los módulos** (la stdlib, escrita en BP), aparte: `#927`.
+- **H8.4, hecho a falta de las placas** (3-dic, Eduardo: *«OK, si a todo lo de H8.4»*): `9e5f173` en `runtime` y `f3055f0`
+  en `toolchain`. Sin grabar ninguna placa.
+  - **El idioma, al arrancar:** `bpvm_boot2_claves`, en `bpvm_boot2_repartir`, antes que la memoria y que nada, lee
+    `idioma=es|en` del ENV; sin la clave, el inglés; con otro valor, también, y lo dice el log (puede ser una errata).
+    Entra con un reset, como `stack=` y `quantum=`. Lo que registran las familias después, en sus ganchos de
+    `bpvm_boot2_subir` (el porqué de no tener SD, de quién es el I2C del táctil), ya va en el idioma de la placa; y los
+    punteros que se guardan valen siempre: la tabla está en la flash.
+  - **Lo que sólo dicen las placas, a la tabla:** 109 claves más en `mensajes/VmC` (575 → 684), censados los 74 `.c`
+    de los firmwares. Lo que ve el programa: el sonido que la placa no tiene (con los porqués de la línea `audio`), el
+    NeoPixel que no se deja iniciar, el Bluetooth que no enciende o no busca (con el enlace de la P4 con su C6) y de
+    quién es el bus del táctil que declara la imagen. Y lo que ve el IDE: SD_INFO y SD_MOUNT (los peldaños de la
+    tarjeta por SPI y por SDMMC, la línea `sd` del ENV, el montaje FAT), por qué una placa arranca a medias o sin VM
+    (`#691`: en STATE, en el panel y en el NOT_READY de un RUN), un ENV que no se deja tocar, los errores del cable
+    que dice cada familia en su REPL y por qué no carga el motor de un pack, con el aviso del «casi».
+    `bpvm_npack_por_que_falta` ya no busca un trozo del aviso con `strstr` (el aviso va en el idioma de la placa): lo
+    guarda como dato, de qué pack es y por qué. `gui_pack.c` es generado: cambió su generador (`gen_gui_pack.py`).
+  - **Se quedan**, a propósito: lo que sólo va al log o al diagnóstico (`log_printf`, `bpvm_diag`, `net_logf`, el
+    `ESP_LOG` del IDF: la línea del plan de la memoria, la arena de la BIOS, el escáner de los `.mdn`, la WiFi que no
+    conecta, la vigilancia del zócalo de la SD), que es de `#926`; y lo que es un dato: las causas del reset,
+    «USB-Serial-JTAG (FALLO AL INSTALAR)», los errores de la STM32 que ya iban en inglés («line too long», «bad JSON»,
+    «missing type») y «bulk underrun», que leen las herramientas.
+  - **Lo que sólo dice el PC, fuera de las placas:** las 55 claves de la línea de órdenes de la VM-C (`cli.*`) y de la
+    del micro simulado (`sim.*`) van al final de la tabla, dentro de un `#if BPVM_MSG_PC` (lo escribe
+    `gen_mensajes.py`); la de las placas acaba en `BPVM_M__N_PLACA`. Mirado en las diez imágenes (con la M de la
+    Metro): ninguna lleva esos textos, y todas, la tabla.
+  - **El micro simulado, como una placa:** habla el idioma de su ENV (sin la clave, el inglés); `--idioma=`, para las
+    pruebas, manda; y el IDE (y con él `bp run --sim`) ya no se lo pasa. Su tarjeta (`--sd=`) dice sus porqués desde
+    la tabla (`sim.sd*`, sólo en el PC). Su RESET no vuelve a leer el ENV (no lo hacía con ninguna clave del
+    arranque): un `idioma` nuevo entra al arrancarlo otra vez.
+  - **Las pruebas de las placas, con el idioma de cada una:** `tanda.py` le pregunta a cada placa su `idioma`
+    (`ENV_GET`) y hace su oráculo, la VM-C del PC, en el mismo; y reconoce el módulo que falta en los dos idiomas.
+    `compat/placas_v9.py`, igual con lo que espera, y el aviso de la sombra, en los dos. `tanda.py`, probada contra el
+    micro simulado en los dos idiomas, con un control negativo. Los lectores de lo que dicen las placas (el IDE, el
+    compilador, las herramientas, la red), mirados con cada trozo fijo de la tabla: los del IDE ya entendían los dos
+    idiomas; los demás, fijados en español o falsos positivos.
+  - **Dicho:** en la referencia (en la tabla del ENV, «El idioma», en las dos lenguas), en `bpvm_env.h`, en la guía
+    para la IA (la del ZIP y la del IDE) y en lo que el servidor del IDE le dice al conectarse: las placas y el micro
+    simulado hablan el idioma de su `idioma`, y sin la clave, inglés.
+  - **Probado:** las pruebas de C (las que miran textos de la VM, con el español fijado; la del arranque, con la clave:
+    sin ella, `es`, `ES`, `en`, `fr`, un valor que no cabe, y el arranque que la lee); la red entera, verde salvo cinco pruebas de C que miraban textos de la VM en español sin fijar el idioma; fijado, las pruebas de C enteras, 117 de 117, y `test-cola` (`#918`), verde.
+    Compiladas las nueve imágenes, sin grabar; frente a las del H8.3: la Pico, 784 B más de `text`; la Nucleo, 1,9 KB,
+    y la DK2, 1,4 KB; los `.bin` de las ESP32, de 512 B menos (la C5, que se queda con un 9 % libre) a 1,3 KB más (la
+    S3). En RAM,
+    unos 40 B (el aviso del «casi», como dato); el porqué de una placa sin SD pasa de `.data` a `.bss`: la misma RAM,
+    sin su texto inicial en la flash. La pila, medida con la orden del firmware de la Pico (`-fstack-usage`), antes y
+    después: los marcos que cambian, de 4 a 24 B más (el que más, `envia`, la respuesta de la SD), y
+    `bpvm_npack_por_que_falta`, 200 B menos; los de `pico/` (el REPL, el `main`, el gestor), iguales.
+  - **Visto en la red:** `#928`, nueva: en inglés, la división por cero y las conversiones estrechas de una native (su
+    texto lo escribe el AOT en el C, en español) no dicen lo mismo que el intérprete.
+  - **Queda, con el OK de Eduardo para grabar:** probarlo en las placas, en los dos idiomas y sin la clave, y el banco
+    de pruebas frente a la 8.5 (el intérprete cambió de tamaño en el H8.3; en la Pico, el XIP es una lotería,
+    `#734`); y decidir si sus placas llevan `idioma=es`.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
@@ -15905,6 +15957,24 @@ mantiene sola.»*
 - **A quién le pasa:** a quien actualice con proyectos compilados por una versión de otro formato; el ZIP no trae `out/`.
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
+
+#### 🔵 `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · **por decidir**)
+
+- **Lo visto** (la red del H8.4: `test-aotestrecha` y `test-aoterrores`, en rojo con la biblioteca en inglés): dos
+  errores de una native los lanza el C que escribe el AOT, con su propio texto, copia del del intérprete: la división
+  y el resto por cero de los enteros («División por cero», «Módulo por cero»: `AotCEmitter`, `#791`) y las
+  conversiones estrechas (`byte`, `int8`, `word`, `int16`: «I32_TO_U8: valor fuera de rango 300»; V7/H5, la opción A
+  de Eduardo, *sin tocar la ABI*). El intérprete los dice con la tabla, en el idioma de la VM: en inglés, «Division
+  by zero» y «I32_TO_U8: value out of range 300». En español, iguales; en inglés, no, y desde el H8.4 es el idioma de
+  las placas sin la clave `idioma`. Lo demás que lanza una native va por los helpers de la VM (los índices, los null,
+  `charAt`, la división de un `long`) y sale en el idioma de la VM. El del método de un null lo escribe el compilador
+  en el `.mod` y en el C: en español en los dos (`#927`).
+- **Las pruebas**, con el español fijado, como las demás que miran textos de la VM: siguen vigilando que el texto del
+  emisor sea el del intérprete, en español.
+- **Para decidir:** la división, sin tocar la ABI: el camino del cero, por los helpers que ya están (`idiv64` e
+  `imod64` lanzan el error del intérprete, con su clave y su clase); cambiaría sólo el emisor del AOT, y el `.mdn` de
+  los packs con natives que dividen, al rehacerlos. Las estrechas no tienen helper: uno nuevo (la ABI del `.mdn`) o
+  una primitiva nueva, por `call_builtin`; o se quedan en español, dicho, como lo de `#927`.
 
 #### 🔵 `#927` — los mensajes de los módulos (la stdlib, escrita en BP), sólo en español (abierta el 3-dic, al decidir el H8.4 · Eduardo: *«En los módulos no lo hemos pensado pero también se podría hacer, un resource que se incluye en el código compilado, o en los packs. Aquí no pasa nada que se grabe en archivos.»* · **por analizar**)
 
