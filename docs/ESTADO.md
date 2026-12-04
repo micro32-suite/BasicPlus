@@ -55,9 +55,11 @@
 >   V7): tres idénticas y `GuiShot` sin petar (`compat/informes/tanda_gui_s31_4dic.md`). Y un programa para mirarla y
 >   tocarla: los colores, las cuatro esquinas y el giro; Eduardo, con ella delante: *«OK, todo funciona OK»*.
 > - **Lo que queda de la pantalla:** el botón que escribía 256 KB en la flash con el panel encendido (¿parpadea?) no
->   se pulsó; `PinesPantalla`, sin rama para la S31 (con `#929`). Y los pines: `Machine.pins()` da 29, y a la regleta
->   sólo llegan los GPIO 48 a 53 (Eduardo: *«4 pines»*; en su foto, seis); los demás van a la SD, el sonido, el RS485,
->   el CAN y dos INT, y el 55 y el 60 no salen en la definición de Waveshare. Esconderlos, a decidir con Eduardo.
+>   se pulsó; `PinesPantalla`, sin rama para la S31 (con `#929`).
+> - **Los pines, decididos** (Eduardo: *«Los únicos que quedan libres son los 6 de la regleta de conexiones. Los otros
+>   pines existen pero quedan asignados con una función ya definida»*): `Machine.pins()` tiene que acabar en los GPIO
+>   48 a 53. Hoy da 29: los demás van a la SD, el sonido, el RS485, el CAN y dos INT, y el 55 y el 60, que no salen
+>   en la definición de Waveshare, también tienen la suya. Cómo sacarlos, en la siguiente sesión.
 > - **Lo que acecha:** la C5, con sus packs de GUI sellados para su imagen de antes (regrabarlos, con el OK de
 >   Eduardo). Y la zona de packs de la S31 y su caché de DATOS (`packs_invalida_lectura` sale pronto si las dos vistas
 >   coinciden, y en la S31 coinciden): grabar en la zona ya leída y cargar sin reiniciar, bien; falta borrar y
