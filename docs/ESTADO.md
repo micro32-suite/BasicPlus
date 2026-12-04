@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro.**
+> **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro. Y el H8.5, hecho: `bp`, en el idioma del PC.**
 > - **Lo hecho** (Eduardo: *«Continuamos por donde quieras, H8 o pendientes o lo que veas. Te dejo 3 placas
 >   conectadas pero estaré en remoto hasta la tarde»*): la imagen de hoy, grabada en las tres; en cada una, sin la
 >   clave, con `idioma=es` y con `fr` (la Nucleo, también con `en`): lo que dice la placa (el ENV, el porqué de la
@@ -76,11 +76,22 @@
 >   *«para eso necesitamos un mecanismo que hoy no tenemos […] Lo aplazamos de momento»*. Y el 7 de `#921`, la
 >   VM-Java como placa: *«hay que trabajar internamente con rutas relativas y un directorio de trabajo. Si en un
 >   programa BP la ruta dice '/sys' en realidad, internamente hay que sumar '.'»*: una raíz, y `/sys` es `./sys`.
-> - **El traspaso:** el H8.5 (`#925`), decidido y por hacer. Las placas siguen con el Stdlib.pack de la 8.5
->   (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). `#927`,
->   aplazada; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la lista abierta y un USB de verdad); el
->   7, decidido y por hacer (en la VM-Java, tras el H8.5). Los commits: `d5f3bc1` en `runtime`, `e368b4e` en
->   `toolchain` y diez de BasicPlus (V9 abierta: sin push).
+> - **El H8.5, hecho** (`#925`, `094a12a` en `toolchain`): `bp` habla el idioma del sistema, y `bp --idioma=es|en
+>   <orden>` lo fija, para él y para lo que arranca. Sus textos, en recursos: `mensajes/Bp` en el compilador (91) y
+>   los de `PlacaCli` en el IDE (24). Por el camino, tres que iban a pelo: la traza con sus nombres (`  in X`,
+>   `  called from Y` en inglés), el nombre del pack en `bp run` (lo sacaba del texto) y los motivos de
+>   `ReglaDeSubida` (en el IDE en inglés salían en español). La guía para la IA, con el idioma de `bp` y sus ejemplos
+>   en inglés, y lo que cita del IDE y de las placas como les llega hoy.
+> - **La prueba:** una batería de 56 órdenes de `bp`, antes y después: en español, lo mismo byte a byte salvo la
+>   ayuda (su párrafo nuevo) y dos valores del sim que cambian en cada arranque; con `--idioma=en`, todo en inglés
+>   salvo las trazas de diagnóstico (`#926`), la stdlib (`#927`) y lo que imprimen los programas. Surefire (75 y 467)
+>   y tres pruebas de humo del IDE.
+> - **El traspaso:** con el H8.5, las cinco fases del H8, hechas; para cerrar el hito, que Eduardo lo vea (`bp` en
+>   su terminal, y con `--idioma=en`). Lo que queda va aparte: `#926`, más adelante; `#927`, aplazada, y lo de
+>   `#928` que va con ella. Las placas siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en
+>   `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). Del 10 de `#921`, verlo con Eduardo (la lista
+>   abierta y un USB de verdad); el 7, decidido: lo siguiente, en la VM-Java. Los commits: `d5f3bc1` en `runtime`,
+>   `e368b4e` y `094a12a` en `toolchain` y once de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un

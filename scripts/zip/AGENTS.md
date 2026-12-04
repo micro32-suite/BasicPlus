@@ -4,13 +4,15 @@ BasicPlus is a statically typed, object-oriented language **of its own**, for 32
 DEC's BASIC-PLUS, Visual Basic or classic BASIC: do not assume their syntax. Nor does it have Java's library. One
 bytecode (`.mod`) runs the same on the PC and on the boards. Read this page before writing code.
 
-The compiler and the VMs on the PC (the Java VM and the C VM) speak the system's language (inside the IDE, the
-IDE's); the compiler's errors reach you in English through the IDE's tools. The boards and the simulated micro speak
-the language of their environment variable `idioma` (`es` or `en`; without it, English), read when they start. The
-standard library's exceptions are still in Spanish, and so is most of `bp`'s. What the IDE tells you through its
-tools is in English, whatever language the person uses it in; the names of its tools, of their parameters and of the
-fields of their data are Spanish words ("imprime", "codigo"…), and "salida" is the IDE's console as the person sees
-it, in the IDE's language.
+`bp`, the compiler and the VMs on the PC (the Java VM and the C VM) speak the system's language (inside the IDE, the
+IDE's). With `--idioma=en` before the command, `bp` and what it starts speak English whatever the system's:
+`bp --idioma=en run X.bp`; the examples on this page are what they say then. The compiler's errors reach you in
+English through the IDE's tools. The boards and the simulated micro speak the language of their environment variable
+`idioma` (`es` or `en`; without it, English), read when they start. The standard library's exceptions are still in
+Spanish, and so are the VMs' own lines on stderr (`[miVM] …`, `[bpvm] …`). What the IDE tells you through its tools
+is in English, whatever language the person uses it in; the names of its tools, of their parameters and of the fields
+of their data are Spanish words ("imprime", "codigo"…), and "salida" is the IDE's console as the person sees it, in
+the IDE's language.
 
 ## Where to look, in this order
 
@@ -42,19 +44,20 @@ bp help              # the rest: bp png (a screen capture to PNG), bp frontend a
 
 - `bp run` exits with the program's code: 0 if it ends well, 1 with an uncaught exception, 2 if it does not compile
   (then the errors go to stderr and nothing runs).
-- Errors come with their file, line and column: `App.bp:7:15: error semántico: …` (also those of an imported module,
+- Errors come with their file, line and column: `App.bp:7:15: semantic error: …` (also those of an imported module,
   with its own file). Read the whole message: it usually says how to fix it. `bp build` says only that (the first ten;
-  `--max-errores=0`, all), or `compilado: out/X.mod`.
+  `--max-errores=0`, all), or `compiled: out/X.mod`.
 - On stdout, only what the program prints, the same in both VMs: `bp run X.bp > out.txt` keeps just that. The VMs'
   own lines (`[miVM] …`, `[bpvm] …`) go to stderr.
 - An uncaught exception says where, on stderr: `=== traza: X+122 X+39 ===`, and under it the file, the line and the
-  function (`  en X.bp:8 (Main)`, `  llamado desde …`).
+  function (`  in X.bp:8 (Main)`, `  called from …`).
 - What the program prints on the PC is what it will print on a board: make it print what it does, and check that.
 - Options for the VM go before the program: `bp run --no-screen X.bp` (a GUI without a window; also with `--c`).
 - A project's `resources/` (a `.win` form, images, fonts, data) travel to a board with the program. On the PC the program
   finds them only in its pack: with `"out": "pack"` in the `.bpbuild`, `bp run App.bpbuild` runs the pack. A test in
   `tests/`, run from the project's folder, reads them there: `w.load("resources/main.win")`.
-- A program with a database does not run on the PC's two VMs (`falta el modulo 'SQLite'`): `bp run --sim`.
+- A program with a database does not run on the PC's two VMs (`the module 'SQLite' is missing`; `bp run` says why):
+  `bp run --sim`.
 
 ## Tests
 
@@ -106,17 +109,19 @@ code. Files on the PC: only inside the folder the user allowed.
 - **The server is off until the user allows it.** If it does not answer: with the IDE open, the user turns it on (menu
   IA); with the IDE closed, open it yourself, in the background (it is a window):
   `@INSTALACION@bpide.bat --ia=<the absolute path of your working folder>` (from bash, if both paths have spaces, cmd
-  cannot start it: use PowerShell). The IDE first asks the user, and writes how it went in one line of its output:
-  `[ia] servidor para la IA en …` if allowed, another `[ia] …` line if not. Then connect (or reconnect).
-- **Connecting says the version of the board's firmware** (`imagen 8.5`) and warns if it is not this installation's; one
-  that does not say it is older than 8.5 (`imagen anterior a la 8.5`). With an older one, new things may not link or not
+  cannot start it: use PowerShell). The IDE first asks the user, and writes how it went in one line of its output, in
+  its language: `[ia] AI server at …` (`[ia] servidor para la IA en …`) if allowed, another `[ia] …` line if not. Then
+  connect (or reconnect).
+- **Connecting says the version of the board's firmware** (`image 8.5`) and warns if it is not this installation's; one
+  that does not say it is older than 8.5 (`image earlier than 8.5`). With an older one, new things may not link or not
   work: the user has to flash this installation's (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
 - **A board keeps its standard library** (its `Stdlib.pack`), and the IDE does not upload a library the board already
-  has in the same version. If a run on a board ends with `lib 'X' presente pero no exporta …`, the board's X is older
-  than this installation's, and the line after it says where the board loads it from. From a pack: ask the user to let you
-  burn this installation's `Stdlib` (`pack_grabar`), and then retire the old one (`pack_borrar`, with its `offset`, from
-  `habia`). From `/lib`: delete it and reboot; if it comes back, the board's firmware puts it there at every start, and is
-  of another version: the user has to flash this installation's (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
+  has in the same version. If a run on a board ends with `lib 'X' present but it does not export …`, the board's X is
+  older than this installation's, and the line after it says where the board loads it from. From a pack: ask the user
+  to let you burn this installation's `Stdlib` (`pack_grabar`), and then retire the old one (`pack_borrar`, with its
+  `offset`, from `habia`). From `/lib`: delete it and reboot; if it comes back, the board's firmware puts it there at
+  every start, and is of another version: the user has to flash this installation's
+  (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
 - **The board's packs** (a zone of its flash with its libraries and engines: `Stdlib`, `Gui`, `SQLite`…): `packs_listar`,
   `pack_ficheros`, `pack_grabar` (one of this installation's, by its name, or a `.pack`), `pack_borrar` (retires it: its
   room comes back only by formatting) and `packs_formatear` (empties the zone; the IDE asks the user first, every time).
@@ -126,8 +131,8 @@ code. Files on the PC: only inside the folder the user allowed.
   "The board's packs". They are the board's, not the program's: ask the user before changing them.
 - **A long tool may outlast your wait.** A script (`guion`) or burning a big pack (the GUI's) takes a minute or more, and
   your client may stop waiting first («The operation timed out»): the IDE carries on. Do not start another one: ask
-  `packs_listar` until it is done; meanwhile the IDE answers «ocupada» to what would clash with it.
-- **A new or erased board has no BasicPlus** (`… no contesta como una placa de BasicPlus …`): flash this installation's
+  `packs_listar` until it is done; meanwhile the IDE answers «the board is busy» to what would clash with it.
+- **A new or erased board has no BasicPlus** (`… does not answer like a BasicPlus board …`): flash this installation's
   image first, as `@INSTALACION@docs/en/INSTALAR_FIRMWARE.md` says for that board.
 - **The board's settings** (its environment variables: the memory for its packs, the panel, the SD card, the radio…)
   live in its flash, outside its files: `entorno_listar`, `entorno_poner` and `entorno_borrar`. Which ones there are, and
