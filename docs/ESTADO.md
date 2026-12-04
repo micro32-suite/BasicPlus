@@ -66,11 +66,15 @@
 >   que el kernel marca sin UART; los USB primero, y cada uno con el nombre de su aparato («ttyUSB0 (FT232R USB
 >   UART)»), en la lista y en lo que se le dice a la IA. Probado con un `/sys` de mentira (`PuertosSmoke`, nuevo), en
 >   Windows y en la Ubuntu de WSL (allí, los ocho `ttyS`, sin UART: la lista, vacía); en Windows, nada cambia.
+> - **Y el 7 de `#921`, analizado** (por decidir): el Run en la VM-Java como placa no va, tampoco en Windows
+>   (*«path escapa del workdir: /lib/Core.mod»*): el cable va a su `--workdir` y sólo admite rutas relativas, el
+>   programa ve `/` en su flash, y su `STAT` no sabe buscar por nombre. Propuesto: una raíz, la de la placa, en la
+>   VM-Java.
 > - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`, y el idioma de `bp` (`#925`). Las placas
 >   siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de
 >   la Nucleo sin formatearla). `#927`, por decidir; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la
->   lista abierta y un USB de verdad). Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y cinco de
->   BasicPlus (V9 abierta: sin push).
+>   lista abierta y un USB de verdad); el 7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en
+>   `toolchain` y seis de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
