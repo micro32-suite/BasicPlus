@@ -72,11 +72,12 @@
 >   VM-Java.
 > - **Eduardo, de vuelta:** sus placas, como están (*«A mi me da igual, puede ser el español o en inglés. Yo lo
 >   dejaría como está»*): sin la clave, hablan inglés. El H8.4, cerrado. Y `bp` (`#925`): *«El idioma del PC por
->   defecto»*, lo propuesto, con `--idioma=`: el H8.5, a hacer.
+>   defecto»*, lo propuesto, con `--idioma=`: el H8.5, a hacer. Los mensajes de los módulos (`#927`), aplazados:
+>   *«para eso necesitamos un mecanismo que hoy no tenemos […] Lo aplazamos de momento»*.
 > - **El traspaso:** el H8.5 (`#925`), decidido y por hacer. Las placas siguen con el Stdlib.pack de la 8.5
 >   (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). `#927`,
->   por decidir; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la lista abierta y un USB de verdad); el
->   7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y ocho de BasicPlus (V9 abierta:
+>   aplazada; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la lista abierta y un USB de verdad); el
+>   7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y nueve de BasicPlus (V9 abierta:
 >   sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
