@@ -71,11 +71,12 @@
 >   programa ve `/` en su flash, y su `STAT` no sabe buscar por nombre. Propuesto: una raíz, la de la placa, en la
 >   VM-Java.
 > - **Eduardo, de vuelta:** sus placas, como están (*«A mi me da igual, puede ser el español o en inglés. Yo lo
->   dejaría como está»*): sin la clave, hablan inglés. El H8.4, cerrado.
-> - **El traspaso:** que Eduardo decida el idioma de `bp` (`#925`). Las placas siguen con el Stdlib.pack de la 8.5
+>   dejaría como está»*): sin la clave, hablan inglés. El H8.4, cerrado. Y `bp` (`#925`): *«El idioma del PC por
+>   defecto»*, lo propuesto, con `--idioma=`: el H8.5, a hacer.
+> - **El traspaso:** el H8.5 (`#925`), decidido y por hacer. Las placas siguen con el Stdlib.pack de la 8.5
 >   (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). `#927`,
 >   por decidir; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la lista abierta y un USB de verdad); el
->   7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y siete de BasicPlus (V9 abierta:
+>   7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y ocho de BasicPlus (V9 abierta:
 >   sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
