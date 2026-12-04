@@ -27,6 +27,32 @@
 
 ## Última sesión
 
+> **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro.**
+> - **Lo hecho** (Eduardo: *«Continuamos por donde quieras, H8 o pendientes o lo que veas. Te dejo 3 placas
+>   conectadas pero estaré en remoto hasta la tarde»*): la imagen de hoy, grabada en las tres; en cada una, sin la
+>   clave, con `idioma=es` y con `fr` (la Nucleo, también con `en`): lo que dice la placa (el ENV, el porqué de la
+>   SD, el aviso del «casi» de la P4) y `ErroresConTipo` frente a la VM-C del PC en el mismo idioma. Después, el ENV
+>   de cada una, como estaba: ninguna llevaba la clave, y hablan inglés.
+> - **La prueba:** en las tres, 47 de 48 líneas iguales a las del PC en cada idioma (la otra, `lastModified`, es de
+>   la plataforma); con `fr`, inglés, y lo dice el log. La tanda de V9, con el idioma de cada placa: idénticas salvo
+>   las que piden no petar (`MachineId`, `GuiShot`) y la GUI donde no hay pantalla; la captura de la P4, bien
+>   (`compat/informes/lote_v9_h84_4dic.md`).
+> - **El banco frente a la 8.5** (las dos medidas hoy, sin tocar el Stdlib.pack): la P4, igual (de −2 % a 0); la
+>   Metro, de un 1 a un 2 % más rápida, salvo `PrintBench`, +10 % (imprimir 2000 líneas, de 608,5 a 672,5 ms; su
+>   cálculo, igual). El camino de un print es el mismo código que en la 8.5; se ha movido el sitio del código en la
+>   flash (la tabla del H8.3, la PIO, la stdlib embebida): candidato, la lotería del XIP (`#734`), sin demostrar.
+> - **Por el camino:** la imagen de hoy de la P4 mueve su zona de packs una página de 64 KB: el SQLite y el Gui,
+>   regrabados. `wire_serie pack <f> <arch>` no sellaba desde el H8.1 (a PackTool le faltaban las clases de miVM):
+>   arreglado; y `rendimiento_versiones.py`, con las versiones de la suite (8.1 y 8.5).
+> - **Mis tropiezos:** borré el SQLite y el Gui de la P4 antes de ver que la herramienta los grababa: dos minutos
+>   sin ellos, hasta grabarlos con el jar del compilador. Primero, el paso en seco de la herramienta.
+> - **La P4 arranca sola `Estacion`** (el programa de Eduardo; sin su sensor, sigue en marcha): parado para las
+>   pruebas y, al acabar, un reset para que vuelva a correr.
+> - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`; el test de desplazamiento del `PrintBench`
+>   de la Metro (`#734`). Las placas siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`;
+>   el de hoy no cabe en la zona de la Nucleo sin formatearla). Después, el H8.5 (`bp`, `#925`), `#926` y `#927`.
+>   Los commits: `d5f3bc1` en `runtime` y el de BasicPlus (V9 abierta: sin push).
+
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
 >   `a / b` o un `a mod b` de 32 bits, por el `idiv64` (o el `imod64`) de los helpers, con el divisor a 0: lanzan el
