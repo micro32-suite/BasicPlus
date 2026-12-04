@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro. Y el H8.5, hecho: `bp`, en el idioma del PC.**
+> **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro. Y el H8.5, hecho: `bp`, en el idioma del PC. Y el 7 de `#921`: la VM-Java como placa, con una raíz.**
 > - **Lo hecho** (Eduardo: *«Continuamos por donde quieras, H8 o pendientes o lo que veas. Te dejo 3 placas
 >   conectadas pero estaré en remoto hasta la tarde»*): la imagen de hoy, grabada en las tres; en cada una, sin la
 >   clave, con `idioma=es` y con `fr` (la Nucleo, también con `en`): lo que dice la placa (el ENV, el porqué de la
@@ -86,12 +86,21 @@
 >   ayuda (su párrafo nuevo) y dos valores del sim que cambian en cada arranque; con `--idioma=en`, todo en inglés
 >   salvo las trazas de diagnóstico (`#926`), la stdlib (`#927`) y lo que imprimen los programas. Surefire (75 y 467)
 >   y tres pruebas de humo del IDE.
+> - **Y el 7 de `#921`, hecho** (`26a063c` en `toolchain`): la VM-Java como placa, con una raíz. Una ruta de la placa
+>   por el cable va a su flash por la misma traducción que la de un programa (`/lib/Core.mod`, `./lib/Core.mod`);
+>   encima, el `STAT` por nombre, con el orden de la placa y su stdlib detrás, como un Stdlib.pack, y el `RUN` de
+>   `/app/<proyecto>/X.mod`, con la resolución de la placa. El panel la arranca con una carpeta. Probado con `bp run
+>   --placa` contra una VM-Java arrancada como la arranca el panel (`hello.bp`, un proyecto y un programa con `/data`
+>   y una ruta relativa), con dos pruebas nuevas y con la red, VERDE. Lo que asomó (la VM se cierra al acabar el
+>   programa, su `LIST` no es el de una placa, `App.*` da rutas del PC), en la ficha: por ver con Eduardo.
+> - **Mi tropiezo:** para probarlo, `java -jar BpIde-8.5.jar bp run …` arrancó el IDE (ese jar arranca la ventana;
+>   `bp` es `basicplus.bp.Bp`), y el `timeout` sólo mató el lanzador de java8path: lo paré por su línea de órdenes.
 > - **El traspaso:** con el H8.5, las cinco fases del H8, hechas; para cerrar el hito, que Eduardo lo vea (`bp` en
 >   su terminal, y con `--idioma=en`). Lo que queda va aparte: `#926`, más adelante; `#927`, aplazada, y lo de
 >   `#928` que va con ella. Las placas siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en
->   `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). Del 10 de `#921`, verlo con Eduardo (la lista
->   abierta y un USB de verdad); el 7, decidido: lo siguiente, en la VM-Java. Los commits: `d5f3bc1` en `runtime`,
->   `e368b4e` y `094a12a` en `toolchain` y once de BasicPlus (V9 abierta: sin push).
+>   `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). De `#921`, verlo con Eduardo: del 10, la lista
+>   abierta y un USB de verdad; del 7, lo que asomó. Los commits: `d5f3bc1` en `runtime`, `e368b4e`, `094a12a` y
+>   `26a063c` en `toolchain` y doce de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un

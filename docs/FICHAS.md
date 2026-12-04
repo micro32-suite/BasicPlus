@@ -16208,7 +16208,7 @@ mantiene sola.»*
   Windows, `bpide.bat` no lleva icono (un acceso directo, con el `.ico`). Y la ventana de un programa con GUI en la VM-Java
   sigue con la taza: es la del programa.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`, y el 10 el 4-dic, `e368b4e` de `toolchain`; quedan el 5, el 6 y el 7 —el 7, analizado y decidido el 4-dic: por hacer—)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; quedan el 5 y el 6, y lo que asomó con el 7, por ver con Eduardo)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -16308,9 +16308,32 @@ su `bin/` (sin ventana).
   directorio de trabajo, y por dentro, rutas relativas a él: la `/sys` de un programa BP (y la del cable, que es la
   misma ruta de la placa) es, por dentro, `./sys`. Lo que falta de lo propuesto (el RUN con la resolución de una placa
   y el `STAT` por nombre) va encima de eso. **Por hacer**, en la VM-Java.
-- **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS.
-- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`) y el 7 (decidido:
-  por hacer); y del 10, verlo con Eduardo.
+- **El 7, hecho** (4-dic, `26a063c` de `toolchain`), en la VM-Java: una ruta de la placa por el cable (`/lib/Core.mod`)
+  va a la raíz por la misma traducción que la de un programa (`VirtualMachine.enFlash`: `./lib/Core.mod`); una
+  relativa, al `--workdir`, como siempre (el Run local del IDE manda relativas); lo que se sale, `INVALID_PATH`.
+  Encima, el `STAT` por nombre, con el orden de la placa: la carpeta `base`, el nombre, `/app`, `/lib` y, detrás, la
+  stdlib de la VM, como el Stdlib.pack de una placa (`pack:Stdlib/X.mod`). Y el `RUN` de una ruta de la placa
+  (`/app/<proyecto>/X.mod`), con su resolución (`ModuleManager.comoEnLaPlaca`): la carpeta del programa, su
+  directorio de trabajo (como el Run local, `#808`); sus módulos, ahí, en `/app` y en `/lib` de la raíz y, detrás, la
+  stdlib; el aviso de la sombra, con ese `/lib`. El panel (`VmJavaRunner`) la arranca con UNA carpeta,
+  `~/.bpide-vmjava/flash`: su raíz, su workdir y su directorio de trabajo (antes, `fs/` y `flash/`). **Probado:** `bp
+  run --placa` contra una VM-Java arrancada como la arranca el panel: `hello.bp` (Core, *«ya en la placa, idéntico
+  [la placa lo tiene en pack:Stdlib/Core.mod]»*, y la salida, la del Run local), un proyecto (su `Util`, a
+  `/app/<proyecto>/`, y reemplazado allí si es de una versión anterior) y un programa con `/data/x` y una ruta
+  relativa; dos pruebas nuevas en `DebugServerTest` (el cable, a la raíz; el `STAT` por nombre, en su orden);
+  Surefire (77 y 467), las pruebas de humo del IDE que arrancan la VM-Java y la red, VERDE.
+- **Lo que asomó con el 7** (sin tocar; por ver con Eduardo):
+  1. La VM-Java como placa se cierra al acabar el programa (`Main`: una ejecución por proceso): para el segundo Run
+     desde el panel hay que arrancarla otra vez.
+  2. Su `LIST` es el de una carpeta, no el de una placa (la VM-C da todo el FS, con las rutas enteras: `/app/X.mod`):
+     el Despliegue sube siempre el principal y no borra huérfanos, y el árbol del panel sólo enseña `app`, `data`,
+     `lib` y `sys`.
+  3. En la VM-Java, `App.mainModulePath()`, `App.projectPath()` e `IO.pathAbsolute` dan rutas del PC; en una placa,
+     de la placa.
+  4. Un programa sin proyecto: su ruta relativa va a `/app` (como en el Run local); en una placa, a la raíz.
+- **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS. El 4-dic, con el 7: VERDE.
+- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
+  Eduardo; y lo que asomó con el 7, que lo decida él.
 
 #### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
 
