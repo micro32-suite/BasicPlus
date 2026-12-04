@@ -51,10 +51,15 @@
 >   sin ellos, hasta grabarlos con el jar del compilador. Primero, el paso en seco de la herramienta.
 > - **La P4 arranca sola `Estacion`** (el programa de Eduardo; sin su sensor, sigue en marcha): parado para las
 >   pruebas y, al acabar, un reset para que vuelva a correr.
-> - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`. Las placas siguen con el Stdlib.pack de la
->   8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla).
->   Después, el H8.5 (`bp`, `#925`), `#926` y `#927`. Los commits: `d5f3bc1` en `runtime` y dos de BasicPlus (V9
->   abierta: sin push).
+> - **Después, el H8.5 (`bp`, `#925`), analizado** (sin tocar código: está por decidir): lo suyo son unos 200 textos
+>   en cinco clases; dentro de `bp`, el compilador, las VMs y lo que comparte con el IDE ya hablan el idioma del
+>   sistema, y sólo lo de `bp` va siempre en español (con el sistema en inglés, la mezcla). `bp` no sabe si lo lee
+>   una persona o una IA. Propuesto: el idioma del sistema, como lo demás del PC, y `--idioma=es|en` para fijarlo;
+>   las otras dos opciones (el inglés siempre; el elegido en el IDE), en la ficha.
+> - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`, y el idioma de `bp` (`#925`). Las placas
+>   siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de
+>   la Nucleo sin formatearla). Después, `#926` y `#927`. Los commits: `d5f3bc1` en `runtime` y tres de BasicPlus
+>   (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
