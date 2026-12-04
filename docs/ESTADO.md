@@ -27,6 +27,33 @@
 
 ## Última sesión
 
+> **4-dic (tarde)** — **El H9, abierto: la ESP32-S31. Su imagen arranca y contesta; su tanda de V7 cazó un fallo suyo —los nativos, copiados a la PSRAM sin sincronizar sus cachés— y está arreglado, y probado también en la P4 y la C5. La pantalla, empezada.**
+> - **Lo hecho** (Eduardo: *«He recibido la ESP32-S31 así que vamos a jugar un poco con ella. Abre un hito e
+>   intentamos construir nuestro firmware. Está en COM23»*): la copia de fábrica de sus 16 MB (fuera del
+>   repositorio); el proyecto `esp32s31/` de `runtime`, con el IDF 6.1 en vista previa y la tabla de particiones de la
+>   P4; el cable de la rama genérica de `wire_v1.c`, que dejaba la UART0 sin pines; aprovisionada; `hello` y la tanda
+>   de V9, bien.
+> - **El fallo:** en la tanda de V7, cuatro nativos colgados. Acotado: en la P4, bien con el mismo código; seis
+>   nativos en tres vueltas, 6 de 18, siempre el tercero tras un reinicio. La causa, las cachés de la S31 (una de
+>   instrucciones por núcleo y una de datos en diferido, separadas) y el `.mdn` fundido, copiado a la arena en la
+>   PSRAM y ejecutado sin sincronizar. El arreglo: un gancho del cargador que la cintura de las ESP32 registra
+>   (`esp_cache_msync` y `fence.i`). Después, 18 de 18 y la tanda de V7 con los cuatro idénticos.
+> - **La P4 y la C5, grabadas con la imagen nueva** (Eduardo: *«si»*): los 6×3, 18 de 18 en cada una, y la tanda de
+>   V7 con todos los nativos idénticos. De paso, dos cosas ajenas al arreglo: `PinesPantalla` falla en la P4 por el
+>   idioma (`#929`, nueva: se comprueba con los textos en español), y en la C5 las de GUI saltan: sus packs, sellados
+>   para la imagen del 26-nov, no cargan (la de hoy mueve su zona 64 KB, como la de la P4 esta mañana): regrabarlos,
+>   con el OK de Eduardo. La P4, con su reset al acabar.
+> - **La red:** verde salvo `test-cola`, `#918` otra vez (sola, verde en 269 s).
+> - **A medias:** la pantalla de la S31, la 3.ª etapa (Eduardo: *«Mira el driver primero por si hay que hacer mas
+>   cambios»*, y *«puedes bajar lo que necesites»*): el driver, escrito (`esp32s31/main/gui_display_rgb.c`, hermano
+>   del de la P4) y sin compilar; faltan el gancho del arranque común, el margen de PSRAM (el framebuffer, 750 KB, no
+>   cabe en los 512 KB que deja la familia), el CMakeLists y el `sdkconfig`. Y lo que dijo Eduardo de los pines: a
+>   mano, sólo la regleta (los GPIO 48 a 53, el I2C, el CAN y el RS485).
+> - **Lo que acecha:** la zona de packs de la S31, cuando toque: tras escribirla, que se invalide también la caché de
+>   DATOS (`packs_invalida_lectura` sale pronto si las dos vistas coinciden, y en la S31 coinciden).
+> - **Mis tropiezos:** entendí mal la idea de Eduardo del array fijo (la tomé por un array de C; era una global del
+>   módulo) y la tanda guarda sólo las 20 últimas líneas de un panic: para verlo entero, un script que vuelca todo.
+
 > **4-dic** — **El H8.4, probado en las placas: la Nucleo, la Metro y la P4 hablan el idioma de su ENV; y el banco frente a la 8.5, igual o mejor, salvo el print de la Metro. Y el H8.5, hecho: `bp`, en el idioma del PC. Y el 7 de `#921`: la VM-Java como placa, con una raíz.**
 > - **Lo hecho** (Eduardo: *«Continuamos por donde quieras, H8 o pendientes o lo que veas. Te dejo 3 placas
 >   conectadas pero estaré en remoto hasta la tarde»*): la imagen de hoy, grabada en las tres; en cada una, sin la

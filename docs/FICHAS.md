@@ -93,7 +93,8 @@ en §ABIERTAS, en el bloque de V9:
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ⏳ abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C. Falta la VM-Java en Linux y verlo en una placa |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
 | **H7** | **el IDE en dos idiomas** (Eduardo, 21-nov: *«En el IDE me gustaría poner todos los textos como resources y poder cambiar fácilmente entre inglés y español»*): todos sus textos como recursos, y el cambio de idioma; otro idioma, después de V9 | ⏳ abierto el 2-dic (*«El IDE, pongamos los textos en resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante sistemático»*; *«Date un hito, el siguiente»*); el censo, hecho (unos 1 300–1 500 textos que ve el usuario); el mecanismo, decidido el 2-dic (la convención de Swing y las carpetas de Maven: cada clase con sus ficheros, `FrmMain.properties`, `FrmMain_en`, `FrmMain_es`, en un paquete `resources` de `src/main/resources`, y claves `componente.text`; el de por defecto, el inglés; el idioma, el del sistema al arrancar; en UTF-8); las fases, propuestas (`notas/V9_H7_idiomas.md`); **H7.1, la prueba** (los 18 botones de la barra, el mecanismo y el menú del idioma), hecha el 2-dic (`3c8d949` en `toolchain`), a falta de verla Eduardo; y **la ventana principal**, entera (`2974ad5` y `8e63a63`); y **las demás ventanas y diálogos** (`d422bc1`): **H7.1 hecho**, a falta de verlo Eduardo; **H7.2, la consola, hecho** (`d2f918b`, `0f62265`, `422a1a6`); **H7.3, los comandos, hecho** (`b12cf78`, `918fcc2`, `4a75927`, `ff3923a`, `ebe9232`, `1a80a9f`, `b3027f6`, `2d4e908`: lo que va a la IA, en inglés; lo que lee la persona, en el idioma del IDE); **H7.4, la ayuda en su idioma y el censo final, hecho** (`a438119`): **las cuatro fases, hechas**, a falta de que lo vea Eduardo para cerrar el hito |
-| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad); **H8.3, la VM-C del PC, hecha** (3-dic, `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`: lo que dice la VM-C, de una tabla generada de `mensajes/Vm` —el de las dos VMs— y `mensajes/VmC`, 575 claves; en el PC, el idioma del sistema o el de `--idioma=`, y el IDE y `bp` le pasan el suyo; las placas llevan la tabla en la flash y hablan español hasta el H8.4; en español, la misma salida byte a byte en los 225 programas del corpus, y en inglés, la de la VM-Java en inglés); **H8.4, decidido** (3-dic: la tabla, en la imagen, leída de la flash sólo cuando hay un error; el idioma, una clave del ENV, `idioma`, y por defecto el inglés); **H8.4, hecho a falta de las placas** (3-dic, `9e5f173` en `runtime` y `f3055f0` en `toolchain`: el idioma de cada placa, el de su ENV, leído al arrancar; lo que sólo dicen las placas, a la tabla —684 claves—, y fuera de sus imágenes lo que sólo dice el PC; el micro simulado, como una placa; `tanda.py`, con el idioma de cada una; compiladas las nueve imágenes; **probado en las placas** el 4-dic, `d5f3bc1` en `runtime`: la Nucleo, la Metro y la P4, sin la clave, con `es` y con un valor que no vale, y la tanda de V9 en las tres; el banco frente a la 8.5, igual o mejor salvo el `PrintBench` de la Metro, +10 %: la lotería de M (`#734`); sus placas, como están —sin la clave, en inglés— (Eduardo: *«Yo lo dejaría como está»*): **H8.4, cerrado** el 4-dic; en la red, `#928`: en inglés, el texto que el AOT escribe en una native no es el del intérprete; la división, arreglada el 3-dic, y las estrechas, con `#927`); **H8.5, `bp`, analizado y decidido** (4-dic: unos 200 textos suyos, en cinco clases; Eduardo: *«El idioma del PC por defecto»*: el del sistema, como lo demás del PC, y `--idioma=` para fijarlo; `#925`); **H8.5, hecho** (4-dic, `094a12a` en `toolchain`: sus textos, en recursos —`mensajes/Bp` y los de `PlacaCli`—; `bp --idioma=es|en` fija el de `bp` y el de lo que arranca; la traza con sus nombres, en el idioma de los mensajes; en español, los mismos bytes que antes en una batería de 56 órdenes; `#925`, cerrada): **las cinco fases, hechas**; quedan, fuera de ellas, `#926` (más adelante), `#927` (aplazado) y lo de `#928` que va con él, y que Eduardo lo vea para cerrar el hito; los mensajes de los módulos, aparte: `#927` (analizado el 4-dic: hoy van a la RAM con su módulo; propuesto, en ficheros leídos al fallar; **aplazado** el mismo día, Eduardo: *«Lo aplazamos de momento»*) |
+| **H8** | **los mensajes del compilador y de las VMs, en dos idiomas** (`#924`; Eduardo, 2-dic: *«Los mensajes deberían hacerse con resources igual que los formularios. En este caso el fichero/los ficheros de mensajes pueden tener el nombre que queramos y se cargan al arrancar»*) | ⏳ abierto el 2-dic (*«OK, un hito H8»*); el censo, hecho (`#924`: unas 2 190 frases en el compilador, 830 en la VM-Java, 1 190 en la VM-C y 380 en los firmwares); por fases, de lo barato a lo caro: el compilador y el IDE, la VM-Java, la VM-C del PC, los firmwares y `bp`; las trazas de diagnóstico y el log de la placa, más adelante (`#926`); **H8.1, la prueba, hecha** (`6e26109`: los errores léxicos, de punta a punta hasta la IA); **el compilador, hecho** (2-dic: los errores sintácticos de BP y de JC, los semánticos, lo que dice al compilar, las interfaces, el proyecto, los DAOs, los packs, el traductor, el emisor y el AOT; en español, la misma salida byte a byte en los 886 fuentes del corpus); **H8.2, la VM-Java, hecha** (3-dic, `3bbf4c5`: lo que dicen las dos VMs —las excepciones que ve el programa, la carga y el enlace— en `mensajes/Vm`, el fichero del que la VM-C generará su tabla, y lo suyo en `mensajes/MiVm`; en español, la misma salida byte a byte en los 225 programas del corpus de paridad); **H8.3, la VM-C del PC, hecha** (3-dic, `17ce026` en `runtime`, `984f2a8` y `de73430` en `toolchain`: lo que dice la VM-C, de una tabla generada de `mensajes/Vm` —el de las dos VMs— y `mensajes/VmC`, 575 claves; en el PC, el idioma del sistema o el de `--idioma=`, y el IDE y `bp` le pasan el suyo; las placas llevan la tabla en la flash y hablan español hasta el H8.4; en español, la misma salida byte a byte en los 225 programas del corpus, y en inglés, la de la VM-Java en inglés); **H8.4, decidido** (3-dic: la tabla, en la imagen, leída de la flash sólo cuando hay un error; el idioma, una clave del ENV, `idioma`, y por defecto el inglés); **H8.4, hecho a falta de las placas** (3-dic, `9e5f173` en `runtime` y `f3055f0` en `toolchain`: el idioma de cada placa, el de su ENV, leído al arrancar; lo que sólo dicen las placas, a la tabla —684 claves—, y fuera de sus imágenes lo que sólo dice el PC; el micro simulado, como una placa; `tanda.py`, con el idioma de cada una; compiladas las nueve imágenes; **probado en las placas** el 4-dic, `d5f3bc1` en `runtime`: la Nucleo, la Metro y la P4, sin la clave, con `es` y con un valor que no vale, y la tanda de V9 en las tres; el banco frente a la 8.5, igual o mejor salvo el `PrintBench` de la Metro, +10 %: la lotería de M (`#734`); sus placas, como están —sin la clave, en inglés— (Eduardo: *«Yo lo dejaría como está»*): **H8.4, cerrado** el 4-dic; en la red, `#928`: en inglés, el texto que el AOT escribe en una native no es el del intérprete; la división, arreglada el 3-dic, y las estrechas, con `#927`); **H8.5, `bp`, analizado y decidido** (4-dic: unos 200 textos suyos, en cinco clases; Eduardo: *«El idioma del PC por defecto»*: el del sistema, como lo demás del PC, y `--idioma=` para fijarlo; `#925`); **H8.5, hecho** (4-dic, `094a12a` en `toolchain`: sus textos, en recursos —`mensajes/Bp` y los de `PlacaCli`—; `bp --idioma=es|en` fija el de `bp` y el de lo que arranca; la traza con sus nombres, en el idioma de los mensajes; en español, los mismos bytes que antes en una batería de 56 órdenes; `#925`, cerrada): **las cinco fases, hechas**; quedan, fuera de ellas, `#926` (más adelante), `#927` (aplazado) y lo de `#928` que va con él, `#929` (de la tanda de V7 del 4-dic: `PinesPantalla` se comprueba con los textos en español, y la P4 habla inglés; por decidir), y que Eduardo lo vea para cerrar el hito; los mensajes de los módulos, aparte: `#927` (analizado el 4-dic: hoy van a la RAM con su módulo; propuesto, en ficheros leídos al fallar; **aplazado** el mismo día, Eduardo: *«Lo aplazamos de momento»*) |
+| **H9** | **la ESP32-S31** (Eduardo, 4-dic: *«He recibido la ESP32-S31 así que vamos a jugar un poco con ella. Abre un hito e intentamos construir nuestro firmware»*): la imagen de la Waveshare ESP32-S31-Touch-LCD-4.3C, activando lo que ya tiene la familia ESP32; la pantalla, después, en el pack | ⏳ abierto el 4-dic; la placa, en el COM23 (ESP32-S31 v0.0, 16 MB de flash y 16 de PSRAM octal); el IDF 6.1 la conoce, en vista previa; por etapas. **1) La imagen sin pantalla, hecha** el 4-dic: arranca, contesta al IDE y pasa la tanda de V9. **2) La tanda de V7 cazó un fallo suyo**: los nativos, copiados a la PSRAM sin sincronizar sus cachés (instrucciones y datos, separadas), se colgaban; **arreglado** el mismo día (un gancho del cargador de `.mdn`), y la tanda, bien; probado también en la P4 y la C5, grabadas con él. **3) La pantalla, en curso**: su driver en la imagen, como la P4 (Eduardo: *«Mira el driver primero por si hay que hacer mas cambios»*). Después: la SD, el sonido y los puertos |
 
 **La V8.5 — PUBLICADA el 27-nov** (abajo, «🚀 V8.5 PUBLICADA»; CONGELADA el 26-nov) (Eduardo: *«OK, congelamos»*, pasada la prueba de la IA y arreglado lo que encontró, `#913` a
 `#916`; *«si no hay tiempo podemos publicar el sábado, no nos hemos comprometido a ninguna fecha»*). Lo de antes: (Eduardo, 25-nov) se
@@ -15347,6 +15348,84 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
   para fijarlo; en español, los mismos bytes que antes. Con él, **las cinco fases del H8, hechas**: lo que queda va
   aparte (`#926`, más adelante; `#927`, aplazado, y lo de `#928` que va con él), y el hito, a falta de verlo Eduardo.
 
+#### 🧩 H9 — la ESP32-S31: su imagen (abierto el 4-dic; Eduardo: *«He recibido la ESP32-S31 así que vamos a jugar un poco con ella. Abre un hito e intentamos construir nuestro firmware»*)
+
+- **La placa:** la Waveshare ESP32-S31-Touch-LCD-4.3C (el módulo ESP32-S31-WROOM-3-N16R16), en el COM23: un CH343
+  (USB 1A86:55D3) a la UART0. Lo que dice ella (4-dic, esptool y su arranque): ESP32-S31 de la revisión v0.0, con
+  Wi-Fi 6, Bluetooth 5.4 (LE), 802.15.4, dos núcleos y el LP, y un cristal de 40 MHz; 16 MB de flash (QIO, 80 MHz);
+  16 MB de PSRAM octal (AP; la demo, a 250 MHz); la CPU a 320 MHz; la consola de la demo, en la UART0 (GPIO 58 y 59),
+  la del CH343. La demo de fábrica (`esp-brookesia`) está compilada con el IDF 6.1, el nuestro.
+- **El IDF 6.1 la conoce, en vista previa** (`PREVIEW_TARGETS`: `idf.py --preview set-target esp32s31`), con lo que
+  nos hace falta: la WiFi y el Bluetooth (sus bibliotecas), la PSRAM (octal: a 200 MHz por defecto, hasta 250), la
+  pantalla RGB, la SDMMC y el USB-Serial-JTAG; y su esptool (5.6), también.
+- **Un solo puerto:** el USB-C va al CH343, y el USB del chip sale por un conector MX1.25 (J3, el «USB Host»). Como en
+  la P4: el cable del IDE por la UART0, y la consola apagada.
+- **El plan, por etapas** (como la C5: primero la imagen sin pantalla, y la pantalla después, en el pack): 1) que
+  arranque y conteste al IDE —el arranque de la familia (`esp32/common`), el cable por la UART0, la PSRAM, la WiFi y el
+  Bluetooth, y la GUI por el pack—; 2) la tanda y el banco; 3) la pantalla (RGB de 16 bits, 800×480) y el táctil
+  (GT911); 4) la SD, el sonido (ES8389) y lo demás de la placa. Eduardo, al ver la 1) (4-dic): *«Esta placa la
+  probaremos a fondo: la pantalla, la SD, el sonido, y los puertos ( I2C, SPI, etc)»*.
+- **La copia de fábrica** (4-dic, antes de grabar nada): sus 16 MB de flash, en
+  `C:\tmp\s31_fabrica\s31_fabrica_16MB.bin` (fuera del repositorio; SHA-256 `f5838f5a…`), comprobada por trozos contra
+  la placa: igual, menos la `nvs`, que la demo reescribe al arrancar. Con ella, la demo de Waveshare vuelve entera
+  (`write-flash 0x0`).
+- **1) Hecha el 4-dic: la imagen arranca y contesta.** El proyecto `esp32s31/` de `runtime`, el camino de la C5 (la
+  familia activada, no construida): su `chip_cfg.h` y su `s31_board_id.c`, la consola apagada, dos núcleos a 320 MHz, la
+  PSRAM octal a 200 MHz (la VM, allí), la WiFi y el Bluetooth como la C5, y la GUI por el pack. Dos cosas por el camino:
+  - **La tabla de particiones, la de la P4** (app de 6 MB; `bpenv`; y `bpdata`, unos 10 MB para el FS y los packs, con
+    el reparto en el ENV): con la de la S3 (app de 2 MB), la imagen —2 047 840 bytes— dejaba un 2 % libre. Decidido
+    antes de aprovisionar la placa: cambiarla después mueve `bpenv` y `bpdata`.
+  - **El cable, mudo:** la rama de «cualquier otro silicio» de `esp32/common/wire_v1.c` dejaba la UART0 con
+    `UART_PIN_NO_CHANGE`, y con la consola apagada el IDF no la enruta: la placa arrancaba y no contestaba al HELLO (el
+    fallo de la P4, `#138`, en la rama que ninguna placa usaba desde que la C3 pasó al USB nativo). Ahora, sus pines
+    escritos (`U0TXD_GPIO_NUM` y `U0RXD_GPIO_NUM`); la S3 y la P4 tienen su rama y no cambian (compiladas las dos).
+
+  En la placa: aprovisionada con `part apply` (el FS, 5 MB, y los packs, 5 MB: el reparto por defecto); `hello.bp` por
+  `bp run --placa=COM23`, lo mismo que en el PC; y la tanda de V9 (`compat/informes/tanda_v9_s31_4dic.md`): siete
+  idénticos, `MachineId` no peta, y los dos de GUI, saltados (aún sin pantalla).
+- **Lo que dice su INFO** (4-dic): la receta del AOT, `RV32IMAFC_ILP32F` (la de la P4); dos runs; 16 233 472 bytes de
+  heap para la VM, en la PSRAM; 52 pines para el programa (de 62: los dos del cable y los que el IDF se reserva, por ver
+  cuáles); 6 canales de PWM (`#667`); 16 pines de ADC, en dos unidades; las UART 1 y 2, los I2C 0 y 1, los SPI 2 y 3; y
+  la CPU, fija a 320 MHz (como la P4: la tabla de frecuencias de `gpio_esp32.c` no tiene la S31 todavía).
+- **2) La tanda de V7, y un fallo de la S31: los nativos que se colgaban** (4-dic). La primera pasada
+  (`compat/informes/tanda_v7_s31_4dic_antes.md`), de 50: 35 idénticas, `MachineId` no peta, dos con sus aserciones
+  bien, los tres de KILL paran, los cuatro de GUI saltados (aún sin pantalla), `NatEstrecha` difiere —`#928`: con la
+  placa en inglés, el texto de una conversión estrecha del AOT sale en español; no es de la placa— y **cuatro nativos
+  colgados**: `NatDosRuns`, `NatPuente`, `NatNombres` y `DblNat` (un panic y la placa se reinicia; para la tanda, sin
+  EXITED).
+  - **Acotado** (Eduardo: *«Ninguna función nativa funciona en la S31 o solamente las funciones de esos 4 test ? Mi
+    teoría: o es que el juego de instrucciones es ligeramente distinto o alguna diferencia en la memoria»*): los mismos
+    cuatro, con el mismo código, idénticos en la P4; con una imagen de diagnóstico (la consola en la UART0; fuera del
+    repositorio), el volcado del panic; y seis nativos en tres vueltas seguidas: se colgaba el tercero tras cada
+    reinicio, 6 de 18, siempre los mismos. No era la ISA: era la memoria.
+  - **La causa, las cachés de la S31:** una de instrucciones por núcleo y una de datos que escribe en diferido,
+    separadas (la P4 y la C5 tienen una compartida), y la SRAM interna sin caché delante. El `.mdn` fundido en el
+    `.mod` se copia, como datos, a la arena de la VM —en la PSRAM— y se ejecutaba desde allí sin sincronizar: la CPU
+    podía ejecutar lo que hubiera antes en esas líneas. (La idea de Eduardo de copiarlo a un array fijo, global del
+    módulo, no lo evitaba: ese array va al bloque de datos del módulo, en la PSRAM también, junto a la arena.)
+  - **El arreglo** (Eduardo, 4-dic, a sincronizar: *«Si»*): un gancho del cargador de `.mdn`
+    (`bpvm_mdn_set_codigo_nuevo`, en `mdn_loader.h`) que la cintura de las ESP32 registra en los RISC-V: antes de
+    registrar los thunks, `esp_cache_msync` —baja lo escrito a la PSRAM e invalida esas líneas en las cachés de datos
+    y de instrucciones, las de los dos núcleos— y `fence.i`. Donde la RAM no va detrás de una caché (la C3, la C6), el
+    IDF contesta que no hay nada que hacer. Por el camino: el `.mdn` del FS tenía su propia sincronización, y la
+    segunda llamada —invalidar las instrucciones— el IDF 6.1 la rechazaba siempre: quitada (lo hace el gancho), y su
+    buffer, en líneas de caché enteras.
+  - **Probado:** los 6×3, 18 de 18 idénticos y sin un reinicio; la tanda de V7 otra vez
+    (`compat/informes/tanda_v7_s31_4dic.md`): 39 idénticas —los cuatro colgados, ahora bien— y lo demás, como en la
+    primera; compiladas la S3, la C3, la C5, la C6 y la P4; la VM-C del PC con las pruebas del cargador; y la red,
+    verde salvo `test-cola`, por su tope de tiempo (`#918`; sola, verde). **Y en la P4 y la C5**, grabadas con la
+    imagen nueva (el gancho también corre en ellas, y el IDF dice qué hacer en cada una): los 6×3, 18 de 18 idénticos
+    en cada una, con sus nativos (7, 4, 6, 3, 4 y 3 thunks, los mismos que en la S31); y la tanda de V7
+    (`compat/informes/tanda_v7_p4c5_4dic.md`), todos los nativos idénticos en las dos. Lo demás de esa tanda, ajeno al
+    arreglo: `NatEstrecha` difiere en las dos (`#928`); `PinesPantalla` falla en la P4 por el idioma (`#929`); y en
+    la C5 las cuatro de GUI, SALTADAS —hasta el 27-nov, idénticas—: sus packs `Gui` y `DriverSpi` no cargan,
+    «relocated for ANOTHER address» (su log, con `log=1`): están sellados para la imagen del 26-nov, y la de hoy,
+    con lo del H8, mueve la zona de packs y su bloque de RAM 64 KB. Se regraban desde el IDE (con el OK de Eduardo).
+  - **La otra opción, para más adelante** (Eduardo, 4-dic: *«La otra opción es reservar una memoria en la SRAM.
+    Tendríamos que hacer un censo de RAM pero entiendo que la S31 con PSRAM no debería tener problemas de SRAM.»*): el
+    código nativo, en la SRAM interna en vez de en la arena de la PSRAM. En la S31 no haría falta sincronizar (su SRAM
+    no va detrás de caché); en la P4 sí (la suya, sí). Lo que gane en velocidad, por medir. Con un censo de RAM antes.
+
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
 El análisis, el del 23-nov (`notas/V9_H1_ia.md`, «H1.8»):
@@ -15990,6 +16069,19 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **por decidir**)
+
+- **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
+  esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
+  bus del táctil y el I2C abierto con otros pines. Lo que comprueba está bien —los pines, reservados; el bus,
+  compartido con sus tres dispositivos—: es el texto.
+- **La causa:** la prueba se comprueba a sí misma buscando los mensajes en español («es de la pantalla», «es del I2C
+  N», «el táctil de la pantalla»), y desde el H8.4 una placa sin la clave `idioma` en su ENV habla inglés (la P4 de
+  Eduardo, como está: *«Yo lo dejaría como está»*). No se vio antes: en el PC no hay pantalla de la imagen («nada que
+  comprobar»), y en las placas, la tanda del H8.4 fue la de V9, que no la lleva. En la DK2 pasará lo mismo.
+- **Propuesto:** que acepte el mensaje en los dos idiomas (el texto de cada uno, de `mensajes/VmC` y su `_es`), y así
+  sigue comprobando el porqué (que el pin es de la pantalla, y no que no existe). Es una prueba, no la VM.
+
 #### ⏳ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas, con `#927`**)
 
 - **Lo visto** (la red del H8.4: `test-aotestrecha` y `test-aoterrores`, en rojo con la biblioteca en inglés): dos
@@ -16396,6 +16488,9 @@ su `bin/` (sin ventana).
   para medir la pila): la pasada buena, OK; cortada en los sabotajes 3 y 4, como el 1-dic. **Sola, enseguida:** PASS,
   con sus veintiún sabotajes rojos, en **266 s** (el 1-dic, 287): el H8.3 no la ha hecho más lenta, y sigue sin caber
   con margen. Sigue por decidir.
+- **4-dic, otra vez 124** (la red del H9, la del arreglo de las cachés de la S31: 22:31; mientras corría, yo sólo leía
+  código y documentación): la pasada buena, OK; cortada en los sabotajes, tras el 5. **Sola, enseguida:** PASS, con sus
+  veintiún sabotajes rojos, en **269 s**. Igual que el 3-dic: sin carga cabe, pero sin margen. Sigue por decidir.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 
