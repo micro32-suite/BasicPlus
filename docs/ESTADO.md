@@ -73,12 +73,14 @@
 > - **Eduardo, de vuelta:** sus placas, como están (*«A mi me da igual, puede ser el español o en inglés. Yo lo
 >   dejaría como está»*): sin la clave, hablan inglés. El H8.4, cerrado. Y `bp` (`#925`): *«El idioma del PC por
 >   defecto»*, lo propuesto, con `--idioma=`: el H8.5, a hacer. Los mensajes de los módulos (`#927`), aplazados:
->   *«para eso necesitamos un mecanismo que hoy no tenemos […] Lo aplazamos de momento»*.
+>   *«para eso necesitamos un mecanismo que hoy no tenemos […] Lo aplazamos de momento»*. Y el 7 de `#921`, la
+>   VM-Java como placa: *«hay que trabajar internamente con rutas relativas y un directorio de trabajo. Si en un
+>   programa BP la ruta dice '/sys' en realidad, internamente hay que sumar '.'»*: una raíz, y `/sys` es `./sys`.
 > - **El traspaso:** el H8.5 (`#925`), decidido y por hacer. Las placas siguen con el Stdlib.pack de la 8.5
 >   (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla). `#927`,
 >   aplazada; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la lista abierta y un USB de verdad); el
->   7, por decidir. Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y nueve de BasicPlus (V9 abierta:
->   sin push).
+>   7, decidido y por hacer (en la VM-Java, tras el H8.5). Los commits: `d5f3bc1` en `runtime`, `e368b4e` en
+>   `toolchain` y diez de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un

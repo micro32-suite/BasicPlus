@@ -16184,7 +16184,7 @@ mantiene sola.»*
   Windows, `bpide.bat` no lleva icono (un acceso directo, con el `.ico`). Y la ventana de un programa con GUI en la VM-Java
   sigue con la taza: es la del programa.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`, y el 10 el 4-dic, `e368b4e` de `toolchain`; quedan el 5, el 6 y el 7 —el 7, analizado el 4-dic: por decidir—)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`, y el 10 el 4-dic, `e368b4e` de `toolchain`; quedan el 5, el 6 y el 7 —el 7, analizado y decidido el 4-dic: por hacer—)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -16279,9 +16279,14 @@ su `bin/` (sin ventana).
   la flash, como el programa; el RUN, con la resolución de una placa (`/app/<proyecto>`, `/app`, `/lib`) y su stdlib
   detrás, como un pack (si el IDE trae otra, la sube a `/lib`, que va delante); y el `STAT` por nombre, con esa
   resolución. En la VM-Java, no en el IDE: un trato aparte en el IDE sería un gemelo (lo de `#463`).
+- **El 7, decidido** (4-dic, Eduardo: *«En realidad hay que trabajar internamente con rutas relativas y un directorio
+  de trabajo. Si en un programa BP la ruta dice '/sys' en realidad, internamente hay que sumar '.'»*): una raíz, el
+  directorio de trabajo, y por dentro, rutas relativas a él: la `/sys` de un programa BP (y la del cable, que es la
+  misma ruta de la placa) es, por dentro, `./sys`. Lo que falta de lo propuesto (el RUN con la resolución de una placa
+  y el `STAT` por nombre) va encima de eso. **Por hacer**, en la VM-Java.
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS.
-- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`) y el 7 (analizado:
-  por decidir); y del 10, verlo con Eduardo.
+- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`) y el 7 (decidido:
+  por hacer); y del 10, verlo con Eduardo.
 
 #### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
 
