@@ -16176,7 +16176,7 @@ mantiene sola.»*
   Windows, `bpide.bat` no lleva icono (un acceso directo, con el `.ico`). Y la ventana de un programa con GUI en la VM-Java
   sigue con la taza: es la del programa.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; quedan el 5, el 6, el 7 y el 10)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`, y el 10 el 4-dic, `e368b4e` de `toolchain`; quedan el 5, el 6 y el 7)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -16247,9 +16247,19 @@ su `bin/` (sin ventana).
     nueva: *«no puedo reducir la columna de la izquierda»*): el mínimo del lado izquierdo, 298 px en Linux y 234 en
     Windows; arrastrado con el ratón de X en WSLg (`Robot`), de 970 a 345; y recordado, con unas preferencias de prueba:
     arrastrado a 400, y el arranque siguiente, en 400 (en Linux y en Windows).
+- **El 10, hecho** (4-dic, `e368b4e` de `toolchain`), con la regla: en `SerialPorts`, fuera los `ttyS` con `type` a 0;
+  los USB primero, y cada grupo por su nombre y su número (purejavacomm los da al revés: `ttyS7`…`ttyS0`); sin
+  `/sys/class/tty` (Windows), la lista tal cual. Cada USB, con el nombre de su aparato (el `product` de su carpeta de
+  `/sys`, subiendo desde el `device` del terminal): en la lista del combo, «ttyUSB0 (FT232R USB UART)» (la lista se abre
+  tan ancha como sus filas; el combo cerrado mide lo de siempre), y en lo que se le dice a la IA si pide uno que no hay.
+  El puerto que se elige solo, en Linux, el primer USB. **Probado:** `PuertosSmoke` (nuevo: un `/sys` de mentira en una
+  carpeta temporal), en Windows y en la Ubuntu de WSL; allí, con lo de verdad, los ocho `ttyS` con `type` 0: la lista,
+  vacía. En Windows, la de siempre. Las pruebas del IDE que tocan el panel de la placa (`GuionSmoke`, contra el micro
+  simulado), verdes. **Por ver con Eduardo:** la lista abierta, a ojo, y un USB de verdad (el FTDI por `usbipd`, o la
+  Raspberry).
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS.
-- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`), el 7 y el 10 (una
-  mejora, con su regla decidida; después de cerrar lo de hoy).
+- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`) y el 7; y del 10,
+  verlo con Eduardo.
 
 #### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
 

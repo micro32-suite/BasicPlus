@@ -62,10 +62,15 @@
 >   (~1 KB con `Gui`, `Json`, `I2c` y `Collections`); en ficheros leídos al fallar, la liberaría. Propuesto, eso
 >   —lo que Eduardo dijo de los de la VM, «No hace falta que estén en memoria»—, y una primitiva con el idioma de
 >   la VM, que sirve también para el texto del método de un null y las estrechas de `#928`.
+> - **Y el 10 de `#921`, hecho** (la lista de los puertos del IDE en Linux, con la regla de Eduardo): fuera los `ttyS`
+>   que el kernel marca sin UART; los USB primero, y cada uno con el nombre de su aparato («ttyUSB0 (FT232R USB
+>   UART)»), en la lista y en lo que se le dice a la IA. Probado con un `/sys` de mentira (`PuertosSmoke`, nuevo), en
+>   Windows y en la Ubuntu de WSL (allí, los ocho `ttyS`, sin UART: la lista, vacía); en Windows, nada cambia.
 > - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`, y el idioma de `bp` (`#925`). Las placas
 >   siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de
->   la Nucleo sin formatearla). `#927`, por decidir; `#926`, más adelante. Los commits: `d5f3bc1` en `runtime` y
->   cuatro de BasicPlus (V9 abierta: sin push).
+>   la Nucleo sin formatearla). `#927`, por decidir; `#926`, más adelante. Del 10 de `#921`, verlo con Eduardo (la
+>   lista abierta y un USB de verdad). Los commits: `d5f3bc1` en `runtime`, `e368b4e` en `toolchain` y cinco de
+>   BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
