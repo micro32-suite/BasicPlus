@@ -56,10 +56,16 @@
 >   sistema, y sólo lo de `bp` va siempre en español (con el sistema en inglés, la mezcla). `bp` no sabe si lo lee
 >   una persona o una IA. Propuesto: el idioma del sistema, como lo demás del PC, y `--idioma=es|en` para fijarlo;
 >   las otras dos opciones (el inglés siempre; el elegido en el IDE), en la ficha.
+> - **Y `#927`, analizado** (los mensajes de la stdlib; también por decidir): son 194 `throw` con texto en 23
+>   módulos, 7,1 KB, y no 74. Lo que decide: un texto de un `.mod` va a su bloque de datos, que la VM-C copia siempre
+>   a la RAM, también con el módulo XIP en un pack. Llevar los dos idiomas en el `.mod` costaría RAM en las placas
+>   (~1 KB con `Gui`, `Json`, `I2c` y `Collections`); en ficheros leídos al fallar, la liberaría. Propuesto, eso
+>   —lo que Eduardo dijo de los de la VM, «No hace falta que estén en memoria»—, y una primitiva con el idioma de
+>   la VM, que sirve también para el texto del método de un null y las estrechas de `#928`.
 > - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`, y el idioma de `bp` (`#925`). Las placas
 >   siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de
->   la Nucleo sin formatearla). Después, `#926` y `#927`. Los commits: `d5f3bc1` en `runtime` y tres de BasicPlus
->   (V9 abierta: sin push).
+>   la Nucleo sin formatearla). `#927`, por decidir; `#926`, más adelante. Los commits: `d5f3bc1` en `runtime` y
+>   cuatro de BasicPlus (V9 abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
