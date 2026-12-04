@@ -1,0 +1,577 @@
+[
+ {
+  "fecha": "2026-12-04 20:59:02",
+  "lista": "bpgenvm-c\\tools\\tanda_v7.json",
+  "n_listadas": 50,
+  "filtro": "GuiWinJson,GuiShot,GuiArbolG2,GuiAnidadaGc",
+  "sin_oraculo": false,
+  "oraculo_info": {
+   "jar": "toolchain\\lexer-java\\target\\basicplus-frontend.jar",
+   "jar_hora": "2026-12-04 10:13:55",
+   "exe": "bpgenvm-c\\build\\bpgenvm-c.exe",
+   "exe_hora": "2026-12-04 17:47:19",
+   "sabor": "v2-gui1-lvgl0"
+  },
+  "pruebas": [
+   {
+    "nombre": "GuiWinJson",
+    "fuente": "samples/GuiWinJson.bp",
+    "criterio": "identico",
+    "timeout_s": 60,
+    "necesita": [
+     "pantalla"
+    ],
+    "recursos": [
+     "samples/formdemo/resources/main.win"
+    ],
+    "artefactos": [],
+    "modulo": "GuiWinJson",
+    "memoria": "",
+    "heap_min_kb": 0
+   },
+   {
+    "nombre": "GuiShot",
+    "fuente": "samples/GuiShot.bp",
+    "criterio": "no-peta",
+    "timeout_s": 60,
+    "necesita": [
+     "pantalla"
+    ],
+    "recursos": [],
+    "artefactos": [
+     "GuiShot.shot"
+    ],
+    "modulo": "GuiShot",
+    "memoria": "",
+    "heap_min_kb": 0
+   },
+   {
+    "nombre": "GuiArbolG2",
+    "fuente": "bpgenvm-c/samples/GuiArbolG2.bp",
+    "criterio": "identico",
+    "timeout_s": 60,
+    "necesita": [
+     "pantalla"
+    ],
+    "recursos": [],
+    "artefactos": [],
+    "modulo": "GuiArbolG2",
+    "memoria": "",
+    "heap_min_kb": 0
+   },
+   {
+    "nombre": "GuiAnidadaGc",
+    "fuente": "bpgenvm-c/samples/GuiAnidadaGc.bp",
+    "criterio": "identico",
+    "timeout_s": 120,
+    "necesita": [
+     "pantalla"
+    ],
+    "recursos": [],
+    "artefactos": [],
+    "modulo": "GuiAnidadaGc",
+    "memoria": "",
+    "heap_min_kb": 0
+   }
+  ],
+  "oraculos": {
+   "GuiWinJson": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiWinJson",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiWinJson\\GuiWinJson.mod",
+    "crc": 3926945681,
+    "size": 2041,
+    "compilado": true,
+    "salida": "J1: {\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}\n-- arbol tras cargar main.win --\nscreen [480x320 align=0 +0,0]\n  panel [480x320 align=0 +0,0]\n    panel [480x320 align=4 +0,0]\n      label \"Demo de Forms — Camino A\" [-1x-1 align=1 +0,12]\n      button [-1x-1 align=4 +0,0]\n        label \"Saludar\" [-1x-1 align=4 +0,0]\n      checkbox \"Activar\" [-1x-1 align=7 +0,-20 val=0]\n\nWIN: {\"type\":\"Window\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}]}\nJ2 == J1: true\narbol igual: true\nhijos del panel: 3\nhijos del boton (la etiqueta): 1\nboton en JSON: {\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"}\nFIN",
+    "rc": 0,
+    "ms": 321,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [],
+    "salida_cruda": "J1: {\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}\r\n-- arbol tras cargar main.win --\r\nscreen [480x320 align=0 +0,0]\n  panel [480x320 align=0 +0,0]\n    panel [480x320 align=4 +0,0]\n      label \"Demo de Forms — Camino A\" [-1x-1 align=1 +0,12]\n      button [-1x-1 align=4 +0,0]\n        label \"Saludar\" [-1x-1 align=4 +0,0]\n      checkbox \"Activar\" [-1x-1 align=7 +0,-20 val=0]\n\r\nWIN: {\"type\":\"Window\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":480,\"height\":320,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}]}\r\nJ2 == J1: true\r\narbol igual: true\r\nhijos del panel: 3\r\nhijos del boton (la etiqueta): 1\r\nboton en JSON: {\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"}\r\nFIN\r\n",
+    "stderr_cola": " pila t0: rango [507904..508188) = 71 palabras, 13 son refs al heap\r\n[gc] vivo=5960 liberado=34932 heap=[68864..109756) freelist=si\r\n[gc] reservas: de_lista=0 de_bump=793 astilla=0\r\n[gc] libres: 49 huecos, 34932 B en total, el mayor 10028 | altas=49\r\n[bpvm] GC: bump 109756 -> 109756 (recupera 0 B, tope 55751, heap 68864..501048)\r\n[bpvm] pila: el main llegó a 1060 de 16384 B\r\n[bpvm] hilos: 0 arrancados, como mucho 1 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 9 vivos)\r\n"
+   },
+   "GuiShot": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot\\GuiShot.mod",
+    "crc": 4153728637,
+    "size": 1347,
+    "compilado": true,
+    "salida": "captura: Gui.shot('GuiShot.shot'): sin pantalla\nscreen [480x320 align=0 +0,0]\n  panel [200x120 pos=20,40]\n  label \"Hola captura\" [-1x-1 align=1 +0,8]\n  button [-1x-1 align=4 +0,60]\n    label \"Pulsa\" [-1x-1 align=4 +0,0]\n  checkbox \"Activo\" [-1x-1 align=6 +10,-10 val=1]\n  slider [-1x-1 align=8 +-10,-16 val=70]",
+    "rc": 0,
+    "ms": 401,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [],
+    "salida_cruda": "captura: Gui.shot('GuiShot.shot'): sin pantalla\r\nscreen [480x320 align=0 +0,0]\n  panel [200x120 pos=20,40]\n  label \"Hola captura\" [-1x-1 align=1 +0,8]\n  button [-1x-1 align=4 +0,60]\n    label \"Pulsa\" [-1x-1 align=4 +0,0]\n  checkbox \"Activo\" [-1x-1 align=6 +10,-10 val=1]\n  slider [-1x-1 align=8 +-10,-16 val=70]\n\r\n",
+    "stderr_cola": "397 refs, 6721 bytes de arena\r\n[bpvm] tabla de simbolos: 620 simbolos, 18913 B de nombres en 10 trozos de 2 KB, 28672 B en total\r\n[bpvm] enlace: 6 modulos, 48 busquedas, 14523 strcmp, 568 us\r\n[bpvm] tabla de handles: 0 -> 858 slots (6 KB dentro del heap) OK — techo del heap 501040, libre 422 KB\r\n[bpvm] pila: el main llegó a 408 de 16384 B; el hilo más lleno, a 28 de 8192 B\r\n[bpvm] hilos: 1 arrancados, como mucho 2 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 11 vivos)\r\n"
+   },
+   "GuiArbolG2": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiArbolG2",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiArbolG2\\GuiArbolG2.mod",
+    "crc": 2087445320,
+    "size": 5305,
+    "compilado": true,
+    "salida": "ok: (a) Bar, Led, Chart y Table cuentan: el panel tiene 4 hijos\nok: (a) y su padre es el panel\nok: (a) y salen en su JSON\nok: (b) con el temporal vivo, el panel tiene 5 hijos\nok: (b) al volver, el temporal se ha ido del panel: 4 hijos\nok: (b) y del modelo\nok: (b) la pantalla con dueño local existe\nok: (b) la pantalla sigue en el modelo tras su dueño local, con lo suyo\nJ1: {\"type\":\"Panel\",\"children\":[{\"type\":\"Label\",\"text\":\"etiqueta\",\"bgColor\":\"0x10A0FF\",\"textColor\":\"0x00FF00\"},{\"type\":\"Slider\",\"min\":10,\"max\":50,\"value\":20},{\"type\":\"Bar\",\"min\":0,\"max\":200,\"value\":150},{\"type\":\"Spinbox\",\"value\":7},{\"type\":\"Led\",\"value\":1},{\"type\":\"Dropdown\",\"options\":\"rojo\\nverde\\nazul\",\"selected\":2},{\"type\":\"ListBox\",\"items\":\"x\\ny\",\"selected\":1},{\"type\":\"Msgbox\",\"text\":\"hola\",\"buttons\":\"Si\\nNo\"},{\"type\":\"Chart\",\"points\":20,\"chartType\":\"BARS\",\"min\":-10,\"max\":10},{\"type\":\"Table\",\"rows\":2,\"cols\":3,\"cells\":[[\"a\",\"\",\"\"],[\"\",\"\",\"f\"]]}]}\nok: (a) J1 lleva el rango del slider\nok: (a) J1 lleva las opciones y los items\nok: (a) J1 lleva los botones del Msgbox\nok: (a) J1 lleva los colores\nok: (a) J1 lleva la forma del Chart\nok: (a) J1 lleva la rejilla del Table\nok: (a) J2 == J1: lo que se escribe, se lee y se vuelve a escribir igual\nok: (a) y el panel reconstruido tiene sus 10 hijos\nscreen [480x320 align=0 +0,0]\n  panel [480x320 align=0 +0,0]\n    panel [-1x-1 align=0 +0,0]\n      label \"etiqueta\" [-1x-1 align=0 +0,0]\n      slider [-1x-1 align=0 +0,0 val=20]\n      bar [-1x-1 align=0 +0,0 val=150]\n      spinbox [-1x-1 align=0 +0,0 val=7]\n      led [-1x-1 align=0 +0,0 val=1]\n      dropdown \"rojo\nverde\nazul\" [-1x-1 align=0 +0,0 val=2]\n      list \"x\ny\" [-1x-1 align=0 +0,0 val=1]\n      msgbox \"hola\" [-1x-1 align=0 +0,0 val=0]\n      chart [-1x-1 align=0 +0,0]\n      table [-1x-1 align=0 +0,0 grid=2x3 \"a|||||f\"]\n\nok: #477: sin giro, la linea de la pantalla no lo dice\nok: #477: girada, la linea de la pantalla dice rot=90\nscreen [320x480 align=0 +0,0 rot=90]\n\nPASS",
+    "rc": 0,
+    "ms": 82,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [],
+    "salida_cruda": "ok: (a) Bar, Led, Chart y Table cuentan: el panel tiene 4 hijos\r\nok: (a) y su padre es el panel\r\nok: (a) y salen en su JSON\r\nok: (b) con el temporal vivo, el panel tiene 5 hijos\r\nok: (b) al volver, el temporal se ha ido del panel: 4 hijos\r\nok: (b) y del modelo\r\nok: (b) la pantalla con dueño local existe\r\nok: (b) la pantalla sigue en el modelo tras su dueño local, con lo suyo\r\nJ1: {\"type\":\"Panel\",\"children\":[{\"type\":\"Label\",\"text\":\"etiqueta\",\"bgColor\":\"0x10A0FF\",\"textColor\":\"0x00FF00\"},{\"type\":\"Slider\",\"min\":10,\"max\":50,\"value\":20},{\"type\":\"Bar\",\"min\":0,\"max\":200,\"value\":150},{\"type\":\"Spinbox\",\"value\":7},{\"type\":\"Led\",\"value\":1},{\"type\":\"Dropdown\",\"options\":\"rojo\\nverde\\nazul\",\"selected\":2},{\"type\":\"ListBox\",\"items\":\"x\\ny\",\"selected\":1},{\"type\":\"Msgbox\",\"text\":\"hola\",\"buttons\":\"Si\\nNo\"},{\"type\":\"Chart\",\"points\":20,\"chartType\":\"BARS\",\"min\":-10,\"max\":10},{\"type\":\"Table\",\"rows\":2,\"cols\":3,\"cells\":[[\"a\",\"\",\"\"],[\"\",\"\",\"f\"]]}]}\r\nok: (a) J1 lleva el rango del slider\r\nok: (a) J1 lleva las opciones y los items\r\nok: (a) J1 lleva los botones del Msgbox\r\nok: (a) J1 lleva los colores\r\nok: (a) J1 lleva la forma del Chart\r\nok: (a) J1 lleva la rejilla del Table\r\nok: (a) J2 == J1: lo que se escribe, se lee y se vuelve a escribir igual\r\nok: (a) y el panel reconstruido tiene sus 10 hijos\r\nscreen [480x320 align=0 +0,0]\n  panel [480x320 align=0 +0,0]\n    panel [-1x-1 align=0 +0,0]\n      label \"etiqueta\" [-1x-1 align=0 +0,0]\n      slider [-1x-1 align=0 +0,0 val=20]\n      bar [-1x-1 align=0 +0,0 val=150]\n      spinbox [-1x-1 align=0 +0,0 val=7]\n      led [-1x-1 align=0 +0,0 val=1]\n      dropdown \"rojo\nverde\nazul\" [-1x-1 align=0 +0,0 val=2]\n      list \"x\ny\" [-1x-1 align=0 +0,0 val=1]\n      msgbox \"hola\" [-1x-1 align=0 +0,0 val=0]\n      chart [-1x-1 align=0 +0,0]\n      table [-1x-1 align=0 +0,0 grid=2x3 \"a|||||f\"]\n\r\nok: #477: sin giro, la linea de la pantalla no lo dice\r\nok: #477: girada, la linea de la pantalla dice rot=90\r\nscreen [320x480 align=0 +0,0 rot=90]\n\r\nPASS\r\n",
+    "stderr_cola": "ila t0: rango [507904..508480) = 144 palabras, 29 son refs al heap\r\n[gc] vivo=7464 liberado=31756 heap=[70976..110196) freelist=si\r\n[gc] reservas: de_lista=16 de_bump=780 astilla=0\r\n[gc] libres: 75 huecos, 31756 B en total, el mayor 6340 | altas=91\r\n[bpvm] GC: bump 110196 -> 110196 (recupera 0 B, tope 55458, heap 70976..501080)\r\n[bpvm] pila: el main llegó a 1084 de 16384 B\r\n[bpvm] hilos: 0 arrancados, como mucho 1 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 11 vivos)\r\n"
+   },
+   "GuiAnidadaGc": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiAnidadaGc",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiAnidadaGc\\GuiAnidadaGc.mod",
+    "crc": 4003325190,
+    "size": 1124,
+    "compilado": true,
+    "salida": "resultado = 472668",
+    "rc": 0,
+    "ms": 155,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [],
+    "salida_cruda": "resultado = 472668\r\n",
+    "stderr_cola": " 394 refs, 6813 bytes de arena\r\n[bpvm] tabla de simbolos: 622 simbolos, 18970 B de nombres en 10 trozos de 2 KB, 28672 B en total\r\n[bpvm] enlace: 6 modulos, 38 busquedas, 13786 strcmp, 591 us\r\n[bpvm] tabla de handles: 0 -> 858 slots (6 KB dentro del heap) OK — techo del heap 501040, libre 422 KB\r\n[bpvm] pila: el main llegó a 140 de 16384 B; el hilo más lleno, a 32 de 8192 B\r\n[bpvm] hilos: 1 arrancados, como mucho 2 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 9 vivos)\r\n"
+   },
+   "GuiWinJson@800x480": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiWinJson",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiWinJson\\GuiWinJson.mod",
+    "crc": 3926945681,
+    "size": 2041,
+    "compilado": true,
+    "salida": "J1: {\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}\n-- arbol tras cargar main.win --\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [800x480 align=4 +0,0]\n      label \"Demo de Forms — Camino A\" [-1x-1 align=1 +0,12]\n      button [-1x-1 align=4 +0,0]\n        label \"Saludar\" [-1x-1 align=4 +0,0]\n      checkbox \"Activar\" [-1x-1 align=7 +0,-20 val=0]\n\nWIN: {\"type\":\"Window\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}]}\nJ2 == J1: true\narbol igual: true\nhijos del panel: 3\nhijos del boton (la etiqueta): 1\nboton en JSON: {\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"}\nFIN",
+    "rc": 0,
+    "ms": 69,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [
+     "--screen=800x480"
+    ],
+    "salida_cruda": "J1: {\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}\r\n-- arbol tras cargar main.win --\r\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [800x480 align=4 +0,0]\n      label \"Demo de Forms — Camino A\" [-1x-1 align=1 +0,12]\n      button [-1x-1 align=4 +0,0]\n        label \"Saludar\" [-1x-1 align=4 +0,0]\n      checkbox \"Activar\" [-1x-1 align=7 +0,-20 val=0]\n\r\nWIN: {\"type\":\"Window\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}]}\r\nJ2 == J1: true\r\narbol igual: true\r\nhijos del panel: 3\r\nhijos del boton (la etiqueta): 1\r\nboton en JSON: {\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"}\r\nFIN\r\n",
+    "stderr_cola": " pila t0: rango [507904..508188) = 71 palabras, 13 son refs al heap\r\n[gc] vivo=5960 liberado=34932 heap=[68864..109756) freelist=si\r\n[gc] reservas: de_lista=0 de_bump=793 astilla=0\r\n[gc] libres: 49 huecos, 34932 B en total, el mayor 10028 | altas=49\r\n[bpvm] GC: bump 109756 -> 109756 (recupera 0 B, tope 55751, heap 68864..501048)\r\n[bpvm] pila: el main llegó a 1060 de 16384 B\r\n[bpvm] hilos: 0 arrancados, como mucho 1 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 9 vivos)\r\n"
+   },
+   "GuiShot@800x480": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot\\GuiShot.mod",
+    "crc": 4153728637,
+    "size": 1347,
+    "compilado": true,
+    "salida": "captura: Gui.shot('GuiShot.shot'): sin pantalla\nscreen [800x480 align=0 +0,0]\n  panel [200x120 pos=20,40]\n  label \"Hola captura\" [-1x-1 align=1 +0,8]\n  button [-1x-1 align=4 +0,60]\n    label \"Pulsa\" [-1x-1 align=4 +0,0]\n  checkbox \"Activo\" [-1x-1 align=6 +10,-10 val=1]\n  slider [-1x-1 align=8 +-10,-16 val=70]",
+    "rc": 0,
+    "ms": 393,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [
+     "--screen=800x480"
+    ],
+    "salida_cruda": "captura: Gui.shot('GuiShot.shot'): sin pantalla\r\nscreen [800x480 align=0 +0,0]\n  panel [200x120 pos=20,40]\n  label \"Hola captura\" [-1x-1 align=1 +0,8]\n  button [-1x-1 align=4 +0,60]\n    label \"Pulsa\" [-1x-1 align=4 +0,0]\n  checkbox \"Activo\" [-1x-1 align=6 +10,-10 val=1]\n  slider [-1x-1 align=8 +-10,-16 val=70]\n\r\n",
+    "stderr_cola": "397 refs, 6721 bytes de arena\r\n[bpvm] tabla de simbolos: 620 simbolos, 18913 B de nombres en 10 trozos de 2 KB, 28672 B en total\r\n[bpvm] enlace: 6 modulos, 48 busquedas, 14523 strcmp, 575 us\r\n[bpvm] tabla de handles: 0 -> 858 slots (6 KB dentro del heap) OK — techo del heap 501040, libre 422 KB\r\n[bpvm] pila: el main llegó a 408 de 16384 B; el hilo más lleno, a 28 de 8192 B\r\n[bpvm] hilos: 1 arrancados, como mucho 2 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 11 vivos)\r\n"
+   },
+   "GuiArbolG2@800x480": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiArbolG2",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiArbolG2\\GuiArbolG2.mod",
+    "crc": 2087445320,
+    "size": 5305,
+    "compilado": true,
+    "salida": "ok: (a) Bar, Led, Chart y Table cuentan: el panel tiene 4 hijos\nok: (a) y su padre es el panel\nok: (a) y salen en su JSON\nok: (b) con el temporal vivo, el panel tiene 5 hijos\nok: (b) al volver, el temporal se ha ido del panel: 4 hijos\nok: (b) y del modelo\nok: (b) la pantalla con dueño local existe\nok: (b) la pantalla sigue en el modelo tras su dueño local, con lo suyo\nJ1: {\"type\":\"Panel\",\"children\":[{\"type\":\"Label\",\"text\":\"etiqueta\",\"bgColor\":\"0x10A0FF\",\"textColor\":\"0x00FF00\"},{\"type\":\"Slider\",\"min\":10,\"max\":50,\"value\":20},{\"type\":\"Bar\",\"min\":0,\"max\":200,\"value\":150},{\"type\":\"Spinbox\",\"value\":7},{\"type\":\"Led\",\"value\":1},{\"type\":\"Dropdown\",\"options\":\"rojo\\nverde\\nazul\",\"selected\":2},{\"type\":\"ListBox\",\"items\":\"x\\ny\",\"selected\":1},{\"type\":\"Msgbox\",\"text\":\"hola\",\"buttons\":\"Si\\nNo\"},{\"type\":\"Chart\",\"points\":20,\"chartType\":\"BARS\",\"min\":-10,\"max\":10},{\"type\":\"Table\",\"rows\":2,\"cols\":3,\"cells\":[[\"a\",\"\",\"\"],[\"\",\"\",\"f\"]]}]}\nok: (a) J1 lleva el rango del slider\nok: (a) J1 lleva las opciones y los items\nok: (a) J1 lleva los botones del Msgbox\nok: (a) J1 lleva los colores\nok: (a) J1 lleva la forma del Chart\nok: (a) J1 lleva la rejilla del Table\nok: (a) J2 == J1: lo que se escribe, se lee y se vuelve a escribir igual\nok: (a) y el panel reconstruido tiene sus 10 hijos\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [-1x-1 align=0 +0,0]\n      label \"etiqueta\" [-1x-1 align=0 +0,0]\n      slider [-1x-1 align=0 +0,0 val=20]\n      bar [-1x-1 align=0 +0,0 val=150]\n      spinbox [-1x-1 align=0 +0,0 val=7]\n      led [-1x-1 align=0 +0,0 val=1]\n      dropdown \"rojo\nverde\nazul\" [-1x-1 align=0 +0,0 val=2]\n      list \"x\ny\" [-1x-1 align=0 +0,0 val=1]\n      msgbox \"hola\" [-1x-1 align=0 +0,0 val=0]\n      chart [-1x-1 align=0 +0,0]\n      table [-1x-1 align=0 +0,0 grid=2x3 \"a|||||f\"]\n\nok: #477: sin giro, la linea de la pantalla no lo dice\nok: #477: girada, la linea de la pantalla dice rot=90\nscreen [480x800 align=0 +0,0 rot=90]\n\nPASS",
+    "rc": 0,
+    "ms": 73,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [
+     "--screen=800x480"
+    ],
+    "salida_cruda": "ok: (a) Bar, Led, Chart y Table cuentan: el panel tiene 4 hijos\r\nok: (a) y su padre es el panel\r\nok: (a) y salen en su JSON\r\nok: (b) con el temporal vivo, el panel tiene 5 hijos\r\nok: (b) al volver, el temporal se ha ido del panel: 4 hijos\r\nok: (b) y del modelo\r\nok: (b) la pantalla con dueño local existe\r\nok: (b) la pantalla sigue en el modelo tras su dueño local, con lo suyo\r\nJ1: {\"type\":\"Panel\",\"children\":[{\"type\":\"Label\",\"text\":\"etiqueta\",\"bgColor\":\"0x10A0FF\",\"textColor\":\"0x00FF00\"},{\"type\":\"Slider\",\"min\":10,\"max\":50,\"value\":20},{\"type\":\"Bar\",\"min\":0,\"max\":200,\"value\":150},{\"type\":\"Spinbox\",\"value\":7},{\"type\":\"Led\",\"value\":1},{\"type\":\"Dropdown\",\"options\":\"rojo\\nverde\\nazul\",\"selected\":2},{\"type\":\"ListBox\",\"items\":\"x\\ny\",\"selected\":1},{\"type\":\"Msgbox\",\"text\":\"hola\",\"buttons\":\"Si\\nNo\"},{\"type\":\"Chart\",\"points\":20,\"chartType\":\"BARS\",\"min\":-10,\"max\":10},{\"type\":\"Table\",\"rows\":2,\"cols\":3,\"cells\":[[\"a\",\"\",\"\"],[\"\",\"\",\"f\"]]}]}\r\nok: (a) J1 lleva el rango del slider\r\nok: (a) J1 lleva las opciones y los items\r\nok: (a) J1 lleva los botones del Msgbox\r\nok: (a) J1 lleva los colores\r\nok: (a) J1 lleva la forma del Chart\r\nok: (a) J1 lleva la rejilla del Table\r\nok: (a) J2 == J1: lo que se escribe, se lee y se vuelve a escribir igual\r\nok: (a) y el panel reconstruido tiene sus 10 hijos\r\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [-1x-1 align=0 +0,0]\n      label \"etiqueta\" [-1x-1 align=0 +0,0]\n      slider [-1x-1 align=0 +0,0 val=20]\n      bar [-1x-1 align=0 +0,0 val=150]\n      spinbox [-1x-1 align=0 +0,0 val=7]\n      led [-1x-1 align=0 +0,0 val=1]\n      dropdown \"rojo\nverde\nazul\" [-1x-1 align=0 +0,0 val=2]\n      list \"x\ny\" [-1x-1 align=0 +0,0 val=1]\n      msgbox \"hola\" [-1x-1 align=0 +0,0 val=0]\n      chart [-1x-1 align=0 +0,0]\n      table [-1x-1 align=0 +0,0 grid=2x3 \"a|||||f\"]\n\r\nok: #477: sin giro, la linea de la pantalla no lo dice\r\nok: #477: girada, la linea de la pantalla dice rot=90\r\nscreen [480x800 align=0 +0,0 rot=90]\n\r\nPASS\r\n",
+    "stderr_cola": "ila t0: rango [507904..508480) = 144 palabras, 29 son refs al heap\r\n[gc] vivo=7464 liberado=31756 heap=[70976..110196) freelist=si\r\n[gc] reservas: de_lista=16 de_bump=780 astilla=0\r\n[gc] libres: 75 huecos, 31756 B en total, el mayor 6340 | altas=91\r\n[bpvm] GC: bump 110196 -> 110196 (recupera 0 B, tope 55458, heap 70976..501080)\r\n[bpvm] pila: el main llegó a 1084 de 16384 B\r\n[bpvm] hilos: 0 arrancados, como mucho 1 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 11 vivos)\r\n"
+   },
+   "GuiAnidadaGc@800x480": {
+    "work": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiAnidadaGc",
+    "mod": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiAnidadaGc\\GuiAnidadaGc.mod",
+    "crc": 4003325190,
+    "size": 1124,
+    "compilado": true,
+    "salida": "resultado = 472668",
+    "rc": 0,
+    "ms": 147,
+    "error": null,
+    "ejecutado": true,
+    "idioma": "en",
+    "compilacion": "compilado suelto",
+    "args": [
+     "--screen=800x480"
+    ],
+    "salida_cruda": "resultado = 472668\r\n",
+    "stderr_cola": " 394 refs, 6813 bytes de arena\r\n[bpvm] tabla de simbolos: 622 simbolos, 18970 B de nombres en 10 trozos de 2 KB, 28672 B en total\r\n[bpvm] enlace: 6 modulos, 38 busquedas, 13786 strcmp, 585 us\r\n[bpvm] tabla de handles: 0 -> 858 slots (6 KB dentro del heap) OK — techo del heap 501040, libre 422 KB\r\n[bpvm] pila: el main llegó a 140 de 16384 B; el hilo más lleno, a 32 de 8192 B\r\n[bpvm] hilos: 1 arrancados, como mucho 2 a la vez (el main incluido)\r\n[bpvm] mutex: 1 creados, la tabla llegó a 1\r\n[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 9 vivos)\r\n"
+   }
+  },
+  "placas": [
+   {
+    "sello": {
+     "boardName": "esp32s31",
+     "uniqueId": "1C2904FFFED0",
+     "serverName": "bpvm-esp32s31",
+     "serverBuild": "Dec  4 2026 18:33:53",
+     "version": "8.5",
+     "imageCrc": "5d081da4",
+     "capabilities": [
+      "META",
+      "FILES",
+      "TERMINAL",
+      "DEBUG",
+      "PACKS"
+     ],
+     "arch": 243,
+     "variant": null,
+     "imagen": null,
+     "cpuFreqHz": 320000000,
+     "resetReason": "software",
+     "uptimeMs": 231883,
+     "fsUsedBytes": 61440,
+     "fsTotalBytes": 5193728,
+     "vmHeapBytes": 8369152,
+     "aotReceta": "RV32IMAFC_ILP32F",
+     "mdnAbi": 9,
+     "uptime_ultimo": 258877,
+     "arranque": [
+      false,
+      "nada corria (KILL: NO_SESSION)"
+     ],
+     "transporte": "serie",
+     "puerto": "COM23",
+     "info": {
+      "type": "INFO_REPLY",
+      "id": 3,
+      "uniqueId": "1C2904FFFED0",
+      "boardName": "esp32s31",
+      "arch": 243,
+      "aotReceta": "RV32IMAFC_ILP32F",
+      "aotFlagsCrc": 2245739379,
+      "mdnAbi": 9,
+      "floatAbi": "ilp32f",
+      "packsXipBase": 1075822592,
+      "packsBytes": 5193728,
+      "packRamBase": 1342181376,
+      "packRamBytes": 4194304,
+      "packRamStatus": "ok",
+      "packRamKey": "SQLite",
+      "packRamAsked": 4,
+      "packRamMinMb": 2,
+      "cpuFreqHz": 320000000,
+      "uptimeMs": 231883,
+      "resetReason": "software",
+      "tempMilliC": 27000,
+      "micro": "esp32s31",
+      "paquete": "",
+      "gpioCount": 29,
+      "pioCount": 0,
+      "pwmSlices": 6,
+      "pwmUnidad": "canal",
+      "adcChannels": 11,
+      "adcUnidades": 2,
+      "uartIds": "1,2",
+      "i2cIds": "0,1",
+      "spiIds": "2,3",
+      "flashBytes": 16777216,
+      "sramBytes": 524288,
+      "psramBytes": 16777216,
+      "vmHeapBytes": 8369152,
+      "vmStackBytes": 16384,
+      "ioStackFree": 9824,
+      "runStackFree": 12520,
+      "runs": 2,
+      "fsTotalBytes": 5193728,
+      "fsUsedBytes": 61440,
+      "screenW": 800,
+      "screenH": 480,
+      "vmTaskStackFreeBytes": 9824,
+      "rtosHeapMinFreeBytes": 182508,
+      "run2StackFreeBytes": 15852,
+      "wifi": "off",
+      "rssi": 0,
+      "ip": ""
+     },
+     "imagen_local": "sin comparar: no se que imagen compila el PC para esp32s31"
+    },
+    "pantalla": [
+     true,
+     "INFO screenW x screenH = 800x480"
+    ],
+    "resultados": [
+     {
+      "prueba": "GuiWinJson",
+      "veredicto": "IDENTICO",
+      "detalle": "EXITED OK exit=0; host rc=0",
+      "ms_placa": 624,
+      "ms_host": 69,
+      "exited": {
+       "type": "EXITED",
+       "session": 2,
+       "status": "OK",
+       "exitCode": 0,
+       "elapsedMs": 624,
+       "nativos": 0
+      },
+      "salida_placa": "J1: {\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}\n-- arbol tras cargar main.win --\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [800x480 align=4 +0,0]\n      label \"Demo de Forms — Camino A\" [-1x-1 align=1 +0,12]\n      button [-1x-1 align=4 +0,0]\n        label \"Saludar\" [-1x-1 align=4 +0,0]\n      checkbox \"Activar\" [-1x-1 align=7 +0,-20 val=0]\n\nWIN: {\"type\":\"Window\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Panel\",\"align\":\"CENTER\",\"width\":800,\"height\":480,\"children\":[{\"type\":\"Label\",\"text\":\"Demo de Forms — Camino A\",\"align\":\"TOP_MID\",\"y\":12},{\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"},{\"type\":\"Checkbox\",\"text\":\"Activar\",\"align\":\"BOTTOM_MID\",\"y\":-20,\"change\":\"onActivar\"}]}]}\nJ2 == J1: true\narbol igual: true\nhijos del panel: 3\nhijos del boton (la etiqueta): 1\nboton en JSON: {\"type\":\"Button\",\"text\":\"Saludar\",\"align\":\"CENTER\",\"clic\":\"onSaludar\"}\nFIN\n",
+      "diff": null,
+      "artefactos": [],
+      "necesita_ojos": [],
+      "arranco": true,
+      "termino": true,
+      "rezagados": [],
+      "basura": [],
+      "artefactos_previos": {},
+      "info_tras": {
+       "uptimeMs": 234705,
+       "fsUsedBytes": 69632,
+       "fsTotalBytes": 5193728,
+       "vmHeapBytes": 8369152,
+       "runStackFree": 12448,
+       "ioStackFree": 9468,
+       "vmTaskStackFreeBytes": 9468,
+       "rtosHeapMinFreeBytes": 170496
+      },
+      "reinicio": false,
+      "abortar_placa": null,
+      "propios": [
+       "/app/main.win",
+       "/app/GuiWinJson.mod"
+      ],
+      "tipos_extra": [],
+      "ms_wire": 1186,
+      "session": 2,
+      "oraculo": "GuiWinJson@800x480"
+     },
+     {
+      "prueba": "GuiShot",
+      "veredicto": "NO-PETA",
+      "detalle": "EXITED OK exit=0",
+      "ms_placa": 605,
+      "ms_host": 393,
+      "exited": {
+       "type": "EXITED",
+       "session": 3,
+       "status": "OK",
+       "exitCode": 0,
+       "elapsedMs": 605,
+       "nativos": 0
+      },
+      "salida_placa": "captura escrita\nscreen [800x480 align=0 +0,0]\n  panel [200x120 pos=20,40]\n  label \"Hola captura\" [-1x-1 align=1 +0,8]\n  button [-1x-1 align=4 +0,60]\n    label \"Pulsa\" [-1x-1 align=4 +0,0]\n  checkbox \"Activo\" [-1x-1 align=6 +10,-10 val=1]\n  slider [-1x-1 align=8 +-10,-16 val=70]\n\n",
+      "diff": null,
+      "artefactos": [
+       {
+        "nombre": "GuiShot.shot",
+        "ok": true,
+        "detalle": "GET /app/GuiShot.shot: NOT_FOUND does not exist; ok (8718 B)",
+        "local": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot\\esp32s31_1C2904FFFED0\\GuiShot.shot",
+        "png": "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot\\esp32s31_1C2904FFFED0\\GuiShot.png",
+        "previo": "no existia",
+        "dudoso": null,
+        "remoto": "/GuiShot.shot",
+        "size": 8718,
+        "crc": "d9978987"
+       }
+      ],
+      "necesita_ojos": [
+       "C:\\lenguajes\\pm\\bpgenvm-c\\build\\tanda\\GuiShot\\esp32s31_1C2904FFFED0\\GuiShot.png"
+      ],
+      "arranco": true,
+      "termino": true,
+      "rezagados": [],
+      "basura": [],
+      "artefactos_previos": {
+       "GuiShot.shot": {
+        "existia": [],
+        "dudoso": null
+       }
+      },
+      "info_tras": {
+       "uptimeMs": 237057,
+       "fsUsedBytes": 77824,
+       "fsTotalBytes": 5193728,
+       "vmHeapBytes": 8369152,
+       "runStackFree": 11364,
+       "ioStackFree": 9468,
+       "vmTaskStackFreeBytes": 9468,
+       "rtosHeapMinFreeBytes": 170372
+      },
+      "reinicio": false,
+      "abortar_placa": null,
+      "propios": [
+       "/app/GuiShot.mod"
+      ],
+      "tipos_extra": [],
+      "ms_wire": 1240,
+      "session": 3,
+      "oraculo": "GuiShot@800x480"
+     },
+     {
+      "prueba": "GuiArbolG2",
+      "veredicto": "IDENTICO",
+      "detalle": "EXITED OK exit=0; host rc=0",
+      "ms_placa": 788,
+      "ms_host": 73,
+      "exited": {
+       "type": "EXITED",
+       "session": 4,
+       "status": "OK",
+       "exitCode": 0,
+       "elapsedMs": 788,
+       "nativos": 0
+      },
+      "salida_placa": "ok: (a) Bar, Led, Chart y Table cuentan: el panel tiene 4 hijos\nok: (a) y su padre es el panel\nok: (a) y salen en su JSON\nok: (b) con el temporal vivo, el panel tiene 5 hijos\nok: (b) al volver, el temporal se ha ido del panel: 4 hijos\nok: (b) y del modelo\nok: (b) la pantalla con dueño local existe\nok: (b) la pantalla sigue en el modelo tras su dueño local, con lo suyo\nJ1: {\"type\":\"Panel\",\"children\":[{\"type\":\"Label\",\"text\":\"etiqueta\",\"bgColor\":\"0x10A0FF\",\"textColor\":\"0x00FF00\"},{\"type\":\"Slider\",\"min\":10,\"max\":50,\"value\":20},{\"type\":\"Bar\",\"min\":0,\"max\":200,\"value\":150},{\"type\":\"Spinbox\",\"value\":7},{\"type\":\"Led\",\"value\":1},{\"type\":\"Dropdown\",\"options\":\"rojo\\nverde\\nazul\",\"selected\":2},{\"type\":\"ListBox\",\"items\":\"x\\ny\",\"selected\":1},{\"type\":\"Msgbox\",\"text\":\"hola\",\"buttons\":\"Si\\nNo\"},{\"type\":\"Chart\",\"points\":20,\"chartType\":\"BARS\",\"min\":-10,\"max\":10},{\"type\":\"Table\",\"rows\":2,\"cols\":3,\"cells\":[[\"a\",\"\",\"\"],[\"\",\"\",\"f\"]]}]}\nok: (a) J1 lleva el rango del slider\nok: (a) J1 lleva las opciones y los items\nok: (a) J1 lleva los botones del Msgbox\nok: (a) J1 lleva los colores\nok: (a) J1 lleva la forma del Chart\nok: (a) J1 lleva la rejilla del Table\nok: (a) J2 == J1: lo que se escribe, se lee y se vuelve a escribir igual\nok: (a) y el panel reconstruido tiene sus 10 hijos\nscreen [800x480 align=0 +0,0]\n  panel [800x480 align=0 +0,0]\n    panel [-1x-1 align=0 +0,0]\n      label \"etiqueta\" [-1x-1 align=0 +0,0]\n      slider [-1x-1 align=0 +0,0 val=20]\n      bar [-1x-1 align=0 +0,0 val=150]\n      spinbox [-1x-1 align=0 +0,0 val=7]\n      led [-1x-1 align=0 +0,0 val=1]\n      dropdown \"rojo\nverde\nazul\" [-1x-1 align=0 +0,0 val=2]\n      list \"x\ny\" [-1x-1 align=0 +0,0 val=1]\n      msgbox \"hola\" [-1x-1 align=0 +0,0 val=0]\n      chart [-1x-1 align=0 +0,0]\n      table [-1x-1 align=0 +0,0 grid=2x3 \"a|||||f\"]\n\nok: #477: sin giro, la linea de la pantalla no lo dice\nok: #477: girada, la linea de la pantalla dice rot=90\nscreen [480x800 align=0 +0,0 rot=90]\n\nPASS\n",
+      "diff": null,
+      "artefactos": [],
+      "necesita_ojos": [],
+      "arranco": true,
+      "termino": true,
+      "rezagados": [],
+      "basura": [],
+      "artefactos_previos": {},
+      "info_tras": {
+       "uptimeMs": 241093,
+       "fsUsedBytes": 81920,
+       "fsTotalBytes": 5193728,
+       "vmHeapBytes": 8369152,
+       "runStackFree": 11364,
+       "ioStackFree": 9468,
+       "vmTaskStackFreeBytes": 9468,
+       "rtosHeapMinFreeBytes": 168404
+      },
+      "reinicio": false,
+      "abortar_placa": null,
+      "propios": [
+       "/app/GuiArbolG2.mod"
+      ],
+      "tipos_extra": [],
+      "ms_wire": 2004,
+      "session": 4,
+      "oraculo": "GuiArbolG2@800x480"
+     },
+     {
+      "prueba": "GuiAnidadaGc",
+      "veredicto": "IDENTICO",
+      "detalle": "EXITED OK exit=0; host rc=0",
+      "ms_placa": 16228,
+      "ms_host": 147,
+      "exited": {
+       "type": "EXITED",
+       "session": 5,
+       "status": "OK",
+       "exitCode": 0,
+       "elapsedMs": 16228,
+       "nativos": 0
+      },
+      "salida_placa": "resultado = 472668\n",
+      "diff": null,
+      "artefactos": [],
+      "necesita_ojos": [],
+      "arranco": true,
+      "termino": true,
+      "rezagados": [],
+      "basura": [],
+      "artefactos_previos": {},
+      "info_tras": {
+       "uptimeMs": 258877,
+       "fsUsedBytes": 77824,
+       "fsTotalBytes": 5193728,
+       "vmHeapBytes": 8369152,
+       "runStackFree": 13444,
+       "ioStackFree": 9468,
+       "vmTaskStackFreeBytes": 9468,
+       "rtosHeapMinFreeBytes": 168404
+      },
+      "reinicio": false,
+      "abortar_placa": null,
+      "propios": [
+       "/app/GuiAnidadaGc.mod"
+      ],
+      "tipos_extra": [],
+      "ms_wire": 17018,
+      "session": 5,
+      "oraculo": "GuiAnidadaGc@800x480"
+     }
+    ],
+    "subidos": [
+     {
+      "remoto": "/app/main.win",
+      "local": "samples\\formdemo\\resources\\main.win",
+      "size": 390,
+      "crc": "548edd67",
+      "ok": true,
+      "detalle": "ok"
+     },
+     {
+      "remoto": "/app/GuiWinJson.mod",
+      "local": "bpgenvm-c\\build\\tanda\\GuiWinJson\\GuiWinJson.mod",
+      "size": 2041,
+      "crc": "ea106f91",
+      "ok": true,
+      "detalle": "ok"
+     },
+     {
+      "remoto": "/app/GuiShot.mod",
+      "local": "bpgenvm-c\\build\\tanda\\GuiShot\\GuiShot.mod",
+      "size": 1347,
+      "crc": "f794de7d",
+      "ok": true,
+      "detalle": "ok"
+     },
+     {
+      "remoto": "/app/GuiArbolG2.mod",
+      "local": "bpgenvm-c\\build\\tanda\\GuiArbolG2\\GuiArbolG2.mod",
+      "size": 5305,
+      "crc": "7c6be348",
+      "ok": true,
+      "detalle": "ok (por trozos)"
+     },
+     {
+      "remoto": "/app/GuiAnidadaGc.mod",
+      "local": "bpgenvm-c\\build\\tanda\\GuiAnidadaGc\\GuiAnidadaGc.mod",
+      "size": 1124,
+      "crc": "ee9de506",
+      "ok": true,
+      "detalle": "ok"
+     }
+    ],
+    "notas": [
+     "dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube",
+     "dependencia Gui: en la zona de packs (pack:Stdlib/Gui.mod, crc igual): se ejecuta XIP, no se sube",
+     "dependencia Json: en la zona de packs (pack:Stdlib/Json.mod, crc igual): se ejecuta XIP, no se sube",
+     "dependencia Collections: en la zona de packs (pack:Stdlib/Collections.mod, crc igual): se ejecuta XIP, no se sube",
+     "dependencia Str: en la zona de packs (pack:Stdlib/Str.mod, crc igual): se ejecuta XIP, no se sube",
+     "limpieza: 0 fichero(s) de /app borrados y los artefactos (GuiShot.shot)"
+    ],
+    "inventario_detalle": "5 ficheros en /lib+/app, omitidos=0",
+    "error": null,
+    "idioma": "en",
+    "aprieta": [
+     false,
+     "SRAM 512 KB, PSRAM 16384 KB"
+    ],
+    "inventario": [
+     "/app/Hello.mod",
+     "/app/NatNew.mdn",
+     "/app/NatNew.mod",
+     "/app/PinesS31.mod",
+     "/app/QuitarSueltas.mod"
+    ]
+   }
+  ]
+ }
+]

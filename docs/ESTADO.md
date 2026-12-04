@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **4-dic (tarde)** — **El H9, abierto: la ESP32-S31. Su imagen arranca y contesta; su tanda de V7 cazó un fallo suyo —los nativos, copiados a la PSRAM sin sincronizar sus cachés— y está arreglado, y probado también en la P4 y la C5. La pantalla, empezada.**
+> **4-dic (tarde)** — **El H9, abierto: la ESP32-S31. Su imagen arranca y contesta; su tanda de V7 cazó un fallo suyo —los nativos, copiados a la PSRAM sin sincronizar sus cachés— y está arreglado, y probado también en la P4 y la C5. Y su pantalla, hecha: el driver en la imagen, como la P4; Eduardo, delante: «todo funciona OK».**
 > - **Lo hecho** (Eduardo: *«He recibido la ESP32-S31 así que vamos a jugar un poco con ella. Abre un hito e
 >   intentamos construir nuestro firmware. Está en COM23»*): la copia de fábrica de sus 16 MB (fuera del
 >   repositorio); el proyecto `esp32s31/` de `runtime`, con el IDF 6.1 en vista previa y la tabla de particiones de la
@@ -44,13 +44,24 @@
 >   para la imagen del 26-nov, no cargan (la de hoy mueve su zona 64 KB, como la de la P4 esta mañana): regrabarlos,
 >   con el OK de Eduardo. La P4, con su reset al acabar.
 > - **La red:** verde salvo `test-cola`, `#918` otra vez (sola, verde en 269 s).
-> - **A medias:** la pantalla de la S31, la 3.ª etapa (Eduardo: *«Mira el driver primero por si hay que hacer mas
->   cambios»*, y *«puedes bajar lo que necesites»*): el driver, escrito (`esp32s31/main/gui_display_rgb.c`, hermano
->   del de la P4) y sin compilar; faltan el gancho del arranque común, el margen de PSRAM (el framebuffer, 750 KB, no
->   cabe en los 512 KB que deja la familia), el CMakeLists y el `sdkconfig`. Y lo que dijo Eduardo de los pines: a
->   mano, sólo la regleta (los GPIO 48 a 53, el I2C, el CAN y el RS485).
-> - **Lo que acecha:** la zona de packs de la S31, cuando toque: tras escribirla, que se invalide también la caché de
->   DATOS (`packs_invalida_lectura` sale pronto si las dos vistas coinciden, y en la S31 coinciden).
+> - **La pantalla, la 3.ª etapa, hecha** (`dd8ffac` en `runtime`; Eduardo: *«Mira el driver primero por si hay que
+>   hacer mas cambios»*, y *«puedes bajar lo que necesites»*): el driver, en la imagen y hermano del de la P4
+>   (`esp32s31/main/gui_display_rgb.c`): el panel RGB de 800×480 con su framebuffer en la PSRAM, la luz y el GT911,
+>   cuya dirección fija el reset (aquí su INT llega al micro). Sus 23 pines, fuera de `Machine.pins()` (de 52 a 29),
+>   y el I2C 0 de la placa, compartido. El arranque común, con un gancho para la pantalla de la imagen y el margen
+>   de PSRAM de cada placa (el de la S31, 4 MB, como la P4: el framebuffer, 750 KB, no cabía en los 512 KB).
+> - **En la placa** (Eduardo: *«Si, graba el pack»*): `SQLite=4` en su ENV y los packs Stdlib y Gui; fuera de `/lib`,
+>   dos copias sueltas de la tanda (`Collections` y `Str`) que tapaban al pack. La tanda de la GUI (las cuatro de
+>   V7): tres idénticas y `GuiShot` sin petar (`compat/informes/tanda_gui_s31_4dic.md`). Y un programa para mirarla y
+>   tocarla: los colores, las cuatro esquinas y el giro; Eduardo, con ella delante: *«OK, todo funciona OK»*.
+> - **Lo que queda de la pantalla:** el botón que escribía 256 KB en la flash con el panel encendido (¿parpadea?) no
+>   se pulsó; `PinesPantalla`, sin rama para la S31 (con `#929`). Y los pines: `Machine.pins()` da 29, y a la regleta
+>   sólo llegan los GPIO 48 a 53 (Eduardo: *«4 pines»*; en su foto, seis); los demás van a la SD, el sonido, el RS485,
+>   el CAN y dos INT, y el 55 y el 60 no salen en la definición de Waveshare. Esconderlos, a decidir con Eduardo.
+> - **Lo que acecha:** la C5, con sus packs de GUI sellados para su imagen de antes (regrabarlos, con el OK de
+>   Eduardo). Y la zona de packs de la S31 y su caché de DATOS (`packs_invalida_lectura` sale pronto si las dos vistas
+>   coinciden, y en la S31 coinciden): grabar en la zona ya leída y cargar sin reiniciar, bien; falta borrar y
+>   reescribir en el mismo sitio.
 > - **Mis tropiezos:** entendí mal la idea de Eduardo del array fijo (la tomé por un array de C; era una global del
 >   módulo) y la tanda guarda sólo las 20 últimas líneas de un panic: para verlo entero, un script que vuelca todo.
 
