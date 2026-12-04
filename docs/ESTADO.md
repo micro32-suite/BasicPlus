@@ -39,8 +39,11 @@
 >   (`compat/informes/lote_v9_h84_4dic.md`).
 > - **El banco frente a la 8.5** (las dos medidas hoy, sin tocar el Stdlib.pack): la P4, igual (de −2 % a 0); la
 >   Metro, de un 1 a un 2 % más rápida, salvo `PrintBench`, +10 % (imprimir 2000 líneas, de 608,5 a 672,5 ms; su
->   cálculo, igual). El camino de un print es el mismo código que en la 8.5; se ha movido el sitio del código en la
->   flash (la tabla del H8.3, la PIO, la stdlib embebida): candidato, la lotería del XIP (`#734`), sin demostrar.
+>   cálculo, igual). El camino de un print es el mismo código que en la 8.5. **El test de desplazamiento** (copias del
+>   runtime en el scratchpad, grabadas en la Metro, seis pasadas cada una): la 8.5 publicada, de 611 a 617 ms; su
+>   fuente compilado en otra carpeta, de 608 a 762; el de hoy allí, de 679 a 728, y con su código de la flash movido
+>   4 KB, de 667 a 676; la imagen de hoy, de 667 a 804. Es la lotería de M (`#734`): el heap en la PSRAM y el código
+>   que sigue en la flash comparten la caché. Se queda como está (lo decidido el 29-oct); la Metro, con la de hoy.
 > - **Por el camino:** la imagen de hoy de la P4 mueve su zona de packs una página de 64 KB: el SQLite y el Gui,
 >   regrabados. `wire_serie pack <f> <arch>` no sellaba desde el H8.1 (a PackTool le faltaban las clases de miVM):
 >   arreglado; y `rendimiento_versiones.py`, con las versiones de la suite (8.1 y 8.5).
@@ -48,10 +51,10 @@
 >   sin ellos, hasta grabarlos con el jar del compilador. Primero, el paso en seco de la herramienta.
 > - **La P4 arranca sola `Estacion`** (el programa de Eduardo; sin su sensor, sigue en marcha): parado para las
 >   pruebas y, al acabar, un reset para que vuelva a correr.
-> - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`; el test de desplazamiento del `PrintBench`
->   de la Metro (`#734`). Las placas siguen con el Stdlib.pack de la 8.5 (lo que cambió lo pone la imagen en `/lib`;
->   el de hoy no cabe en la zona de la Nucleo sin formatearla). Después, el H8.5 (`bp`, `#925`), `#926` y `#927`.
->   Los commits: `d5f3bc1` en `runtime` y el de BasicPlus (V9 abierta: sin push).
+> - **El traspaso:** que Eduardo decida si sus placas llevan `idioma=es`. Las placas siguen con el Stdlib.pack de la
+>   8.5 (lo que cambió lo pone la imagen en `/lib`; el de hoy no cabe en la zona de la Nucleo sin formatearla).
+>   Después, el H8.5 (`bp`, `#925`), `#926` y `#927`. Los commits: `d5f3bc1` en `runtime` y dos de BasicPlus (V9
+>   abierta: sin push).
 
 > **3-dic** — **`#928`, la división: en una native, la de 32 bits por cero dice lo que el intérprete, en el idioma de la VM.**
 > - **Lo hecho** (Eduardo, *«Puedes hacer lo de la división»*): en el C que escribe el AOT, el camino del cero de un
