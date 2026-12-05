@@ -16072,6 +16072,69 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
+#### 🔵 `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **por decidir**)
+
+- **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
+  vez de verificar los textos, verifiquemos los códigos.»*
+- **Hoy:** una excepción lleva su clase y su `msg`. La clase dice la familia (`RuntimeError` y sus hijas de V8/H7.5);
+  cuál de los errores es, sólo el texto, que la VM forma en su idioma (desde el H8.4, una placa sin `idioma` habla
+  inglés). Cada error de la VM ya tiene una identidad fija, su clave en `mensajes/Vm` o `VmC`
+  (`charcodeatIdxFueraRango`), pero se queda donde se forma el texto: a quien fabrica la excepción (`throwBpError` en la
+  VM-Java, `bpvm_throw_error_clase` en la VM-C) sólo le llega el texto. Y un programa que mire `e.msg` hace otra cosa
+  según el idioma de la placa.
+- **Lo que compara textos** (medido el 5-dic: los 225 programas del corpus de paridad, en la VM-C, en español y en
+  inglés): 51 cambian de salida porque imprimen el mensaje (eso lo vigila la paridad: las dos VMs, lo mismo); 8 se
+  darían por fallados en inglés, con 124 comprobaciones sobre unas 40 claves: `ErroresConTipo` 43, `ParseNumero` 30,
+  `Utf8Descodifica` 20, `NatErrores` 10, `SonidoParalelo` 8, `CharCodeAtFuera` 7, `NpShowTope` 4 y `JsonErrores` 2
+  (éste mezcla el texto de `Json`, en español, con el de la VM dentro: va con `#927`). En las placas, `PinesPantalla`
+  (`#929`). Fuera del corpus, `h13-errores.sh` (163 trozos de los errores del compilador) y 21 pruebas de C, con el
+  español fijado.
+- **Propuesto** (5-dic):
+  1. `Exception`, con un segundo campo: `code: integer`; 0, sin código (las de quien programa, salvo que lo ponga).
+  2. Cada error de la VM, un número fijo, escrito una vez junto a su clave en un fichero propio
+     (`mensajes/Codigos.properties`: `charcodeatIdxFueraRango=3005`) y que no se reutiliza nunca; por tramos según la
+     clase (1xxx, los aritméticos; 3xxx, los de índice…). La tabla de la VM-C, generada de él (`gen_mensajes.py`); la
+     VM-Java lo lee. La paridad, por construcción.
+  3. Al lanzar, las dos VMs pasan la clave y no el texto: forman el texto y ponen el código.
+  4. Las pruebas comparan `e.code`. El texto sigue en su línea, para quien la lee (y la paridad lo compara entre las
+     dos VMs); lo que lleva dentro (el índice, la longitud) deja de compararse con lo escrito en la prueba.
+  Un número y no la clave: no reserva nada al lanzar (con el heap lleno, importa), en la placa son 2 bytes por error,
+  y no convierte en contrato un nombre en español.
+- **Lo que cuesta:** un campo en una clase pública de `Core`: cambia su interfaz, y con ella los 35 módulos de la
+  stdlib y sus packs (como un destructor en `Mutex`, `#831`; la dist de V9 los rehace igual; en las placas, regrabar).
+  Unos 200 sitios que lanzan en cada VM, y en la VM-C las capas que forman el error abajo (los pines, los buses, el
+  SPI, el I2C, las familias) y lo lanzan arriba: pasarían la clave con el texto. En la flash, de 0,5 a 1,4 KB.
+- **Por pasos:** (1) el mecanismo y las claves de las pruebas (unas 40, y las de `PinesPantalla`): cierra `#929`; (2)
+  los demás errores de la VM, y que ninguno salga con 0; (3) más adelante, los `throw` de la stdlib (con `#927`), el
+  compilador (`h13-errores.sh`; «error BP…» es otro formato, con sus lectores: el IDE, la IA, `bp`) y el código en la
+  traza.
+
+#### ⏳ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`, a falta de verla Eduardo)
+
+- **Lo visto** (Eduardo, con el IDE en inglés y la VM-Java como placa): «[Explorer] VM finished: exit 1 ("ALOAD: index
+  out of range 99 (length=3)", ThrowSinAtrapar.bp:26 (Main)) en 2 ms». Ese «en» lo escribe el IDE en el código
+  (`AbstractBpvmBackend.formatoDuracion`); y la línea entera le llega también a la IA, en el `fin` de `ejecutar_placa`,
+  y la escribe `bp run --placa` («bp: exit 1 (…) en 2 ms»).
+- **El censo** (5-dic): un cribado de los literales de BpIde con pinta de español que no pasan por `T.t` ni `T.m`,
+  fuera de los comentarios y de las trazas: 48, mirados uno a uno. Los que ve alguien, 12:
+  - `AbstractBpvmBackend.formatoDuracion`: « en N ms» y « en N s» (la consola, la barra de estado, la IA y `bp`);
+  - `PicoExplorer.quePlaca`: «esp32p4 en COM15», en el resultado de reiniciar la placa (la persona y la IA);
+  - `VmJavaRunner`: el aviso de la stdlib que no encuentra, «escuchando en …» y «parada»;
+  - `SimRunner`: «…, sin podar: …», el aviso de la librería de packs, el de la zona de packs de la última vez,
+    «escuchando en …» y «parado» (también en `bp`, que lo usa);
+  - `AotBuild`: «gcc devolvió N compilando aot_X.c» y el del `.o` que direcciona datos en absoluto (la consola, cuando
+    el AOT de una native falla).
+  Los demás, no: las trazas (`diag`); los errores internos (los de `Comandos` al montar los comandos, «fallo en
+  future», que `motivo` desenvuelve, y «clearLog no soportado», que los tres backends tapan); las herramientas y las
+  pruebas (`EnvDialogShot`, `flagsRiscvParaPruebas`); y lo que reconoce un mensaje de la VM o de la placa por su texto
+  (lo dejado a propósito en el H7.4: `PacksPlaca`, `Despliegue`, «la descarga llegó dañada»).
+- **Por qué se escaparon:** el censo del H7 contaba frases; éstos son trozos (« en ») o líneas con su prefijo (`[sim]`,
+  `[vm-java]`) que parecían trazas.
+- **Hecho** (5-dic, `e3e91bf` de `toolchain`): los de la consola, a sus recursos (en español, el texto de antes, letra
+  por letra). Y dos, sin palabras, porque los leen a la vez la persona y la IA, y la IA en inglés: el fin del programa,
+  «exit 1 (…), 2 ms», y la placa con su puerto, «esp32p4 (COM15)». Probado: `TextosSmoke` y `VmJavaRunnerSmoke` en los
+  dos idiomas, y una prueba del camino del panel con la VM-Java como placa (la del 5 y el 6 de `#921`).
+
 #### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **por decidir**)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
@@ -16084,6 +16147,8 @@ mantiene sola.»*
   comprobar»), y en las placas, la tanda del H8.4 fue la de V9, que no la lleva. En la DK2 pasará lo mismo.
 - **Propuesto:** que acepte el mensaje en los dos idiomas (el texto de cada uno, de `mensajes/VmC` y su `_es`), y así
   sigue comprobando el porqué (que el pin es de la pantalla, y no que no existe). Es una prueba, no la VM.
+- **Con `#931`** (5-dic, la propuesta de Eduardo de los códigos): la prueba miraría el código de cada error (el pin de
+  la pantalla, el bus del táctil, el I2C con otros pines), sin texto y en cualquier idioma. Se decide con ella.
 
 #### ⏳ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas, con `#927`**)
 
@@ -16426,6 +16491,21 @@ su `bin/` (sin ventana).
   3. En la VM-Java, `App.mainModulePath()`, `App.projectPath()` e `IO.pathAbsolute` dan rutas del PC; en una placa,
      de la placa.
   4. Un programa sin proyecto: su ruta relativa va a `/app` (como en el Run local); en una placa, a la raíz.
+  Y el 5-dic (Eduardo, con el IDE en inglés, un programa que acaba en un error en la VM-Java como placa; de paso, sus
+  trazas en español —«[DebugServer] cliente desconectado»—, que son de `#926`):
+  5. La línea de la traza («in ThrowSinAtrapar.bp:26 (Main)») sale dos veces. Con un error, la VM-Java manda dos
+     EXITED (la excepción plegada y el fin, como en el Run local: `#788`), y el camino de la placa
+     (`AbstractBpvmBackend.run`) la escribe con cada uno; el del Run local (`TrazaDeLaVmLocal`), sólo con el primero.
+     Una placa manda uno.
+  6. Cada línea de la VM-Java como placa lleva otra en blanco detrás: `VmJavaRunner` acaba las suyas en «\n» y la
+     consola pone el suyo. `#874` se lo quitó a `SimRunner` (y a `[vm-java ERROR]`), no a `VmJavaRunner`.
+  7. El aviso del AOT sin arquitectura («I don't know the device's architecture…») sale antes de mirar si el programa
+     tiene alguna `native`, y su explicación habla del micro simulado o de una placa: a la VM-Java, que nunca ejecuta
+     código nativo, no le cuadra. Así desde V5 (H13, el hallazgo 40).
+  **De lo que asomó, el 5 y el 6, hechos** el mismo día, con `#930` (`e3e91bf` de `toolchain`): la traza, una vez por
+  Run, como en el Run local; y las líneas de `VmJavaRunner`, sin su «\n». Probado por el camino del panel (la VM-Java
+  como placa, `ThrowSinAtrapar`): la traza una vez y ninguna línea en blanco; con el jar de antes, la misma prueba
+  falla. El 7 de lo que asomó, por decidir.
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS. El 4-dic, con el 7: VERDE.
 - **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
   Eduardo; y lo que asomó con el 7, que lo decida él.
