@@ -88,7 +88,7 @@ en §ABIERTAS, en el bloque de V9:
 |---|---|---|
 | **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ⏳ abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo) |
-| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; falta verlo en las otras familias, y el `Ad7177` |
+| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ⏳ abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; el 5-dic, la Pico 2 con la imagen de hoy y `#920`, hecha; falta verlo en las otras familias, y el `Ad7177` |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ✅ **CERRADO el 5-dic** (Eduardo: *«OK, cierra H5»*): visto en las placas y con un puerto USB de verdad; lo de antes: abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C; y **la VM-Java en Linux, el 5-dic**: no abría un pseudoterminal —sin DTR ni RTS, purejavacomm lanza; la VM-C no hace caso del fallo— y ahora sí (`d7e913e` en `toolchain`); las dos VMs, igual byte a byte, e iguales que en Windows salvo el nombre del puerto y el fin de línea; y **visto en las placas el 5-dic**: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931` (*«Sí, las dos»*), y en el micro simulado (`UartPcPlaca`, 6 de 6 en las tres); y con un puerto USB de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios (`UartPcBucle`). **Lo que faltaba, hecho**, y cerrado |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ⏳ abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688); `PioUART` y `PioI2C`, por hacer |
@@ -14629,7 +14629,7 @@ hace falta para decir qué recibe una librería.
 | **H3.1** | el I2C: la base `I2C`, `HardI2C` y, en su módulo, `SoftI2C` | `#881`, `#888`, `#889` | ✅ 24-nov: las dos VMs y, con un sensor, la Nucleo, la Metro y la S3 |
 | **H3.2** | el colector abierto donde falta o falla: la RP2350, las ESP32 y el PC | `#882` | ✅ 24-nov: visto en la Nucleo, la Metro y la S3 |
 | **H3.3** | las librerías de los dispositivos I2C, con el bus como objeto | `#883` | ✅ cerrada el 27-nov (visto en la Nucleo con el BME280) · hecho el 24-nov; `Bmp280`, probada en la Nucleo, la Metro y la S3; las otras tres, sin su chip |
-| **H3.4** | el SPI: el análisis, y la base, la del periférico y la de software | `#884` | ⏳ decidido y hecho el 29-nov (*«OK, adelante»*), visto en la Pico 2 con el BME688; falta verlo en las otras familias, el `Ad7177` con un `Spi.Device`, y las imágenes con la stdlib embebida nueva |
+| **H3.4** | el SPI: el análisis, y la base, la del periférico y la de software | `#884` | ⏳ decidido y hecho el 29-nov (*«OK, adelante»*), visto en la Pico 2 con el BME688; el 5-dic, la Pico 2 con la imagen de hoy (la stdlib embebida nueva) y `#920`, hecha; falta verlo en las otras familias y el `Ad7177` con un `Spi.Device` |
 | **H3.5** | la Pico 2 y la Metro, por la PIO | — | pasó al H6 (29-nov): `PioSPI`, hecho; `PioI2C`, por hacer |
 
 **Se da por hecho** cuando un programa con un sensor cambie de bus cambiando sólo el constructor, en las tres familias, y
@@ -14744,6 +14744,24 @@ lo mismo con el SPI.
 - **Falta:** verlo en las otras familias (la Nucleo tuvo el BME688 por SPI: `Bme688SpiId_Nucleo.bp`); el `Ad7177`, con un
   `Spi.Device` (con el mismo cuidado: un constructor más le cambiaría el nombre al de siempre); y grabar las imágenes con la
   stdlib embebida nueva (la de hoy de la Pico 2 lleva el `Spi` de antes; con el pack no se usa).
+- **El constructor, medido** (5-dic, al retomar el H3): lo de arriba —«un constructor más le cambia el nombre al de
+  siempre», y el porqué del (2) de «Decidido»— no se cumple en MOD9, el de siempre: la referencia lleva la firma
+  (`ctor(<params>)`) y se enlaza tarde. Un programa compilado contra una clase con un constructor, con la librería
+  ya con dos (el nuevo, con una clase de parámetro), enlaza y da lo mismo en las dos VMs, con el nuevo detrás y con
+  el nuevo delante (el de `Bmp280`, en `#883`, va delante). En MOD8 (la stdlib y los dos, compilados en MOD8) no
+  carga, con los dos órdenes y en las dos VMs: «'Lib' … no es la interfaz con la que se compilo 'App' …: recompila».
+  Un error con su nombre, no un enlace equivocado.
+- **La Pico 2, con la imagen de hoy** (5-dic; Eduardo: *«Tienes la Pico2 conectada»*): la de la RP2350, con la stdlib
+  embebida de `#931`, y su `Stdlib.pack` nuevo. Con el BME688, `#920`, hecha. El contrato: 27 iguales y 13 distintas, y
+  las 13 son el mismo error en dos idiomas: la placa habla inglés (el H8.4), el del periférico sale de la tabla de la
+  VM y el de software, de `modSoftSpi`, en español (`#927`). Lo del sensor, igual en los dos buses: el id, la
+  calibración, un registro escrito y releído, las transacciones y los modos 0 y 3. `PioSpiContrato`, lo mismo (27 y
+  13). En el PC, con la VM-C en español, 40, 34 y 40 iguales (los del SPI, el I2C y la PIO); en inglés, 13, 14 y 13
+  distintas. Ninguno escribe FALLO: ni la red, en español, ni la tanda, que compara con el PC en el mismo idioma, lo
+  verían. Que comparen el código del error: con el paso 2 de `#931`.
+- **Falta, el 5-dic:** verlo en las otras familias (moviendo el BME688: los pines, en `Bme688SpiId_Nucleo.bp` y
+  `Bme688SpiId_Esp32.bp`) y el `Ad7177` con un `Spi.Device` (un constructor más: en MOD9, lo ya compilado sigue
+  enlazando, arriba).
 
 #### ✅ `#890` — `scan()` e `isPresent()` no ven un dispositivo I2C que no contesta a una lectura (abierta el 24-nov · vista al hacer `#888` · Eduardo: *«1) si»* · hecha el mismo día)
 
@@ -16228,6 +16246,8 @@ mantiene sola.»*
   recompiladas con los blobs nuevos y grabadas, cada una con su `Stdlib.pack` nuevo. La tanda
   (`compat/informes/tanda_931_5dic.md`), verde en las dos: `NatErrores` y `NatEstrecha` —las del AOT, que lanzan por
   la 358—, idénticas al oráculo con el código nativo de cada una (RISC-V y ARM); y las del corpus que miran el código.
+  Y la Pico 2, con el H3 (Eduardo: *«Tienes la Pico2 conectada»*): lo mismo, su tanda al mismo informe; las dos de la
+  GUI, saltadas (no tiene pantalla).
 - **Lo que cuesta en la flash, medido** (en la S31: entre sus dos imágenes sólo está `#931`): 4,1 KB, +3518 bytes de
   código y +584 de constantes, no los 0,5 a 1,4 estimados. Lo mayor, las dos funciones que `gen_mensajes.py` escribe
   como un `switch`: `bpvm_codigo`, +800, y `bpvm_msg_de_codigo`, +712; 1,5 KB por 52 claves, unos 29 bytes por clave.
@@ -16235,9 +16255,10 @@ mantiene sola.»*
   pares, la clave y su número, que sirviera a las dos, serían unos 6 bytes por clave (sin medir): cuenta en el paso 2,
   que añade claves. En la Nucleo, +3808 de código, pero entre sus dos imágenes hay más que `#931`.
 - **Queda:** el paso 2 —los demás errores de la VM, y que ninguno salga con 0; las capas de abajo, con su parámetro;
-  `PinesPantalla`—; y las demás placas, en su lote (con el OK de Eduardo). Hasta grabarlas, una placa con la imagen de
-  antes da «builtin 358 no soportado» en vez del error, sólo en esos dos caminos (el método privado de un null; una
-  estrecha en una native).
+  `PinesPantalla`; y los contratos de los buses (`SpiContrato`, `I2cContrato`, `PioSpiContrato`), que comparan el texto
+  del error, y en una placa que habla inglés dan por distintos el mismo error en dos idiomas (el H3, en `#884`)—; y las
+  demás placas, en su lote (con el OK de Eduardo). Hasta grabarlas, una placa con la imagen de antes da «builtin 358 no
+  soportado» en vez del error, sólo en esos dos caminos (el método privado de un null; una estrecha en una native).
 
 #### ⏳ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`, a falta de verla Eduardo)
 
@@ -16405,6 +16426,9 @@ mantiene sola.»*
   frases (14,5 KB); en el IDE, las que dejó el H7 a propósito.
 - **Por qué no ahora:** las lee quien arregla BasicPlus, no quien lo usa; y en la placa ocupan flash. Se verá después
   del H8.
+- **Visto de paso** (5-dic, el arranque de la Pico 2 en inglés): una línea del log con los dos idiomas, «sd: this board
+  declares no SD reader (there is no 'sd' entry in the env) — no se monta». `bpvm_sd_placa.c` mete el motivo, que ya
+  sale en el idioma de la placa (`BPVM_M_sd_noDeclara`), en su formato del log, en español. Con esta ficha.
 
 #### ✅ `#925` — `bp` habla en español, y lo que comparte con el IDE, en el idioma del sistema (abierta el 2-dic, al hacer el H7.2 · fuera del IDE: Eduardo, *«Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · analizada el 4-dic · **decidida** el mismo día: (a), el idioma del PC, con `--idioma=` · **CERRADA el 4-dic**, el H8.5: `094a12a` en `toolchain`)
 
@@ -16662,13 +16686,18 @@ su `bin/` (sin ventana).
 - **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
   Eduardo; y lo que asomó con el 7, que lo decida él.
 
-#### 🔵 `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · **por decidir**)
+#### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
 - **Lo que pasa:** en SPI la memoria del BME688 va en dos páginas, que elige el bit 4 de 0x73. `Bme688Spi.bp` (las medidas)
   cambia de página a cada registro y acaba en la baja; `Bme688SpiId.bp` (y sus versiones de la ESP32 y la Nucleo) lee 0xD0
   sin mirarla. Visto en la Pico 2: tras `Bme688Spi`, «chip_id = 185 (esperado 97)», FAIL; recién encendido, bien.
 - **El arreglo propuesto:** antes de leer el id, la página alta (leer 0x73 y escribirlo con el bit 4 a 0), como ya hace el
   contrato del SPI (`samples/SpiContrato.bp`). Son tres samples de prueba de la placa.
+- **Hecho** (5-dic, `ef5e18ff`): eso, en los tres (`Bme688SpiId`, `_Nucleo` y `_Esp32`), con el comentario de la
+  cabecera al día (decía que el id no pedía cambiar de página). **Probado** en la Pico 2 con el BME688 y la imagen de
+  hoy: las medidas, y tras ellas el sample de antes, «chip_id = 187», FAIL (el fallo, reproducido); el arreglado, 97,
+  OK, dos veces seguidas y otra vez tras las medidas. Los de la Nucleo y la ESP32-S3, compilados; en su placa, con el
+  resto del H3.
 
 #### ✅ `#919` — la VM-C del PC en Linux: no compila tal cual (`CLOCK_MONOTONIC` sin `_GNU_SOURCE`, y sin `-lm`) y con una ruta absoluta del PC no encuentra el programa ni la stdlib (abierta el 28-nov, en el H5, al probar la UART del PC en la Ubuntu de WSL · **decidido** el 1-dic, la regla B de Eduardo: *«B»* · hecha con `#921` y **CERRADA** el mismo día, `d069c1e` de `runtime`)
 

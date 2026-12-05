@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **5-dic (tarde, el H3)** — **La Pico 2, con la imagen de hoy y su `Stdlib.pack`: la tanda de `#931`, verde. `#920`, hecha y cerrada: el id del BME688 por SPI, tras poner la página alta. Los contratos de los buses, en la placa, dan distintas que no son del bus: el mismo error en dos idiomas. Y un constructor más no rompe lo ya compilado en MOD9 (medido).**
+> - **La Pico 2** (Eduardo: *«Continuamos con H3. BME688 está conectado a la Pico2 ahora mismo»*, *«Tienes la Pico2
+>   conectada»*): la imagen de la RP2350 de hoy, con la stdlib embebida de `#931` (y el `Spi` del H3), grabada por el
+>   wire (`flash_pico.py` elige la unidad por su etiqueta: sin la Nucleo, el cargador de la RP2350 tomó la D:), y su
+>   `Stdlib.pack`; `/lib`, vacía. La tanda corta de `#931`, al informe del lote (`tanda_931_5dic.md`): 11 en verde y
+>   las dos de la GUI, saltadas; `NatErrores` y `NatEstrecha`, idénticas con el código nativo de ARM.
+> - **`#920`** (Eduardo: *«#920 Si»*): en SPI, la memoria del BME688 va en dos páginas (el bit 4 de 0x73), y el id, en
+>   la alta; el sample de las medidas deja la baja, y tras él `Bme688SpiId` leía 187. Ahora pone la alta antes del id
+>   (y sus versiones de la Nucleo y la S3). En la Pico 2: el de antes, 187 tras las medidas (el fallo, reproducido); el
+>   nuevo, 97, dos veces seguidas y otra tras las medidas (`ef5e18ff`). CERRADA.
+> - **Los contratos de los buses, en la placa:** `SpiContrato` y `PioSpiContrato`, 27 iguales y 13 distintas, y las
+>   13, el mismo error en dos idiomas: la placa habla inglés (el H8.4); el del periférico sale de la tabla de la VM, y
+>   el de software, de `modSoftSpi`, en español (`#927`). En el PC, con la VM-C en inglés, lo mismo en los tres (13, 14
+>   y 13, con el del I2C). Ninguno escribe FALLO: ni la red, en español, ni la tanda, que compara con el PC en el mismo
+>   idioma, lo ven. Que comparen el código: al paso 2 de `#931`.
+> - **De paso:** una línea del log de la placa en dos idiomas («sd: this board declares no SD reader … — no se
+>   monta», de `bpvm_sd_placa.c`): a `#926`.
+> - **El constructor, medido** (para el `Ad7177`): una clase con un constructor, y la librería luego con dos, el nuevo
+>   detrás o delante. En MOD9, lo compilado contra la primera enlaza y da lo mismo, en las dos VMs; en MOD8 (la stdlib
+>   y los dos, en MOD8) no carga: «…no es la interfaz con la que se compilo…: recompila». Lo que decía `#884`, «un
+>   constructor más le cambiaría el nombre al de siempre», no vale en MOD9.
+> - **Lo que queda del H3:** el SPI en las otras familias (el BME688, a la Nucleo o a una ESP32-S3: los pines, en sus
+>   samples) y el `Ad7177` con un `Spi.Device`.
+
 > **5-dic (tarde, tras el descanso)** — **El H5, visto en las placas: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931`, y en el micro simulado; y con un puerto de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios. Lo que le faltaba al hito, hecho, y el H5, CERRADO (Eduardo: «OK, cierra H5»). Y lo que cuesta `#931` en la flash, medido: 4,1 KB, no los 0,5 a 1,4 estimados.**
 > - **Las placas** (Eduardo: *«continuamos, H5»*; a grabar la S31 y la Nucleo, *«Sí, las dos»*): las dos imágenes,
 >   recompiladas con los blobs de `#931`, y antes de grabarlas, `nm` de la vieja y la nueva (los packs sellados siguen
