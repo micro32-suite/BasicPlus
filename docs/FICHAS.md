@@ -16076,7 +16076,7 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
-#### 🔵 `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **un número, por grupos** (Eduardo) · la lista de grupos y la forma, **por decidir**)
+#### 🔵 `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · el paso 1, el siguiente)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -16130,6 +16130,16 @@ mantiene sola.»*
   los programas de otros. El cable ya tiene los suyos (`NOT_FOUND`, `BUSY`…): fuera.
 - **Propuesto, quién numera:** un fichero por grupo, junto a los mensajes de quien los lanza; se añade al final y un
   número no se reutiliza nunca. Un grupo que lanzan las VMs y la stdlib (la E/S) tiene un solo fichero.
+- **Decidido** (Eduardo, 5-dic: *«Me parece bien»*; y *«Los programas, librerias y dispositivos que tengan sus
+  propios códigos de error, les añadimos nuestro prefijo y así quedan todos los errores diferenciados. El usuario
+  puede inventarse sus propios códigos de error ( sin prefijo ) o con un prefijo que no se utilice.»*): en decimal y
+  con los diez grupos; un código de fuera, con su número y nuestro grupo delante (el 19 de SQLite, una restricción
+  violada: 40019; los de SQLite, aun los extendidos, no pasan de 9 999); los de quien programa, del 1 al 9 999 sin
+  grupo, o con uno libre (del 100 en adelante).
+- **El nombre, `code`, mirado** (5-dic): tres ejemplos ya llevan su propio `var code` en su excepción (`ExcField`,
+  `ExcLib`, `ThrowGenTest`), lo natural para quien programa. Con una stdlib de prueba con `code` en `Exception`
+  (fuera del repositorio), compilan y dan lo mismo que hoy, en las dos VMs: el campo de la hija tapa al del padre
+  dentro de ella, y desde fuera lo leen con su getter.
 
 #### ⏳ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`, a falta de verla Eduardo)
 
@@ -16269,6 +16279,14 @@ mantiene sola.»*
   para eso necesitamos un mecanismo que hoy no tenemos (y en el que sinceramente no había pensado). Lo aplazamos de
   momento.»*): falta el mecanismo —un programa BP que pida un mensaje por su clave, en el idioma de la VM—. Hasta
   entonces, la stdlib habla español; y con ella, las estrechas de `#928` y el texto del método de un null.
+- **Para V10** (Eduardo, 5-dic, con `#931`): *«Esto de soportar diferentes idiomas en BP y JC no lo haremos ahora,
+  probablemente para V10.»* Una pieza que falta, de su pregunta (*«¿en BP tenemos algo equivalente a
+  String.format()…?»*): un `format` con huecos (`{0}`, `{1}`, como los recursos del IDE, del compilador y de las VMs),
+  que deje el texto en un fichero de recursos. Hoy BP sólo formatea un valor cada vez (`formatDouble(x, dec)`, el
+  `x:dec` de Pascal, en `Core` desde `#446`; `doubleToString`, `toHex`, `padLeft`, `padRight`) y lo demás va con `+` o
+  `StringBuilder`; la interpolación (`"Hola $nombre"`) se quedó en idea en la gramática, y no serviría: se resuelve al
+  compilar. BP no tiene funciones con un número variable de argumentos, pero sí literales de array:
+  `format("el pin {0} no existe en {1}", [intToString(pin), micro])`, en BP, en `Str`.
 
 #### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
 

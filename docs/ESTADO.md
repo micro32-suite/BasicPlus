@@ -54,8 +54,11 @@
 >   códigos; por pasos. Eduardo: un número, **por grupos**, con el grupo en la parte alta (*«el error 1 del
 >   compilador es diferente del error 1 de las VMs, y cada uno sigue su orden, sin mezclarse»*). Propuestos: la
 >   forma, en decimal (grupo × 10 000 + número: 20005 se lee al imprimirlo), y diez grupos (compilación, ejecución,
->   GUI, BD, carga y enlace, ficheros, E/S del micro, red, sonido y JSON; del 100 en adelante, los de otros). Por
->   decidir.
+>   GUI, BD, carga y enlace, ficheros, E/S del micro, red, sonido y JSON; del 100 en adelante, los de otros).
+>   **Decidido** (*«Me parece bien»*): y un código de fuera (el de SQLite), con nuestro grupo delante; los de quien
+>   programa, sin grupo o con uno libre. El nombre, `code`, no rompe a quien ya tiene el suyo (tres ejemplos, mirados
+>   con una stdlib de prueba). Y de su pregunta por un `String.format`: no lo hay (sólo `formatDouble(x, dec)` y los
+>   de un valor); con los idiomas de BP y JC, para V10 (en `#927`).
 > - **Lo que acecha:** el IDE tiene el mismo tropiezo al conectar con una placa (`BpvmClient.connectSerial` pone DTR y
 >   RTS, y en un pseudoterminal lanza): una placa detrás de un pseudoterminal (con `socat`, por ejemplo) no se
 >   conectaría en Linux. Sin ficha todavía: a Eduardo. Los jars de la VM-Java, del compilador y del IDE, rehechos con
