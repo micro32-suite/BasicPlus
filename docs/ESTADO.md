@@ -46,7 +46,8 @@
 >   En el PC, el contrato, igual en las dos VMs (40 iguales). Las tres imágenes de la S31, sólo la app: con `nm`, las
 >   mismas páginas de 64 KB, y el INFO, las mismas bases de los packs.
 > - **El LED de usuario de la S31** (Eduardo: *«Hay un led 'user'. ¿Sabes su pin?»*): el GPIO 55 (LED4, se enciende a
->   nivel bajo), de la tabla del esquema, apuntado al arrancar la placa; un parpadeo de prueba corrió sin error.
+>   nivel bajo), de la tabla del esquema, apuntado al arrancar la placa. Un programa que lo hace parpadear, y Eduardo
+>   lo vio: *«Leds31 funciona OK»*.
 > - **Lo que queda:** del H3, el `Ad7177` en una placa, si hay un chip; cerrar `#884` y el H3, de Eduardo. Las demás
 >   ESP32, la imagen nueva en su lote (con su OK); la Pico y la STM32 llevan la fachada nueva de `#935` en su próxima
 >   imagen: el contrato otra vez. Sin contestar: borrar los programas de prueba del `/app` de la Nucleo y de la S31.
