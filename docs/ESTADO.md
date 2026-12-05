@@ -27,6 +27,22 @@
 
 ## Última sesión
 
+> **5-dic** — **El H7, cerrado: Eduardo vio el IDE en inglés. Y del H5, la VM-Java en Linux: no abría un pseudoterminal (sin DTR ni RTS); arreglado, y las dos VMs, iguales en Linux y en Windows.**
+> - **La lista de hitos** (Eduardo: *«Continuamos. A ver la lista de hitos y los vamos cerrando»*): lo que le falta a
+>   cada uno para cerrarse. Eduardo empezó por el H7.
+> - **El H7** (*«OK, empezamos por H7. Que IDE tengo que abrir?»*): el `bpide.bat` de la raíz, con el jar del IDE
+>   rehecho esa mañana; Ayuda → Idioma → English, y volver a abrirlo. Eduardo: *«OK, el IDE en inglés es correcto»*.
+> - **El H5, la VM-Java en Linux** (mientras lo miraba): `UartPcPar` en la Ubuntu de WSL, con un par de
+>   pseudoterminales unidos como el 28-nov, en las dos VMs y con el mismo `.mod`. La VM-C, del árbol de hoy y con
+>   `make` a secas (lo de `#919`, bien). La VM-Java no abría el puerto: purejavacomm lanza al poner DTR en un
+>   pseudoterminal (TIOCMGET), y la VM-C no hace caso del fallo. Arreglado (`d7e913e` en `toolchain`): DTR y RTS, si
+>   el puerto los tiene. En Linux, las dos VMs, igual byte a byte; cada una, igual que en Windows (COM40 y COM41) salvo
+>   el nombre del puerto y el fin de línea; y en Windows, lo mismo que el 28-nov.
+> - **Lo que acecha:** el IDE tiene el mismo tropiezo al conectar con una placa (`BpvmClient.connectSerial` pone DTR y
+>   RTS, y en un pseudoterminal lanza): una placa detrás de un pseudoterminal (con `socat`, por ejemplo) no se
+>   conectaría en Linux. Sin ficha todavía: a Eduardo. Y los jars del compilador y del IDE, sin el arreglo hasta
+>   rehacerlos (el IDE estaba abierto).
+
 > **4-dic (tarde)** — **El H9, abierto: la ESP32-S31. Su imagen arranca y contesta; su tanda de V7 cazó un fallo suyo —los nativos, copiados a la PSRAM sin sincronizar sus cachés— y está arreglado, y probado también en la P4 y la C5. Y su pantalla, hecha: el driver en la imagen, como la P4; Eduardo, delante: «todo funciona OK».**
 > - **Lo hecho** (Eduardo: *«He recibido la ESP32-S31 así que vamos a jugar un poco con ella. Abre un hito e
 >   intentamos construir nuestro firmware. Está en COM23»*): la copia de fábrica de sus 16 MB (fuera del
