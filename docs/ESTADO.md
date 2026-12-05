@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **5-dic (tarde, tras el descanso)** — **El H5, visto en las placas: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931`, y en el micro simulado; y con un puerto de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios. Lo que le faltaba al hito, hecho: cerrarlo, Eduardo. Y lo que cuesta `#931` en la flash, medido: 4,1 KB, no los 0,5 a 1,4 estimados.**
+> **5-dic (tarde, tras el descanso)** — **El H5, visto en las placas: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931`, y en el micro simulado; y con un puerto de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios. Lo que le faltaba al hito, hecho, y el H5, CERRADO (Eduardo: «OK, cierra H5»). Y lo que cuesta `#931` en la flash, medido: 4,1 KB, no los 0,5 a 1,4 estimados.**
 > - **Las placas** (Eduardo: *«continuamos, H5»*; a grabar la S31 y la Nucleo, *«Sí, las dos»*): las dos imágenes,
 >   recompiladas con los blobs de `#931`, y antes de grabarlas, `nm` de la vieja y la nueva (los packs sellados siguen
 >   valiendo: en la S31, el de la GUI carga, y `GuiShot` pinta bien, 800×480). Cada una, con su `Stdlib.pack` nuevo;
@@ -53,8 +53,10 @@
 > - **Lo que cuesta `#931`, medido** en la S31 (entre sus dos imágenes, sólo `#931`): +3518 bytes de código y +584 de
 >   constantes. Lo mayor, los dos `switch` que escribe `gen_mensajes.py` (`bpvm_codigo`, +800; `bpvm_msg_de_codigo`,
 >   +712): unos 29 bytes por clave, donde una tabla de pares serían unos 6. En `FICHAS`, para el paso 2.
-> - **Lo que queda:** que Eduardo cierre el H5 (o diga qué le falta). Luego el H3: el SPI en las otras familias (la
->   Nucleo ya tiene la imagen nueva) y el `Ad7177` con `Spi.Device`. De `#931`, el paso 2; las demás placas, en su lote.
+> - **El H5, cerrado** (Eduardo: *«OK, cierra H5»*). Fuera de él, para después: mover RTS; el IDE detrás de un
+>   pseudoterminal; y el PC hablando con un programa de la placa por un USB-serie (de las notas, «cuando se quiera»).
+> - **Lo que queda:** el H3: el SPI en las otras familias (la Nucleo ya tiene la imagen nueva) y el `Ad7177` con
+>   `Spi.Device`. De `#931`, el paso 2; las demás placas, en su lote.
 > - **Lo que acecha:** los módulos a 0 bytes que deja en `/lib` un FS lleno (sin ficha: a Eduardo); en la STM32, el
 >   arranque vacía `/lib` y se rehace, y en las demás familias, sin mirar. La tanda deja sus programas en `/app`, y en
 >   la Nucleo se suman. Y lo de la mañana, aún sin ficha: el IDE no conectaría con una placa detrás de un
