@@ -14629,8 +14629,8 @@ hace falta para decir qué recibe una librería.
 | **H3.1** | el I2C: la base `I2C`, `HardI2C` y, en su módulo, `SoftI2C` | `#881`, `#888`, `#889` | ✅ 24-nov: las dos VMs y, con un sensor, la Nucleo, la Metro y la S3 |
 | **H3.2** | el colector abierto donde falta o falla: la RP2350, las ESP32 y el PC | `#882` | ✅ 24-nov: visto en la Nucleo, la Metro y la S3 |
 | **H3.3** | las librerías de los dispositivos I2C, con el bus como objeto | `#883` | ✅ cerrada el 27-nov (visto en la Nucleo con el BME280) · hecho el 24-nov; `Bmp280`, probada en la Nucleo, la Metro y la S3; las otras tres, sin su chip |
-| **H3.4** | el SPI: el análisis, y la base, la del periférico y la de software | `#884` | ⬜ analizado (`notas/V9_SPI_software.md`), por decidir |
-| **H3.5** | la Pico 2 y la Metro, por la PIO | — | para más adelante (Eduardo) |
+| **H3.4** | el SPI: el análisis, y la base, la del periférico y la de software | `#884` | ⏳ decidido y hecho el 29-nov (*«OK, adelante»*), visto en la Pico 2 con el BME688; falta verlo en las otras familias, el `Ad7177` con un `Spi.Device`, y las imágenes con la stdlib embebida nueva |
+| **H3.5** | la Pico 2 y la Metro, por la PIO | — | pasó al H6 (29-nov): `PioSPI`, hecho; `PioI2C`, por hacer |
 
 **Se da por hecho** cuando un programa con un sensor cambie de bus cambiando sólo el constructor, en las tres familias, y
 lo mismo con el SPI.
@@ -16076,7 +16076,7 @@ mantiene sola.»*
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
 
-#### 🔵 `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · el paso 1, el siguiente)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime`; el paso 2, el siguiente)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -16140,6 +16140,48 @@ mantiene sola.»*
   `ExcLib`, `ThrowGenTest`), lo natural para quien programa. Con una stdlib de prueba con `code` en `Exception`
   (fuera del repositorio), compilan y dan lo mismo que hoy, en las dos VMs: el campo de la hija tapa al del padre
   dentro de ella, y desde fuera lo leen con su getter.
+- **Decidido, cómo lanza lo que no es la VM** (5-dic, Eduardo, a la pregunta: *«Builtin por código»*): el `this` null
+  de un método privado (lo comprueba el compilador) y lo que lanza el C del AOT en una native (ése y las conversiones
+  estrechas) llevaban el texto escrito por ellos, en español, y no tenían qué número poner (salía 0). Ahora, por una
+  primitiva nueva, la 358 (`__throwCodigo(tipo, código, dato)`): la VM busca la clave de ese código, forma el texto en
+  su idioma con el dato y lanza con la clase y el código. El compilador toma el número de la misma tabla que las VMs
+  (`MivmEmitter.codigoDe`: una clave sin código no compila). Con una VM anterior, «builtin 358 no soportado», sólo en
+  el camino del error. Con ella, lo que quedaba de `#928`.
+- **Decidido, las capas de abajo** (5-dic, Eduardo: *«Parámetro, en el paso 2»*): los errores que la VM-C forma abajo
+  en un `(char* err, size_t cap)` y lanza arriba (los pines, los buses, la WiFi, el sonido) llevarán su código en un
+  `int32_t* cod` junto a `(err, cap)`, en el paso 2; las funciones que exportan los packs mantienen su firma, con un
+  envoltorio. Con él, `PinesPantalla` (`#929`, sólo en la placa).
+- **Hecho, el paso 1** (5-dic, `6fa3be3` de `toolchain`; `0c60443` y, los blobs, `5a3d5f1` de `runtime`):
+  - `Exception`, con `code: integer` (su tercer slot; 0, sin código) y los constructores `Exception(m, c)` y
+    `RuntimeError(m, c)`. Las VMs lo escriben si la clase lo tiene (con un `Core` de antes, sin él, no tocan nada).
+    `Core`, de 379 a 380 nombres con la 358 (el umbral, 384); la stdlib y su pack, rehechos (fuera de `Core`, sólo
+    cambia el sello, 4 bytes), y los blobs de las tres familias, regenerados.
+  - Los códigos, en `toolchain/miVM/src/main/resources/edu/bpgenvm/mensajes/codigos/`: `grupos.properties` (los
+    diez) y un fichero por grupo con `clave=número` (`ejecucion`, `ficheros`, `micro`, `sonido`); se añade al final y
+    un número no se reutiliza. La VM-Java los lee (`edu.bpgenvm.util.Codigos`); la VM-C, la tabla generada de ellos
+    (`gen_mensajes.py`: `bpvm_codigo(id)` y, al revés, `bpvm_msg_de_codigo`); el compilador, del jar de la miVM.
+  - Con código, 52 claves: las 40 de la ejecución (20001–20040: la aritmética, los null, los índices de los arrays y
+    las cadenas, las conversiones, el UTF-8, los mutex), 7 de los ficheros (60001–60007), el NeoPixel (70001) y 4 del
+    sonido (90001–90004). Las dos VMs lo ponen al lanzar (la VM-Java, `throwBpErrorClave`; la VM-C, por la clave:
+    `BPVM_RT_THROW_ID_DE`, `bpvm_throw_error_cod`), y los helpers del AOT también.
+  - Las pruebas: las siete del corpus que comparaban textos (`ErroresConTipo`, `ParseNumero`, `Utf8Descodifica`,
+    `NatErrores`, `SonidoParalelo`, `CharCodeAtFuera`, `NpShowTope`) miran el código; del texto, sólo el dato que
+    importa (el índice, la cita). Y las del AOT: `test-aoterrores` pasa en inglés con las 13 (ya no aparta la
+    estrecha); `test-aotestrecha`, con una pasada en inglés (`NatEstrecha` imprime el código de cada una de las cuatro
+    estrechas, con el AOT y sin él); `test-aotprivado` miraba el texto español del método de un null: mira el 20007.
+- **Probado:** las siete y las tres del AOT, en las dos VMs y en los dos idiomas, con paridad; el corpus de paridad en
+  la VM-C, en español y en inglés (los 225): en español, ningún FALLO; en inglés, de los 8 que se daban por fallados
+  queda `JsonErrores` (2: el texto de `Json`, con `#927`), y los mismos 51 cambian de salida con el idioma (imprimen
+  el mensaje). Las pruebas del compilador y del IDE (Maven). Un programa con trece errores de la VM, uno propio, uno
+  sin código, una subclase con `super(m, c)` y `Exception(m, c)`, igual en las dos VMs y los dos idiomas; y el ejemplo
+  del manual (§11). Los programas compilados con el `Core` de antes corren con el nuevo, y las VMs nuevas con el `Core`
+  de antes (el enlace tardío). La red: VERDE salvo las pruebas de C, 116 de 117, por `test-cola`, que acabó por su tope
+  (el 124 de `#918`); sola, PASS en 273 s. La paridad, 225; MOD8, 216 y los 9 de siempre; dos workers, 225; hacia atrás,
+  59. La primera, antes de partir las líneas largas, roja por `test-cola` (el 127 de `#918`, explicado allí).
+- **Queda:** el paso 2 —los demás errores de la VM, y que ninguno salga con 0; las capas de abajo, con su parámetro;
+  `PinesPantalla`—; los firmwares, recompilados con los blobs nuevos y grabados (con el OK de Eduardo); y medir lo que
+  cuesta en la flash (lo estimado, de 0,5 a 1,4 KB). Hasta grabarlas, una placa con la imagen de antes da «builtin 358
+  no soportado» en vez del error, sólo en esos dos caminos (el método privado de un null; una estrecha en una native).
 
 #### ⏳ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`, a falta de verla Eduardo)
 
@@ -16167,7 +16209,7 @@ mantiene sola.»*
   «exit 1 (…), 2 ms», y la placa con su puerto, «esp32p4 (COM15)». Probado: `TextosSmoke` y `VmJavaRunnerSmoke` en los
   dos idiomas, y una prueba del camino del panel con la VM-Java como placa (la del 5 y el 6 de `#921`).
 
-#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **por decidir**)
+#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931`)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
   esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
@@ -16181,8 +16223,11 @@ mantiene sola.»*
   sigue comprobando el porqué (que el pin es de la pantalla, y no que no existe). Es una prueba, no la VM.
 - **Con `#931`** (5-dic, la propuesta de Eduardo de los códigos): la prueba miraría el código de cada error (el pin de
   la pantalla, el bus del táctil, el I2C con otros pines), sin texto y en cualquier idioma. Se decide con ella.
+- **Decidido** (5-dic, con `#931`; Eduardo: *«Parámetro, en el paso 2»*): sus errores los forma la VM-C abajo, en un
+  `(err, cap)` (los pines y los buses); con el paso 2 de `#931` llevarán su código, y la prueba lo mirará a él. Hasta
+  entonces, como está: en una placa que habla inglés, se da por fallada.
 
-#### ⏳ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas, con `#927`**)
+#### ✅ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas y el método de un null, hechos con `#931`** el 5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`: **CERRADA**)
 
 - **Lo visto** (la red del H8.4: `test-aotestrecha` y `test-aoterrores`, en rojo con la biblioteca en inglés): dos
   errores de una native los lanza el C que escribe el AOT, con su propio texto, copia del del intérprete: la división
@@ -16224,6 +16269,12 @@ mantiene sola.»*
 - **Queda, con `#927` (aplazada el 4-dic):** las estrechas; hasta entonces, su texto en español, también con la VM
   en inglés (en `test-aoterrores`, la línea que se aparta en la pasada en inglés). Y el del método de un null, igual
   en los dos caminos (lo escribe el compilador, en el `.mod` y en el C), en español.
+- **Hecho, lo que quedaba, con `#931`** (5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`), sin esperar a
+  `#927`: las estrechas y el método de un null ya no llevan su texto en el C ni en el `.mod`. El C del AOT y el
+  compilador lanzan con el código del error por la primitiva 358 (`__throwCodigo`; en el C, por `call_builtin`, sin
+  tocar la ABI), y la VM pone el texto, en su idioma. `test-aoterrores` pasa en inglés con las 13 (sin apartar la
+  estrecha), y `test-aotestrecha`, con una pasada nueva en inglés, 23 de 23: el código y el texto, los mismos con el
+  AOT y sin él.
 
 #### 🧊 `#927` — los mensajes de los módulos (la stdlib, escrita en BP), sólo en español (abierta el 3-dic, al decidir el H8.4 · Eduardo: *«En los módulos no lo hemos pensado pero también se podría hacer, un resource que se incluye en el código compilado, o en los packs. Aquí no pasa nada que se grabe en archivos.»* · analizada el 4-dic · 🧊 **aplazada** el mismo día: *«Lo aplazamos de momento»*)
 
@@ -16287,6 +16338,9 @@ mantiene sola.»*
   `StringBuilder`; la interpolación (`"Hola $nombre"`) se quedó en idea en la gramática, y no serviría: se resuelve al
   compilar. BP no tiene funciones con un número variable de argumentos, pero sí literales de array:
   `format("el pin {0} no existe en {1}", [intToString(pin), micro])`, en BP, en `Str`.
+- **Lo del compilador y `#928`, hecho con `#931`** (5-dic), sin la primitiva del idioma: el compilador (el método
+  privado de un null) y el C del AOT (ése y las estrechas) ya no escriben el texto; lanzan con el código del error
+  por una primitiva nueva, la 358 (`__throwCodigo`), y la VM pone el texto en su idioma. Queda lo de la stdlib.
 
 #### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
 
@@ -16577,7 +16631,7 @@ su `bin/` (sin ventana).
 - **Decidido** (Eduardo, 1-dic, la regla «por quién la da»: *«B»*): las rutas que da el PC son del PC; las de un
   programa BP, de la placa. **Hecho** con `#921` (su punto 3; y lo de compilar, su punto 4).
 
-#### 🔵 `#918` — en la red, un sabotaje de `test-cola` no llegó a arrancar (salida 127) y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico, una vez: apuntado, con su rastro puesto · **el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s—: por decidir**)
+#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · **el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127; el arreglo de la receta, por decidir** · **el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s—: por decidir**)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
   --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
@@ -16616,6 +16670,17 @@ su `bin/` (sin ventana).
 - **4-dic, otra vez 124** (la red del H9, la del arreglo de las cachés de la S31: 22:31; mientras corría, yo sólo leía
   código y documentación): la pasada buena, OK; cortada en los sabotajes, tras el 5. **Sola, enseguida:** PASS, con sus
   veintiún sabotajes rojos, en **269 s**. Igual que el 3-dic: sin carga cabe, pero sin margen. Sigue por decidir.
+- **5-dic, otra vez 127, y ahora con su porqué** (la red de `#931`, a las 12:23): el mismo sabotaje que el 28-nov, el de
+  la GUI (`--sabotaje-gui`). El rastro del 28-nov habló: el programa SÍ corrió —su stderr, 7 de sus 20 pasadas, la
+  última tras una colecta— y murió sin una palabra y sin escribir su veredicto (el `.out`, vacío). **Reproducido** desde
+  PowerShell, que da el código entero: 18 a la vez, 270 veces; 269, con su veredicto (salida 1), y una, muerta con
+  **0xC0000374 (STATUS_HEAP_CORRUPTION)** y el `.out` vacío, como en la red; con 3 a la vez, 24 de 24 bien. O sea: el
+  sabotaje hace lo que dice —dos runs tocan la GUI a la vez, «como antes»— y a veces rompe de verdad el montón de C;
+  Windows mata el proceso, y el bash de Git da 127 a un código de Windows que no sabe traducir. No es la VM ni el
+  entorno: es la receta, que sólo da este sabotaje por cazado si el programa llega a escribir su veredicto. **Por
+  decidir** (Eduardo): (a) que la receta acepte esa muerte, como ya aceptan otros sabotajes su salida de 128 o más —con
+  cuidado: 127 es también «no se pudo lanzar», y eso lo dice su stderr—; (b) que la prueba pare en la primera pasada con
+  un builtin fuera del run 0 (una en vez de veinte: menos ocasiones de romper); o las dos. El 124, aparte, sigue igual.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

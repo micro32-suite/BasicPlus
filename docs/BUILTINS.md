@@ -5,8 +5,8 @@ Catálogo de los builtins de la VM BP: qué hace cada uno. **La fuente de la tab
 cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el enum
 `Builtin` de miVM y `bpgenvm-c/src/builtin_ids.h` —con la firma BP al lado de cada
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
-con sus ids detrás de los de `Core.bp`. Hoy son **358** (0–357): 345 en `Core.bp` y 13
-en `modPio.bp`. Cada builtin tiene:
+con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **359** (0–358): 346 en
+`Core.bp` (0–344 y, desde V9 `#931`, 358) y 13 en `modPio.bp` (345–357). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -355,7 +355,7 @@ handler, el thread termina con el error.
 Uso interno: el `compareTo` por defecto de `Object` lo llama para señalar
 "compareTo() no implementado" sin que cada módulo dependa del descriptor local
 de RuntimeError (que #248 retira en favor de la clase única `Core.RuntimeError`).
-Cualquier código BP puede llamarlo también. El de un error con su tipo, el 308.
+Cualquier código BP puede llamarlo también. El de un error con su tipo, el 308; con su tipo y su código, el 358.
 
 - VM-Java: `case THROW_RTE` → `throwBpRuntimeError(tc, msg)`.
 - VM-C: `case BUILTIN_THROW_RTE` → `builtin_throw(vm, tc, msg)`.
@@ -722,11 +722,12 @@ Lo mismo que el 128, con su **tipo**: el número de la tabla de los errores de l
 | 4 | `CastError` |
 | 5 | `IOError` |
 
-Todas hijas de `RuntimeError`; con un `Core` de antes, sin ellas, `RuntimeError`. Lo usan el compilador (el `this` null
-de un método privado, `#752`) y la stdlib (`List`, con su `IndexError`); y una `native`, desde el C que escribe el AOT
-(una conversión estrecha, el `this` null), por `call_builtin`: sin tocar la ABI del `.mdn`. Con una VM anterior,
-«builtin 308 no soportado», un `RuntimeError`, y sólo en el camino del error. Una división de 32 bits por cero, desde V9
-(`#928`), ya no va por aquí: la lanza el `idiv64`/`imod64` de los helpers, con el texto de la tabla de la VM.
+Todas hijas de `RuntimeError`; con un `Core` de antes, sin ellas, `RuntimeError`. Lo usa la stdlib (`List`, con su
+`IndexError`). El compilador (el `this` null de un método privado, `#752`) y el C que escribe el AOT para una `native`
+(una conversión estrecha, el `this` null, por `call_builtin`: sin tocar la ABI del `.mdn`) lo usaban con el texto
+escrito por ellos, en español; desde V9 (`#931`), el 358, con el código del error. Con una VM anterior, «builtin 308 no
+soportado», un `RuntimeError`, y sólo en el camino del error. Una división de 32 bits por cero, desde V9 (`#928`), ya
+no va por aquí: la lanza el `idiv64`/`imod64` de los helpers, con el texto de la tabla de la VM.
 
 ## 309–324 — el Bluetooth  *(V8, H2, 8-nov)*
 
@@ -878,6 +879,25 @@ tramos de 32 palabras (una línea por tramo en el PC); en la placa, con un plazo
 los arrays, la de los buses (`pio.add: …`, `pio.start: …`, `pio.transfer: …`). Las pruebas: `samples/PioMaquinas.bp`
 (el PC, en la red) y `samples/PioPlaca.bp` (la Pico 2); y con el bus encima, `modPio.PioSPI` (la fase 3),
 `samples/PioSpiContrato.bp`, el contrato del SPI frente a `Spi.HardSPI` (en la red, y con un BME688 en la Pico 2).
+
+## 358 — `__throwCodigo(tipo: integer, codigo: integer, dato: string)` → no retorna  *(V9, `#931`, 5-dic)*
+
+Lanza el error de la VM con el **código** `codigo` (grupo × 10 000 + número: 20007, la llamada a un método de un
+objeto null): su texto, el de la clave de ese código en la tabla de mensajes de la VM, en el idioma de la VM, con
+`dato` en su hueco `{0}` (sin hueco, no se usa); la excepción, de la clase del `tipo` (la tabla del 308) y con el código
+en su campo `code`. Si el código no es el de un error de la VM, el texto es `dato`, tal cual. Los códigos, en los
+ficheros de `mensajes/codigos` de la VM-Java (uno por grupo); la VM-C, la tabla generada de ellos (`gen_mensajes.py`:
+`bpvm_msg_de_codigo`).
+
+Lo usan el compilador (el `this` null de un método privado, `#752`) y el C que escribe el AOT para una `native` (el
+`this` null y las conversiones estrechas, por `call_builtin`: sin tocar la ABI del `.mdn`). Los dos toman el número de
+la misma tabla que las VMs (`MivmEmitter.codigoDe`) y ya no escriben el texto: sale en el idioma de la VM que lo lanza
+(lo que quedaba de `#928`). Con una VM anterior, «builtin 358 no soportado», un `RuntimeError`, y sólo en el camino del
+error. Se declara en `Core.bp` (`gen_builtins.py` no exige que los de `Core` vayan antes que los de `PROPIAS`): `Core`
+pasa de 379 a 380 nombres, por debajo del umbral de su `HashMap` (384).
+
+- VM-Java: `case THROW_CODIGO` → `throwBpError(tc, claseDeError(tipo), M.t(clave, dato), codigo)`.
+- VM-C: `case BUILTIN_THROW_CODIGO` → `throw_codigo(vm, tc)` (fuera del `switch` grande, `noinline, cold`).
 
 ---
 

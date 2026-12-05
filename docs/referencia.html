@@ -525,8 +525,8 @@ sb.appendInt(<span class="num">42</span>)
 <p>
   Error nativo de la VM (índice fuera de rango, null, división por cero,
   builtin fallido...) y también lanzable a mano. Vive en el módulo
-  <code>Core</code> junto a su base <code>Exception</code> (property
-  <code>msg: string</code>), y <code>Core</code> se importa solo: lanzar o atrapar no pide
+  <code>Core</code> junto a su base <code>Exception</code> (properties <code>msg: string</code> y,
+  desde V9, <code>code: integer</code>), y <code>Core</code> se importa solo: lanzar o atrapar no pide
   ningún <code>import</code> (desde V7; en V6 había que escribir <code>import Core</code>). Un
   <code>catch e</code> sin tipo es <code>catch e: Exception</code>, y
   <code>print e</code> imprime el mensaje (<code>toString()</code> devuelve
@@ -541,7 +541,9 @@ sb.appendInt(<span class="num">42</span>)
   <code>CastError</code> (convertir un objeto a una clase que no es) e <code>IOError</code> (los ficheros; y
   su hija <code>EncodingError</code>, una cadena que no es UTF-8 válido). <code>catch e: RuntimeError</code>
   los sigue atrapando todos; con un <code>catch</code> de su clase delante, se tratan aparte
-  (<a href="manual.html#excepciones">manual §11</a>).
+  (<a href="manual.html#excepciones">manual §11</a>). Desde V9, también su código, en <code>code</code>
+  (grupo × 10 000 + número: 20001, una división entera por cero), el mismo en cualquier idioma; 0, el de los
+  que aún no lo tienen. Uno propio, con <code>RuntimeError(m, c)</code> o <code>Exception(m, c)</code>.
 </p>
 
 <h3 id="stdlib-thread">13.8 <code>Thread</code></h3>

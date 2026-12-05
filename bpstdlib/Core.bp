@@ -183,11 +183,23 @@ module Core
   // Base de TODAS las excepciones. `msg` como property pública: el backing
   // field queda en slot 0 y los accesores viajan en la .bpi (los fields raw
   // no se exportan cross-module — decisión #143).
+  // V9 #931 (5-dic) — y `code`, el CÓDIGO del error (Eduardo: «en vez de verificar los textos, verifiquemos los
+  // códigos»): un número que no cambia con el idioma, grupo × 10 000 + número (20001, la división por cero). Las dos
+  // VMs lo ponen en los errores suyos (los grupos y los números, en mensajes/codigos de la VM-Java); 0, sin código. Los
+  // de quien programa, del 1 al 9 999, o con un grupo libre (del 100 en adelante). Va DETRÁS de msg, en el slot 2 (msg,
+  // una referencia, ocupa el 0 y el 1): las dos VMs lo escriben ahí. Ni otro campo delante ni entre medias.
   public class Exception
     public property msg: string
+    public property code: integer
 
     public function Exception(m: string)
       this.msg := m
+    end Exception
+
+    // V9 #931 — con su código.
+    public function Exception(m: string, c: integer)
+      this.msg := m
+      this.code := c
     end Exception
 
     // V6/#459 — una excepcion se imprime como su MENSAJE, no como `object@1234`.
@@ -201,10 +213,16 @@ module Core
   end Exception
 
   // Errores nativos de la VM (división por cero, null deref, índice fuera de
-  // rango, faults de native/AOT...). Sin campos propios: msg queda en slot 0.
+  // rango, faults de native/AOT...). Sin campos propios: msg queda en slot 0
+  // (y code, en el 2: V9 #931).
   public class RuntimeError extends Exception
     public function RuntimeError(m: string)
       super(m)
+    end RuntimeError
+
+    // V9 #931 — con su código: `throw RuntimeError("sin sensor", 1)`.
+    public function RuntimeError(m: string, c: integer)
+      super(m, c)
     end RuntimeError
   end RuntimeError
 
@@ -1855,6 +1873,14 @@ module Core
   public function __throwError(tipo: integer, msg: string)
     inline CALL_BUILTIN 308
   end __throwError
+  // V9 #931 — lanza un error de la VM POR SU CÓDIGO (Eduardo: «Builtin por código»): la VM saca el texto de la clave de
+  // ese código (mensajes/codigos, la tabla de las dos VMs), en SU idioma, con `dato` en su hueco ("" si no lleva), y lo
+  // lanza con la clase de `tipo` (la tabla de __throwError) y con el código en `code`. Un código que no es de la VM,
+  // con `dato` por texto. Lo usa el compilador (el `this` null de #752, y una conversión estrecha en una native), que
+  // así no copia textos de la VM. Su id va detrás de los de modPio: los ids no se mueven. No retorna.
+  public function __throwCodigo(tipo: integer, codigo: integer, dato: string)
+    inline CALL_BUILTIN 358
+  end __throwCodigo
   // V8/H2 (8-nov) — EL BLUETOOTH, para la clase Air.Bluetooth. Sin `public`, como la WiFi; los públicos, en Air.bp.
   // Una dirección va como texto, "AA:BB:CC:DD:EE:FF", y su tipo, "public" o "random".
   function __btIsAvailable(): boolean    // ¿tiene Bluetooth esta placa? Sin tocar nada

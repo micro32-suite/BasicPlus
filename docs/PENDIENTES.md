@@ -367,6 +367,15 @@ a objeto eliminado (use-after-free)» al usarla: en los opcodes, a la entrada de
 y desde el 13-nov también los arrays y los objetos, `#807`) y a la entrada de una native (`#805`). Lo que todavía no:
 dentro de una native, una referencia que no venga de sus argumentos (un campo leído allí: circula sin su generación).
 
+### Los errores de la VM con su código: los que aún no lo llevan (V9 `#931`, 5-dic)
+
+Una excepción lleva su código en `e.code` (manual §11): grupo × 10 000 + número, el mismo en las dos VMs y en
+cualquier idioma. Desde el paso 1 lo llevan los errores que miraban las pruebas por su texto: la aritmética, los
+`null`, los índices de los arrays y de las cadenas, las conversiones (`parseInt`, `parseFloat`, las estrechas), el
+UTF-8 mal formado, algunos de los ficheros, el NeoPixel y el sonido. Los demás salen con 0 hasta el paso 2: entre
+ellos, los de los pines y los buses, la red y la carga; y los que lanza la stdlib escrita en BP (`List`, `Map`,
+`Json`…), más adelante, con `#927`.
+
 ### No hay `struct` (aplazado el 28-nov)
 
 En BP y en JC, un objeto de una clase se maneja por su referencia: asignarlo, pasarlo a una función o devolverlo copia la

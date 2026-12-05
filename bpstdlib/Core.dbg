@@ -97,398 +97,409 @@ lines
 1072 0
 1088 0
 1102 0
-1105 199
-1124 0
-1135 190
-1149 0
-1182 0
-1199 0
-1218 0
-1221 207
-1237 0
-1270 0
-1287 0
-1290 223
-1306 0
-1339 0
-1356 0
-1359 231
-1375 0
-1408 0
-1425 0
-1428 238
-1444 0
-1477 0
-1494 0
-1497 245
-1513 0
-1546 0
-1563 0
-1566 252
-1582 0
-1615 0
-1632 0
-1635 265
-1651 0
-1684 0
-1701 0
-1704 296
-1716 0
-1719 315
-1746 0
-1749 318
-1777 0
-1780 321
-1807 0
-1810 324
-1838 0
-1841 327
-1868 0
-1874 0
-1904 0
-1918 0
-1935 0
-1954 0
-1973 0
-1990 0
-2007 0
-2027 0
-2030 338
-2046 0
-2049 341
-2060 342
-2076 343
-2090 345
-2106 346
-2119 348
-2131 0
-2134 351
-2155 0
-2158 355
-2174 0
-2177 358
-2196 0
-2199 361
-2216 0
-2219 364
-2238 0
-2241 334
-2251 335
-2261 0
-2293 0
-2309 0
-2326 0
-2345 0
-2364 0
-2381 0
-2400 0
-2420 0
-2437 0
-2440 375
-2458 0
-2461 378
-2472 379
-2488 380
-2502 382
-2518 383
-2531 385
-2543 0
-2546 388
-2569 0
-2572 392
-2620 393
-2648 395
-2665 0
-2668 398
-2686 0
-2689 401
-2706 0
-2709 404
-2728 0
-2731 371
-2741 372
-2752 0
-2785 0
-2802 0
-2819 0
-2838 0
-2857 0
-2874 0
-2893 0
-2913 0
-2932 0
-2935 415
-2953 0
-2956 418
-2967 419
-2983 420
-2997 422
-3013 423
-3026 425
-3038 0
-3041 428
-3064 0
-3067 432
-3115 433
-3143 435
-3160 0
-3163 438
-3182 0
-3185 441
-3202 0
-3205 444
-3223 0
-3226 411
-3236 412
-3247 0
-3280 0
-3297 0
-3314 0
-3333 0
-3352 0
-3369 0
-3388 0
-3408 0
-3427 0
-3430 455
-3446 0
-3449 458
-3460 459
-3476 460
-3490 462
-3506 463
-3519 465
-3531 0
-3534 468
-3558 0
-3561 472
-3611 473
-3639 475
-3656 0
-3659 478
-3678 0
-3681 481
-3697 0
-3700 484
-3719 0
-3722 451
-3732 452
-3742 0
-3774 0
-3790 0
-3807 0
-3826 0
-3845 0
-3862 0
-3881 0
-3901 0
-3918 0
-3921 495
-3937 0
-3940 498
-3951 499
-3978 500
-3992 502
-4019 503
-4032 505
-4044 0
-4047 508
-4068 0
-4071 514
-4081 515
-4094 517
-4106 0
-4109 520
-4129 0
-4132 523
-4150 0
-4153 526
-4173 0
-4176 529
-4192 0
-4195 491
-4205 492
-4215 0
-4247 0
-4263 0
-4280 0
-4299 0
-4318 0
-4335 0
-4352 0
-4371 0
-4391 0
-4408 0
-4411 663
-4427 664
-4440 666
-4454 667
-4469 0
-4472 674
+1116 0
+1129 0
+1132 211
+1151 0
+1162 196
+1176 0
+1187 201
+1198 202
+1211 0
+1244 0
+1279 0
+1296 0
+1315 0
+1334 0
+1337 220
+1353 0
+1356 225
+1374 0
+1407 0
+1442 0
+1459 0
+1478 0
+1481 241
+1497 0
+1530 0
+1547 0
+1550 249
+1566 0
+1599 0
+1616 0
+1619 256
+1635 0
+1668 0
+1685 0
+1688 263
+1704 0
+1737 0
+1754 0
+1757 270
+1773 0
+1806 0
+1823 0
+1826 283
+1842 0
+1875 0
+1892 0
+1895 314
+1907 0
+1910 333
+1937 0
+1940 336
+1968 0
+1971 339
+1998 0
+2001 342
+2029 0
+2032 345
+2059 0
+2065 0
+2095 0
+2109 0
+2126 0
+2145 0
+2164 0
+2181 0
+2198 0
+2218 0
+2221 356
+2237 0
+2240 359
+2251 360
+2267 361
+2281 363
+2297 364
+2310 366
+2322 0
+2325 369
+2346 0
+2349 373
+2365 0
+2368 376
+2387 0
+2390 379
+2407 0
+2410 382
+2429 0
+2432 352
+2442 353
+2452 0
+2484 0
+2500 0
+2517 0
+2536 0
+2555 0
+2572 0
+2591 0
+2611 0
+2628 0
+2631 393
+2649 0
+2652 396
+2663 397
+2679 398
+2693 400
+2709 401
+2722 403
+2734 0
+2737 406
+2760 0
+2763 410
+2811 411
+2839 413
+2856 0
+2859 416
+2877 0
+2880 419
+2897 0
+2900 422
+2919 0
+2922 389
+2932 390
+2943 0
+2976 0
+2993 0
+3010 0
+3029 0
+3048 0
+3065 0
+3084 0
+3104 0
+3123 0
+3126 433
+3144 0
+3147 436
+3158 437
+3174 438
+3188 440
+3204 441
+3217 443
+3229 0
+3232 446
+3255 0
+3258 450
+3306 451
+3334 453
+3351 0
+3354 456
+3373 0
+3376 459
+3393 0
+3396 462
+3414 0
+3417 429
+3427 430
+3438 0
+3471 0
+3488 0
+3505 0
+3524 0
+3543 0
+3560 0
+3579 0
+3599 0
+3618 0
+3621 473
+3637 0
+3640 476
+3651 477
+3667 478
+3681 480
+3697 481
+3710 483
+3722 0
+3725 486
+3749 0
+3752 490
+3802 491
+3830 493
+3847 0
+3850 496
+3869 0
+3872 499
+3888 0
+3891 502
+3910 0
+3913 469
+3923 470
+3933 0
+3965 0
+3981 0
+3998 0
+4017 0
+4036 0
+4053 0
+4072 0
+4092 0
+4109 0
+4112 513
+4128 0
+4131 516
+4142 517
+4169 518
+4183 520
+4210 521
+4223 523
+4235 0
+4238 526
+4259 0
+4262 532
+4272 533
+4285 535
+4297 0
+4300 538
+4320 0
+4323 541
+4341 0
+4344 544
+4364 0
+4367 547
+4383 0
+4386 509
+4396 510
+4406 0
+4438 0
+4454 0
+4471 0
+4490 0
 4509 0
-4512 677
-4550 0
-4553 680
-4591 0
-4594 683
-4631 0
-4634 686
-4671 0
-4692 692
-4728 0
-4731 696
-4744 697
-4761 699
+4526 0
+4543 0
+4562 0
+4582 0
+4599 0
+4602 681
+4618 682
+4631 684
+4645 685
+4660 0
+4663 692
+4700 0
+4703 695
+4741 0
+4744 698
 4782 0
-4785 703
-4798 704
-4815 706
-4829 0
-4832 725
-4843 732
-4850 733
-4886 736
-4964 0
-4967 740
-4983 741
-5000 0
-5003 745
-5019 746
-5038 0
-5041 750
-5057 751
-5074 0
-5077 755
-5093 756
-5112 0
-5115 760
-5131 761
-5148 0
-5151 765
-5167 0
-5170 769
-5199 770
-5216 772
-5220 773
-5235 774
-5253 775
-5261 777
-5273 778
-5289 0
-5292 785
-5304 786
-5325 0
-5328 796
-5346 0
-5349 657
-5355 658
-5361 659
-5377 0
-5407 0
-5421 0
-5438 0
-5454 0
-5471 0
-5488 0
-5504 0
-5520 0
-5539 0
-5553 0
-5570 0
-5591 0
-5610 0
-5631 0
+4785 701
+4822 0
+4825 704
+4862 0
+4888 710
+4924 0
+4927 714
+4940 715
+4957 717
+4978 0
+4981 721
+4994 722
+5011 724
+5025 0
+5028 743
+5039 750
+5046 751
+5082 754
+5160 0
+5163 758
+5179 759
+5196 0
+5199 763
+5215 764
+5234 0
+5237 768
+5253 769
+5270 0
+5273 773
+5289 774
+5308 0
+5311 778
+5327 779
+5344 0
+5347 783
+5363 0
+5366 787
+5395 788
+5412 790
+5416 791
+5431 792
+5449 793
+5457 795
+5469 796
+5485 0
+5488 803
+5500 804
+5521 0
+5524 814
+5542 0
+5545 675
+5551 676
+5557 677
+5573 0
+5603 0
+5617 0
+5634 0
 5650 0
-5666 0
-5687 0
-5706 0
-5727 0
-5746 0
-5749 546
-5761 547
-5767 548
-5774 549
-5786 551
-5791 552
-5794 553
-5804 554
-5817 555
-5825 557
-5844 558
-5855 559
-5863 561
-5873 562
-5883 563
-5910 564
-5917 565
-5935 567
-5951 568
-5960 569
-5973 570
-5984 571
-5995 572
-5998 573
-6008 574
+5667 0
+5684 0
+5700 0
+5716 0
+5735 0
+5749 0
+5766 0
+5787 0
+5806 0
+5827 0
+5846 0
+5862 0
+5883 0
+5902 0
+5923 0
+5942 0
+5945 564
+5957 565
+5963 566
+5970 567
+5982 569
+5987 570
+5990 571
+6000 572
+6013 573
 6021 575
-6029 577
-6045 579
-6064 0
-6067 583
-6083 584
-6091 585
-6127 586
-6135 588
-6171 589
-6182 591
-6204 0
-6207 596
-6218 597
-6234 599
-6242 600
-6248 601
-6256 602
-6268 604
-6279 605
-6282 606
-6293 607
-6307 608
-6315 609
-6321 610
-6336 612
-6363 613
-6370 614
-6388 616
-6394 617
-6403 618
-6423 619
-6431 621
-6450 0
-6453 810
-6464 0
-6467 813
-6478 0
-6481 817
-6492 818
-6502 820
-6511 821
-6514 822
-6526 823
-6535 824
-6543 825
-6552 826
-6559 827
-6568 828
-6583 830
-6602 833
-6626 836
-6634 837
-6645 0
-6648 843
-6654 844
-6665 845
-6675 846
-6686 0
-6743 0
+6040 576
+6051 577
+6059 579
+6069 580
+6079 581
+6106 582
+6113 583
+6131 585
+6147 586
+6156 587
+6169 588
+6180 589
+6191 590
+6194 591
+6204 592
+6217 593
+6225 595
+6241 597
+6260 0
+6263 601
+6279 602
+6287 603
+6323 604
+6331 606
+6367 607
+6378 609
+6400 0
+6403 614
+6414 615
+6430 617
+6438 618
+6444 619
+6452 620
+6464 622
+6475 623
+6478 624
+6489 625
+6503 626
+6511 627
+6517 628
+6532 630
+6559 631
+6566 632
+6584 634
+6590 635
+6599 636
+6619 637
+6627 639
+6646 0
+6649 828
+6660 0
+6663 831
+6674 0
+6677 835
+6688 836
+6698 838
+6707 839
+6710 840
+6722 841
+6731 842
+6739 843
+6748 844
+6755 845
+6764 846
+6779 848
+6798 851
+6822 854
+6830 855
+6841 0
+6844 861
+6850 862
+6861 863
+6871 864
+6882 0
+6939 0
 vars
 func __init 0
 func __startup 19
@@ -594,425 +605,451 @@ func Exception.getMsg 1072
 this -20 8 0 ?
 func Exception.setMsg 1088
 this -28 8 0 ?
-func Exception.toString 1102
+func Exception.getCode 1102
 this -20 8 0 ?
-func Exception.__init 1124
-this -28 8 0 ?
-m -20 8 0 string
-func __cls_new_Exception(s) 1149
-m -20 8 0 string
-func __cls_init_Exception(s) 1182
-this -28 8 0 ?
-m -20 8 0 string
-func __cls_m_Exception#toString()s 1199
+func Exception.setCode 1116
+this -24 8 0 ?
+func Exception.toString 1129
 this -20 8 0 ?
-func RuntimeError.__init 1218
+func Exception.__init 1151
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_RuntimeError(s) 1237
+func Exception.__init$si 1176
+this -32 8 0 ?
+m -24 8 0 string
+c -16 4 0 integer
+func __cls_new_Exception(s) 1211
 m -20 8 0 string
-func __cls_init_RuntimeError(s) 1270
+func __cls_new_Exception(si) 1244
+m -24 8 0 string
+c -16 4 0 integer
+func __cls_init_Exception(s) 1279
 this -28 8 0 ?
 m -20 8 0 string
-func ArithmeticError.__init 1287
+func __cls_init_Exception(si) 1296
+this -32 8 0 ?
+m -24 8 0 string
+c -16 4 0 integer
+func __cls_m_Exception#toString()s 1315
+this -20 8 0 ?
+func RuntimeError.__init 1334
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_ArithmeticError(s) 1306
+func RuntimeError.__init$si 1353
+this -32 8 0 ?
+m -24 8 0 string
+c -16 4 0 integer
+func __cls_new_RuntimeError(s) 1374
 m -20 8 0 string
-func __cls_init_ArithmeticError(s) 1339
+func __cls_new_RuntimeError(si) 1407
+m -24 8 0 string
+c -16 4 0 integer
+func __cls_init_RuntimeError(s) 1442
 this -28 8 0 ?
 m -20 8 0 string
-func NullReferenceError.__init 1356
+func __cls_init_RuntimeError(si) 1459
+this -32 8 0 ?
+m -24 8 0 string
+c -16 4 0 integer
+func ArithmeticError.__init 1478
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_NullReferenceError(s) 1375
+func __cls_new_ArithmeticError(s) 1497
 m -20 8 0 string
-func __cls_init_NullReferenceError(s) 1408
+func __cls_init_ArithmeticError(s) 1530
 this -28 8 0 ?
 m -20 8 0 string
-func IndexError.__init 1425
+func NullReferenceError.__init 1547
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_IndexError(s) 1444
+func __cls_new_NullReferenceError(s) 1566
 m -20 8 0 string
-func __cls_init_IndexError(s) 1477
+func __cls_init_NullReferenceError(s) 1599
 this -28 8 0 ?
 m -20 8 0 string
-func CastError.__init 1494
+func IndexError.__init 1616
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_CastError(s) 1513
+func __cls_new_IndexError(s) 1635
 m -20 8 0 string
-func __cls_init_CastError(s) 1546
+func __cls_init_IndexError(s) 1668
 this -28 8 0 ?
 m -20 8 0 string
-func IOError.__init 1563
+func CastError.__init 1685
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_IOError(s) 1582
+func __cls_new_CastError(s) 1704
 m -20 8 0 string
-func __cls_init_IOError(s) 1615
+func __cls_init_CastError(s) 1737
 this -28 8 0 ?
 m -20 8 0 string
-func EncodingError.__init 1632
+func IOError.__init 1754
 this -28 8 0 ?
 m -20 8 0 string
-func __cls_new_EncodingError(s) 1651
+func __cls_new_IOError(s) 1773
 m -20 8 0 string
-func __cls_init_EncodingError(s) 1684
+func __cls_init_IOError(s) 1806
 this -28 8 0 ?
 m -20 8 0 string
-func Comparable.compareTo 1701
+func EncodingError.__init 1823
+this -28 8 0 ?
+m -20 8 0 string
+func __cls_new_EncodingError(s) 1842
+m -20 8 0 string
+func __cls_init_EncodingError(s) 1875
+this -28 8 0 ?
+m -20 8 0 string
+func Comparable.compareTo 1892
 this -28 8 0 ?
 other -20 8 0 ref
-func Comparable.toInteger 1716
+func Comparable.toInteger 1907
 this -20 8 0 ?
-func Comparable.toLong 1746
+func Comparable.toLong 1937
 this -20 8 0 ?
-func Comparable.toFloat 1777
+func Comparable.toFloat 1968
 this -20 8 0 ?
-func Comparable.toDouble 1807
+func Comparable.toDouble 1998
 this -20 8 0 ?
-func Comparable.toBoolean 1838
+func Comparable.toBoolean 2029
 this -20 8 0 ?
-func Comparable.__init 1868
+func Comparable.__init 2059
 this -20 8 0 ?
-func __cls_new_Comparable() 1874
-func __cls_init_Comparable() 1904
+func __cls_new_Comparable() 2065
+func __cls_init_Comparable() 2095
 this -20 8 0 ?
-func __cls_m_Comparable#toInteger()i 1918
+func __cls_m_Comparable#toInteger()i 2109
 this -20 8 0 ?
-func __cls_m_Comparable#toDouble()d 1935
+func __cls_m_Comparable#toDouble()d 2126
 this -20 8 0 ?
-func __cls_m_Comparable#toLong()j 1954
+func __cls_m_Comparable#toLong()j 2145
 this -20 8 0 ?
-func __cls_m_Comparable#toBoolean()z 1973
+func __cls_m_Comparable#toBoolean()z 2164
 this -20 8 0 ?
-func __cls_m_Comparable#toFloat()f 1990
+func __cls_m_Comparable#toFloat()f 2181
 this -20 8 0 ?
-func __cls_m_Comparable#compareTo(LObject;)i 2007
+func __cls_m_Comparable#compareTo(LObject;)i 2198
 this -28 8 0 ?
 other -20 8 0 ref
-func Integer.value 2027
+func Integer.value 2218
 this -20 8 0 ?
-func Integer.compareTo 2046
+func Integer.compareTo 2237
 this -28 8 0 ?
 other -20 8 0 ref
 o 4 8 0 ?
-func Integer.toString 2131
+func Integer.toString 2322
 this -20 8 0 ?
-func Integer.toInteger 2155
+func Integer.toInteger 2346
 this -20 8 0 ?
-func Integer.toLong 2174
+func Integer.toLong 2365
 this -20 8 0 ?
-func Integer.toFloat 2196
+func Integer.toFloat 2387
 this -20 8 0 ?
-func Integer.toDouble 2216
+func Integer.toDouble 2407
 this -20 8 0 ?
-func Integer.__init 2238
+func Integer.__init 2429
 this -24 8 0 ?
 x -16 4 0 integer
-func __cls_new_Integer(i) 2261
+func __cls_new_Integer(i) 2452
 x -16 4 0 integer
-func __cls_init_Integer(i) 2293
+func __cls_init_Integer(i) 2484
 this -24 8 0 ?
 x -16 4 0 integer
-func __cls_m_Integer#toInteger()i 2309
+func __cls_m_Integer#toInteger()i 2500
 this -20 8 0 ?
-func __cls_m_Integer#toDouble()d 2326
+func __cls_m_Integer#toDouble()d 2517
 this -20 8 0 ?
-func __cls_m_Integer#toLong()j 2345
+func __cls_m_Integer#toLong()j 2536
 this -20 8 0 ?
-func __cls_m_Integer#toFloat()f 2364
+func __cls_m_Integer#toFloat()f 2555
 this -20 8 0 ?
-func __cls_m_Integer#toString()s 2381
+func __cls_m_Integer#toString()s 2572
 this -20 8 0 ?
-func __cls_m_Integer#compareTo(LObject;)i 2400
+func __cls_m_Integer#compareTo(LObject;)i 2591
 this -28 8 0 ?
 other -20 8 0 ref
-func __cls_m_Integer#value()i 2420
+func __cls_m_Integer#value()i 2611
 this -20 8 0 ?
-func Long.value 2437
+func Long.value 2628
 this -20 8 0 ?
-func Long.compareTo 2458
+func Long.compareTo 2649
 this -28 8 0 ?
 other -20 8 0 ref
 o 4 8 0 ?
-func Long.toString 2543
+func Long.toString 2734
 this -20 8 0 ?
-func Long.toInteger 2569
+func Long.toInteger 2760
 this -20 8 0 ?
-func Long.toLong 2665
+func Long.toLong 2856
 this -20 8 0 ?
-func Long.toFloat 2686
+func Long.toFloat 2877
 this -20 8 0 ?
-func Long.toDouble 2706
+func Long.toDouble 2897
 this -20 8 0 ?
-func Long.__init 2728
+func Long.__init 2919
 this -28 8 0 ?
 x -20 8 0 long
-func __cls_new_Long(j) 2752
+func __cls_new_Long(j) 2943
 x -20 8 0 long
-func __cls_init_Long(j) 2785
+func __cls_init_Long(j) 2976
 this -28 8 0 ?
 x -20 8 0 long
-func __cls_m_Long#toInteger()i 2802
+func __cls_m_Long#toInteger()i 2993
 this -20 8 0 ?
-func __cls_m_Long#toDouble()d 2819
+func __cls_m_Long#toDouble()d 3010
 this -20 8 0 ?
-func __cls_m_Long#toLong()j 2838
+func __cls_m_Long#toLong()j 3029
 this -20 8 0 ?
-func __cls_m_Long#toFloat()f 2857
+func __cls_m_Long#toFloat()f 3048
 this -20 8 0 ?
-func __cls_m_Long#toString()s 2874
+func __cls_m_Long#toString()s 3065
 this -20 8 0 ?
-func __cls_m_Long#compareTo(LObject;)i 2893
+func __cls_m_Long#compareTo(LObject;)i 3084
 this -28 8 0 ?
 other -20 8 0 ref
-func __cls_m_Long#value()j 2913
+func __cls_m_Long#value()j 3104
 this -20 8 0 ?
-func Double.value 2932
+func Double.value 3123
 this -20 8 0 ?
-func Double.compareTo 2953
-this -28 8 0 ?
-other -20 8 0 ref
-o 4 8 0 ?
-func Double.toString 3038
-this -20 8 0 ?
-func Double.toInteger 3064
-this -20 8 0 ?
-func Double.toLong 3160
-this -20 8 0 ?
-func Double.toFloat 3182
-this -20 8 0 ?
-func Double.toDouble 3202
-this -20 8 0 ?
-func Double.__init 3223
-this -28 8 0 ?
-x -20 8 0 double
-func __cls_new_Double(d) 3247
-x -20 8 0 double
-func __cls_init_Double(d) 3280
-this -28 8 0 ?
-x -20 8 0 double
-func __cls_m_Double#toInteger()i 3297
-this -20 8 0 ?
-func __cls_m_Double#toDouble()d 3314
-this -20 8 0 ?
-func __cls_m_Double#toLong()j 3333
-this -20 8 0 ?
-func __cls_m_Double#toFloat()f 3352
-this -20 8 0 ?
-func __cls_m_Double#toString()s 3369
-this -20 8 0 ?
-func __cls_m_Double#compareTo(LObject;)i 3388
-this -28 8 0 ?
-other -20 8 0 ref
-func __cls_m_Double#value()d 3408
-this -20 8 0 ?
-func Float.value 3427
-this -20 8 0 ?
-func Float.compareTo 3446
+func Double.compareTo 3144
 this -28 8 0 ?
 other -20 8 0 ref
 o 4 8 0 ?
-func Float.toString 3531
+func Double.toString 3229
 this -20 8 0 ?
-func Float.toInteger 3558
+func Double.toInteger 3255
 this -20 8 0 ?
-func Float.toLong 3656
+func Double.toLong 3351
 this -20 8 0 ?
-func Float.toFloat 3678
+func Double.toFloat 3373
 this -20 8 0 ?
-func Float.toDouble 3697
+func Double.toDouble 3393
 this -20 8 0 ?
-func Float.__init 3719
-this -24 8 0 ?
-x -16 4 0 float
-func __cls_new_Float(f) 3742
-x -16 4 0 float
-func __cls_init_Float(f) 3774
-this -24 8 0 ?
-x -16 4 0 float
-func __cls_m_Float#toInteger()i 3790
+func Double.__init 3414
+this -28 8 0 ?
+x -20 8 0 double
+func __cls_new_Double(d) 3438
+x -20 8 0 double
+func __cls_init_Double(d) 3471
+this -28 8 0 ?
+x -20 8 0 double
+func __cls_m_Double#toInteger()i 3488
 this -20 8 0 ?
-func __cls_m_Float#toDouble()d 3807
+func __cls_m_Double#toDouble()d 3505
 this -20 8 0 ?
-func __cls_m_Float#toLong()j 3826
+func __cls_m_Double#toLong()j 3524
 this -20 8 0 ?
-func __cls_m_Float#toFloat()f 3845
+func __cls_m_Double#toFloat()f 3543
 this -20 8 0 ?
-func __cls_m_Float#toString()s 3862
+func __cls_m_Double#toString()s 3560
 this -20 8 0 ?
-func __cls_m_Float#compareTo(LObject;)i 3881
+func __cls_m_Double#compareTo(LObject;)i 3579
 this -28 8 0 ?
 other -20 8 0 ref
-func __cls_m_Float#value()f 3901
+func __cls_m_Double#value()d 3599
 this -20 8 0 ?
-func Boolean.value 3918
+func Float.value 3618
 this -20 8 0 ?
-func Boolean.compareTo 3937
+func Float.compareTo 3637
 this -28 8 0 ?
 other -20 8 0 ref
 o 4 8 0 ?
-func Boolean.toString 4044
+func Float.toString 3722
 this -20 8 0 ?
-func Boolean.toInteger 4068
+func Float.toInteger 3749
 this -20 8 0 ?
-func Boolean.toLong 4106
+func Float.toLong 3847
 this -20 8 0 ?
-func Boolean.toFloat 4129
+func Float.toFloat 3869
 this -20 8 0 ?
-func Boolean.toDouble 4150
+func Float.toDouble 3888
 this -20 8 0 ?
-func Boolean.toBoolean 4173
-this -20 8 0 ?
-func Boolean.__init 4192
+func Float.__init 3910
 this -24 8 0 ?
-x -16 4 0 boolean
-func __cls_new_Boolean(z) 4215
-x -16 4 0 boolean
-func __cls_init_Boolean(z) 4247
+x -16 4 0 float
+func __cls_new_Float(f) 3933
+x -16 4 0 float
+func __cls_init_Float(f) 3965
 this -24 8 0 ?
-x -16 4 0 boolean
-func __cls_m_Boolean#toInteger()i 4263
+x -16 4 0 float
+func __cls_m_Float#toInteger()i 3981
 this -20 8 0 ?
-func __cls_m_Boolean#toDouble()d 4280
+func __cls_m_Float#toDouble()d 3998
 this -20 8 0 ?
-func __cls_m_Boolean#toLong()j 4299
+func __cls_m_Float#toLong()j 4017
 this -20 8 0 ?
-func __cls_m_Boolean#toBoolean()z 4318
+func __cls_m_Float#toFloat()f 4036
 this -20 8 0 ?
-func __cls_m_Boolean#toFloat()f 4335
+func __cls_m_Float#toString()s 4053
 this -20 8 0 ?
-func __cls_m_Boolean#toString()s 4352
-this -20 8 0 ?
-func __cls_m_Boolean#compareTo(LObject;)i 4371
+func __cls_m_Float#compareTo(LObject;)i 4072
 this -28 8 0 ?
 other -20 8 0 ref
-func __cls_m_Boolean#value()z 4391
+func __cls_m_Float#value()f 4092
 this -20 8 0 ?
-func List.add 4408
+func Boolean.value 4109
+this -20 8 0 ?
+func Boolean.compareTo 4128
+this -28 8 0 ?
+other -20 8 0 ref
+o 4 8 0 ?
+func Boolean.toString 4235
+this -20 8 0 ?
+func Boolean.toInteger 4259
+this -20 8 0 ?
+func Boolean.toLong 4297
+this -20 8 0 ?
+func Boolean.toFloat 4320
+this -20 8 0 ?
+func Boolean.toDouble 4341
+this -20 8 0 ?
+func Boolean.toBoolean 4364
+this -20 8 0 ?
+func Boolean.__init 4383
+this -24 8 0 ?
+x -16 4 0 boolean
+func __cls_new_Boolean(z) 4406
+x -16 4 0 boolean
+func __cls_init_Boolean(z) 4438
+this -24 8 0 ?
+x -16 4 0 boolean
+func __cls_m_Boolean#toInteger()i 4454
+this -20 8 0 ?
+func __cls_m_Boolean#toDouble()d 4471
+this -20 8 0 ?
+func __cls_m_Boolean#toLong()j 4490
+this -20 8 0 ?
+func __cls_m_Boolean#toBoolean()z 4509
+this -20 8 0 ?
+func __cls_m_Boolean#toFloat()f 4526
+this -20 8 0 ?
+func __cls_m_Boolean#toString()s 4543
+this -20 8 0 ?
+func __cls_m_Boolean#compareTo(LObject;)i 4562
+this -28 8 0 ?
+other -20 8 0 ref
+func __cls_m_Boolean#value()z 4582
+this -20 8 0 ?
+func List.add 4599
 this -28 8 0 ?
 o -20 8 0 ref
-func List.add$i 4469
+func List.add$i 4660
 this -24 8 0 ?
 i -16 4 0 integer
-func List.add$j 4509
+func List.add$j 4700
 this -28 8 0 ?
 l -20 8 0 long
-func List.add$d 4550
+func List.add$d 4741
 this -28 8 0 ?
 d -20 8 0 double
-func List.add$f 4591
+func List.add$f 4782
 this -24 8 0 ?
 f -16 4 0 float
-func List.add$z 4631
+func List.add$z 4822
 this -24 8 0 ?
 b -16 4 0 boolean
-func List.fuera 4671
+func List.fuera 4862
 this -24 8 0 ?
 idx -16 4 0 integer
-func List.get 4728
+func List.get 4924
 this -24 8 0 ?
 idx -16 4 0 integer
-func List.set 4782
+func List.set 4978
 this -32 8 0 ?
 idx -24 4 0 integer
 o -20 8 0 ref
-func List.getString 4829
+func List.getString 5025
 this -24 8 0 ?
 idx -16 4 0 integer
 o 8 8 0 ?
 e 16 8 0 ?
-func List.getInteger 4964
+func List.getInteger 5160
 this -24 8 0 ?
 idx -16 4 0 integer
 c 4 8 0 ?
-func List.getLong 5000
+func List.getLong 5196
 this -24 8 0 ?
 idx -16 4 0 integer
 c 8 8 0 ?
-func List.getFloat 5038
+func List.getFloat 5234
 this -24 8 0 ?
 idx -16 4 0 integer
 c 4 8 0 ?
-func List.getDouble 5074
+func List.getDouble 5270
 this -24 8 0 ?
 idx -16 4 0 integer
 c 8 8 0 ?
-func List.getBoolean 5112
+func List.getBoolean 5308
 this -24 8 0 ?
 idx -16 4 0 integer
 c 4 8 0 ?
-func List.length 5148
+func List.length 5344
 this -20 8 0 ?
-func List.remove 5167
+func List.remove 5363
 this -24 8 0 ?
 idx -16 4 0 integer
 i 4 4 0 integer
-func List.grow 5289
+func List.grow 5485
 this -20 8 0 ?
-func List.backing 5325
+func List.backing 5521
 this -20 8 0 ?
-func List.__init 5346
+func List.__init 5542
 this -20 8 0 ?
-func __cls_new_List() 5377
-func __cls_init_List() 5407
+func __cls_new_List() 5573
+func __cls_init_List() 5603
 this -20 8 0 ?
-func __cls_m_List#add(LObject;)V 5421
+func __cls_m_List#add(LObject;)V 5617
 this -28 8 0 ?
 o -20 8 0 ref
-func __cls_m_List#add(i)V 5438
+func __cls_m_List#add(i)V 5634
 this -24 8 0 ?
 i -16 4 0 integer
-func __cls_m_List#add(j)V 5454
+func __cls_m_List#add(j)V 5650
 this -28 8 0 ?
 l -20 8 0 long
-func __cls_m_List#add(d)V 5471
+func __cls_m_List#add(d)V 5667
 this -28 8 0 ?
 d -20 8 0 double
-func __cls_m_List#add(f)V 5488
+func __cls_m_List#add(f)V 5684
 this -24 8 0 ?
 f -16 4 0 float
-func __cls_m_List#add(z)V 5504
+func __cls_m_List#add(z)V 5700
 this -24 8 0 ?
 b -16 4 0 boolean
-func __cls_m_List#set(iLObject;)V 5520
+func __cls_m_List#set(iLObject;)V 5716
 this -32 8 0 ?
 idx -24 4 0 integer
 o -20 8 0 ref
-func __cls_m_List#grow()V 5539
+func __cls_m_List#grow()V 5735
 this -20 8 0 ?
-func __cls_m_List#length()i 5553
+func __cls_m_List#length()i 5749
 this -20 8 0 ?
-func __cls_m_List#getDouble(i)d 5570
+func __cls_m_List#getDouble(i)d 5766
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#getInteger(i)i 5591
+func __cls_m_List#getInteger(i)i 5787
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#getString(i)s 5610
+func __cls_m_List#getString(i)s 5806
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#getFloat(i)f 5631
+func __cls_m_List#getFloat(i)f 5827
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#remove(i)V 5650
+func __cls_m_List#remove(i)V 5846
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#getLong(i)j 5666
+func __cls_m_List#getLong(i)j 5862
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#backing()[LObject; 5687
+func __cls_m_List#backing()[LObject; 5883
 this -20 8 0 ?
-func __cls_m_List#get(i)LObject; 5706
+func __cls_m_List#get(i)LObject; 5902
 this -24 8 0 ?
 idx -16 4 0 integer
-func __cls_m_List#getBoolean(i)z 5727
+func __cls_m_List#getBoolean(i)z 5923
 this -24 8 0 ?
 idx -16 4 0 integer
-func formatDouble 5746
+func formatDouble 5942
 x -24 8 0 double
 dec -16 4 0 integer
 neg 8 4 0 boolean
@@ -1026,11 +1063,11 @@ sb 56 8 0 ?
 fs 80 8 0 string
 pad 88 4 0 integer
 k 92 4 0 integer
-func doubleToString 6064
+func doubleToString 6260
 x -20 8 0 double
 s 8 8 0 string
 stop 16 4 0 integer
-func longToString 6204
+func longToString 6400
 x -20 8 0 long
 neg 8 4 0 boolean
 v 12 8 0 long
@@ -1039,27 +1076,27 @@ nd 28 4 0 integer
 d 32 4 0 integer
 sb 36 8 0 ?
 i 60 4 0 integer
-func __dtorDeObject 6450
+func __dtorDeObject 6646
 o -20 8 0 ref
-func __dtorDeThread 6464
+func __dtorDeThread 6660
 t -20 8 0 ref
-func __destruye 6478
+func __destruye 6674
 x -20 8 0 ?
 orden 0 8 0 ?
 i 8 4 0 integer
 n 12 8 0 ?
 raiz 20 4 0 integer
 e 28 8 0 ?
-func __destruyePendientes 6645
+func __destruyePendientes 6841
 o 0 8 0 ?
-func __strconcat 6686
+func __strconcat 6882
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat5 6743
+func __strconcat5 6939
 s0 -52 8 0 ?
 s1 -44 8 0 ?
 s2 -36 8 0 ?

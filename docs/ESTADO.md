@@ -27,6 +27,41 @@
 
 ## Última sesión
 
+> **5-dic (tarde)** — **`#931`, el paso 1: las excepciones llevan su código (`e.code`), y las pruebas que miraban el texto de un error de la VM miran su número. En inglés, de los 8 programas del corpus que se daban por fallados queda 1 (`JsonErrores`, con `#927`). Y con él, lo que quedaba de `#928`: el compilador y el AOT ya no escriben textos de la VM.**
+> - **Dos decisiones de Eduardo** (a dos preguntas): el `this` null que comprueba el compilador en un método privado, y
+>   lo que lanza el C del AOT (ése y las estrechas), por una primitiva nueva, la 358 (`__throwCodigo(tipo, código,
+>   dato)`): la VM pone el texto, en su idioma, y el código (*«Builtin por código»*). Y los errores que la VM-C forma
+>   abajo (`(err, cap)`: los pines, los buses, la WiFi, el sonido), con un `int32_t* cod` al lado, en el paso 2; con
+>   él, `PinesPantalla` (`#929`) (*«Parámetro, en el paso 2»*).
+> - **Lo hecho** (`6fa3be3` en `toolchain`; `0c60443` y, los blobs, `5a3d5f1` en `runtime`): `Exception` con `code`, y
+>   `Exception(m, c)` y `RuntimeError(m, c)`; la stdlib y su pack, rehechos (fuera de `Core`, sólo el sello), y los
+>   blobs de las tres familias. Los códigos, en `mensajes/codigos` de la VM-Java, un fichero por grupo; la tabla de la
+>   VM-C, generada de ellos, en los dos sentidos. 52 claves con código (40 de la ejecución, 7 de ficheros, el NeoPixel y
+>   4 del sonido), puestas al lanzar en las dos VMs y en los helpers del AOT. Las siete pruebas del corpus, a códigos
+>   (del texto, sólo el dato), y las tres del AOT (`test-aoterrores` y `test-aotestrecha`, también en inglés y sin
+>   apartar nada; `test-aotprivado`, que buscaba el texto español, mira el 20007). El manual (§11), la referencia,
+>   `BUILTINS` y `PENDIENTES`; y en el manual inglés, el comentario de su ejemplo, que decía «División por cero».
+> - **Probado:** las siete y las tres del AOT, en las dos VMs y los dos idiomas; el corpus en la VM-C en español y en
+>   inglés (225: en español, ningún FALLO; en inglés, sólo `JsonErrores`); Maven (el compilador y el IDE); un
+>   programa con los códigos de la VM, uno propio, sin código, una subclase y `Exception(m, c)`; el ejemplo del
+>   manual. La red: VERDE salvo `test-cola`, por su tope (el 124 de `#918`); sola, PASS en 273 s. La paridad, 225; MOD8,
+>   216 y los 9 de siempre; dos workers, 225.
+> - **Las líneas de más de 120 que dejó el paso 1, partidas** (tras la primera red): en C, sólo el formato —los mismos
+>   tokens tras el preprocesador, comprobado—; el C que escribe el AOT para una estrecha, con el comentario en la línea
+>   del `if`; `gen_mensajes.py`, la misma tabla, y `Core.bp`, la misma stdlib (sólo comentarios). Las que ya pasaban
+>   de 120 antes, como estaban (algunas, más cortas). Y la red, otra vez.
+> - **`#918`, el 127, explicado:** la primera red (12:23) salió roja por él, el sabotaje de la GUI de `test-cola`. A
+>   veces el sabotaje rompe de verdad el montón de C (0xC0000374): Windows mata el proceso y el bash de Git lo da como
+>   127. Reproducido: 1 de 270, con 18 a la vez. La receta, sin tocar; las dos salidas, en la ficha, para Eduardo.
+> - **Los hitos** (Eduardo: *«De los hitos nos hemos desviado un poco…»*): cerrados el H1, el H4, el H7 y el H8; a
+>   los que menos les falta, el H5 (verlo en una placa) y el H3 (el SPI en las otras familias, y el `Ad7177`).
+>   Eduardo: *«Despues del descanso H5 y H3»*.
+> - **Lo que queda:** después del descanso, el H5 y el H3. De `#931`, el paso 2 (los demás errores de la VM, y que
+>   ninguno salga con 0; las capas de abajo; `PinesPantalla`). Los firmwares, recompilarlos con los blobs nuevos y
+>   grabarlos, con el OK de Eduardo; y medir lo que cuesta en la flash. De `#918`, la receta (decide Eduardo).
+> - **Lo que acecha:** una placa con la imagen de antes no tiene la 358: el método privado de un null y una estrecha
+>   en una native darían «builtin 358 no soportado» en vez de su error (sólo en ese camino), hasta grabarla.
+
 > **5-dic** — **El H7 y el H8, cerrados: Eduardo vio el IDE en inglés, y las VMs y el compilador en su idioma. Y del H5, la VM-Java en Linux: no abría un pseudoterminal (sin DTR ni RTS); arreglado, y las dos VMs, iguales en Linux y en Windows. Mirando el H8, lo que el IDE aún decía en español (`#930`), hecho. Y una propuesta de Eduardo: los errores con su código, y las pruebas, que miren el código (`#931`), analizada.**
 > - **La lista de hitos** (Eduardo: *«Continuamos. A ver la lista de hitos y los vamos cerrando»*): lo que le falta a
 >   cada uno para cerrarse. Eduardo empezó por el H7.

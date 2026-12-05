@@ -22,6 +22,12 @@ V9 H8.4: lo que sólo dice el PC —las claves que empiezan por «cli.» (la lí
 micro simulado)— va al final, después de BPVM_M__N_PLACA, y en la tabla dentro de un #if BPVM_MSG_PC: en las placas no
 está (bpvm_mensajes.h). Una clave de éstas, en una placa, da "".
 
+V9 #931 (5-dic): y los CÓDIGOS de los errores, de los ficheros de la VM-Java (mensajes/codigos: grupos.properties, el
+número de cada grupo = su nombre, y por grupo su <nombre>.properties, la clave = su código), en bpvm_codigo(id), en la
+misma tabla. Comprueba que cada código es de su grupo (grupo × 10 000 + número, del 1 al 9 999), que ni una clave ni un
+código se repiten y que la clave existe (y no es de las del PC). Y al revés, bpvm_msg_de_codigo(código): la clave de un
+código, para el builtin por código (__throwCodigo).
+
     python scripts/gen_mensajes.py            comprueba que lo generado está al día (sale 1 si no)
     python scripts/gen_mensajes.py --escribir  genera los dos ficheros
 """
@@ -32,6 +38,7 @@ FICHEROS = [
     ("Vm",  os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "resources", "edu", "bpgenvm", "mensajes", "Vm")),
     ("VmC", os.path.join(RAIZ, "bpgenvm-c", "mensajes", "VmC")),
 ]
+CODIGOS = os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "resources", "edu", "bpgenvm", "mensajes", "codigos")
 IDS   = os.path.join(RAIZ, "bpgenvm-c", "include", "bpvm_mensajes_ids.h")
 TABLA = os.path.join(RAIZ, "bpgenvm-c", "src", "bpvm_mensajes_tabla.c")
 SOLO_PC = ("cli.", "sim.")   # V9 H8.4: lo que sólo dice el PC (su línea de órdenes): en las placas, fuera de la tabla
@@ -130,12 +137,51 @@ def lee_todo():
     return todas, errores
 
 
-CABECERA = ("/* GENERADO por scripts/gen_mensajes.py (V9 H8.3) de los ficheros de mensajes —mensajes/Vm, el de las dos VMs, y\n"
-            " * bpgenvm-c/mensajes/VmC, el de la VM-C—: NO SE TOCA A MANO. Un texto se cambia en su .properties y se vuelve a\n"
-            " * generar (python scripts/gen_mensajes.py --escribir). */\n")
+def lee_codigos(todas, errores):
+    """V9 #931 — los códigos: [(clave, código)], en el orden de los códigos."""
+    existen = dict((k, nombre) for (nombre, k, _, _) in todas)
+    codigos, de_codigo = {}, {}
+    for (g, nombre) in lee_properties(os.path.join(CODIGOS, "grupos.properties")):
+        if not re.match(r"^[1-9][0-9]?$", g) or not re.match(r"^[a-z]+$", nombre):
+            errores.append("codigos: el grupo '%s=%s' no es un número del 1 al 99 con un nombre en minúsculas"
+                           % (g, nombre))
+            continue
+        ruta = os.path.join(CODIGOS, nombre + ".properties")
+        if not os.path.exists(ruta):
+            continue   # un grupo sin errores de las VMs
+        for (k, v) in lee_properties(ruta):
+            donde = "codigos/%s: '%s'" % (nombre, k)
+            if not re.match(r"^[0-9]+$", v) or int(v) // 10000 != int(g) or int(v) % 10000 == 0:
+                errores.append("%s lleva %s, que no es del grupo %s (%s × 10 000 + un número del 1 al 9 999)"
+                               % (donde, v, g, g))
+                continue
+            if k not in existen:
+                errores.append("%s no es una clave de mensajes/Vm ni de mensajes/VmC" % donde)
+                continue
+            if solo_pc(k):
+                errores.append("%s es de las del PC (cli., sim.): no es un error del programa" % donde)
+                continue
+            if k in codigos:
+                errores.append("%s ya tiene el código %d" % (donde, codigos[k]))
+                continue
+            if int(v) in de_codigo:
+                errores.append("%s: el %s ya es de '%s'" % (donde, v, de_codigo[int(v)]))
+                continue
+            codigos[k] = int(v)
+            de_codigo[int(v)] = k
+    return sorted(codigos.items(), key=lambda kv: kv[1])
 
 
-def genera(todas):
+CABECERA = ("/* GENERADO por scripts/gen_mensajes.py (V9 H8.3) de los ficheros de mensajes —mensajes/Vm, "
+            "el de las dos VMs, y\n"
+            " * bpgenvm-c/mensajes/VmC, el de la VM-C— y de los códigos de los errores (mensajes/codigos, "
+            "V9 #931): NO SE TOCA\n"
+            " * A MANO. Un texto o un código se cambia en su .properties y se vuelve a generar "
+            "(python scripts/gen_mensajes.py\n"
+            " * --escribir). */\n")
+
+
+def genera(todas, codigos):
     h = [CABECERA,
          "#ifndef BPVM_MENSAJES_IDS_H\n#define BPVM_MENSAJES_IDS_H\n\n",
          "/* Una clave de un fichero de mensajes: el índice de su texto en las tablas (bpvm_mensajes_tabla.c). Al lado, su\n"
@@ -173,7 +219,20 @@ def genera(todas):
             t.append("    %s,\n" % literal_c(fila[col]))
         if pc:
             t.append("#endif\n")
-        t.append("};\n\n" if idioma == "en" else "};\n")
+        t.append("};\n\n")
+    # V9 #931: los códigos
+    t.append("/* V9 #931 — el código de cada error que lo tiene (grupo × 10 000 + número); los demás, 0. */\n")
+    t.append("int32_t bpvm_codigo(bpvm_msg_t id) {\n    switch (id) {\n")
+    for (k, c) in codigos:
+        t.append("    case %s: return %d;\n" % (nombre_c(k), c))
+    t.append("    default: return 0;\n    }\n}\n\n")
+    # y al revés, para el builtin por código (__throwCodigo): la clave de cada código
+    t.append("/* V9 #931 — al revés: la clave de un código (el builtin 358, __throwCodigo); BPVM_M__N, si no es "
+             "de la VM. */\n")
+    t.append("bpvm_msg_t bpvm_msg_de_codigo(int32_t codigo) {\n    switch (codigo) {\n")
+    for (k, c) in codigos:
+        t.append("    case %d: return %s;\n" % (c, nombre_c(k)))
+    t.append("    default: return BPVM_M__N;\n    }\n}\n")
     return "".join(h), "".join(t)
 
 
@@ -182,10 +241,11 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     escribir = "--escribir" in sys.argv
     todas, errores = lee_todo()
+    codigos = lee_codigos(todas, errores)
     if errores:
         for e in errores: print("gen_mensajes: " + e)
         return 1
-    h, t = genera(todas)
+    h, t = genera(todas, codigos)
     distintos = []
     for (ruta, texto) in ((IDS, h), (TABLA, t)):
         actual = io.open(ruta, encoding="utf-8").read() if os.path.exists(ruta) else None

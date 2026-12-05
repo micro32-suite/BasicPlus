@@ -2480,8 +2480,8 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       sigue su camino hacia el <code>try</code> de fuera.</li>
   <li><code>throw expr</code> lanza el valor. Si es una clase, su class_ptr
       se usa para el match de <code>catch</code> tipado.</li>
-  <li>Todas las excepciones descienden de <code>Exception</code> (con su
-      property <code>msg</code>), que vive en el módulo raíz <code>Core</code>
+  <li>Todas las excepciones descienden de <code>Exception</code> (con sus
+      properties <code>msg</code> y, desde V9, <code>code</code>), que vive en el módulo raíz <code>Core</code>
       junto a <code>RuntimeError</code>; como <code>Core</code> se importa siempre
       (<a href="#raiz">§10.0</a>), se usan sin escribir nada.</li>
   <li><code>print e</code> imprime el <strong>mensaje</strong>:
@@ -2514,6 +2514,22 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
   media := total / n
 <span class="kw">catch</span> e: ArithmeticError
   <span class="kw">print</span> <span class="str">"sin datos: "</span> + e.msg     <span class="comment">// sin datos: División por cero</span>
+<span class="kw">endtry</span></code></pre></li>
+  <li><strong>Y su código</strong> (V9): un número, <code>e.code</code>, que dice cuál de los errores es, el mismo
+      en las dos VMs y en cualquier idioma (el texto, <code>e.msg</code>, sale en el de la VM). Va por grupos, grupo
+      × 10 000 + número: el 2, la ejecución (20001, una división entera por cero; 20007, un método de un objeto
+      <code>null</code>); el 6, los ficheros; el 7, la E/S del micro; el 9, el sonido… Para saber qué error ha
+      saltado, el código y no el texto. Por ahora lo llevan los más comunes de la ejecución (la aritmética, los
+      <code>null</code>, los índices de los arrays y las cadenas, las conversiones), algunos de los ficheros y los
+      del sonido; los demás, 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que le des al crearla
+      (<code>RuntimeError("sin papel", 42)</code>; en una clase tuya, <code>super(m, c)</code>): del 1 al 9 999, o
+      con un grupo que no se use (del 100 en adelante).
+<pre><code><span class="kw">try</span>
+  media := total / n
+<span class="kw">catch</span> e: ArithmeticError
+  <span class="kw">if</span> e.code == 20001 <span class="kw">then</span>
+    <span class="kw">print</span> <span class="str">"sin datos"</span>
+  <span class="kw">endif</span>
 <span class="kw">endtry</span></code></pre></li>
   <li>El texto de fuera que no es UTF-8 válido (<code>fromBytes</code>, <code>readFile</code>,
       <code>readLine</code>…) lanza <code>EncodingError</code>, hija de <code>IOError</code> (V8,

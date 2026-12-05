@@ -2,7 +2,10 @@
 // puede poner una excepción dentro como excepción específica»). Cada uno se provoca y se mira con qué clase se atrapa:
 // la suya, aunque antes vaya otra que no le toca; RuntimeError, su padre, también; y el mensaje, el de siempre. Se
 // comprueba a sí mismo: una línea que empieza por FALLO es rojo en compat.sh. Las dos VMs, la misma salida. Y (#806) el
-// throw de una excepción null: un NullReferenceError del propio throw, que se atrapa como los demás.
+// throw de una excepción null: un NullReferenceError del propio throw, que se atrapa como los demás. V9 #931 (5-dic):
+// cada caso se comprueba por su CLASE y su CÓDIGO (e.code), no por el texto, que cambia con el idioma (Eduardo: «en
+// vez de verificar los textos, verifiquemos los códigos»); el texto sigue en la línea, y la paridad lo compara. Los
+// que lanza la stdlib en BP (List, Map), sin código: su texto, que no cambia con el idioma.
 module ErroresConTipo
 
   import Core
@@ -94,11 +97,11 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: IndexError
-      return "IndexError: " + e.msg
+      return "IndexError " + e.code + ": " + e.msg
     catch e2: ArithmeticError
-      return "ArithmeticError: " + e2.msg
+      return "ArithmeticError " + e2.code + ": " + e2.msg
     catch e3: RuntimeError
-      return "RuntimeError: " + e3.msg
+      return "RuntimeError " + e3.code + ": " + e3.msg
     endtry
   end aritmetica
 
@@ -130,11 +133,11 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: ArithmeticError
-      return "ArithmeticError: " + e.msg
+      return "ArithmeticError " + e.code + ": " + e.msg
     catch e2: NullReferenceError
-      return "NullReferenceError: " + e2.msg
+      return "NullReferenceError " + e2.code + ": " + e2.msg
     catch e3: RuntimeError
-      return "RuntimeError: " + e3.msg
+      return "RuntimeError " + e3.code + ": " + e3.msg
     endtry
   end nula
 
@@ -155,11 +158,11 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: NullReferenceError
-      return "NullReferenceError: " + e.msg
+      return "NullReferenceError " + e.code + ": " + e.msg
     catch e2: IndexError
-      return "IndexError: " + e2.msg
+      return "IndexError " + e2.code + ": " + e2.msg
     catch e3: RuntimeError
-      return "RuntimeError: " + e3.msg
+      return "RuntimeError " + e3.code + ": " + e3.msg
     endtry
   end indice
 
@@ -170,11 +173,11 @@ module ErroresConTipo
       print p.nombre
       return "nada"
     catch e: IOError
-      return "IOError: " + e.msg
+      return "IOError " + e.code + ": " + e.msg
     catch e2: CastError
-      return "CastError: " + e2.msg
+      return "CastError " + e2.code + ": " + e2.msg
     catch e3: RuntimeError
-      return "RuntimeError: " + e3.msg
+      return "RuntimeError " + e3.code + ": " + e3.msg
     endtry
   end conversion
 
@@ -199,11 +202,11 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: CastError
-      return "CastError: " + e.msg
+      return "CastError " + e.code + ": " + e.msg
     catch e2: IOError
-      return "IOError: " + e2.msg
+      return "IOError " + e2.code + ": " + e2.msg
     catch e3: RuntimeError
-      return "RuntimeError: " + e3.msg
+      return "RuntimeError " + e3.code + ": " + e3.msg
     endtry
   end fichero
 
@@ -214,7 +217,7 @@ module ErroresConTipo
       print 1 / cero
       return "nada"
     catch e: RuntimeError
-      return "RuntimeError: " + e.msg
+      return "RuntimeError " + e.code + ": " + e.msg
     endtry
   end soloRuntime
 
@@ -225,9 +228,9 @@ module ErroresConTipo
       print fromBytes(malo)
       return "nada"
     catch e: EncodingError
-      return "EncodingError: " + e.msg
+      return "EncodingError " + e.code + ": " + e.msg
     catch e2: IOError
-      return "IOError: " + e2.msg
+      return "IOError " + e2.code + ": " + e2.msg
     endtry
   end codificacion
 
@@ -243,19 +246,19 @@ module ErroresConTipo
         try
           throw e
         catch a: RuntimeError
-          return "RuntimeError: " + a.msg
+          return "RuntimeError " + a.code + ": " + a.msg
         endtry
       elseif caso == 3 then
         try
           throw e
         catch b: Exception
-          return "Exception: " + b.msg
+          return "Exception " + b.code + ": " + b.msg
         endtry
       elseif caso == 4 then
         try
           throw e
         catch c
-          return "sin tipo: " + c.msg
+          return "sin tipo " + c.code + ": " + c.msg
         endtry
       else
         var pasos: string := ""
@@ -271,9 +274,9 @@ module ErroresConTipo
       endif
       return "nada"
     catch x1: IndexError
-      return "IndexError: " + x1.msg
+      return "IndexError " + x1.code + ": " + x1.msg
     catch x2: NullReferenceError
-      return "NullReferenceError: " + x2.msg
+      return "NullReferenceError " + x2.code + ": " + x2.msg
     endtry
   end lanzaNula
 
@@ -318,9 +321,9 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: NullReferenceError
-      return "NullReferenceError: " + e.msg
+      return "NullReferenceError " + e.code + ": " + e.msg
     catch e2: RuntimeError
-      return "RuntimeError: " + e2.msg
+      return "RuntimeError " + e2.code + ": " + e2.msg
     endtry
   end eliminada
 
@@ -339,103 +342,103 @@ module ErroresConTipo
       endif
       return "nada"
     catch e: NullReferenceError
-      return "NullReferenceError: " + e.msg
+      return "NullReferenceError " + e.code + ": " + e.msg
     catch e2: RuntimeError
-      return "RuntimeError: " + e2.msg
+      return "RuntimeError " + e2.code + ": " + e2.msg
     endtry
   end cerrojo
 
   function Main()
     var r: string := aritmetica(1)
-    mira(r == "ArithmeticError: División por cero", "división por cero: " + r)
+    mira(startsWith(r, "ArithmeticError 20001: "), "división por cero: " + r)
     r := aritmetica(2)
-    mira(r == "ArithmeticError: Módulo por cero", "módulo por cero: " + r)
+    mira(startsWith(r, "ArithmeticError 20002: "), "módulo por cero: " + r)
     r := aritmetica(3)
-    mira(r == "ArithmeticError: División por cero", "un long por cero: " + r)
+    mira(startsWith(r, "ArithmeticError 20001: "), "un long por cero: " + r)
     r := aritmetica(4)
-    mira(r == "ArithmeticError: exponente negativo en potencia entera", "exponente negativo: " + r)
+    mira(startsWith(r, "ArithmeticError 20003: "), "exponente negativo: " + r)
     r := aritmetica(5)
-    mira(r == "ArithmeticError: I32_TO_U8: valor fuera de rango 300", "byte(300): " + r)
+    mira(startsWith(r, "ArithmeticError 20005: "), "byte(300): " + r)
     r := aritmetica(6)
-    mira(r == "ArithmeticError: factorial: 13 desborda integer (máx 12)", "factorial(13): " + r)
+    mira(startsWith(r, "ArithmeticError 20004: "), "factorial(13): " + r)
 
     r := nula(1)
-    mira(r == "NullReferenceError: referencia nula: acceso a un campo de un objeto null", "un campo de null: " + r)
+    mira(startsWith(r, "NullReferenceError 20006: "), "un campo de null: " + r)
     r := nula(2)
-    mira(r == "NullReferenceError: referencia nula: llamada a un método de un objeto null", "un método de null: " + r)
+    mira(startsWith(r, "NullReferenceError 20007: "), "un método de null: " + r)
     r := nula(3)
-    mira(r == "NullReferenceError: referencia nula: llamada a un método de un objeto null", "un método privado de null: " + r)
+    mira(startsWith(r, "NullReferenceError 20007: "), "un método privado de null: " + r)
     r := nula(4)
-    mira(r == "NullReferenceError: referencia nula: strlen de un string null", "una cadena null: " + r)
+    mira(startsWith(r, "NullReferenceError 20009: "), "una cadena null: " + r)
     r := nula(5)
-    mira(r == "NullReferenceError: referencia nula: acceso a un elemento de un array null", "un array null: " + r)
+    mira(startsWith(r, "NullReferenceError 20008: "), "un array null: " + r)
     r := nula(6)
-    mira(r == "NullReferenceError: referencia a objeto eliminado (use-after-free)", "un objeto eliminado: " + r)
+    mira(startsWith(r, "NullReferenceError 20013: "), "un objeto eliminado: " + r)
     r := nula(7)
-    mira(r == "NullReferenceError: referencia nula: Map.put con una clave null", "una clave null: " + r)
+    mira(r == "NullReferenceError 0: referencia nula: Map.put con una clave null", "una clave null: " + r)
 
     r := indice(1)
-    mira(r == "IndexError: ALOAD: índice fuera de rango 5 (length=2)", "un array: " + r)
+    mira(startsWith(r, "IndexError 20014: "), "un array: " + r)
     r := indice(2)
-    mira(r == "IndexError: ALOAD_U8: idx fuera de rango 3 (len=2)", "un byte[]: " + r)
+    mira(startsWith(r, "IndexError 20019: "), "un byte[]: " + r)
     r := indice(3)
-    mira(r == "IndexError: charAt: idx fuera de rango 7 (len=3)", "charAt: " + r)
+    mira(startsWith(r, "IndexError 20024: "), "charAt: " + r)
     r := indice(4)
-    mira(r == "IndexError: List: índice fuera de rango 3 (length=1)", "una List: " + r)
+    mira(r == "IndexError 0: List: índice fuera de rango 3 (length=1)", "una List: " + r)
 
     r := conversion()
-    mira(r == "CastError: conversion invalida: el valor no es un 'Perro'", "una conversión: " + r)
+    mira(startsWith(r, "CastError 20026: "), "una conversión: " + r)
 
     r := fichero(1)
-    mira(r == "IOError: readFile('no_existe_h75.txt'): no se pudo abrir", "un fichero que no está: " + r)
+    mira(startsWith(r, "IOError 60001: "), "un fichero que no está: " + r)
     r := fichero(2)
-    mira(r == "IOError: fromBytes: UTF-8 mal formado en el byte 1 (0xFF)", "UTF-8 malo, por IOError: " + r)
+    mira(startsWith(r, "IOError 20031: "), "UTF-8 malo, por IOError: " + r)
     r := fichero(3)
-    mira(r == "IOError: fileSize('no_existe_h75.txt'): no se pudo leer el tamaño", "fileSize de uno que no está: " + r)
+    mira(startsWith(r, "IOError 60005: "), "fileSize de uno que no está: " + r)
     r := fichero(4)
-    // en una placa sin fechas en su FS (littlefs), el otro texto: no es un fallo de lectura
-    var bien4: boolean := (r == "IOError: lastModified('no_existe_h75.txt'): no se pudo leer") or (r == "IOError: lastModified('no_existe_h75.txt'): no implementado en esta plataforma")
+    // en una placa sin fechas en su FS (littlefs), el otro código (60007): no es un fallo de lectura
+    var bien4: boolean := startsWith(r, "IOError 60006: ") or startsWith(r, "IOError 60007: ")
     mira(bien4, "lastModified de uno que no está: " + r)
     writeFile("h805_fichero.txt", "x")
     r := fichero(5)
     IO.removeFile("h805_fichero.txt")
-    mira(r == "IOError: mkdir('h805_fichero.txt'): no se pudo crear", "mkdir sobre un fichero: " + r)
+    mira(startsWith(r, "IOError 60003: "), "mkdir sobre un fichero: " + r)
     IO.mkdir("h805_carpeta")
     writeFile("h805_carpeta/a.txt", "x")
     r := fichero(6)
     IO.removeFile("h805_carpeta/a.txt")
     IO.rmdir("h805_carpeta")
-    mira(r == "IOError: rmdir('h805_carpeta'): no se pudo borrar (¿no vacío?)", "rmdir de una que no está vacía: " + r)
+    mira(startsWith(r, "IOError 60004: "), "rmdir de una que no está vacía: " + r)
 
     r := soloRuntime()
-    mira(r == "RuntimeError: División por cero", "RuntimeError las atrapa: " + r)
+    mira(startsWith(r, "RuntimeError 20001: "), "RuntimeError las atrapa: " + r)
     r := codificacion()
-    mira(r == "EncodingError: fromBytes: UTF-8 mal formado en el byte 0 (0xFF)", "EncodingError, la suya: " + r)
+    mira(startsWith(r, "EncodingError 20031: "), "EncodingError, la suya: " + r)
 
     var uso: integer := 1
     while uso <= 12 do
       r := eliminada(uso)
-      mira(r == "NullReferenceError: referencia a objeto eliminado (use-after-free)", "una cadena eliminada, el uso " + uso + ": " + r)
+      mira(startsWith(r, "NullReferenceError 20013: "), "una cadena eliminada, el uso " + uso + ": " + r)
       uso := uso + 1
     endwh
 
     r := cerrojo(1)
-    mira(r == "RuntimeError: mutex.lock: id inválido 999", "un Mutex con un id que no vale: " + r)
+    mira(startsWith(r, "RuntimeError 20036: "), "un Mutex con un id que no vale: " + r)
     r := cerrojo(2)
-    mira(r == "RuntimeError: mutex.unlock: id inválido 999", "y su unlock: " + r)
+    mira(startsWith(r, "RuntimeError 20037: "), "y su unlock: " + r)
     r := cerrojo(3)
-    mira(r == "NullReferenceError: referencia nula: mutex.lock de un Mutex null", "un Mutex null: " + r)
+    mira(startsWith(r, "NullReferenceError 20011: "), "un Mutex null: " + r)
     r := cerrojo(4)
-    mira(r == "NullReferenceError: referencia nula: mutex.unlock de un Mutex null", "y su unlock: " + r)
+    mira(startsWith(r, "NullReferenceError 20012: "), "y su unlock: " + r)
 
     r := lanzaNula(1)
-    mira(r == "NullReferenceError: referencia nula: throw de un objeto null", "un throw de un null: " + r)
+    mira(startsWith(r, "NullReferenceError 20010: "), "un throw de un null: " + r)
     r := lanzaNula(2)
-    mira(r == "RuntimeError: referencia nula: throw de un objeto null", "un throw de un null, con RuntimeError: " + r)
+    mira(startsWith(r, "RuntimeError 20010: "), "un throw de un null, con RuntimeError: " + r)
     r := lanzaNula(3)
-    mira(r == "Exception: referencia nula: throw de un objeto null", "un throw de un null, con Exception: " + r)
+    mira(startsWith(r, "Exception 20010: "), "un throw de un null, con Exception: " + r)
     r := lanzaNula(4)
-    mira(r == "sin tipo: referencia nula: throw de un objeto null", "un throw de un null, sin tipo: " + r)
+    mira(startsWith(r, "sin tipo 20010: "), "un throw de un null, sin tipo: " + r)
     r := lanzaNula(5)
     mira(r == "finally, y atrapada sin nombre", "un throw de un null, con su finally: " + r)
 

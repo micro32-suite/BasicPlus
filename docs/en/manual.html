@@ -2481,7 +2481,7 @@ in <code>samples/overlay</code>.</p>
   <li><code>throw expr</code> throws the value. If it is a class, its class_ptr
       is used for the typed <code>catch</code> match.</li>
   <li>All exceptions descend from <code>Exception</code> (with its
-      <code>msg</code> property), which lives in the root module
+      <code>msg</code> property and, since V9, <code>code</code>), which lives in the root module
       <code>Core</code> along with <code>RuntimeError</code>; since <code>Core</code> is always
       imported (<a href="#raiz">§10.0</a>), they are used without writing anything.</li>
   <li><code>print e</code> prints the <strong>message</strong>:
@@ -2514,7 +2514,23 @@ in <code>samples/overlay</code>.</p>
 <pre><code><span class="kw">try</span>
   media := total / n
 <span class="kw">catch</span> e: ArithmeticError
-  <span class="kw">print</span> <span class="str">"no data: "</span> + e.msg     <span class="comment">// no data: División por cero</span>
+  <span class="kw">print</span> <span class="str">"no data: "</span> + e.msg     <span class="comment">// no data: Division by zero</span>
+<span class="kw">endtry</span></code></pre></li>
+  <li><strong>And their code</strong> (V9): a number, <code>e.code</code>, that says which of the errors it is, the
+      same in both VMs and in any language (the text, <code>e.msg</code>, comes in the VM's). It goes by groups,
+      group × 10 000 + number: 2, execution (20001, an integer division by zero; 20007, a method of a
+      <code>null</code> object); 6, files; 7, the micro's I/O; 9, sound… To know which error was raised, the code
+      and not the text. For now the most common execution errors carry it (arithmetic, <code>null</code>, indexes of
+      arrays and strings, conversions), some of the file ones and the sound ones; the rest, 0, until they get
+      theirs. An exception of yours carries 0, or the one you give it when creating it
+      (<code>RuntimeError("out of paper", 42)</code>; in a class of yours, <code>super(m, c)</code>): from 1 to
+      9 999, or with a group nobody uses (from 100 on).
+<pre><code><span class="kw">try</span>
+  media := total / n
+<span class="kw">catch</span> e: ArithmeticError
+  <span class="kw">if</span> e.code == 20001 <span class="kw">then</span>
+    <span class="kw">print</span> <span class="str">"no data"</span>
+  <span class="kw">endif</span>
 <span class="kw">endtry</span></code></pre></li>
   <li>Text from outside that is not valid UTF-8 (<code>fromBytes</code>, <code>readFile</code>,
       <code>readLine</code>…) throws <code>EncodingError</code>, a child of <code>IOError</code> (V8,
