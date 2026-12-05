@@ -14939,7 +14939,7 @@ C3 y la C6; *«OK»*).
   7E1 y 921600 8N1 con 4 KiB). Las dos VMs de Windows, igual byte a byte, en MOD9 y en MOD8, y dos veces seguidas.
 - **CERRADO el 5-dic** (Eduardo: *«OK, cierra H5»*): lo que faltaba, hecho —la VM-Java en Linux (5-dic, por la
   mañana), `#919` (1-dic) y verlo en una placa (arriba)—. Fuera del hito, para después: mover RTS (arriba); en el IDE,
-  conectar con una placa detrás de un pseudoterminal (`ESTADO`, 5-dic); y, de las notas («cuando se quiera»), el PC
+  conectar con una placa detrás de un pseudoterminal (`#933`, pendiente); y, de las notas («cuando se quiera»), el PC
   hablando con un programa de la placa por un adaptador USB-serie.
 
 #### 🧩 H6 — la PIO del RP2350, `modPio` (abierto el 29-nov; Eduardo: *«OK, H6»*)
@@ -16090,6 +16090,37 @@ mantiene sola.»*
 - **A quién le pasa:** a quien actualice con proyectos compilados por una versión de otro formato; el ZIP no trae `out/`.
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
+
+#### 🔵 `#933` — el IDE no conectaría con una placa detrás de un pseudoterminal de Linux: `BpvmClient.connectSerial` pone DTR y RTS, y en un pseudoterminal purejavacomm lanza (abierta el 5-dic · vista en el código al arreglar lo mismo en la VM-Java, en el H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **pendiente**)
+
+- **Lo visto** (5-dic, el H5 en la Ubuntu de WSL, con un par de pseudoterminales): la VM-Java no abría el puerto. Un
+  pseudoterminal no tiene líneas de módem, y purejavacomm lanza al poner DTR (TIOCMGET, una `RuntimeException`).
+  Arreglado allí (`d7e913e` de `toolchain`, `PuertosPc.lineasDeModem`): DTR y RTS a 1 si el puerto las tiene; si no,
+  sigue, como la VM-C.
+- **En el IDE, lo mismo** (visto en el código, sin probarlo): `connectSerial` llama a `setDTR(true)` y `setRTS(true)`
+  sin atrapar esa excepción, y lo que lanza después de abrir el puerto lo deja abierto. Con un USB de verdad
+  (`ttyACM0`, `ttyUSB0`) no pasa, porque tienen esas líneas; le pasaría a una placa detrás de un pseudoterminal (un
+  puente por la red con `socat`, por ejemplo), en el IDE y en `bp placa`, que usa el mismo cliente.
+- **El arreglo, a la vista:** el de la VM-Java, DTR y RTS si el puerto las tiene (con un USB de verdad no cambia nada:
+  la Pico mira DTR para saber que hay alguien al otro lado, y en las ESP32 las dos van al reinicio); y cerrar el puerto
+  si algo lanza después de abrirlo.
+
+#### 🔵 `#932` — con el FS lleno, la imagen deja en `/lib`, a 0 bytes, los módulos que no pudo copiar (abierta el 5-dic · vista en la Nucleo, en el lote del H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **pendiente**)
+
+- **Lo visto** (5-dic, la Nucleo con la imagen de `#931`): su FS, lleno (26 ficheros de pruebas de otros días en
+  `/app`; la tanda deja los suyos allí). Nueve de los módulos que la imagen lleva dentro no cupieron en `/lib` y se
+  quedaron allí a 0 bytes, con el aviso «lib: /lib/X.mod NO se pudo instalar (N bytes)» en el log. Con el FS liberado y
+  el `Stdlib.pack` nuevo, un reinicio lo dejó bien: `/lib`, vacía (lo sirve el pack).
+- **Por qué** (el código): `bpvm_mods_sincronizar` (`src/bpvm_mods.c`) llama al `put` de la familia y, si falla, avisa
+  y devuelve el fallo; el `put` de las tres familias (`fs_put`) escribe con `bpvm_fs_write`, y el fichero queda creado.
+  Nadie quita lo que dejó. Al reponer uno que ya estaba (de otra versión), el mismo camino: «NO se pudo reponer».
+- **Lo que pasa después** (del código, sin probarlo): en el siguiente arranque, la misma regla lo ve («no es un
+  módulo») y lo repone si cabe, o lo quita si lo sirve el pack; en la STM32, el arranque vacía `/lib` antes
+  (`clear_lib`) y lo intenta otra vez. Mientras tanto, `/lib` va delante de la zona de packs al buscar un módulo: qué
+  dice un programa que importe uno de ésos, sin mirar.
+- **El arreglo, a la vista:** si el `put` falla, quitar lo que dejó (en `bpvm_mods_sincronizar`, común a las
+  familias); y su prueba en `test/test_mods.c`, con un `put` que deje el fichero a medias (el `put_roto` de hoy no lo
+  crea).
 
 #### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime`; el paso 2, el siguiente)
 

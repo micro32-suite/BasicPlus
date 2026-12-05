@@ -54,13 +54,15 @@
 >   constantes. Lo mayor, los dos `switch` que escribe `gen_mensajes.py` (`bpvm_codigo`, +800; `bpvm_msg_de_codigo`,
 >   +712): unos 29 bytes por clave, donde una tabla de pares serían unos 6. En `FICHAS`, para el paso 2.
 > - **El H5, cerrado** (Eduardo: *«OK, cierra H5»*). Fuera de él, para después: mover RTS; el IDE detrás de un
->   pseudoterminal; y el PC hablando con un programa de la placa por un USB-serie (de las notas, «cuando se quiera»).
+>   pseudoterminal (`#933`); y el PC hablando con un programa de la placa por un USB-serie (de las notas, «cuando se
+>   quiera»).
 > - **Lo que queda:** el H3: el SPI en las otras familias (la Nucleo ya tiene la imagen nueva) y el `Ad7177` con
 >   `Spi.Device`. De `#931`, el paso 2; las demás placas, en su lote.
-> - **Lo que acecha:** los módulos a 0 bytes que deja en `/lib` un FS lleno (sin ficha: a Eduardo); en la STM32, el
->   arranque vacía `/lib` y se rehace, y en las demás familias, sin mirar. La tanda deja sus programas en `/app`, y en
->   la Nucleo se suman. Y lo de la mañana, aún sin ficha: el IDE no conectaría con una placa detrás de un
->   pseudoterminal en Linux (DTR y RTS en `BpvmClient.connectSerial`).
+> - **Lo que acecha, ya con ficha** (Eduardo: *«Abre ficha y lo dejamos como pendiente»*): `#932`, los módulos a 0
+>   bytes que deja en `/lib` un FS lleno (el código los repone en el siguiente arranque si caben; mientras, sin mirar
+>   qué dice un programa que importe uno); y `#933`, lo de la mañana: el IDE no conectaría con una placa detrás de un
+>   pseudoterminal en Linux (DTR y RTS en `BpvmClient.connectSerial`). Las dos, pendientes. Y la tanda deja sus
+>   programas en `/app`: en la Nucleo, de FS pequeño, se suman.
 
 > **5-dic (tarde)** — **`#931`, el paso 1: las excepciones llevan su código (`e.code`), y las pruebas que miraban el texto de un error de la VM miran su número. En inglés, de los 8 programas del corpus que se daban por fallados queda 1 (`JsonErrores`, con `#927`). Y con él, lo que quedaba de `#928`: el compilador y el AOT ya no escriben textos de la VM.**
 > - **Dos decisiones de Eduardo** (a dos preguntas): el `this` null que comprueba el compilador en un método privado, y
