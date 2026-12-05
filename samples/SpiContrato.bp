@@ -6,7 +6,7 @@
 //
 // En el PC, sin nadie al otro lado (lo leído, ceros). En una placa, con un BME688 por SPI: en la
 // Pico 2, el SPI 0 en GP2 (SCK), GP3 (MOSI) y GP4 (MISO), y el CS en GP5; en la Nucleo, el SPI 1 en
-// PA5, PA7 y PA6, y el CS en PB6. Del sensor se leen su identificador (0x61), sus coeficientes de
+// PA5, PA7 y PA6, y el CS en PD14 (D10). Del sensor se leen su identificador (0x61), sus coeficientes de
 // calibración (fijos: los mismos con los dos buses) y un registro escrito y releído (ctrl_hum, en su
 // página), en los modos 0 y 3. Lo del bus sin CS (el sensor no contesta) sólo cuenta los bytes.
 module SpiContrato
@@ -202,12 +202,12 @@ module SpiContrato
     var mosi: integer := 3
     var miso: integer := 4
     var cs:   integer := 5
-    if micro == "stm32u575" then     // la Nucleo: el SPI 1 en PA5, PA7 y PA6; el CS en PB6
+    if micro == "stm32u575" then     // la Nucleo: el SPI 1 en PA5, PA7 y PA6; el CS en PD14 (D10)
       bus  := 1
       sck  := 5
       mosi := 7
       miso := 6
-      cs   := 22
+      cs   := 62
     endif
     var h: string[] := split(secuencia(Spi.HardSPI(bus, sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
     var s: string[] := split(secuencia(modSoftSpi.SoftSPI(sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")

@@ -2,13 +2,13 @@
 // Nucleo-U575ZI-Q. Primer test del backend SPI del STM32 (bus 0 = SPI1).
 //
 // Numeracion de pin del STM32 (logica del chip): pin = puerto*16 + bit.
-//   PA5 = 5,  PA6 = 6,  PA7 = 7,  PB6 = 22.
+//   PA5 = 5,  PA6 = 6,  PA7 = 7,  PD14 = 62.
 //
 // Cableado (SPI1 = AF5; son los pines SPI del header Arduino):
 //   BME688 SCK -> PA5 = 5
 //   BME688 SDI -> PA7 = 7   (MOSI)
 //   BME688 SDO -> PA6 = 6   (MISO)
-//   BME688 CS  -> PB6 = 22  (GPIO libre; cambia el numero si tu CS va a otro pin)
+//   BME688 CS  -> PD14 = 62 (D10, el CS del SPI del header; cambia el numero si tu CS va a otro pin)
 //   BME688 VIN -> 3V3       GND -> GND
 //
 // Lee el registro chip_id (0xD0) por SPI -> debe responder 0x61 (97).
@@ -22,7 +22,7 @@ module Bme688SpiIdNucleo
 
     // bus 1 = SPI1. Pines: SCK=PA5(5), MOSI=PA7(7), MISO=PA6(6).
     var bus: Spi.Bus := Spi.Bus(1, 5, 7, 6, Spi.MHZ_1(), Spi.Bus.MODE0)
-    var cs: Gpio.Pin := Gpio.Pin(22, Gpio.Pin.OUTPUT)   // PB6
+    var cs: Gpio.Pin := Gpio.Pin(62, Gpio.Pin.OUTPUT)   // PD14, el D10
     cs.on()
     sleep(10)
 

@@ -27,6 +27,24 @@
 
 ## Última sesión
 
+> **5-dic (tarde, el H3 en la Nucleo)** — **El SPI, visto en una segunda familia: el BME688 en la Nucleo, con el CS en D10 (las tres muestras de la Nucleo, cambiadas). El id, las medidas, `#920` y el contrato, bien; en una vuelta del contrato, un 194 por 97 que no se repite: `#934`. Los cuatro modos del SPI, escritos en todas partes; vistos en una placa, el 0 y el 3.**
+> - **El cableado** (Eduardo movió el BME688 de la Pico 2 a la Nucleo): el sensor no contestaba (id 0). Un barrido
+>   de los 74 pines de los conectores, cada uno como entrada con pull-down y con pull-up, dijo dónde estaban sus líneas
+>   (las sube la placa del sensor): primero, en otros conectores; después, en la columna de dentro del CN7, la simétrica
+>   de D13 a D10. Con un dibujo del conector, Eduardo los movió, y con el CS en D10 contestó: 97.
+> - **El CS, a D10** (Eduardo: *«En D10»*): las muestras lo esperaban en PB6, un pin libre cualquiera; D10 es el CS
+>   del SPI del conector. `Bme688SpiId_Nucleo`, `Bme688Spi_Nucleo` y `SpiContrato`, de 22 a 62. En el PC, el contrato,
+>   lo de antes en las dos VMs (40 iguales).
+> - **En la Nucleo:** el id, 97; las medidas, bien; el id tras ellas, 97 (`#920`); el contrato, 27 y 13, como en la
+>   Pico 2 (el idioma), en tres vueltas de cuatro. En la primera, el id por el periférico, 194: 0x61 con un bit
+>   corrido. No se repite (la secuencia exacta, otra vez; una sonda con el reloj suelto 1 ms entre la dirección y el
+>   dato, en los modos 0 y 3; 20 `writeRead`): `#934`, esporádico, apuntado.
+> - **Los modos** (Eduardo: *«El SPI tiene 4 modos de funcionar… no se si lo tenemos contemplado»*): sí, de 0 a 3, en
+>   todas las familias y en `modSoftSpi`; en una placa, vistos el 0 y el 3 (el BME688 no habla otros).
+> - **Visto de paso:** el gas del BME688, en el tope de la escala 13 (5684,85 Ω) en todas las medidas tras la
+>   primera. No es el bus; si es el sensor o el driver, sin mirar.
+> - **Lo que queda del H3:** verlo en una ESP32; y el `Ad7177`, en una placa, si hay un chip.
+
 > **5-dic (tarde, el H3)** — **La Pico 2, con la imagen de hoy y su `Stdlib.pack`: la tanda de `#931`, verde. `#920`, hecha y cerrada: el id del BME688 por SPI, tras poner la página alta. Los contratos de los buses, en la placa, dan distintas que no son del bus: el mismo error en dos idiomas. Y un constructor más no rompe lo ya compilado en MOD9 (medido): el `Ad7177`, con un `Spi.Device`, hecho y probado en el PC.**
 > - **La Pico 2** (Eduardo: *«Continuamos con H3. BME688 está conectado a la Pico2 ahora mismo»*, *«Tienes la Pico2
 >   conectada»*): la imagen de la RP2350 de hoy, con la stdlib embebida de `#931` (y el `Spi` del H3), grabada por el

@@ -12,7 +12,7 @@
 //   BME688 SCK -> PA5 = 5
 //   BME688 SDI -> PA7 = 7   (MOSI)
 //   BME688 SDO -> PA6 = 6   (MISO)
-//   BME688 CS  -> PB6 = 22  (GPIO libre)
+//   BME688 CS  -> PD14 = 62 (D10, el CS del SPI del header)
 //   BME688 VIN -> 3V3       GND -> GND
 //
 // Paginacion BME68x por SPI: direccion de 7 bits -> 2 paginas via bit4 del
@@ -388,9 +388,9 @@ module Bme688SpiNucleo
   function Main()
     print "--- BME688 por SPI: lecturas reales (H15.1 Nucleo, SPI1) ---"
 
-    // bus 1 = SPI1: SCK=PA5(5), MOSI=PA7(7), MISO=PA6(6). CS=PB6(22).
+    // bus 1 = SPI1: SCK=PA5(5), MOSI=PA7(7), MISO=PA6(6). CS=PD14(62), el D10.
     var bus: Spi.Bus := Spi.Bus(1, 5, 7, 6, Spi.MHZ_1(), Spi.Bus.MODE0)
-    var cs: Gpio.Pin := Gpio.Pin(22, Gpio.Pin.OUTPUT)
+    var cs: Gpio.Pin := Gpio.Pin(62, Gpio.Pin.OUTPUT)
     cs.on()
     sleep(10)
 
