@@ -56,10 +56,12 @@
 > - **Lo que queda:** las demás ESP32, la imagen nueva en su lote (con su OK); la Pico y la STM32 llevan la fachada
 >   nueva de `#935` en su próxima imagen: el contrato otra vez. Y borrar los seis de la Nucleo.
 > - **Mañana, el H9** (Eduardo: *«Quedan 3 hitos y el H9 lo tenemos muy avanzado… Mañana podemos terminar H9»*):
->   `Machine.pins()`, sólo los GPIO 48–53 (hoy da 29); la SD (la placa ya lleva una: la entrada `sd` del ENV, con su
->   OK); el sonido (el ES8389, con el altavoz conectado); y de los puertos (*«I2C, SPI, etc»*, 4-dic), el I2C de la
->   placa (H4-5 y 6, compartido con el táctil): el SPI y la UART, vistos hoy. La S31 lleva la imagen de hoy, con
->   `#935`, `#936` y `#937`; la Nucleo y el FTDI, desenchufados.
+>   `Machine.pins()` (hoy da 29), con lo que dijo después: *«El pin 55 ha de estar disponible para el led. Y los pines
+>   del I2C, del RS485, del CAN y los 6 del conector»*: el 55; el I2C, 0 y 1; el RS485, TX 6, RX 7 y su RTS en el 61
+>   (también el BOOT); el CAN, TX 4 y RX 5; y los 48 a 53 (de los ficheros de la placa de Waveshare). La SD (la placa
+>   ya lleva una: la entrada `sd` del ENV, con su OK); el sonido (el ES8389, con el altavoz conectado); y de los
+>   puertos (*«I2C, SPI, etc»*, 4-dic), el I2C de la placa (H4-5 y 6, compartido con el táctil): el SPI y la UART,
+>   vistos hoy. La S31 lleva la imagen de hoy, con `#935`, `#936` y `#937`; la Nucleo y el FTDI, desenchufados.
 
 > **5-dic (tarde, el H3 en la Nucleo)** — **El SPI, visto en una segunda familia: el BME688 en la Nucleo, con el CS en D10 (las tres muestras de la Nucleo, cambiadas). El id, las medidas, `#920` y el contrato, bien; en una vuelta del contrato, un 194 por 97 que no se repite: `#934`. Los cuatro modos del SPI, escritos en todas partes; vistos en una placa, el 0 y el 3.**
 > - **El cableado** (Eduardo movió el BME688 de la Pico 2 a la Nucleo): el sensor no contestaba (id 0). Un barrido
