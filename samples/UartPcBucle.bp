@@ -1,0 +1,136 @@
+// UartPcBucle.bp — V9 H5: la UART del PC (modPcUart.PcUART) con UN puerto de verdad, en bucle: un adaptador USB-serie
+// con su TX unido a su RX (en el PC de Eduardo, un FTDI FT232R, COM18). Lo que escribe vuelve por el mismo puerto, así
+// que la salida no depende de nada de fuera y las dos VMs se comparan byte a byte. Es la otra mitad de UartPcPar.bp
+// (un par de puertos virtuales): aquí, el driver y el chip de verdad. No va en la red: sin el adaptador no hay nada
+// que abrir.
+//
+//   java -jar toolchain/miVM/target/bpgenvm-1.0.jar samples/out/UartPcBucle.mod COM18
+//   bpgenvm-c/build/bpgenvm-c --libdir=bpstdlib samples/out/UartPcBucle.mod COM18
+//
+// Lo que prueba: un byte, una línea y 4 KiB con los 256 valores; available() con lo que ha vuelto; leer con plazo 0,
+// con plazo y nada que leer, y con menos de lo pedido; los errores (abrirlo dos veces, usarlo tras release()); y otras
+// velocidades y formatos, de 9600 a 921600 baudios, con paridad, dos bits de stop y 7 bits de datos.
+module UartPcBucle
+
+  import Core
+  import Uart
+  import modPcUart
+
+  // `n` bytes que empiezan en `desde` y dan la vuelta en `tope` (255, o 127 con 7 bits de datos).
+  function bytes(n: integer, desde: integer, tope: integer): integer[]
+    var a: integer[] := newIntArray(n)
+    var i: integer := 0
+    while i < n do
+      a[i] := (desde + i) & tope
+      i := i + 1
+    endwh
+    return a
+  end bytes
+
+  function iguales(a: integer[], b: integer[], n: integer): boolean
+    var i: integer := 0
+    while i < n do
+      if a[i] != b[i] then return false
+      i := i + 1
+    endwh
+    return true
+  end iguales
+
+  // Escribe `tx` y lo lee de vuelta por el mismo puerto, con un plazo holgado.
+  function vuelve(p: Uart.UART, tx: integer[], n: integer): string
+    var rx: integer[] := newIntArray(n)
+    var w: integer := p.write(tx, n)
+    if w != n then return "escritos " + intToString(w) + " de " + intToString(n)
+    var r: integer := p.read(rx, n, 3000)
+    if r != n then return "vuelven " + intToString(r) + " de " + intToString(n)
+    if not iguales(tx, rx, n) then return "vuelven otros bytes"
+    return "ok"
+  end vuelve
+
+  // 4 KiB, de 256 en 256: los 256 valores en cada tramo, cada uno empezando en otro.
+  function mucho(p: Uart.UART): string
+    var t: integer := 0
+    while t < 16 do
+      var r: string := vuelve(p, bytes(256, t * 17, 255), 256)
+      if r != "ok" then return "el tramo " + intToString(t) + ": " + r
+      t := t + 1
+    endwh
+    return "ok"
+  end mucho
+
+  function texto(s: string): integer[]
+    var a: integer[] := newIntArray(len(s))
+    var i: integer := 0
+    while i < len(s) do
+      a[i] := charCodeAt(s, i)
+      i := i + 1
+    endwh
+    return a
+  end texto
+
+  // Abre el puerto con esa velocidad y el formato `f` («8N1», «7E1», «8O2»: los bits de datos, la paridad y los de
+  // stop), pasa una línea y los valores que caben (los 256, o los 128 de 7 bits; y con `conMucho`, 4 KiB), y lo suelta.
+  function formato(n: integer, puerto: string, baudios: integer, f: string, conMucho: boolean)
+    var bits: integer := charCodeAt(f, 0) - 48
+    var paridad: integer := Uart.UART.PARITY_NONE
+    if charAt(f, 1) == "O" then paridad := Uart.UART.PARITY_ODD
+    if charAt(f, 1) == "E" then paridad := Uart.UART.PARITY_EVEN
+    var p: Uart.UART := modPcUart.PcUART(puerto, baudios, bits, charCodeAt(f, 2) - 48, paridad)
+    var r: string := vuelve(p, texto("hola, mundo\r\n"), 13)
+    if r == "ok" then
+      if bits == 7 then
+        r := vuelve(p, bytes(128, 0, 127), 128)
+      else
+        r := vuelve(p, bytes(256, 0, 255), 256)
+      endif
+    endif
+    if r == "ok" and conMucho then r := mucho(p)
+    print "[" + intToString(n) + "] " + f + " a " + intToString(baudios) + ": " + r
+    p.release()
+  end formato
+
+  public function Main(puerto: string := "COM18")
+    var p: Uart.UART := modPcUart.PcUART(puerto, 115200)
+    print "[1] abierto, 8N1 a 115200"
+    print "[2] un byte: " + vuelve(p, [0x41], 1)
+    print "[3] una línea: " + vuelve(p, texto("hola, mundo\r\n"), 13)
+    print "[4] 4 KiB: " + mucho(p)
+
+    // Lo que ha vuelto y nadie ha leído: available() lo cuenta, sin bloquear.
+    p.write(bytes(10, 100, 255), 10)
+    sleep(300)
+    print "[5] available tras escribir 10: " + intToString(p.available())
+    var rx: integer[] := newIntArray(64)
+    var leidos: integer := p.read(rx, 64, 0)
+    print "[6] leídos con plazo 0: " + intToString(leidos) + ", y ahora available: " + intToString(p.available())
+
+    // Sin nada que leer: con plazo 0 no espera, y con plazo vuelve sin nada; con menos de lo pedido, lo que llegó.
+    leidos := p.read(rx, 64, 0)
+    print "[7] sin nada, plazo 0: " + intToString(leidos) + "; plazo 200 ms: " + intToString(p.read(rx, 64, 200))
+    p.write(bytes(5, 7, 255), 5)
+    print "[8] pide 10, vuelven 5 (plazo 500 ms): " + intToString(p.read(rx, 10, 500))
+
+    // Los errores: con su nombre, y nada que se quede abierto.
+    try
+      var otra: Uart.UART := modPcUart.PcUART(puerto, 9600)
+    catch e: RuntimeError
+      print "[9] " + e.msg
+    endtry
+    p.release()
+    p.release()
+    try
+      p.write([1], 1)
+    catch e: RuntimeError
+      print "[10] " + e.msg
+    endtry
+
+    // Soltado, se vuelve a abrir: otras velocidades y otros formatos.
+    formato(11, puerto, 9600, "8N1", false)
+    formato(12, puerto, 57600, "8E1", false)
+    formato(13, puerto, 230400, "8O2", false)
+    formato(14, puerto, 115200, "7E1", false)
+    formato(15, puerto, 921600, "8N1", true)
+    print "fin"
+  end Main
+
+end UartPcBucle

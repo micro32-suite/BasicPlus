@@ -27,6 +27,39 @@
 
 ## Última sesión
 
+> **5-dic (tarde, tras el descanso)** — **El H5, visto en las placas: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931`, y en el micro simulado; y con un puerto de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios. Lo que le faltaba al hito, hecho: cerrarlo, Eduardo. Y lo que cuesta `#931` en la flash, medido: 4,1 KB, no los 0,5 a 1,4 estimados.**
+> - **Las placas** (Eduardo: *«continuamos, H5»*; a grabar la S31 y la Nucleo, *«Sí, las dos»*): las dos imágenes,
+>   recompiladas con los blobs de `#931`, y antes de grabarlas, `nm` de la vieja y la nueva (los packs sellados siguen
+>   valiendo: en la S31, el de la GUI carga, y `GuiShot` pinta bien, 800×480). Cada una, con su `Stdlib.pack` nuevo;
+>   al reiniciar, la imagen quita de `/lib` lo que sirve el pack, y `/lib` se queda vacía.
+> - **La Nucleo, con el FS lleno:** la imagen nueva no pudo copiar a `/lib` nueve de los módulos que lleva dentro, y
+>   los dejó a 0 bytes (`bpvm_mods_sincronizar`, en `bpvm_mods.c`, avisa «NO se pudo instalar» pero no borra lo que
+>   empezó). Lo llenaban 26 ficheros de pruebas de otros días en `/app`: borrados (*«Sí, bórralos todos»*). Y en la
+>   zona de packs, el nuevo (304 KB) no cabía con el viejo borrado ocupando su sitio: formateada (*«Sí, formatéala»*;
+>   no llevaba otro pack). Después, el pack nuevo y un reinicio: `/lib`, vacía.
+> - **`samples/UartPcPlaca.bp`** (nuevo): `PcUART` en una placa, con los dos constructores; lo que la clase valida en
+>   BP, el mismo error que en el PC; y cien intentos seguidos y el GC. 6 de 6 en el micro simulado, en la S31 y en la
+>   Nucleo, a mano y en la tanda. La primera versión usaba COM40, `/dev/ttyUSB0` y «COM» + i: la tanda la corre
+>   también en el PC, como oráculo, y habría abierto puertos de verdad (COM5 es la Nucleo; COM23, la S31). Antes de
+>   correrla, con nombres que no existen en ningún PC. Contra el micro simulado, la tanda dio 4 DIFIERE: lo había
+>   arrancado con `--idioma=es`, y el oráculo habla el idioma de su ENV (sin la clave, inglés); sin él, verde.
+> - **La tanda** (`compat/informes/tanda_931_5dic.md`; la lista, en el scratchpad: las seis de la prueba de fuego,
+>   las del corpus que miran el código, `NatErrores` y `NatEstrecha` con el AOT, y `UartPcPlaca`): la S31, las 13 en
+>   verde; la Nucleo, 11, y las dos de la GUI, SALTADA (no tiene pantalla). `ErroresConTipo`, por sus comprobaciones:
+>   `lastModified` da el 60006 en el PC y el 60007 con littlefs (sin fechas), y el sample acepta los dos.
+> - **`samples/UartPcBucle.bp`** (nuevo; fuera de la red): el FTDI del PC de Eduardo con TX y RX unidos (COM18;
+>   Eduardo: *«TX y RX unidos»*). Un byte, una línea, 4 KiB con los 256 valores, `available()`, los plazos, los
+>   errores y cinco formatos, de 9600 a 921600 baudios. Las dos VMs, igual byte a byte, en MOD9 y en MOD8, dos veces.
+> - **Lo que cuesta `#931`, medido** en la S31 (entre sus dos imágenes, sólo `#931`): +3518 bytes de código y +584 de
+>   constantes. Lo mayor, los dos `switch` que escribe `gen_mensajes.py` (`bpvm_codigo`, +800; `bpvm_msg_de_codigo`,
+>   +712): unos 29 bytes por clave, donde una tabla de pares serían unos 6. En `FICHAS`, para el paso 2.
+> - **Lo que queda:** que Eduardo cierre el H5 (o diga qué le falta). Luego el H3: el SPI en las otras familias (la
+>   Nucleo ya tiene la imagen nueva) y el `Ad7177` con `Spi.Device`. De `#931`, el paso 2; las demás placas, en su lote.
+> - **Lo que acecha:** los módulos a 0 bytes que deja en `/lib` un FS lleno (sin ficha: a Eduardo); en la STM32, el
+>   arranque vacía `/lib` y se rehace, y en las demás familias, sin mirar. La tanda deja sus programas en `/app`, y en
+>   la Nucleo se suman. Y lo de la mañana, aún sin ficha: el IDE no conectaría con una placa detrás de un
+>   pseudoterminal en Linux (DTR y RTS en `BpvmClient.connectSerial`).
+
 > **5-dic (tarde)** — **`#931`, el paso 1: las excepciones llevan su código (`e.code`), y las pruebas que miraban el texto de un error de la VM miran su número. En inglés, de los 8 programas del corpus que se daban por fallados queda 1 (`JsonErrores`, con `#927`). Y con él, lo que quedaba de `#928`: el compilador y el AOT ya no escriben textos de la VM.**
 > - **Dos decisiones de Eduardo** (a dos preguntas): el `this` null que comprueba el compilador en un método privado, y
 >   lo que lanza el C del AOT (ése y las estrechas), por una primitiva nueva, la 358 (`__throwCodigo(tipo, código,

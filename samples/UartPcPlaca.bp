@@ -1,0 +1,87 @@
+// UartPcPlaca.bp — V9 H5: la UART del PC (modPcUart.PcUART) donde no es la suya. En una placa, y en el micro
+// simulado (que hace de placa), no hay puertos del PC: construirla es un error que lo dice y apunta a la del micro
+// (Uart.HardUART), con cualquier nombre y con los dos constructores. Lo que la clase valida antes de preguntar a la VM
+// (el nombre, el formato), el mismo error que en el PC. Y un objeto cuyo constructor lanzó no deja nada que soltar:
+// cien intentos seguidos y el GC, y el programa sigue. Se comprueba solo («OK …» o «FALLO …»: el criterio
+// «aserciones» de la tanda) y acaba con la cuenta.
+//
+// Para una placa o el micro simulado (bp run --placa=COM22, bp run --sim). Los nombres de los puertos no existen en
+// ningún PC: en las VMs del PC (el oráculo de la tanda) no abre nada, y sale FALLO, porque allí el error es otro (su
+// prueba es UartPcPar.bp, con un par de puertos unidos, y UartPcBucle.bp, con uno en bucle).
+module UartPcPlaca
+
+  import Core
+  import Machine
+  import Uart
+  import modPcUart
+
+  const EN_PLACA: string := "PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)"
+  const NINGUNO: string := "NO_HAY_TAL_PUERTO"    // en un PC, «no existe»: nada que se abra por error
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function mira(que: string, ok: boolean, detalle: string)
+    if ok then
+      bien := bien + 1
+      print "OK: " + que
+    else
+      mal := mal + 1
+      print "FALLO: " + que + " (" + detalle + ")"
+    endif
+  end mira
+
+  // El error al construirla con esos datos; "" si no lanza (y entonces la suelta).
+  function errorDe(nombre: string, baudios: integer, bits: integer, stop: integer, paridad: integer): string
+    var r: string := ""
+    try
+      var p: Uart.UART := modPcUart.PcUART(nombre, baudios, bits, stop, paridad)
+      p.release()
+    catch e: RuntimeError
+      r := e.msg
+    endtry
+    return r
+  end errorDe
+
+  // Lo mismo, con el constructor de 8N1.
+  function errorDe8N1(nombre: string, baudios: integer): string
+    var r: string := ""
+    try
+      var p: Uart.UART := modPcUart.PcUART(nombre, baudios)
+      p.release()
+    catch e: RuntimeError
+      r := e.msg
+    endtry
+    return r
+  end errorDe8N1
+
+  public function Main()
+    print "== UartPcPlaca en " + Machine.getMicro()
+
+    var e: string := errorDe8N1(NINGUNO, 115200)
+    mira("PcUART(nombre, 115200): el error de una placa", e == EN_PLACA, e)
+    e := errorDe("/dev/" + NINGUNO, 9600, 8, 1, Uart.UART.PARITY_EVEN)
+    mira("PcUART(nombre, 9600, 8, 1, PARITY_EVEN): el mismo", e == EN_PLACA, e)
+
+    // Lo que se valida en BP va antes: el mismo error que en el PC.
+    e := errorDe8N1("", 9600)
+    mira("sin nombre: lo dice antes", e == "PcUART: falta el nombre del puerto (COM40, /dev/ttyUSB0)", e)
+    e := errorDe(NINGUNO, 9600, 9, 1, 0)
+    mira("9 bits de datos: lo dice antes", e == "PcUART " + NINGUNO + ": dataBits no válido (9): de 5 a 8", e)
+
+    // Cien intentos seguidos, todos con el error de una placa; y los objetos a medias, al GC.
+    var iguales: integer := 0
+    var i: integer := 0
+    while i < 100 do
+      if errorDe8N1(NINGUNO + intToString(i), 115200) == EN_PLACA then iguales := iguales + 1
+      i := i + 1
+    endwh
+    mira("cien intentos: los cien, el error de una placa", iguales == 100, intToString(iguales) + " de 100")
+    gc()
+    sleep(1)
+    mira("el GC pasa por los objetos a medias y el programa sigue", true, "")
+
+    print "UartPcPlaca: " + intToString(bien) + " de " + intToString(bien + mal)
+  end Main
+
+end UartPcPlaca
