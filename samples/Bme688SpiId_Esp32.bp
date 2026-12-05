@@ -24,6 +24,16 @@ module Bme688SpiIdEsp32
     cs.on()
     sleep(10)
 
+    // La página alta de la memoria, la del id (V9 #920): el programa de antes puede dejar la baja
+    // (Bme688Spi_Esp32 lo hace). Se lee 0x73 (0xF3) y se escribe con el bit 4 a 0.
+    var st: integer[] := newIntArray(2)
+    cs.off()
+    bus.transfer([0xF3, 0x00], st, 2)
+    cs.on()
+    cs.off()
+    bus.write([0x73, st[1] & 0xEF], 2)
+    cs.on()
+
     var tx: integer[] := [0xD0, 0x00]   // 0xD0 = read chip_id; dummy
     var rx: integer[] := newIntArray(2)
 

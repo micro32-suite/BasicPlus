@@ -19,8 +19,11 @@
 //
 // Protocolo de lectura BME68x por SPI:
 //   - byte de control = direccion con bit7=1 (READ). 0xD0 ya lo trae.
-//   - chip_id (0xD0) cae en la pagina de memoria por defecto al
-//     arrancar, asi que NO hay que conmutar pagina (eso es cosa de T2).
+//   - la memoria va en dos páginas, que elige el bit 4 de 0x73 (que se
+//     ve desde las dos). chip_id (0xD0) está en la alta (el bit a 0), la
+//     de por defecto al arrancar; pero el programa de antes puede dejar
+//     la baja (Bme688Spi lo hace), y entonces 0xD0 lee otro registro:
+//     primero se pone la alta (V9 #920).
 //   - el CS lo gestiona el usuario por GPIO (la clase Spi.Bus no lo toca).
 //
 // NOTA host: en PC el backend SPI es un stub que loggea; leera 0 →
@@ -40,6 +43,15 @@ module Bme688SpiId
     var cs: Gpio.Pin := Gpio.Pin(5, Gpio.Pin.OUTPUT)
     cs.on()
     sleep(10)
+
+    // La página alta: se lee 0x73 (con el bit 7 a 1, 0xF3) y se escribe con el bit 4 a 0.
+    var st: integer[] := newIntArray(2)
+    cs.off()
+    bus.transfer([0xF3, 0x00], st, 2)
+    cs.on()
+    cs.off()
+    bus.write([0x73, st[1] & 0xEF], 2)
+    cs.on()
 
     // Lectura full-duplex de 1 registro:
     //   tx[0] = 0xD0 (control: read chip_id) → rx[0] = basura
