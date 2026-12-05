@@ -1,16 +1,19 @@
 // ============================================================
-// Bme688Spi_Esp32.bp — H16: lecturas REALES del BME688 por SPI en el
-// ESP32-S3 (temperatura, humedad, presion, gas + IAQ aprox).
+// Bme688Spi_Esp32.bp — H16: lecturas REALES del BME688 por SPI en una
+// ESP32, la S3 o la S31 (temperatura, humedad, presion, gas + IAQ aprox).
 //
 // Es la demo de la Pico/Nucleo (samples/Bme688Spi*.bp) con los PINES
 // cambiados: el driver (paginacion BME68x + compensacion Bosch en double)
 // es IDENTICO — solo cambia el bus, que es justo lo portable. Mismo
 // firmware/backend SPI y mismo cableado que el test de chip_id.
 //
-// En el ESP32 el numero de pin ES el numero de GPIO. bus 2 = SPI2 (FSPI):
+// En el ESP32 el numero de pin ES el numero de GPIO. bus 2 = SPI2 (FSPI). En la S3:
 //   BME688 SCK -> GPIO12      SDI(MOSI) -> GPIO11
 //   BME688 SDO(MISO) -> GPIO13   CS -> GPIO10 (GPIO libre)
 //   BME688 VIN -> 3V3         GND -> GND
+// En la S31 (V9 H3), los libres de su regleta H4, por la matriz de GPIO:
+//   SCK -> GPIO48 (H4-11)   SDO(MISO) -> GPIO49 (H4-12)   SDI(MOSI) -> GPIO50 (H4-13)
+//   CS -> GPIO51 (H4-14)    VIN -> H4-3 (3,3 V)            GND -> H4-4
 //
 // Paginacion BME68x por SPI: direccion de 7 bits -> 2 paginas via bit4 del
 // registro 0x73; lectura = (reg|0x80), escritura = (reg&0x7F).
@@ -18,6 +21,7 @@
 module Bme688SpiEsp32
   import Spi
   import Gpio
+  import Machine
 
   public class Sensor
     // ---- conexion SPI ----
@@ -380,11 +384,22 @@ module Bme688SpiEsp32
 
   // ============================================================
   function Main()
-    print "--- BME688 por SPI: lecturas reales (H16 ESP32-S3, bus 2 = SPI2) ---"
+    var micro: string := Machine.getMicro()
+    print "--- BME688 por SPI: lecturas reales (H16, bus 2 = SPI2) en la", micro, "---"
 
-    // bus 2 = SPI2: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13. CS=GPIO10.
-    var bus: Spi.Bus := Spi.Bus(2, 12, 11, 13, Spi.MHZ_1(), Spi.Bus.MODE0)
-    var cs: Gpio.Pin := Gpio.Pin(10, Gpio.Pin.OUTPUT)
+    // bus 2 = SPI2. En la S3: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13 y el CS en el GPIO10.
+    var sck:  integer := 12
+    var mosi: integer := 11
+    var miso: integer := 13
+    var ncs:  integer := 10
+    if micro == "esp32s31" then    // la S31: la regleta H4
+      sck  := 48
+      mosi := 50
+      miso := 49
+      ncs  := 51
+    endif
+    var bus: Spi.Bus := Spi.Bus(2, sck, mosi, miso, Spi.MHZ_1(), Spi.Bus.MODE0)
+    var cs: Gpio.Pin := Gpio.Pin(ncs, Gpio.Pin.OUTPUT)
     cs.on()
     sleep(10)
 

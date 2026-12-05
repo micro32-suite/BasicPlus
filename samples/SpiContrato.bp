@@ -6,9 +6,11 @@
 //
 // En el PC, sin nadie al otro lado (lo leído, ceros). En una placa, con un BME688 por SPI: en la
 // Pico 2, el SPI 0 en GP2 (SCK), GP3 (MOSI) y GP4 (MISO), y el CS en GP5; en la Nucleo, el SPI 1 en
-// PA5, PA7 y PA6, y el CS en PD14 (D10). Del sensor se leen su identificador (0x61), sus coeficientes de
-// calibración (fijos: los mismos con los dos buses) y un registro escrito y releído (ctrl_hum, en su
-// página), en los modos 0 y 3. Lo del bus sin CS (el sensor no contesta) sólo cuenta los bytes.
+// PA5, PA7 y PA6, y el CS en PD14 (D10); en la ESP32-S31, el SPI 2 en su regleta H4, por la matriz de
+// GPIO: el 48 (SCK), el 50 (MOSI) y el 49 (MISO), y el CS en el 51. Del sensor se leen su
+// identificador (0x61), sus coeficientes de calibración (fijos: los mismos con los dos buses) y un
+// registro escrito y releído (ctrl_hum, en su página), en los modos 0 y 3. Lo del bus sin CS (el sensor
+// no contesta) sólo cuenta los bytes.
 module SpiContrato
 
   import Core
@@ -208,6 +210,13 @@ module SpiContrato
       mosi := 7
       miso := 6
       cs   := 62
+    endif
+    if micro == "esp32s31" then      // la S31: el SPI 2 en su regleta H4, por la matriz de GPIO
+      bus  := 2
+      sck  := 48
+      mosi := 50
+      miso := 49
+      cs   := 51
     endif
     var h: string[] := split(secuencia(Spi.HardSPI(bus, sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
     var s: string[] := split(secuencia(modSoftSpi.SoftSPI(sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")

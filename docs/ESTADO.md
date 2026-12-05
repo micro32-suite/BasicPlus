@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **5-dic (noche, el H3 en la S31)** — **El SPI, visto en una ESP32: el BME688 en la S31, por la matriz de GPIO de su regleta H4. Tres arreglos de la cintura de las ESP32, vistos en la placa: `#935`, en el modo 3 la primera transferencia llegaba un bit corrida; `#936`, leer de la UART con plazo 0 esperaba; `#937`, 0 bytes por el SPI daban -1. El contrato, 27 y 13, como en las otras dos familias**
+> - **El cableado** (Eduardo: *«En la S31 diría que no tengo libres pines para el SPI salvo que utilicemos los que
+>   están sin asignar»*): los GPIO 48 a 53 de la regleta H4, por la matriz (el IO_MUX del SPI 2 no tiene pines
+>   libres): SCK 48, MOSI 50, MISO 49 y el CS en el 51. Primero, 255 en todo; con el MOSI y el MISO cambiados
+>   (Eduardo: *«La solución última fué cambiar los pines MOSI x MISO y funcionó»*), 97.
+> - **`#935`** (Eduardo: *«ok, puedes grabar»*): en el modo 3, la primera lectura tras abrir el bus, 255 en vez de 0.
+>   El IDF no pone el reposo del reloj en el pin hasta la primera transacción, con el CS ya abajo: un flanco de más.
+>   Ahora, al cambiar de reposo, un byte con los CS arriba; y el bus recién abierto, ajustado ya, en un turno. La red,
+>   verde salvo `test-cola`, por su tope (`#918`).
+> - **`#936`** (Eduardo conectó un USB-TTL a los pines 52 y 53: *«por si también quieres probar la UART»*; y
+>   *«Arréglalo ya»*): la UART 1 de la S31 contra el FTDI del PC, bien, salvo `read` con plazo 0, que esperaba a tener
+>   los n (y un plazo de 1 a 9 ms, que no esperaba). Ahora, el contrato de la fachada, con el plazo redondeado a ticks.
+>   Se quedó colgado un `./bp run`, y `timeout -s KILL` no mató su java (es nativo): con `Stop-Process`.
+> - **`#937`:** el contrato, 26 y 14; la de más, «write 0»: -1 por el periférico de las ESP32, 0 en las demás. Ahora,
+>   0; el contrato, 27 y 13 (las 13 del idioma, `#927`), dos vueltas idénticas. Grabada con el OK de la tarea.
+> - **Las muestras:** `Bme688SpiId_Esp32`, `Bme688Spi_Esp32` y `SpiContrato` eligen los pines de la S31 por el micro.
+>   En el PC, el contrato, igual en las dos VMs (40 iguales). Las tres imágenes de la S31, sólo la app: con `nm`, las
+>   mismas páginas de 64 KB, y el INFO, las mismas bases de los packs.
+> - **El LED de usuario de la S31** (Eduardo: *«Hay un led 'user'. ¿Sabes su pin?»*): el GPIO 55 (LED4, se enciende a
+>   nivel bajo), de la tabla del esquema, apuntado al arrancar la placa; un parpadeo de prueba corrió sin error.
+> - **Lo que queda:** del H3, el `Ad7177` en una placa, si hay un chip; cerrar `#884` y el H3, de Eduardo. Las demás
+>   ESP32, la imagen nueva en su lote (con su OK); la Pico y la STM32 llevan la fachada nueva de `#935` en su próxima
+>   imagen: el contrato otra vez. Sin contestar: borrar los programas de prueba del `/app` de la Nucleo y de la S31.
+
 > **5-dic (tarde, el H3 en la Nucleo)** — **El SPI, visto en una segunda familia: el BME688 en la Nucleo, con el CS en D10 (las tres muestras de la Nucleo, cambiadas). El id, las medidas, `#920` y el contrato, bien; en una vuelta del contrato, un 194 por 97 que no se repite: `#934`. Los cuatro modos del SPI, escritos en todas partes; vistos en una placa, el 0 y el 3.**
 > - **El cableado** (Eduardo movió el BME688 de la Pico 2 a la Nucleo): el sensor no contestaba (id 0). Un barrido
 >   de los 74 pines de los conectores, cada uno como entrada con pull-down y con pull-up, dijo dónde estaban sus líneas

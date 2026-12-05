@@ -1,26 +1,41 @@
-// Bme688SpiId_Esp32.bp — H16: chip_id del BME688 por SPI en el ESP32-S3
+// Bme688SpiId_Esp32.bp — H16: chip_id del BME688 por SPI en una ESP32
 // (bus 2 = SPI2 / FSPI). Primer test del backend SPI del ESP32.
 //
 // En el ESP32 el numero de pin ES el numero de GPIO. Convencion bus = instancia:
 //   bus 0/1 = SPI de la flash (reservados). Usa bus 2 (SPI2) o 3 (SPI3).
 //
-// Cableado (pines naturales del FSPI; ajusta si tu modulo los usa para flash):
+// Cableado en la S3 (pines naturales del FSPI; ajusta si tu modulo los usa para flash):
 //   BME688 SCK -> GPIO12      SDI(MOSI) -> GPIO11
 //   BME688 SDO(MISO) -> GPIO13   CS -> GPIO10 (GPIO libre, lo gestiona Gpio.Pin)
 //   BME688 VIN -> 3V3         GND -> GND
+// En la S31 (V9 H3), los libres de su regleta H4, por la matriz de GPIO:
+//   SCK -> GPIO48 (H4-11)   SDO(MISO) -> GPIO49 (H4-12)   SDI(MOSI) -> GPIO50 (H4-13)
+//   CS -> GPIO51 (H4-14)    VIN -> H4-3 (3,3 V)            GND -> H4-4
 //
 // Lee el registro chip_id (0xD0) por SPI -> debe responder 0x61 (97).
 // (Mismo protocolo que el T1 de Pico/STM32; aqui valida el backend SPI del ESP32.)
 module Bme688SpiIdEsp32
   import Spi
   import Gpio
+  import Machine
 
   function main()
-    print "--- BME688 chip_id por SPI (H16 ESP32-S3, bus 2 = SPI2) ---"
+    var micro: string := Machine.getMicro()
+    print "--- BME688 chip_id por SPI (H16, bus 2 = SPI2) en la", micro, "---"
 
-    // bus 2 = SPI2. SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13.
-    var bus: Spi.Bus := Spi.Bus(2, 12, 11, 13, Spi.MHZ_1(), Spi.Bus.MODE0)
-    var cs: Gpio.Pin := Gpio.Pin(10, Gpio.Pin.OUTPUT)   // CS = GPIO10
+    // bus 2 = SPI2. En la S3: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13 y el CS en el GPIO10.
+    var sck:  integer := 12
+    var mosi: integer := 11
+    var miso: integer := 13
+    var ncs:  integer := 10
+    if micro == "esp32s31" then    // la S31: la regleta H4
+      sck  := 48
+      mosi := 50
+      miso := 49
+      ncs  := 51
+    endif
+    var bus: Spi.Bus := Spi.Bus(2, sck, mosi, miso, Spi.MHZ_1(), Spi.Bus.MODE0)
+    var cs: Gpio.Pin := Gpio.Pin(ncs, Gpio.Pin.OUTPUT)
     cs.on()
     sleep(10)
 
