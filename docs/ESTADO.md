@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **5-dic** — **El H7, cerrado: Eduardo vio el IDE en inglés. Y del H5, la VM-Java en Linux: no abría un pseudoterminal (sin DTR ni RTS); arreglado, y las dos VMs, iguales en Linux y en Windows. Mirando el H8, lo que el IDE aún decía en español (`#930`), hecho. Y una propuesta de Eduardo: los errores con su código, y las pruebas, que miren el código (`#931`), analizada.**
+> **5-dic** — **El H7 y el H8, cerrados: Eduardo vio el IDE en inglés, y las VMs y el compilador en su idioma. Y del H5, la VM-Java en Linux: no abría un pseudoterminal (sin DTR ni RTS); arreglado, y las dos VMs, iguales en Linux y en Windows. Mirando el H8, lo que el IDE aún decía en español (`#930`), hecho. Y una propuesta de Eduardo: los errores con su código, y las pruebas, que miren el código (`#931`), analizada.**
 > - **La lista de hitos** (Eduardo: *«Continuamos. A ver la lista de hitos y los vamos cerrando»*): lo que le falta a
 >   cada uno para cerrarse. Eduardo empezó por el H7.
 > - **El H7** (*«OK, empezamos por H7. Que IDE tengo que abrir?»*): el `bpide.bat` de la raíz, con el jar del IDE
@@ -38,8 +38,9 @@
 >   pseudoterminal (TIOCMGET), y la VM-C no hace caso del fallo. Arreglado (`d7e913e` en `toolchain`): DTR y RTS, si
 >   el puerto los tiene. En Linux, las dos VMs, igual byte a byte; cada una, igual que en Windows (COM40 y COM41) salvo
 >   el nombre del puerto y el fin de línea; y en Windows, lo mismo que el 28-nov.
-> - **El H8, mirado** (Eduardo, con el IDE en inglés: *«OK, las VMs salen en el idioma del IDE»*). Para cerrarlo,
->   falta saber si los errores del compilador también salen en el idioma del IDE (preguntado).
+> - **El H8, cerrado** (Eduardo, con el IDE en inglés: *«OK, las VMs salen en el idioma del IDE»*; y del compilador,
+>   *«Si, los errores salen en el idioma del IDE»*). Con él, `#924`, de la que salió. Fuera del hito, `#926`, `#927`
+>   (con las estrechas de `#928`) y `#929`, que va con `#931`.
 > - **`#930`, nueva y hecha** (Eduardo, mirando el H8: «exit 1 (…) en 2 ms»): lo que el IDE escribe en español sin
 >   pasar por sus recursos. Un censo, 48 literales mirados uno a uno; los ve alguien, 12. Los de la consola, a sus
 >   recursos; sin palabras, los dos que leen a la vez la persona y la IA: «exit 1 (…), 2 ms» y «esp32p4 (COM15)»
@@ -50,7 +51,11 @@
 >   textos, verifiquemos los códigos»*), analizada (`#931`): el corpus de paridad, en la VM-C en español y en
 >   inglés: 8 programas se darían por fallados en inglés, con 124 comprobaciones sobre unas 40 claves. Propuesto: un
 >   `code` en `Exception`, un número fijo por error en un fichero del que sale la tabla de la VM-C, y las pruebas, a
->   códigos; por pasos. Por decidir.
+>   códigos; por pasos. Eduardo: un número, **por grupos**, con el grupo en la parte alta (*«el error 1 del
+>   compilador es diferente del error 1 de las VMs, y cada uno sigue su orden, sin mezclarse»*). Propuestos: la
+>   forma, en decimal (grupo × 10 000 + número: 20005 se lee al imprimirlo), y diez grupos (compilación, ejecución,
+>   GUI, BD, carga y enlace, ficheros, E/S del micro, red, sonido y JSON; del 100 en adelante, los de otros). Por
+>   decidir.
 > - **Lo que acecha:** el IDE tiene el mismo tropiezo al conectar con una placa (`BpvmClient.connectSerial` pone DTR y
 >   RTS, y en un pseudoterminal lanza): una placa detrás de un pseudoterminal (con `socat`, por ejemplo) no se
 >   conectaría en Linux. Sin ficha todavía: a Eduardo. Los jars de la VM-Java, del compilador y del IDE, rehechos con
