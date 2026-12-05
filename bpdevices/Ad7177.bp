@@ -12,6 +12,17 @@
 //   CS    — chip select (LOW = chip seleccionado)
 //   SYNC  — pull-low pulse para arrancar conversiones
 //
+// Dos maneras de construirlo:
+//   - con un Spi.Device (V9 H3), de un bus del periférico o por software: el CS, la velocidad
+//     y el modo (el 3) son del dispositivo, que baja el CS en cada operación; enabled() y
+//     disabled() no hacen nada.
+//       var bus: Spi.SPI := Spi.HardSPI(0, 6, 7, 16, 100000, Spi.SPI.MODE3)
+//                        // o modSoftSpi.SoftSPI(6, 7, 16, 100000, Spi.SPI.MODE3)
+//       var adc: Ad7177.Adc := Ad7177.Adc(bus.openDevice(9, 100000, Spi.SPI.MODE3), 8)
+//   - con el número de un bus del periférico ya abierto (Spi.init, en modo 3) y el pin del
+//     CS, que lleva el driver a mano: enabled() lo baja y disabled() lo sube.
+//       var adc: Ad7177.Adc := Ad7177.Adc(Spi.BUS0(), 9, 8)
+//
 // API de alto nivel:
 //   leerId()     — ID del chip (debe ser 0x4FDx para AD7177-2)
 //   leerPowerV() — lectura del canal "power voltage" con todos los
@@ -28,6 +39,7 @@ module Ad7177
     var bus:     integer
     var csPin:   integer
     var syncPin: integer
+    var dev:     Spi.Device   // V9 H3: con el segundo constructor; null con el del número
 
     public function Adc(bus: integer, cs: integer, syncP: integer)
       this.bus     := bus
@@ -39,17 +51,46 @@ module Ad7177
       Gpio.write(syncP, Gpio.HIGH())
     end Adc
 
+    // Con un Spi.Device (V9 H3): el CS es suyo (lo reservó al abrirse) y lo baja en cada operación.
+    public function Adc(dev: Spi.Device, syncP: integer)
+      this.dev     := dev
+      this.bus     := dev.bus
+      this.csPin   := dev.cs
+      this.syncPin := syncP
+      Gpio.init(syncP, Gpio.OUTPUT())
+      Gpio.write(syncP, Gpio.HIGH())
+    end Adc
+
+    // Con el número, el CS a mano; con un Spi.Device no hacen nada: lo lleva él.
     public function enabled()
-      Gpio.write(this.csPin, Gpio.LOW())
+      if this.dev == null then Gpio.write(this.csPin, Gpio.LOW())
     end enabled
 
     public function disabled()
-      Gpio.write(this.csPin, Gpio.HIGH())
+      if this.dev == null then Gpio.write(this.csPin, Gpio.HIGH())
     end disabled
+
+    // Lo del cable: con un Spi.Device, una operación con su CS; con el número, por el bus, con el
+    // CS como lo dejaron enabled() y disabled().
+    function write_(data: integer[], n: integer)
+      if this.dev != null then
+        this.dev.write(data, n)
+      else
+        Spi.write(this.bus, data, n)
+      endif
+    end write_
+
+    function transfer_(tx: integer[], rx: integer[], n: integer)
+      if this.dev != null then
+        this.dev.transfer(tx, rx, n)
+      else
+        Spi.transfer(this.bus, tx, rx, n)
+      endif
+    end transfer_
 
     public function reset()
       var cmd: integer[] := [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]
-      Spi.write(this.bus, cmd, 8)
+      this.write_(cmd, 8)
     end reset
 
     // -------- I/O de registros (read N bytes / write N bytes) --------
@@ -63,7 +104,7 @@ module Ad7177
         tx[i] := 0
         i := i + 1
       endwh
-      Spi.transfer(this.bus, tx, rx, n + 1)
+      this.transfer_(tx, rx, n + 1)
       var out: integer[] := newIntArray(n)
       i := 0
       while i < n do
@@ -81,7 +122,7 @@ module Ad7177
         cmd[i + 1] := data[i]
         i := i + 1
       endwh
-      Spi.write(this.bus, cmd, n + 1)
+      this.write_(cmd, n + 1)
     end wreg
 
     // -------- Helpers de I/O --------

@@ -1,0 +1,38 @@
+// ============================================================
+// AdcIdDevice.bp — el id del AD7177-2, como adcid.bp, pero con un Spi.Device (V9 H3).
+//
+// El bus lo da quien llama —del periférico o por software: sólo cambia su constructor— y el
+// dispositivo lleva su CS, su velocidad y su modo (el 3: CPOL=1, CPHA=1), y baja el CS en
+// cada operación.
+//
+// Del AD7177-2 se espera un id 0x4FDx (x, la revisión del silicio). 0xFFFF: MISO siempre
+// alto (sin chip, o mal cableado); 0: siempre bajo (sin reloj, o el modo mal).
+//
+// Cableado (Pico 2, el SPI0; los pines de adcid.bp):
+//   SCK = GP6, MOSI = GP7, MISO = GP16, CS = GP9, SYNC = GP8
+//
+// En el PC el SPI no tiene un chip detrás: lee ceros, y da FAIL. El OK, en la placa con él.
+// ============================================================
+module AdcIdDevice
+  import Spi
+  import Str
+  import Ad7177
+
+  function Main()
+    // 100 kHz para empezar; se puede subir a varios MHz.
+    var bus: Spi.SPI := Spi.HardSPI(0, 6, 7, 16, 100000, Spi.SPI.MODE3)
+    // Por software, en los mismos pines (y import modSoftSpi):
+    //   var bus: Spi.SPI := modSoftSpi.SoftSPI(6, 7, 16, 100000, Spi.SPI.MODE3)
+    var adc: Ad7177.Adc := Ad7177.Adc(bus.openDevice(9, 100000, Spi.SPI.MODE3), 8)
+
+    adc.reset()
+    sleep(100)
+    var id: integer := adc.leerId()
+    print "AD7177-2 id = 0x" + Str.toHex(id)
+    if (id & 0xFFF0) == 0x4FD0 then
+      print "RESULT: OK"
+    else
+      print "RESULT: FAIL -- revisa el cableado, el CS y el modo"
+    endif
+  end Main
+end AdcIdDevice

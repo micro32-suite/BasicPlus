@@ -1482,7 +1482,7 @@ throw RuntimeError("something failed")
 - `finally` always runs (with or without an exception) —also when a `return`, `break` or `continue` leaves the `try`—. And it cannot leave with `return`, `break` or `continue` itself (compile error): it would hide the exception in flight. A `throw` inside is fine, and so is a `break` to a loop inside the `finally`.
 - The `catch` is optional: a `try … finally … endtry`, with just the cleanup, is fine too (V7). If an exception is thrown, the `finally` runs and the exception goes on to the enclosing `try`.
 - `throw expr` throws the value. If it is a class, its class_ptr is used for the typed `catch` match.
-- All exceptions descend from `Exception` (with its `msg` property), which lives in the root module `Core` along with `RuntimeError`; since `Core` is always imported ([§10.0](#raiz)), they are used without writing anything.
+- All exceptions descend from `Exception` (with its `msg` property and, since V9, `code`), which lives in the root module `Core` along with `RuntimeError`; since `Core` is always imported ([§10.0](#raiz)), they are used without writing anything.
 - `print e` prints the **message**: `Exception.toString()` returns `msg`, and `RuntimeError` and user exceptions inherit it.
 - A user exception is a class that extends `Exception` (it inherits `msg`; add whatever fields you want). `throw` and the typed `catch` require classes that descend from `Exception`.
 - **The VM's errors carry their type** (V8, as in Java). They are all children of `RuntimeError`: `catch e: RuntimeError` still catches them all, regardless of the module where they occur, and the message is the usual one. With a `catch` of their class first, they are handled apart:
@@ -1497,7 +1497,17 @@ throw RuntimeError("something failed")
   try
     media := total / n
   catch e: ArithmeticError
-    print "no data: " + e.msg     // no data: División por cero
+    print "no data: " + e.msg     // no data: Division by zero
+  endtry
+  ```
+- **And their code** (V9): a number, `e.code`, that says which of the errors it is, the same in both VMs and in any language (the text, `e.msg`, comes in the VM's). It goes by groups, group × 10 000 + number: 2, execution (20001, an integer division by zero; 20007, a method of a `null` object); 6, files; 7, the micro's I/O; 9, sound… To know which error was raised, the code and not the text. For now the most common execution errors carry it (arithmetic, `null`, indexes of arrays and strings, conversions), some of the file ones and the sound ones; the rest, 0, until they get theirs. An exception of yours carries 0, or the one you give it when creating it (`RuntimeError("out of paper", 42)`; in a class of yours, `super(m, c)`): from 1 to 9 999, or with a group nobody uses (from 100 on).
+  ```
+  try
+    media := total / n
+  catch e: ArithmeticError
+    if e.code == 20001 then
+      print "no data"
+    endif
   endtry
   ```
 - Text from outside that is not valid UTF-8 (`fromBytes`, `readFile`, `readLine`…) throws `EncodingError`, a child of `IOError` (V8, [§4.1](#utf8)), as in Java: whoever catches `IOError` or `RuntimeError` catches it too, and a `catch e: EncodingError` in front handles it apart.

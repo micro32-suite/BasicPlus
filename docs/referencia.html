@@ -3191,8 +3191,9 @@ ra.onWheel := pant::rueda
   La instalación trae las librerías de algunos dispositivos, con su fuente, en <code>bpdevices/</code>. Se importan como las
   de la biblioteca (<code>import Bmp280</code>), pero no van en la placa: son del programa, y el IDE y <code>bp</code> las
   suben con él. En el PC, el compilador deja su copia junto al programa, en su carpeta de salida (V8.5). Las de I2C piden un
-  bus (<a href="#stdlib-i2c">§14.3</a>): un <code>I2c.HardI2C</code> o uno por software. Su API entera, con
-  <code>bp api Bmp280</code>.
+  bus (<a href="#stdlib-i2c">§14.3</a>): un <code>I2c.HardI2C</code> o uno por software; la del SPI, un
+  <code>Spi.Device</code>, el que da un bus con <code>openDevice</code> (<a href="#stdlib-spi">§14.4</a>). Su API
+  entera, con <code>bp api Bmp280</code>.
 </p>
 <table>
   <tr><th>Módulo</th><th>Qué es</th><th>Cómo se usa</th></tr>
@@ -3200,12 +3201,13 @@ ra.onWheel := pant::rueda
   <tr><td><code>Bme688</code></td><td>Temperatura, humedad, presión y gas: Bosch BME680 y BME688. I2C, <code>0x76</code> o <code>0x77</code></td><td><code>Bme688.Sensor(bus, 0x76)</code>: lo mismo, y <code>humidity()</code>, en %, <code>gas()</code>, en ohmios, y <code>airIndex()</code>, de 0 a 100 (aproximado: no mide el CO<sub>2</sub>)</td></tr>
   <tr><td><code>Mcp9804</code></td><td>Temperatura: Microchip MCP9804. I2C, de <code>0x18</code> a <code>0x1F</code></td><td><code>Mcp9804.Sensor(bus, 0x18)</code>: <code>readTemp(): float</code>, en °C</td></tr>
   <tr><td><code>Pca9554</code></td><td>Ocho pines de entrada y salida: PCA9554, de <code>0x20</code> a <code>0x27</code>, y PCA9554A, de <code>0x38</code> a <code>0x3F</code>. I2C</td><td><code>Pca9554.Expander(bus, 0x20)</code>: <code>setDir(m)</code> (cada bit, un pin: 1, entrada; 0, salida), <code>writeOut(v)</code> y <code>readIn()</code></td></tr>
-  <tr><td><code>Ad7177</code></td><td>Conversor de 24 bits: Analog Devices AD7177-2. SPI, modo 3</td><td><code>Ad7177.Adc(bus, cs, sync)</code>: <code>leerId()</code>, <code>leerPowerV()</code>, en voltios, y sus registros (<code>rreg</code>, <code>wreg</code>, <code>readData</code>…)</td></tr>
+  <tr><td><code>Ad7177</code></td><td>Conversor de 24 bits: Analog Devices AD7177-2. SPI, modo 3</td><td><code>Ad7177.Adc(dev, sync)</code>, con un <code>Spi.Device</code> (<code>bus.openDevice(cs, baudrate, Spi.SPI.MODE3)</code>), o <code>Ad7177.Adc(bus, cs, sync)</code>, con el número de un bus ya abierto y el CS a mano (<code>enabled()</code> y <code>disabled()</code>): <code>leerId()</code>, <code>leerPowerV()</code>, en voltios, y sus registros (<code>rreg</code>, <code>wreg</code>, <code>readData</code>…)</td></tr>
 </table>
 <p>
   Los ejemplos: <code>samples/Bmp280Demo.bp</code>, <code>samples/Bme688Demo.bp</code>, <code>samples/tempread.bp</code>,
-  <code>samples/adcid.bp</code> y <code>samples/adcpower.bp</code>. Para probar sin el sensor, una clase tuya que extienda
-  <code>I2c.I2C</code> y conteste como él vale de bus: es lo único que pide la librería.
+  <code>samples/adcid.bp</code>, <code>samples/AdcIdDevice.bp</code> (con un <code>Spi.Device</code>) y
+  <code>samples/adcpower.bp</code>. Para probar sin el sensor, una clase tuya que extienda <code>I2c.I2C</code> y
+  conteste como él vale de bus: es lo único que pide la librería.
 </p>
 
 <h2 id="seguir">Por dónde seguir</h2>

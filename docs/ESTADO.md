@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **5-dic (tarde, el H3)** — **La Pico 2, con la imagen de hoy y su `Stdlib.pack`: la tanda de `#931`, verde. `#920`, hecha y cerrada: el id del BME688 por SPI, tras poner la página alta. Los contratos de los buses, en la placa, dan distintas que no son del bus: el mismo error en dos idiomas. Y un constructor más no rompe lo ya compilado en MOD9 (medido).**
+> **5-dic (tarde, el H3)** — **La Pico 2, con la imagen de hoy y su `Stdlib.pack`: la tanda de `#931`, verde. `#920`, hecha y cerrada: el id del BME688 por SPI, tras poner la página alta. Los contratos de los buses, en la placa, dan distintas que no son del bus: el mismo error en dos idiomas. Y un constructor más no rompe lo ya compilado en MOD9 (medido): el `Ad7177`, con un `Spi.Device`, hecho y probado en el PC.**
 > - **La Pico 2** (Eduardo: *«Continuamos con H3. BME688 está conectado a la Pico2 ahora mismo»*, *«Tienes la Pico2
 >   conectada»*): la imagen de la RP2350 de hoy, con la stdlib embebida de `#931` (y el `Spi` del H3), grabada por el
 >   wire (`flash_pico.py` elige la unidad por su etiqueta: sin la Nucleo, el cargador de la RP2350 tomó la D:), y su
@@ -48,8 +48,16 @@
 >   detrás o delante. En MOD9, lo compilado contra la primera enlaza y da lo mismo, en las dos VMs; en MOD8 (la stdlib
 >   y los dos, en MOD8) no carga: «…no es la interfaz con la que se compilo…: recompila». Lo que decía `#884`, «un
 >   constructor más le cambiaría el nombre al de siempre», no vale en MOD9.
+> - **El `Ad7177`, con un `Spi.Device`:** un constructor más, `Adc(dev, sync)`; con él, el CS lo baja el dispositivo
+>   en cada operación, y `enabled()` y `disabled()` no hacen nada. El `.mod` de `bpdevices`, recompilado (`bp` usa
+>   ése: con sólo el fuente, el sample nuevo no compilaba); `samples/AdcIdDevice.bp`, nuevo; la referencia, en los dos
+>   idiomas. En el PC, las dos VMs: con un `HardSPI`, un `SoftSPI` y el número, los mismos bytes; en MOD8, igual; los
+>   tres samples de siempre, la salida de antes, y uno compilado contra la librería de antes corre con la nueva. En
+>   una placa, no: falta el chip.
+> - **De paso:** el Markdown del manual inglés (`docs/en/manual.html.md`) estaba atrasado desde el paso 1 de `#931`,
+>   que cambió el HTML (§11, `e.code`) sin pasar `scripts/docs_md.py`: al día. La red no lo mira; el ZIP, sí.
 > - **Lo que queda del H3:** el SPI en las otras familias (el BME688, a la Nucleo o a una ESP32-S3: los pines, en sus
->   samples) y el `Ad7177` con un `Spi.Device`.
+>   samples); y el `Ad7177`, en una placa, si hay un chip.
 
 > **5-dic (tarde, tras el descanso)** — **El H5, visto en las placas: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931`, y en el micro simulado; y con un puerto de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios. Lo que le faltaba al hito, hecho, y el H5, CERRADO (Eduardo: «OK, cierra H5»). Y lo que cuesta `#931` en la flash, medido: 4,1 KB, no los 0,5 a 1,4 estimados.**
 > - **Las placas** (Eduardo: *«continuamos, H5»*; a grabar la S31 y la Nucleo, *«Sí, las dos»*): las dos imágenes,

@@ -173,9 +173,9 @@ catch e: RuntimeError
 endtry
 ```
 
-The VM's native error (index out of range, null, division by zero, failed builtin...) and also throwable by hand. It lives in the `Core` module alongside its base `Exception` (property `msg: string`), and `Core` is imported by itself: throwing or catching needs no `import` (since V7; in V6 you had to write `import Core`). A `catch e` without a type is `catch e: Exception`, and `print e` prints the message (`toString()` returns `msg`). Custom exceptions extend `Exception` (see [§11](manual.html.md#excepciones)).
+The VM's native error (index out of range, null, division by zero, failed builtin...) and also throwable by hand. It lives in the `Core` module alongside its base `Exception` (properties `msg: string` and, since V9, `code: integer`), and `Core` is imported by itself: throwing or catching needs no `import` (since V7; in V6 you had to write `import Core`). A `catch e` without a type is `catch e: Exception`, and `print e` prints the message (`toString()` returns `msg`). Custom exceptions extend `Exception` (see [§11](manual.html.md#excepciones)).
 
-Since V8 the VM's errors carry their type, as children of `RuntimeError`: `ArithmeticError` (an integer division by zero, a number that does not fit its type…), `NullReferenceError` (using `null`, or an object already deleted), `IndexError` (an index outside an array, a string or a `List`), `CastError` (converting an object to a class it is not) and `IOError` (files; and its child `EncodingError`, a string that is not valid UTF-8). `catch e: RuntimeError` still catches them all; with a `catch` of their own class first, they are handled apart ([manual §11](manual.html.md#excepciones)).
+Since V8 the VM's errors carry their type, as children of `RuntimeError`: `ArithmeticError` (an integer division by zero, a number that does not fit its type…), `NullReferenceError` (using `null`, or an object already deleted), `IndexError` (an index outside an array, a string or a `List`), `CastError` (converting an object to a class it is not) and `IOError` (files; and its child `EncodingError`, a string that is not valid UTF-8). `catch e: RuntimeError` still catches them all; with a `catch` of their own class first, they are handled apart ([manual §11](manual.html.md#excepciones)). Since V9, also their code, in `code` (group × 10 000 + number: 20001, an integer division by zero), the same in any language; 0 for those that don't have one yet. One of your own, with `RuntimeError(m, c)` or `Exception(m, c)`.
 
 <a id="stdlib-thread"></a>
 ### 13.8 `Thread`
@@ -1709,7 +1709,7 @@ end wheel
 <a id="stdlib-devices"></a>
 ### 14.22 The devices: `bpdevices`
 
-The installation brings the libraries of some devices, with their source, in `bpdevices/`. They are imported like those of the library (`import Bmp280`), but they do not live on the board: they belong to the program, and the IDE and `bp` upload them with it. On the PC, the compiler leaves their copy beside the program, in its output folder (V8.5). The I2C ones ask for a bus ([§14.3](#stdlib-i2c)): an `I2c.HardI2C` or a software one. Their whole API, with `bp api Bmp280`.
+The installation brings the libraries of some devices, with their source, in `bpdevices/`. They are imported like those of the library (`import Bmp280`), but they do not live on the board: they belong to the program, and the IDE and `bp` upload them with it. On the PC, the compiler leaves their copy beside the program, in its output folder (V8.5). The I2C ones ask for a bus ([§14.3](#stdlib-i2c)): an `I2c.HardI2C` or a software one; the SPI one, a `Spi.Device`, the one a bus gives with `openDevice` ([§14.4](#stdlib-spi)). Their whole API, with `bp api Bmp280`.
 
 | Module | What it is | How it is used |
 |---|---|---|
@@ -1717,9 +1717,9 @@ The installation brings the libraries of some devices, with their source, in `bp
 | `Bme688` | Temperature, humidity, pressure and gas: Bosch BME680 and BME688. I2C, `0x76` or `0x77` | `Bme688.Sensor(bus, 0x76)`: the same, plus `humidity()`, in %, `gas()`, in ohms, and `airIndex()`, from 0 to 100 (approximate: it does not measure CO2) |
 | `Mcp9804` | Temperature: Microchip MCP9804. I2C, from `0x18` to `0x1F` | `Mcp9804.Sensor(bus, 0x18)`: `readTemp(): float`, in °C |
 | `Pca9554` | Eight input/output pins: PCA9554, from `0x20` to `0x27`, and PCA9554A, from `0x38` to `0x3F`. I2C | `Pca9554.Expander(bus, 0x20)`: `setDir(m)` (each bit a pin: 1, input; 0, output), `writeOut(v)` and `readIn()` |
-| `Ad7177` | A 24-bit converter: Analog Devices AD7177-2. SPI, mode 3 | `Ad7177.Adc(bus, cs, sync)`: `leerId()`, `leerPowerV()`, in volts, and its registers (`rreg`, `wreg`, `readData`…) |
+| `Ad7177` | A 24-bit converter: Analog Devices AD7177-2. SPI, mode 3 | `Ad7177.Adc(dev, sync)`, with a `Spi.Device` (`bus.openDevice(cs, baudrate, Spi.SPI.MODE3)`), or `Ad7177.Adc(bus, cs, sync)`, with the number of a bus already open and the CS by hand (`enabled()` and `disabled()`): `leerId()`, `leerPowerV()`, in volts, and its registers (`rreg`, `wreg`, `readData`…) |
 
-The examples: `samples/Bmp280Demo.bp`, `samples/Bme688Demo.bp`, `samples/tempread.bp`, `samples/adcid.bp` and `samples/adcpower.bp`. To test without the sensor, a class of yours that extends `I2c.I2C` and answers as it would is a valid bus: that is all the library asks for.
+The examples: `samples/Bmp280Demo.bp`, `samples/Bme688Demo.bp`, `samples/tempread.bp`, `samples/adcid.bp`, `samples/AdcIdDevice.bp` (with a `Spi.Device`) and `samples/adcpower.bp`. To test without the sensor, a class of yours that extends `I2c.I2C` and answers as it would is a valid bus: that is all the library asks for.
 
 <a id="seguir"></a>
 ## Where to go next
