@@ -62,6 +62,13 @@
 >   ya lleva una: la entrada `sd` del ENV, con su OK); el sonido (el ES8389, con el altavoz conectado); y de los
 >   puertos (*«I2C, SPI, etc»*, 4-dic), el I2C de la placa (H4-5 y 6, compartido con el táctil): el SPI y la UART,
 >   vistos hoy. La S31 lleva la imagen de hoy, con `#935`, `#936` y `#937`; la Nucleo y el FTDI, desenchufados.
+> - **El RS485, a decidir mañana** (Eduardo: *«el RS485 está ligado a una UART. Ahora el control de la dirección del
+>   bus entiendo que es automática. No se si en nuestra UART soportamos esa opción»*): no. La dirección va al GPIO 61
+>   (el RS485_EN, también el BOOT), y Waveshare la hace automática con el modo RS485 half-duplex del IDF y el RTS en el
+>   61. Nuestra `Uart` es de tres hilos: `Uart.bp`, «flow control (no soportado en esta v1…)», y las tres familias,
+>   sin RTS. Haría falta: en BP, el pin de la dirección (un constructor más de `HardUART`, o una `Uart.RS485`); en las
+>   ESP32, `uart_set_pin` con el RTS y `uart_set_mode`; la STM32 tiene la dirección por hardware (en el RTS de cada
+>   USART, fijo); la Pico, no (a mano o con la PIO). Y mirar en el esquema el 61 con el botón.
 
 > **5-dic (tarde, el H3 en la Nucleo)** — **El SPI, visto en una segunda familia: el BME688 en la Nucleo, con el CS en D10 (las tres muestras de la Nucleo, cambiadas). El id, las medidas, `#920` y el contrato, bien; en una vuelta del contrato, un 194 por 97 que no se repite: `#934`. Los cuatro modos del SPI, escritos en todas partes; vistos en una placa, el 0 y el 3.**
 > - **El cableado** (Eduardo movió el BME688 de la Pico 2 a la Nucleo): el sensor no contestaba (id 0). Un barrido
