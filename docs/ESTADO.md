@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **5-dic (noche, el H3 en la S31)** — **El SPI, visto en una ESP32: el BME688 en la S31, por la matriz de GPIO de su regleta H4. Tres arreglos de la cintura de las ESP32, vistos en la placa: `#935`, en el modo 3 la primera transferencia llegaba un bit corrida; `#936`, leer de la UART con plazo 0 esperaba; `#937`, 0 bytes por el SPI daban -1. El contrato, 27 y 13, como en las otras dos familias**
+> **5-dic (noche, el H3 en la S31)** — **El SPI, visto en una ESP32: el BME688 en la S31, por la matriz de GPIO de su regleta H4. Tres arreglos de la cintura de las ESP32, vistos en la placa: `#935`, en el modo 3 la primera transferencia llegaba un bit corrida; `#936`, leer de la UART con plazo 0 esperaba; `#937`, 0 bytes por el SPI daban -1. El contrato, 27 y 13, como en las otras dos familias. EL H3, CERRADO**
 > - **El cableado** (Eduardo: *«En la S31 diría que no tengo libres pines para el SPI salvo que utilicemos los que
 >   están sin asignar»*): los GPIO 48 a 53 de la regleta H4, por la matriz (el IO_MUX del SPI 2 no tiene pines
 >   libres): SCK 48, MOSI 50, MISO 49 y el CS en el 51. Primero, 255 en todo; con el MOSI y el MISO cambiados
@@ -48,9 +48,13 @@
 > - **El LED de usuario de la S31** (Eduardo: *«Hay un led 'user'. ¿Sabes su pin?»*): el GPIO 55 (LED4, se enciende a
 >   nivel bajo), de la tabla del esquema, apuntado al arrancar la placa. Un programa que lo hace parpadear, y Eduardo
 >   lo vio: *«Leds31 funciona OK»*.
-> - **Lo que queda:** del H3, el `Ad7177` en una placa, si hay un chip; cerrar `#884` y el H3, de Eduardo. Las demás
->   ESP32, la imagen nueva en su lote (con su OK); la Pico y la STM32 llevan la fachada nueva de `#935` en su próxima
->   imagen: el contrato otra vez. Sin contestar: borrar los programas de prueba del `/app` de la Nucleo y de la S31.
+> - **El H3, CERRADO, y `#884`** (Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en
+>   v9»*): el `Ad7177` en una placa, a `#938`, aplazada (🧊); `#934`, suelta, apuntada por si vuelve.
+> - **Los programas de prueba** (Eduardo: *«puedes borrarlo»*): los siete de hoy en el `/app` de la S31, borrados por
+>   el wire (`DEL`: ni `bp placa` ni `wire_serie.py` lo tienen; un script del scratchpad con su clase `Wire`). Los seis
+>   de la Nucleo, cuando vuelva a estar enchufada (no está en ningún COM).
+> - **Lo que queda:** las demás ESP32, la imagen nueva en su lote (con su OK); la Pico y la STM32 llevan la fachada
+>   nueva de `#935` en su próxima imagen: el contrato otra vez. Y borrar los seis de la Nucleo.
 
 > **5-dic (tarde, el H3 en la Nucleo)** — **El SPI, visto en una segunda familia: el BME688 en la Nucleo, con el CS en D10 (las tres muestras de la Nucleo, cambiadas). El id, las medidas, `#920` y el contrato, bien; en una vuelta del contrato, un 194 por 97 que no se repite: `#934`. Los cuatro modos del SPI, escritos en todas partes; vistos en una placa, el 0 y el 3.**
 > - **El cableado** (Eduardo movió el BME688 de la Pico 2 a la Nucleo): el sensor no contestaba (id 0). Un barrido
