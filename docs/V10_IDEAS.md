@@ -41,6 +41,10 @@ Y dónde van: *«De momento los recursos los metemos dentro de los Packs, como f
 puede editarlos, corregirlos o ampliarlos.»* Y: *«De momento nos limitamos a los packs, a ver que tal funciona el
 mecanismo. Si funciona bien y estamos contentos podemos ampliarlo.»*
 
+Y lo que cuesta: *«Si, ocupa RAM y los ficheros .properties ocupan Flash, pero es que no lo podemos hacer gratis. Lo
+bueno es que si tenemos una Flash grande y memoria PSRAM no nos tendremos que preocupar tanto ( el MAP se almacena en el
+Heap )»*.
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
@@ -61,6 +65,9 @@ mecanismo. Si funciona bien y estamos contentos podemos ampliarlo.»*
   cualquiera puede editarlos, corregirlos o ampliarlos.
 - **De momento, sólo los proyectos BP y los packs,** a ver qué tal funciona el mecanismo; si funciona bien y estamos
   contentos, se amplía. Un programa que no va en un pack (el del Run del IDE, en `/app`) queda fuera.
+- **Cuesta, y se acepta:** RAM, el map (en el heap), y flash, los `.properties`; *«no lo podemos hacer gratis»*. Con una
+  flash grande y PSRAM (donde va el heap), apenas se nota. Y como es opcional, en una placa pequeña (la C3) un programa
+  puede seguir con los textos en el código.
 
 ### Con lo que ya hay
 
@@ -77,7 +84,6 @@ mecanismo. Si funciona bien y estamos contentos podemos ampliarlo.»*
 
 ### Lo que habrá que decidir, al diseñarlo
 
-- La RAM: el map, en el heap, con un texto por clave (la C3 va justa).
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.
 - Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
