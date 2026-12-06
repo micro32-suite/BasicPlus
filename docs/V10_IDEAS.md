@@ -37,6 +37,9 @@ se cierran los dos ficheros de resources y pasamos a cargar el siguiente módulo
 Y el formato: *«El formato de los resursos yo creo que los .properties de Java un fichero de texto utf-8 con una línea
 por entrada tipo mikey.text = mi texto»*.
 
+Y dónde van: *«De momento los recursos los metemos dentro de los Packs, como ficheros independientes. Así cualquiera
+puede editarlos, corregirlos o ampliarlos.»*
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
@@ -53,7 +56,8 @@ por entrada tipo mikey.text = mi texto»*.
 - **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
   programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
-- **Los de la stdlib, si va en el pack estándar,** pueden ir dentro del pack.
+- **Dónde van, de momento: dentro de los packs, como ficheros sueltos** (los de la stdlib, en el pack estándar). Así
+  cualquiera puede editarlos, corregirlos o ampliarlos.
 - **Se empieza por los proyectos BP,** y se ve qué tal funciona el mecanismo.
 
 ### Con lo que ya hay
@@ -64,11 +68,14 @@ por entrada tipo mikey.text = mi texto»*.
 - `#927` dejó apuntadas dos piezas que le hacen falta: el idioma de la VM, que el programa pueda verlo (una primitiva:
   «es» o «en»), y un `format` con huecos (`{0}`, `{1}`) para los textos con datos.
 - El idioma de una placa ya existe: el `idioma` de su ENV (H8; sin él, inglés).
+- Un pack ya lleva ficheros sueltos además de sus `.mod`: en la red, `PackRes` lleva un `hola.txt`, que su programa lee
+  con `readFile("pack:PackRes/hola.txt")`. En la placa, la zona de packs está en la flash mapeada: leerlos no pasa por
+  el sistema de ficheros (`#927`).
 
 ### Lo que habrá que decidir, al diseñarlo
 
-- Dónde van en la placa los recursos de un programa: junto al `.mod` en `/app`, o dentro del `.mod` (los de la stdlib,
-  en su pack). Y la RAM: el map, en el heap, con un texto por clave (la C3 va justa).
+- Un programa que aún no va en un pack (el Run del IDE sube sus `.mod` a `/app`), y en el PC: dónde busca sus recursos.
+- La RAM: el map, en el heap, con un texto por clave (la C3 va justa).
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.
 - Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
