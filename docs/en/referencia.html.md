@@ -1417,7 +1417,13 @@ sd=bus:2,cs:23,khz:10000
 sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0
 ```
 
-The keys the SDIO variant accepts are `clk`, `cmd`, `d0`…`d3` (for 4 bits), `pwr` and `pwralto` (the pin that powers the rail and the level that switches it on), `slot`, `khz` (speed, default 20000) and `ldo` (the internal I/O regulator).
+**On the ESP32-S31** (SDIO) — its board has no pull-ups on the card lines, so the micro's own are used (`pullup:1`), and its I/O runs at 3.3 V, without the internal regulator (`ldo:0`):
+
+```
+sd=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1
+```
+
+The keys the SDIO variant accepts are `clk`, `cmd`, `d0`…`d3` (for 4 bits), `pwr` and `pwralto` (the pin that powers the rail and the level that switches it on), `slot`, `khz` (speed, default 20000), `ldo` (the internal I/O regulator) and `pullup` (with `pullup:1`, the micro's pull-ups, for a board without its own).
 
 The SPI variant accepts `sck`, `mosi`, `miso`, `cs` (the only compulsory one), `bus`, `cd` and `cdalto`, and `khz`: the working speed, default 25000 —the top of the card's SPI mode—. It belongs to the *board*, not to the card: on the C5, MISO goes through the ESP32's GPIO matrix, which delays it, and bits get garbled at 25 MHz; at 10000, clean.
 
@@ -2294,7 +2300,7 @@ The ENV is the set of `key=value` settings that live in the board's flash, outsi
 | `spiN` | `sck:N,mosi:N[,miso:N][,ms:N]`; `ms` from 1 to 100 (20) | Declares the board's bus N: its pins are reserved and whoever opens it hooks onto them; `ms` caps one turn. A misspelt subkey is an error in the log, and the bus stays undeclared | N: RP2350 0–1 · S3 and P4 2–3 · C3, C5 and C6 2 · STM32 1–3 | at boot |
 | `i2cN` | `sda:N,scl:N[,khz:N][,ms:N]`; `khz` 100 | The same, with the bus speed. The touch panel's I²C is declared by the image (P4: `i2c0`; DK2: `i2c2`), and a line for it is rejected | N: RP2350, S3 and P4 0–1 · C3, C5 and C6 0 · Nucleo 1–4 · DK2 1–5 | at boot |
 | `sd` (SPI) | `cs:N`; `sck`, `mosi` and `miso` if the bus is not in `spiN`; `bus:N` (0), `cd:N`, `cdalto:1`, `khz:N` (25000) | The SPI card reader ([§14.17](#stdlib-sd)) | RP2350 · C5 · C6 | at boot |
-| `sd` (SDIO) | `clk:N,cmd:N,d0:N`, and `d1`, `d2` and `d3` all three (4 bits) or none (1 bit); `pwr:N`, `pwralto:1`, `slot:N` (0), `khz:N` (20000), `ldo:N` (4; 0 = no LDO) | The SDMMC card reader ([§14.17](#stdlib-sd)) | P4 | at boot |
+| `sd` (SDIO) | `clk:N,cmd:N,d0:N`, and `d1`, `d2` and `d3` all three (4 bits) or none (1 bit); `pwr:N`, `pwralto:1`, `slot:N` (0), `khz:N` (20000), `ldo:N` (4; 0 = no LDO), `pullup:1` (0: the board's own) | The SDMMC card reader ([§14.17](#stdlib-sd)) | P4, S31 | at boot |
 | **Sound** |  |  |  |  |
 | `audio` | `<codec>,mclk:N,bclk:N,ws:N,dout:N`; and `i2c:N` (0), `dir:N` (0x18), `pa:P` (none), `paalto:1` (1); `sda` and `scl`, if the board does not already declare that bus | The board's sound (`Sound`, [§14.18](#stdlib-sound)): the codec —for now, `es8311`—, the pins of its I²S, its I²C and the amplifier, which is only switched on while it sounds. Its pins then belong to the system. Without the line, the board has no sound and `Sound.play` says so. The Waveshare P4: `audio=es8311,i2c:0,mclk:13,bclk:12,ws:10,dout:9,pa:53` | P4 | at boot |
 | **WiFi** |  |  |  |  |
