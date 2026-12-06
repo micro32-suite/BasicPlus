@@ -38,7 +38,8 @@ Y el formato: *«El formato de los resursos yo creo que los .properties de Java 
 por entrada tipo mikey.text = mi texto»*.
 
 Y dónde van: *«De momento los recursos los metemos dentro de los Packs, como ficheros independientes. Así cualquiera
-puede editarlos, corregirlos o ampliarlos.»*
+puede editarlos, corregirlos o ampliarlos.»* Y: *«De momento nos limitamos a los packs, a ver que tal funciona el
+mecanismo. Si funciona bien y estamos contentos podemos ampliarlo.»*
 
 ### En limpio
 
@@ -58,7 +59,8 @@ puede editarlos, corregirlos o ampliarlos.»*
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
 - **Dónde van, de momento: dentro de los packs, como ficheros sueltos** (los de la stdlib, en el pack estándar). Así
   cualquiera puede editarlos, corregirlos o ampliarlos.
-- **Se empieza por los proyectos BP,** y se ve qué tal funciona el mecanismo.
+- **De momento, sólo los proyectos BP y los packs,** a ver qué tal funciona el mecanismo; si funciona bien y estamos
+  contentos, se amplía. Un programa que no va en un pack (el del Run del IDE, en `/app`) queda fuera.
 
 ### Con lo que ya hay
 
@@ -69,12 +71,12 @@ puede editarlos, corregirlos o ampliarlos.»*
   «es» o «en»), y un `format` con huecos (`{0}`, `{1}`) para los textos con datos.
 - El idioma de una placa ya existe: el `idioma` de su ENV (H8; sin él, inglés).
 - Un pack ya lleva ficheros sueltos además de sus `.mod`: en la red, `PackRes` lleva un `hola.txt`, que su programa lee
-  con `readFile("pack:PackRes/hola.txt")`. En la placa, la zona de packs está en la flash mapeada: leerlos no pasa por
-  el sistema de ficheros (`#927`).
+  con `readFile("pack:PackRes/hola.txt")`, igual en las dos VMs del PC; así que el mecanismo se puede probar en el PC
+  antes que en la placa. En la placa, la zona de packs está en la flash mapeada: leerlos no pasa por el sistema de
+  ficheros (`#927`).
 
 ### Lo que habrá que decidir, al diseñarlo
 
-- Un programa que aún no va en un pack (el Run del IDE sube sus `.mod` a `/app`), y en el PC: dónde busca sus recursos.
 - La RAM: el map, en el heap, con un texto por clave (la C3 va justa).
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.

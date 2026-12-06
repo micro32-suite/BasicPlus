@@ -2997,8 +2997,9 @@ mantiene sola.»*
   proyecto BP dice en su fichero los idiomas de la aplicación; cada módulo, un recurso con su nombre, uno por idioma
   (`_es`, `_en`…), un `.properties` de Java (UTF-8, una línea por entrada: `mikey.text = mi texto`), que se carga con
   el módulo en un map global del módulo, clave y texto: las claves del idioma y, las que falten, las del idioma por
-  defecto. Lo de hoy sigue valiendo. Los recursos, de momento, dentro de los packs, como ficheros sueltos, para que
-  cualquiera pueda editarlos (los de la stdlib, en el pack estándar). Con sus palabras, en `docs/V10_IDEAS.md` §E1.
+  defecto. Lo de hoy sigue valiendo. De momento, sólo con packs: los recursos, dentro, como ficheros sueltos, para que
+  cualquiera pueda editarlos (los de la stdlib, en el pack estándar); si funciona bien, se amplía. Con sus palabras, en
+  `docs/V10_IDEAS.md` §E1.
 
 #### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
 
