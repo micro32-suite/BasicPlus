@@ -45,7 +45,8 @@ Y lo que cuesta: *«Si, ocupa RAM y los ficheros .properties ocupan Flash, pero 
 bueno es que si tenemos una Flash grande y memoria PSRAM no nos tendremos que preocupar tanto ( el MAP se almacena en el
 Heap )»*.
 
-Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
+Y el idioma: *«El idioma será el que indique len en la variable de entorno.»* Y su clave, corrigiendo la errata:
+*«Perdón la clave del environment será 'lan' o 'language' la que corresponda.»*
 
 ### En limpio
 
@@ -60,8 +61,12 @@ Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
   3. después, las del idioma por defecto que falten en el del idioma, así que el map puede tener una combinación de
      los dos;
   4. se cierran los dos ficheros, y se pasa al siguiente módulo.
-- **El idioma, el que diga la variable de entorno.** En la placa ya hay una, `idioma`, en su ENV (desde el H8.4: `es`
-  o `en`; sin ella, inglés); en el PC, el que se le da a la VM (`--idioma=` en la C, `basicplus.idioma` en la Java).
+- **El idioma, el que diga la variable de entorno: en la placa, la clave `language` de su ENV** (`es` o `en`; sin
+  ella, inglés). En inglés, como casi todas las del ENV (`stack`, `quantum`, `wifi`, `audio`…); de las dos que dio
+  Eduardo, `language`, porque `lan` se leería como la red local (LAN), y las placas tienen red. Hoy esa clave se
+  llama `idioma` (H8.4, 3-dic) y no está publicada: mejor renombrarla antes de que salga V9; después, las placas que
+  la tengan volverían al inglés sin decir nada. En el PC, el idioma que se le da a la VM (`--idioma=` en la C,
+  `basicplus.idioma` en la Java).
 - **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
   programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
@@ -80,7 +85,7 @@ Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
   las VMs.
 - `#927` dejó apuntadas dos piezas que le hacen falta: el idioma de la VM, que el programa pueda verlo (una primitiva:
   «es» o «en»), y un `format` con huecos (`{0}`, `{1}`) para los textos con datos.
-- El idioma de una placa ya existe: el `idioma` de su ENV (H8; sin él, inglés).
+- El idioma de una placa ya existe: el de su ENV (H8.4; sin la clave, inglés), que hoy se llama `idioma`.
 - Un pack ya lleva ficheros sueltos además de sus `.mod`: en la red, `PackRes` lleva un `hola.txt`, que su programa lee
   con `readFile("pack:PackRes/hola.txt")`, igual en las dos VMs del PC; así que el mecanismo se puede probar en el PC
   antes que en la placa. En la placa, la zona de packs está en la flash mapeada: leerlos no pasa por el sistema de
