@@ -2442,7 +2442,7 @@ mantiene sola.»*
   el orden: primero el servidor, después la IA, y «con BasicPlus». **Probado:** la placa de mentira (11 s, y el mensaje), el COM1 y la
   P4 de verdad, que conecta como antes; en `LatidoSmoke`.
 
-#### 🧬 `#917` — un módulo importado cuyo `.mod` de `out/` es de un formato anterior se da por al día por la fecha, y el programa no enlaza (abierta el 27-nov · vista por Eduardo al probar `#877` con el proyecto de ejemplo del repositorio · de antes: en lo publicado · **a V9**, Eduardo: *«A V9, con una nota»*)
+#### ✅ `#917` — un módulo importado cuyo `.mod` de `out/` es de un formato anterior se da por al día por la fecha, y el programa no enlaza (abierta el 27-nov · vista por Eduardo al probar `#877` con el proyecto de ejemplo del repositorio · de antes: en lo publicado · **a V9**, Eduardo: *«A V9, con una nota»* · **hecha y CERRADA el 6-dic**, `fd1e9a2e`)
 
 - **Lo visto:** Run de `samples/sampleproject` (el del repositorio): «ERROR DE LINK: lib 'Util' presente pero no exporta
   'Util.greet(s)s' (la usa 'App'; version vieja?)». Su `out/` (ignorado por git) guardaba un `Util.mod` del 23-jul, MOD6, y
@@ -2453,6 +2453,22 @@ mantiene sola.»*
 - **A quién le pasa:** a quien actualice con proyectos compilados por una versión de otro formato; el ZIP no trae `out/`.
 - **Para V9:** en el atajo, un `.mod` de un formato que no es el que se emite (MOD9, o MOD8 con `--formato=8`) no está al día. En las
   notas de la V8.5: si un proyecto de una versión anterior da un error de enlace, se borra su `out/`.
+- **Hecho** (6-dic, `fd1e9a2e`; Eduardo: *«Ahora, algún pendiente que no sea demasiado complicado»*): en el compilador,
+  `isModOutdated`, al lado de `isBpiOutdated`: un `.mod` de outDir con su fuente está obsoleto por la fecha o por el
+  formato (su marca, los cuatro primeros bytes, no es la que escribe el build). En los tres sitios que sólo miraban la
+  fecha: el atajo de `compileFull`, `ensureFullModForImport` y el impl de un `import Iface:Impl`. Y la interfaz de un
+  `.mod` así sale de su fuente, no de su sección embebida: si no, los que lo importan se sellarían con la de ese `.mod`
+  y, al recompilarlo, «la interfaz cambió entre la pasada y la emisión». Lo dice una línea: «-- Util.mod es MOD6 y este
+  build emite MOD9: la interfaz de 'Util' sale de su fuente --». Sin fuente, sólo la fecha (no hay con qué rehacerlo, y
+  la VM carga también MOD7 y MOD8); los de un `from`, como antes: los gestiona el usuario.
+- **Visto** (6-dic), con una copia del proyecto de ejemplo y su `out/` de antes (el del repositorio se queda como está,
+  con su `Util.mod` MOD6: es la reproducción). Con el compilador de antes, el error de enlace en las dos VMs; con el
+  nuevo, `Util` recompilado a MOD9 y el programa, igual en las dos; la segunda vez, al día, sin recompilar. Igual con
+  `--formato=8` (a MOD8) y con el compilador del jar del IDE. La prueba, `ModDeOtroFormatoTest`: de MOD8 a MOD9, de
+  MOD9 a MOD8, y sin fuente no se toca; las 470 del compilador, bien. La red, con los dos rojos de la de antes (la de
+  las 14:56: `test-cola`, `#918`; la de dos workers, `#941`) y ninguno más: MOD9, 227 de 227; MOD8, 218 y sus 9 SKIP.
+- **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
+  8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
 #### 🔵 `#942` — la UART del micro, al soltarla, puede cortar lo último que escribió: en la Pico y en las ESP32, `write` vuelve con los bytes en la FIFO del periférico, y `release` lo apaga sin esperar a que salgan (abierta el 6-dic, en el H6, al hacer que `PioUART.write` vuelva con sus bytes fuera · visto en el código, **sin medir**)
 

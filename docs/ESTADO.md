@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **6-dic (tarde, `#917`)** — **Un `.mod` de `out/` de otro formato que el que se emite, con su fuente, ya no se da por al día: se recompila. El proyecto de ejemplo, con su `out/` de antes, enlaza**
+> - Eduardo: *«Ahora, algún pendiente que no sea demasiado complicado.»* `#917`: un fallo de lo publicado, con la causa
+>   y el arreglo escritos en la ficha, que se prueba entero en el PC.
+> - En el compilador (`fd1e9a2e`): `isModOutdated`, por la fecha o por el formato, en los tres sitios que miraban sólo
+>   la fecha; y la interfaz de un `.mod` así, de su fuente (con la embebida, «la interfaz cambió entre la pasada y la
+>   emisión»). Sin fuente, o en un `from`, como antes.
+> - Visto con una copia del proyecto de ejemplo: con el compilador de antes, el error de enlace en las dos VMs; con el
+>   nuevo, `Util` a MOD9 y el programa igual en las dos. También con `--formato=8` y con el jar del IDE.
+>   `ModDeOtroFormatoTest`, nueva; las 470 del compilador, bien.
+> - La red: los dos rojos de la de las 14:56 (`#918` y `#941`) y ninguno más.
+> - El `out/` del repositorio (`samples/sampleproject`, con su `Util.mod` MOD6) se queda: Eduardo puede verlo en el IDE
+>   tal cual. La nota de la 8.5 (borrar `out/`), hasta las notas de V9.
+
 > **6-dic (tarde, FICHAS)** — **Lo de V8 hacia atrás, archivado tal cual en `docs/HECHO_V8_FICHAS.md`: en `FICHAS.md`, sólo V9 (y la 8.5). Y el H10, los streams (`#723`); el bajo consumo (`#490`), a V10**
 > - Eduardo, al pedir la lista de pendientes sin los hitos: *«De fichas, todo lo que sea de la V8 hacia atrás se puede
 >   archivar»*. Sacado con un script que comprueba que cada línea de antes está en uno de los dos ficheros: `FICHAS.md`,
