@@ -85,6 +85,14 @@ improvisando un poco pero los temas ya los tenemos aquí.»* Lo primero, pues, u
 Y el 22-nov, cerradas las dos primeras tandas: *«Si te parece bien aparcamos las pendientes por ahora. Yo empezaría H2
 para después hacer H1»*. Los pendientes, aparcados; ahora, el H2 (la IA maneja el IDE), y después el H1.
 
+**El cierre de V9** (Eduardo, 6-dic, al abrir el H10): *«El H10 lo empezaremos mas adelante, no ahora. Bien, H10 será
+el último hito de esta versión, ya llevamos suficientes temas. Despues vendrá la documentación, las pruebas finales y
+publicar, igual que en anteriores versiones. Mañana vemos H2, a ver que podemos avanzar. Y cuando terminemos H2, los
+otros dos hitos que tenemos empezados para ir acabándalos. Y en medio vamos cerrando los pendientes que podamos.»* O
+sea: no hay más hitos que los diez. El orden: el H2 (el 7-dic); después, los otros dos empezados, el H6 y el H9; entre
+medias, las fichas sueltas que se puedan cerrar; el H10, más adelante; y al final, como en las versiones anteriores, la
+documentación, las pruebas finales y la publicación.
+
 🏁 **Los hitos de V9** (los nombra Eduardo; los dos primeros, el 22-nov, a la vista del análisis de otra sesión: *«Lo
 que veas que se puede aprovechar apúntalo como mejoras pendientes y le dedicamos un hito»*; del nombre, *«OK, puede ser
 el hito 1»*; y de `#728`, *«lo puedes meter dentro o lo puedes poner como hito 2, y sí, se complementan»*). El detalle,

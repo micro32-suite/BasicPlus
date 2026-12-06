@@ -41,6 +41,10 @@
 >   (*«Y si los streams contituyen un hito por si mismos»*): por diseñar, con las preguntas de `V8_IDEAS` §E8.
 > - Y `#490`, el bajo consumo, también de vuelta, **para V10** (*«También hecho en falta al tema de dormir y despertar
 >   el equipo, o el ahorrro de energía, va todo unido. Este tema lo pasaremos a V10.»*), junto a `#939`. La lista, 20.
+> - **El cierre de V9** (Eduardo, en FICHAS, «El cierre de V9»): el H10 es el último hito, y se empieza más adelante;
+>   después, la documentación, las pruebas finales y publicar, como en las versiones anteriores. **Mañana (7-dic), el
+>   H2**: le quedan el H2.4 (el depurador, por la IA: los puntos de parada, el paso a paso y las variables) y tres
+>   detalles del rodaje (FICHAS, su «Para cuando se retome»). Luego, el H6 y el H9; y entre medias, las sueltas.
 
 > **6-dic (tarde, el H6 en la Pico 2)** — **`PioUART`, hecha y vista en la Pico 2 contra el eco de un FTDI en el PC: 9 de 9 a 9600, 115200 y 921600, dos veces cada una. De paso, los destructores de `PioSPI` y `PioUART`, que tocaban una máquina ya suelta al acabar el programa. Y `#942`, nueva: la HardUART de la Pico y la de las ESP32 pueden cortar lo último que escribieron al soltarlas (visto en el código)**
 > - **`PioUART`** (Eduardo: *«Para esta tarde podemos probar la PIOUART en la Pico2»*): una `Uart.UART` con dos
