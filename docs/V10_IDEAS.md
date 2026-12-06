@@ -45,6 +45,8 @@ Y lo que cuesta: *«Si, ocupa RAM y los ficheros .properties ocupan Flash, pero 
 bueno es que si tenemos una Flash grande y memoria PSRAM no nos tendremos que preocupar tanto ( el MAP se almacena en el
 Heap )»*.
 
+Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
@@ -58,6 +60,8 @@ Heap )»*.
   3. después, las del idioma por defecto que falten en el del idioma, así que el map puede tener una combinación de
      los dos;
   4. se cierran los dos ficheros, y se pasa al siguiente módulo.
+- **El idioma, el que diga la variable de entorno.** En la placa ya hay una, `idioma`, en su ENV (desde el H8.4: `es`
+  o `en`; sin ella, inglés); en el PC, el que se le da a la VM (`--idioma=` en la C, `basicplus.idioma` en la Java).
 - **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
   programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
@@ -86,5 +90,5 @@ Heap )»*.
 
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.
-- Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
+- Cuál es «el idioma por defecto» (¿uno que diga el proyecto?).
 - Cómo se nombra el map en el código, y si el compilador comprueba las claves, como proponía `#927`.

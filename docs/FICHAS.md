@@ -2996,8 +2996,8 @@ mantiene sola.»*
 - **El mecanismo, para V10** (Eduardo, 6-dic: *«A ver un tema, para IDEAS de V10. Los módulos multilenguaje»*): un
   proyecto BP dice en su fichero los idiomas de la aplicación; cada módulo, un recurso con su nombre, uno por idioma
   (`_es`, `_en`…), un `.properties` de Java (UTF-8, una línea por entrada: `mikey.text = mi texto`), que se carga con
-  el módulo en un map global del módulo, clave y texto: las claves del idioma y, las que falten, las del idioma por
-  defecto. Lo de hoy sigue valiendo. De momento, sólo con packs: los recursos, dentro, como ficheros sueltos, para que
+  el módulo en un map global del módulo, clave y texto: las claves del idioma (el de la variable de entorno; en la
+  placa, `idioma`, la del H8.4) y, las que falten, las del idioma por defecto. Lo de hoy sigue valiendo. De momento, sólo con packs: los recursos, dentro, como ficheros sueltos, para que
   cualquiera pueda editarlos (los de la stdlib, en el pack estándar); si funciona bien, se amplía. Cuesta RAM, el map en
   el heap, y flash, los ficheros: *«no lo podemos hacer gratis»*; con flash grande y PSRAM, apenas se nota. Cambia lo
   propuesto arriba (los textos, fuera de la RAM): el map se carga con el módulo. Con sus palabras, en
