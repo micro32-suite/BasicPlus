@@ -442,12 +442,12 @@ interesante pero hay que pensarlo un poco mas.»* Para pensarlo:
 
 ## ⏭️ Para V9 — lo que conviene saber al programar hoy
 
-Lo que V8 deja para V9: el bajo consumo, los streams y los dispositivos, y lo que se aplazó
-al cerrar V8. No son bugs: son piezas que no están, o que están a medias. El estado de cada
-una, en su ficha (archivadas el 6-dic, sin cerrar, en `docs/HECHO_V8_FICHAS.md`); aquí, lo
-que cambia al escribir un programa.
+Lo que V8 deja para V9: los streams y los dispositivos, y lo que se aplazó al cerrar V8; el
+bajo consumo, para V10. No son bugs: son piezas que no están, o que están a medias. El estado
+de cada una, en su ficha (`docs/FICHAS.md`, o su archivo, `docs/HECHO_V8_FICHAS.md`); aquí,
+lo que cambia al escribir un programa.
 
-- **No hay bajo consumo** (`#490`, a V9). El micro nunca duerme: sin nada que hacer sigue
+- **No hay bajo consumo** (`#490`, para V10). El micro nunca duerme: sin nada que hacer sigue
   girando (y en el STM32 la tarea ociosa ni siquiera llega a correr). No existe un
   `sleep` de placa ni fuentes de despertar en BP: un programa a batería no puede
   ahorrar hoy.
