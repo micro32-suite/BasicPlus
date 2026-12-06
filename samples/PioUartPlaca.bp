@@ -1,0 +1,206 @@
+// PioUartPlaca.bp — V9 H6: la PioUART (modPio.PioUART) en la placa, de verdad: dos máquinas de la PIO 0 contra un
+// adaptador USB-serie cuyo otro extremo, en el PC, devuelve todo lo que le llega (un eco). Lo que la placa manda vuelve
+// por su RX, y cada prueba compara lo recibido con lo enviado. Se comprueba sola («OK …» o «FALLO …») y acaba con la
+// cuenta.
+//
+// El cableado, el del banco: GP1 (TX) → RX del adaptador; GP0 (RX) ← TX del adaptador; GND con GND (con una PIO, los
+// pines son los que se cableen). En el PC, mientras corre, un eco en el puerto del adaptador a la misma velocidad
+// (cualquiera que devuelva lo que lee). En la placa, con la velocidad como argumento (sin él, 115200) y, si se quiere,
+// los pines («baudios,tx,rx»):
+//
+//   bp run --placa=COM11 samples/PioUartPlaca.bp 921600
+//   bp run --placa=COM11 samples/PioUartPlaca.bp 115200,0,1
+//
+// Lo que prueba: una línea y los 256 valores; available() con lo que ha llegado; read con plazo 0, con algo y sin nada;
+// un read que pide más de lo que llega (vuelve con lo que hay al vencer el plazo); 8 KiB seguidos, escribiendo de 64 en
+// 64 y leyendo lo que haya entre medias, sin dejar en vuelo más de lo que cabe en su búfer (512); y soltarla y abrirla
+// otra vez. Lo que llega al abrirla sin haber enviado nada (el adaptador ve un pulso del pin) se tira y se dice.
+//
+// En el PC no hay eco (lo leído es 0): sale FALLO, sin tocar ningún puerto. No va en la red.
+module PioUartPlaca
+
+  import Core
+  import Machine
+  import Uart
+  import modPio
+
+  const TOTAL: integer := 8192      // los bytes seguidos de la prueba larga
+  const TROZO: integer := 64        // lo que escribe de una vez
+  const VENTANA: integer := 384     // lo que puede estar en vuelo: menos que su búfer (512)
+
+  var bien: integer := 0
+  var mal: integer := 0
+  var tx: integer := 1
+  var rx: integer := 0
+
+  function mira(que: string, ok: boolean, detalle: string)
+    if ok then
+      bien := bien + 1
+      print "OK: " + que
+    else
+      mal := mal + 1
+      print "FALLO: " + que + " (" + detalle + ")"
+    endif
+  end mira
+
+  // El byte `i` de la prueba larga: no se repite cada 256 (perder un bloque de 256 también se nota).
+  function patron(i: integer): integer
+    return (i + (i shr 8)) & 0xFF
+  end patron
+
+  // `n` bytes que empiezan en `desde` y dan la vuelta en 255.
+  function bytes(n: integer, desde: integer): integer[]
+    var a: integer[] := newIntArray(n)
+    var i: integer := 0
+    while i < n do
+      a[i] := (desde + i) & 0xFF
+      i := i + 1
+    endwh
+    return a
+  end bytes
+
+  // Los bytes de un texto (ASCII).
+  function deTexto(s: string): integer[]
+    var a: integer[] := newIntArray(len(s))
+    var i: integer := 0
+    while i < len(s) do
+      a[i] := charCodeAt(s, i)
+      i := i + 1
+    endwh
+    return a
+  end deTexto
+
+  // Dónde difieren los `n` primeros de `a` y `b`; -1 si son iguales.
+  function difiere(a: integer[], b: integer[], n: integer): integer
+    var i: integer := 0
+    while i < n do
+      if a[i] != b[i] then return i
+      i := i + 1
+    endwh
+    return -1
+  end difiere
+
+  // El campo `cual` (desde 0) de «a,b,c».
+  function campo(s: string, cual: integer): string
+    var resto: string := s
+    var k: integer := 0
+    while k < cual do
+      resto := substring(resto, indexOf(resto, ",") + 1, len(resto))
+      k := k + 1
+    endwh
+    var i: integer := indexOf(resto, ",")
+    if i < 0 then return resto
+    return substring(resto, 0, i)
+  end campo
+
+  function abre(baudios: integer): Uart.UART
+    return modPio.PioUART(modPio.PIO(0), tx, rx, baudios, 8, 1, Uart.UART.PARITY_NONE)
+  end abre
+
+  // Lo que ha llegado sin pedirlo: se tira, y se dice.
+  function drena(u: Uart.UART)
+    sleep(100)
+    var basura: integer[] := newIntArray(64)
+    var n: integer := u.read(basura, 64, 0)
+    if n > 0 then print "  (al abrirla llegaron " + intToString(n) + " bytes sin haber enviado nada: se tiran)"
+  end drena
+
+  // Escribe los `n` de `tx` y los lee de vuelta, con un plazo.
+  function eco(u: Uart.UART, tx: integer[], n: integer, plazo: integer, que: string)
+    var w: integer := u.write(tx, n)
+    var rx: integer[] := newIntArray(n)
+    var r: integer := u.read(rx, n, plazo)
+    var d: integer := difiere(tx, rx, r)
+    mira(que, w == n and r == n and d < 0, "escritos " + intToString(w) + ", vueltos " + intToString(r) + ", el primero distinto " + intToString(d))
+  end eco
+
+  // La prueba larga: TOTAL bytes, de TROZO en TROZO, leyendo entre medias lo que haya; con VENTANA en vuelo, espera.
+  function seguidos(u: Uart.UART, baudios: integer)
+    var tx: integer[] := newIntArray(TROZO)
+    var lote: integer[] := newIntArray(256)
+    var enviados: integer := 0
+    var recibidos: integer := 0
+    var malo: integer := -1         // el primero que no vuelve igual
+    var corte: boolean := false     // una espera que vuelve sin nada
+    var i: integer := 0
+    var pide: integer := 0
+    var plazo: integer := 0
+    var n: integer := 0
+    var t0: integer := Machine.uptimeMs()
+    while recibidos < TOTAL and not corte do
+      if enviados < TOTAL and enviados - recibidos + TROZO <= VENTANA then
+        i := 0
+        while i < TROZO do
+          tx[i] := patron(enviados + i)
+          i := i + 1
+        endwh
+        u.write(tx, TROZO)
+        enviados := enviados + TROZO
+      endif
+      pide := enviados - recibidos
+      if pide > 256 then pide := 256
+      plazo := 0
+      if enviados == TOTAL or enviados - recibidos + TROZO > VENTANA then plazo := 2000
+      n := u.read(lote, pide, plazo)
+      if n == 0 and plazo > 0 then corte := true
+      i := 0
+      while i < n do
+        if malo < 0 and lote[i] != patron(recibidos + i) then malo := recibidos + i
+        i := i + 1
+      endwh
+      recibidos := recibidos + n
+    endwh
+    var t: integer := Machine.uptimeMs() - t0
+    mira(intToString(TOTAL) + " bytes seguidos vuelven, en orden", recibidos == TOTAL and malo < 0, "vueltos " + intToString(recibidos) + " de " + intToString(enviados) + " enviados, el primero distinto " + intToString(malo))
+    print "  en " + intToString(t) + " ms (en la línea, " + intToString(TOTAL * 10000 / baudios) + " ms de ida)"
+  end seguidos
+
+  public function Main(arg: string := "115200")
+    var baud: integer := parseInt(campo(arg, 0))
+    if indexOf(arg, ",") >= 0 then
+      tx := parseInt(campo(arg, 1))
+      rx := parseInt(campo(arg, 2))
+    endif
+    print "== PioUartPlaca en " + Machine.getMicro() + ": TX en el GP" + intToString(tx) + " y RX en el GP" + intToString(rx) + ", a " + intToString(baud) + " baudios"
+    var u: Uart.UART := abre(baud)
+    drena(u)
+
+    print "== una línea y los 256 valores"
+    var linea: integer[] := deTexto("Hola desde la PioUART")
+    eco(u, linea, len(linea), 1000, "una línea vuelve igual")
+    eco(u, bytes(256, 0), 256, 2000, "los 256 valores vuelven iguales")
+
+    print "== available y read"
+    var diez: integer[] := bytes(10, 0x30)
+    u.write(diez, 10)
+    sleep(300)
+    var hay: integer := u.available()
+    mira("available() cuenta lo que ha llegado", hay == 10, "dice " + intToString(hay))
+    var rx: integer[] := newIntArray(64)
+    var r: integer := u.read(rx, 10, 0)
+    mira("read con plazo 0 saca lo que había", r == 10 and difiere(diez, rx, 10) < 0, "leídos " + intToString(r))
+    hay := u.available()
+    mira("y ya no queda nada", hay == 0, "dice " + intToString(hay))
+    r := u.read(rx, 64, 0)
+    mira("read con plazo 0 y nada que leer: 0", r == 0, "leídos " + intToString(r))
+    u.write(bytes(5, 0x61), 5)
+    var t0: integer := Machine.uptimeMs()
+    r := u.read(rx, 10, 300)
+    var t: integer := Machine.uptimeMs() - t0
+    mira("pide 10 y llegan 5: vuelve con los 5 al vencer el plazo (300 ms)", r == 5 and t >= 250, "leídos " + intToString(r) + " en " + intToString(t) + " ms")
+
+    print "== " + intToString(TOTAL) + " bytes seguidos, de " + intToString(TROZO) + " en " + intToString(TROZO) + " y leyendo entre medias"
+    seguidos(u, baud)
+
+    print "== soltarla y abrirla otra vez"
+    u.release()
+    u := abre(baud)
+    drena(u)
+    var otra: integer[] := deTexto("otra vez")
+    eco(u, otra, len(otra), 1000, "abierta de nuevo, una línea vuelve igual")
+    u.release()
+
+    print "== " + intToString(bien) + " OK, " + intToString(mal) + " FALLO"
+  end Main
+
+end PioUartPlaca

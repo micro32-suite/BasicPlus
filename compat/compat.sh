@@ -151,7 +151,7 @@ C_OPC="$ROOT/bpgenvm-c/include/bpvm_opcodes.h"
 CORPUS="hello arith strings concat charat counter MethodCall trycatch BreakTry CampoFijo FirmaUsa \
         bytetest longtest longarr doubletest powtest casttest utf8test idxtest \
         convtest strops OverloadTest OverloadMethod OverloadCtor SlotPropPriv SlotThreadSub \
-        AirWifi AirBluetooth MutexBucle Teclado Raton GuiTeclas samples/VarParam.bp samples/IgualdadRefs.bp samples/ErroresConTipo.bp NatErrores samples/LocalArrTest.bp samples/StrOps348.bp samples/MathOps348.bp samples/PathOps348.bp samples/EvFin.bp samples/ThreadTrasMain.bp samples/ExcDosCatch.bp samples/NullRecv.bp samples/ThreadPrint.bp EnumFirma samples/EnumCadena.bp samples/SyncHijo.bp SyncUsa HomUsa samples/PropRedecl.bp samples/FinallySolo.bp samples/SelfNew.bp samples/ForStep.bp samples/CtorInit.bp VisUsa samples/SyncSinCtor.bp samples/CastBaja.bp samples/MapTipado.bp samples/Destructor.bp samples/TimeDemo.bp samples/ArrayFijo.bp samples/FileCursor.bp samples/PathLargo.bp samples/Caps.bp samples/PinMapa.bp samples/PinesPlaca.bp samples/UartPines.bp         SciPar ArrLitAncho ObjArray CastExt ListaBp ListaHer CastSelf OwnerBp SuperExt samples/BusBug.bp samples/AdcDemo.bp samples/ArgDemo.bp samples/MathRango.bp samples/mathtest.bp samples/NeoCatch.bp samples/WdtCatch.bp samples/StubParidad.bp samples/BusCompartido.bp samples/I2cContrato.bp samples/SpiContrato.bp samples/PioCodigos.bp samples/PioMaquinas.bp samples/PioSpiContrato.bp samples/IoPrompt.bp samples/IoPathAbs.bp samples/ThrowSinAtrapar.bp samples/MachineHost.bp samples/MachineAlias.bp samples/MachineId.bp samples/GuiParidad.bp samples/GuiParidad2.bp GuiChurn OwnerCascada GuiArbol samples/GuiWinJson.bp samples/GuiShot.bp samples/GuiLazoAcabado.bp CamposHijo StrNulo CadenaNace EstaticosHijo CtorHijo LibMarcaUsa samples/diamondtest.bp samples/frompathtest.bp samples/fromtest.bp samples/libimport.bp samples/BusCount.bp samples/SpiDevice.bp samples/MoveRango.bp HiloUsa samples/SwitchTipos.bp samples/PropField.bp samples/ContinueFor.bp samples/NpShowTope.bp samples/FloatNat.bp samples/ArrayNegativo.bp NatArr NatEstrecha NatTuplas CatCadena SbPiezas GlobalesIni samples/ModInit.bp EvDos EventoNulo HeapInfo HeapCompact HeapReposo HeapCompactEv PrintEntero PrintSinSalto OwnerSmp HilosMuchos PilaMuro HiloExc TablaHandles FormsSetter CedeCero SleepCede DatosGrandes DatosAnchos SobrecargaEspecifica BoolBits BucleConNombre ArrayNuevo DivBordes EnumNombre DescarteAncho TempRetiene FinallyAnidado RtcPc RtcEnHora FicheroOCarpeta GuiOrdenHijos OwnerReasigna GuiArbolG2 GcHondo OwnerHondo EvReceptorMuerto InvocaRanura BusDosHilos FicheroYaAbierto DestruyeArbol DestruyeLanza DestruyeGc DestruyeFinal DestruyeTrasError SueltaRecursos OwnerHondoDtor bpgenvm-c/samples/importhondo/ImportHondo.bp StrDosCaminos StrCursor StrPorBytes MapDesplaza StrOrden MoveSoloLectura Utf8Descodifica Utf8Gui Utf8Sistema ArrayEnorme TcpCloseSuelto ParseNumero CharCodeAtFuera JsonErrores NatDoContinue UnaLineaAlFinal RaiseEnSet SonidoParalelo PilasDelHeap PilaOperandos DestruyeBoton IntATexto Compuestos Iif NatCompuestos Genericos GenericosOrden GenericosOrdenUsa IndiceObjeto SobrecargaVisible ListaBorde EnumEntero Eol Interfaces InterfacesUsa ClaseAbajo SuperProp NuloPrivado SuperSinCtor ProtegidoHija FlashCarpetas RefCaducadaBuiltin GcHuecoPila RutaFueraFlash BorraCarpetaFichero UptimeArranque MutexSuelto"
+        AirWifi AirBluetooth MutexBucle Teclado Raton GuiTeclas samples/VarParam.bp samples/IgualdadRefs.bp samples/ErroresConTipo.bp NatErrores samples/LocalArrTest.bp samples/StrOps348.bp samples/MathOps348.bp samples/PathOps348.bp samples/EvFin.bp samples/ThreadTrasMain.bp samples/ExcDosCatch.bp samples/NullRecv.bp samples/ThreadPrint.bp EnumFirma samples/EnumCadena.bp samples/SyncHijo.bp SyncUsa HomUsa samples/PropRedecl.bp samples/FinallySolo.bp samples/SelfNew.bp samples/ForStep.bp samples/CtorInit.bp VisUsa samples/SyncSinCtor.bp samples/CastBaja.bp samples/MapTipado.bp samples/Destructor.bp samples/TimeDemo.bp samples/ArrayFijo.bp samples/FileCursor.bp samples/PathLargo.bp samples/Caps.bp samples/PinMapa.bp samples/PinesPlaca.bp samples/UartPines.bp         SciPar ArrLitAncho ObjArray CastExt ListaBp ListaHer CastSelf OwnerBp SuperExt samples/BusBug.bp samples/AdcDemo.bp samples/ArgDemo.bp samples/MathRango.bp samples/mathtest.bp samples/NeoCatch.bp samples/WdtCatch.bp samples/StubParidad.bp samples/BusCompartido.bp samples/I2cContrato.bp samples/SpiContrato.bp samples/PioCodigos.bp samples/PioMaquinas.bp samples/PioSpiContrato.bp samples/PioUart.bp samples/IoPrompt.bp samples/IoPathAbs.bp samples/ThrowSinAtrapar.bp samples/MachineHost.bp samples/MachineAlias.bp samples/MachineId.bp samples/GuiParidad.bp samples/GuiParidad2.bp GuiChurn OwnerCascada GuiArbol samples/GuiWinJson.bp samples/GuiShot.bp samples/GuiLazoAcabado.bp CamposHijo StrNulo CadenaNace EstaticosHijo CtorHijo LibMarcaUsa samples/diamondtest.bp samples/frompathtest.bp samples/fromtest.bp samples/libimport.bp samples/BusCount.bp samples/SpiDevice.bp samples/MoveRango.bp HiloUsa samples/SwitchTipos.bp samples/PropField.bp samples/ContinueFor.bp samples/NpShowTope.bp samples/FloatNat.bp samples/ArrayNegativo.bp NatArr NatEstrecha NatTuplas CatCadena SbPiezas GlobalesIni samples/ModInit.bp EvDos EventoNulo HeapInfo HeapCompact HeapReposo HeapCompactEv PrintEntero PrintSinSalto OwnerSmp HilosMuchos PilaMuro HiloExc TablaHandles FormsSetter CedeCero SleepCede DatosGrandes DatosAnchos SobrecargaEspecifica BoolBits BucleConNombre ArrayNuevo DivBordes EnumNombre DescarteAncho TempRetiene FinallyAnidado RtcPc RtcEnHora FicheroOCarpeta GuiOrdenHijos OwnerReasigna GuiArbolG2 GcHondo OwnerHondo EvReceptorMuerto InvocaRanura BusDosHilos FicheroYaAbierto DestruyeArbol DestruyeLanza DestruyeGc DestruyeFinal DestruyeTrasError SueltaRecursos OwnerHondoDtor bpgenvm-c/samples/importhondo/ImportHondo.bp StrDosCaminos StrCursor StrPorBytes MapDesplaza StrOrden MoveSoloLectura Utf8Descodifica Utf8Gui Utf8Sistema ArrayEnorme TcpCloseSuelto ParseNumero CharCodeAtFuera JsonErrores NatDoContinue UnaLineaAlFinal RaiseEnSet SonidoParalelo PilasDelHeap PilaOperandos DestruyeBoton IntATexto Compuestos Iif NatCompuestos Genericos GenericosOrden GenericosOrdenUsa IndiceObjeto SobrecargaVisible ListaBorde EnumEntero Eol Interfaces InterfacesUsa ClaseAbajo SuperProp NuloPrivado SuperSinCtor ProtegidoHija FlashCarpetas RefCaducadaBuiltin GcHuecoPila RutaFueraFlash BorraCarpetaFichero UptimeArranque MutexSuelto"
 
 # Un item del CORPUS es (a) un nombre suelto -> $SAMPLES/<n>.bp, o (b) una RUTA
 # relativa a la raiz del repo (lleva '/') -> tal cual. La (b) existe para que los
@@ -210,7 +210,7 @@ run_vm() {  # $1=bin(.jar|.exe) $2=mod [$3...=opciones de la VM, p. ej. --smp=2]
   # que el recorrido del heap descarrilaba, y este arnes lo tapaba con 2>/dev/null
   # (57 PASS con el GC de la VM de referencia roto). Un aviso de heap se vuelca
   # como linea de salida: rompe la paridad y se VE en el diff.
-  # V9 #941 (6-dic) — uno por VM: si los códigos de salida no casan, check_parity dice la última línea de cada uno.
+  # V9 #941 (6-dic) — uno por VM; y lo último que dijo cada una, a su .dijo (abajo), para el FAIL de check_parity.
   local err="$WORK/.stderr.c.$$"; case "$bin" in *.jar) err="$WORK/.stderr.java.$$" ;; esac
   # V7/H9 (2-oct, resto de #481) — el CÓDIGO DE SALIDA de cada VM, a un fichero por VM (.rc.java / .rc.c): el
   # stdout va por `filt` y el código se perdía en la tubería. La paridad del corpus lo compara.
@@ -243,7 +243,18 @@ run_vm() {  # $1=bin(.jar|.exe) $2=mod [$3...=opciones de la VM, p. ej. --smp=2]
   # V7/H7 #605 (29-sep) — la MEDIDA de la pila, si se pide: con PILA_LOG=<fichero>, cuanta uso cada programa en la
   # VM-C (la linea «[bpvm] pila:» del final del RUN) y si alguno desbordo, en las dos VMs. No toca lo que se compara.
   if [ -n "${PILA_LOG:-}" ]; then grep -E "\[bpvm\] pila:|desbordamiento de pila" "$err" 2>/dev/null | sed "s|^|$base: |" >> "$PILA_LOG"; fi
+  # V9 #941 (6-dic, tarde) — y lo último que dijo, a un fichero suyo (.dijo.java, .dijo.c): sus doce últimas líneas con
+  # algo, para el FAIL de un código de salida que no casa (check_parity lo leía del stderr, ya borrado aquí abajo).
+  local dijo="$WORK/.dijo.c"; case "$bin" in *.jar) dijo="$WORK/.dijo.java" ;; esac
+  grep -av '^[[:space:]]*$' "$err" 2>/dev/null | tail -12 | tr -d '\r' > "$dijo"
   rm -f "$err"
+}
+
+# V9 #941 (6-dic, tarde) — lo que dijo una VM ($1, el .dijo de run_vm), para un FAIL: sus cinco últimas líneas, sin las
+# del final de RUN de la VM-C (pila, hilos, runs y «fin de RUN»: salen siempre). Sangradas; «(nada)», si no dijo nada.
+lo_que_dijo() {
+  local l; l="$(grep -avE '^\[bpvm\] (pila:|hilos:|runs:|fin de RUN)' "$1" 2>/dev/null | tail -5 | cut -c1-130)"
+  if [ -n "$l" ]; then printf '%s\n' "$l" | sed 's/^/         /'; else echo "         (nada)"; fi
 }
 
 # Extrae "NOMBRE 0xID" de cada enum (ids a mayusculas para comparar).
@@ -493,10 +504,10 @@ check_parity() {
     rcj="$(cat "$WORK/.rc.java" 2>/dev/null)"; rcc="$(cat "$WORK/.rc.c" 2>/dev/null)"
     if [ "$rcj" != "$rcc" ]; then
       echo "  FAIL $s — el codigo de salida no casa: VM-Java ${rcj:-?}, VM-C ${rcc:-?}"
-      # V9 #941 (6-dic) — y por qué, la última línea del stderr de cada VM: aquel día, la VM-C acabó con 1 en dos
-      # samples, una vez, y la red no dijo más.
-      echo "       stderr de la VM-Java: $(tail -1 "$WORK/.stderr.java.$$" 2>/dev/null | tr -d '\r' | cut -c1-100)"
-      echo "       stderr de la VM-C: $(tail -1 "$WORK/.stderr.c.$$" 2>/dev/null | tr -d '\r' | cut -c1-100)"
+      # V9 #941 (6-dic) — y por qué, lo que dijo cada VM (lo_que_dijo, arriba): aquel día, la VM-C acabó con 1 en dos
+      # samples, una vez, y la red no dijo más. Esa tarde, otra vez, y esto salió vacío: leía un stderr ya borrado.
+      echo "       lo que dijo la VM-Java:"; lo_que_dijo "$WORK/.dijo.java"
+      echo "       lo que dijo la VM-C:"; lo_que_dijo "$WORK/.dijo.c"
       fail=$((fail+1)); continue
     fi
     # V8 #765 (2-nov) — y el que TIENE que dar: 0, salvo que el sample diga otro en su cabecera, `// salida: <n> — <por

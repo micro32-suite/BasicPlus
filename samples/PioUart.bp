@@ -1,0 +1,157 @@
+// PioUart.bp — V9 H6, fase 3: una UART en dos máquinas de una PIO (modPio.PioUART) en el PC. Es un Uart.UART: los
+// mismos métodos que HardUART, y sólo cambia el constructor. Lo que haría la placa sale por la salida (las líneas
+// [pio] …, iguales en las dos VMs): sus dos máquinas con los programas de la SDK (uart_tx y uart_rx; cada uno, una vez
+// en su PIO aunque lo usen dos UART), el búfer de lo que recibe, lo que se manda —los bytes y su texto, en tramos de
+// 256— y, en el PC, nada que leer. Una que sólo envía (rx -1) y otra que sólo recibe (tx -1). Y los errores con
+// nombre: sin PIO, sin pines, el mismo pin, la velocidad, un formato que no es 8N1, un pin de otro o que no existe, la
+// frecuencia, escribir sin TX y leer sin RX, el array, y usarla ya suelta. Un constructor que lanza suelta lo que tomó.
+//
+// Todo se suelta a mano, en su sitio (como en PioMaquinas: lo que suelta un destructor sale cuando pasa el GC, que no
+// es igual en las dos VMs). Sólo la última se deja a su destructor, el del final, que sí lo es.
+module PioUart
+
+  import Core
+  import Gpio
+  import Uart
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function libres(pio: modPio.PIO)
+    print "  PIO " + intToString(pio.number) + ": " + intToString(pio.freeInstructions()) + " instrucciones y " + intToString(pio.freeMachines()) + " máquinas libres"
+  end libres
+
+  function nueva(pio: modPio.PIO, tx: integer, rx: integer, baudrate: integer): Uart.UART
+    return modPio.PioUART(pio, tx, rx, baudrate, 8, 1, Uart.UART.PARITY_NONE)
+  end nueva
+
+  // Un caso de error: lo que toma, lo suelta después, haya error o no.
+  function falla(nombre: string, caso: integer, u: Uart.UART)
+    var otra: Uart.UART := null
+    var pin: Gpio.Pin := null
+    var pio1: modPio.PIO := modPio.PIO(1)
+    var rx: integer[] := newIntArray(2)
+    try
+      if caso == 1 then
+        otra := nueva(null, 2, 3, 9600)
+      elseif caso == 2 then
+        otra := nueva(pio1, -1, -1, 9600)
+      elseif caso == 3 then
+        otra := nueva(pio1, 2, 2, 9600)
+      elseif caso == 4 then
+        otra := nueva(pio1, 2, 3, 0)
+      elseif caso == 5 then
+        otra := modPio.PioUART(pio1, 2, 3, 9600, 7, 1, Uart.UART.PARITY_NONE)
+      elseif caso == 6 then
+        otra := modPio.PioUART(pio1, 2, 3, 9600, 8, 2, Uart.UART.PARITY_EVEN)
+      elseif caso == 7 then
+        pin := Gpio.Pin(8, Gpio.Pin.OUTPUT)
+        otra := nueva(pio1, 8, 9, 9600)          // TX: el 8, de un Pin
+      elseif caso == 8 then
+        otra := nueva(pio1, 0, 9, 9600)          // TX: el 0, de la primera
+      elseif caso == 9 then
+        otra := nueva(pio1, 9, 0, 9600)          // RX: el 0, también
+      elseif caso == 10 then
+        otra := nueva(pio1, 30, 9, 9600)         // no existe
+      elseif caso == 11 then
+        otra := nueva(pio1, 9, 10, 100)          // 800 Hz: el divisor no llega
+      elseif caso == 12 then
+        u.write([0x41, 0x42], 3)
+      elseif caso == 13 then
+        u.write(null, 0)
+      elseif caso == 14 then
+        u.read(rx, -1, 10)
+      elseif caso == 15 then
+        u.write([0x41], 1)
+      elseif caso == 16 then
+        u.read(rx, 1, 0)
+      elseif caso == 17 then
+        u.available()
+      endif
+      mal := mal + 1
+      print nombre + ": SIN ERROR"
+    catch e: RuntimeError
+      bien := bien + 1
+      print nombre + ": " + e.msg
+    endtry
+    if otra != null then otra.release()
+    if pin != null then pin.release()
+  end falla
+
+  public function main()
+    var pio0: modPio.PIO := modPio.PIO(0)
+    print "== al empezar"
+    libres(pio0)
+
+    print "== una UART: TX en el 0 y RX en el 1, a 115200"
+    var u: Uart.UART := nueva(pio0, 0, 1, Uart.BAUD_115200())
+    libres(pio0)
+
+    print "== write: los bytes y su texto; 300, en dos tramos; y ninguno"
+    print "  escritos: " + intToString(u.write([0x48, 0x6F, 0x6C, 0x61, 0x0D, 0x0A], 6))
+    var mucho: integer[] := newIntArray(300)
+    var i: integer := 0
+    while i < 300 do
+      mucho[i] := (i * 7) & 0xFF
+      i := i + 1
+    endwh
+    print "  escritos: " + intToString(u.write(mucho, 300))
+    print "  escritos: " + intToString(u.write(mucho, 0))
+
+    print "== read y available: en el PC, nada que leer"
+    var rx: integer[] := newIntArray(300)
+    print "  leídos: " + intToString(u.read(rx, 64, 100))
+    print "  leídos: " + intToString(u.read(rx, 300, 0))
+    print "  esperan: " + intToString(u.available())
+
+    print "== otra en la misma PIO, a 9600: los mismos programas, sin cargarlos otra vez"
+    var v: Uart.UART := nueva(pio0, 2, 3, Uart.BAUD_9600())
+    libres(pio0)
+    print "  escritos: " + intToString(v.write([0x56], 1))
+    v.release()
+    libres(pio0)
+
+    print "== una que sólo envía y otra que sólo recibe, a 921600"
+    var pio2: modPio.PIO := modPio.PIO(2)
+    var s: Uart.UART := nueva(pio2, 4, -1, Uart.BAUD_921600())
+    var r: Uart.UART := nueva(pio2, -1, 5, Uart.BAUD_921600())
+    libres(pio2)
+    print "  escritos: " + intToString(s.write([0x53], 1))
+    print "  leídos: " + intToString(r.read(rx, 1, 0))
+    falla("escribir sin TX", 15, r)
+    falla("leer sin RX", 16, s)
+    falla("available sin RX", 17, s)
+    s.release()
+
+    print "== los errores con nombre"
+    falla("sin PIO", 1, u)
+    falla("sin pines", 2, u)
+    falla("el mismo pin", 3, u)
+    falla("velocidad 0", 4, u)
+    falla("7 bits", 5, u)
+    falla("2 de parada y paridad par", 6, u)
+    falla("TX en un pin de un Pin", 7, u)
+    falla("TX en un pin de la otra", 8, u)
+    falla("RX en un pin de la otra", 9, u)
+    falla("un pin que no existe", 10, u)
+    falla("a 100 baudios", 11, u)
+    falla("count mayor que el array", 12, u)
+    falla("el array, null", 13, u)
+    falla("count negativo", 14, u)
+    print "  la PIO 1, como estaba:"
+    libres(modPio.PIO(1))
+
+    print "== soltarla: la máquina que recibe, sin su búfer"
+    u.release()
+    libres(pio0)
+    u.release()
+    print "  otra vez: nada"
+    falla("escribir ya suelta", 15, u)
+    falla("leer ya suelta", 16, u)
+
+    print "== " + intToString(bien) + " errores con nombre, " + intToString(mal) + " sin error"
+    print "== la que sólo recibe, a su destructor (el del final)"
+  end main
+
+end PioUart

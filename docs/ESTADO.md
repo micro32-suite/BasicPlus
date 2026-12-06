@@ -27,6 +27,40 @@
 
 ## Última sesión
 
+> **6-dic (tarde, el H6 en la Pico 2)** — **`PioUART`, hecha y vista en la Pico 2 contra el eco de un FTDI en el PC: 9 de 9 a 9600, 115200 y 921600, dos veces cada una. De paso, los destructores de `PioSPI` y `PioUART`, que tocaban una máquina ya suelta al acabar el programa. Y `#942`, nueva: la HardUART de la Pico y la de las ESP32 pueden cortar lo último que escribieron al soltarlas (visto en el código)**
+> - **`PioUART`** (Eduardo: *«Para esta tarde podemos probar la PIOUART en la Pico2»*): una `Uart.UART` con dos
+>   máquinas y los programas de la SDK, escritos en BP; cuatro primitivas nuevas (359–362): recibir por interrupción al
+>   anillo de las UART del micro (6 ranuras en la Pico) y un `write` que vuelve con sus bytes fuera. En el PC,
+>   `PioUart`, al corpus, igual en las dos VMs.
+> - **En la placa** (Eduardo: *«tienes el cable USB-TTL conectado a los pines PIO0 y PIO1 a pertir de ahí puedes
+>   hacer lo que quieras»*): grabadas la imagen y el `Stdlib.pack` nuevos (`packdel` y `pack`; a la zona le quedan
+>   104 KB). La primera vuelta no volvía nada: el cable va al revés de lo que supuse (el TX del FTDI, al GP0). Un
+>   programa que manda una línea cada 100 ms y cuenta lo que recibe, con los pines en un orden y en el otro, lo dijo en
+>   un minuto. En esas dos primeras vueltas, el GP0 sacaba datos contra la salida del FTDI unos segundos; después, los
+>   dos van bien. `PioUartPlaca` toma ahora esos pines por defecto (y otros, por su argumento): 9 de 9 en las tres
+>   velocidades, dos veces cada una; el eco devolvió los 8492 bytes de cada pasada, ni uno más. 600 bytes escritos
+>   justo antes de acabar, sin soltarla: llegan los 600. El búfer lleno: esperan 511.
+> - **Los destructores:** al acabar el programa, los objetos vivos se destruyen del más nuevo al más viejo, y las
+>   máquinas de una `PioSPI` morían antes que ella: su destructor tocaba una ya suelta (un `PioSPI` dejado a su
+>   destructor: «el destructor de modPio.PioSPI lanzó…», y MISO sin soltar). Con sus máquinas como `owner`, mueren
+>   antes que su destructor, que ya no las tiene. Lo mismo en `PioUART`.
+> - **Un error mío, deshecho en el acto:** compilé `modPio` con `--compile bpstdlib`, y reescribió `Core.mod` con la
+>   gen 0 (la nota ya lo avisaba); vuelto atrás con git, y la stdlib, por su proyecto (`compat/stdlib_pack.sh
+>   --regenerar`).
+> - **`#941`, otra vez, y su causa** (la red de las 14:15): los mismos dos samples, en la misma pasada de dos workers;
+>   y su rastro, mudo: leía un stderr que `run_vm` ya había borrado. Arreglado (lo que dijo cada VM, a `.dijo.java` y
+>   `.dijo.c`) y probado forzando el caso. En la red de cierre lo dijo: `listDir('.')` de la carpeta de trabajo de la
+>   red, que acumula los `.dbg` y `.slots` del corpus y ya pasa de los 8192 bytes de nombres que caben en la VM-C
+>   (miVM no tiene tope). No es intermitente. Qué se hace (la red, y el tope en las dos VMs), con Eduardo.
+> - **La red**, dos veces: la de `PioUART` (14:15) y la de cierre (14:56; con los anchos de los comentarios y el
+>   rastro nuevo). En las dos, la paridad, 227 de 227; MOD8, 218 y los 9 de siempre; hacia atrás, 59; la norma, el sim,
+>   la sombra, el estrés, los 363 builtins y la stdlib embebida, bien. En rojo, los dos de antes: `test-cola`, cortado
+>   por su tope (`#918`), y la pasada de dos workers (`#941`, arriba). Y compilan con lo común nuevo las seis ESP32 (la
+>   S31, con `--preview`), las dos STM32 y la Pico; sin grabar más que la Pico.
+> - **Riesgos:** a la zona de packs de la Pico 2 le quedan 104 KB: el próximo `Stdlib.pack` pide formatearla (con
+>   OK). El aviso del búfer lleno no se ve con `log=0`, lo de serie. `#942`, por medir: hay que cruzar los cables del
+>   FTDI. En el `/app` de la Pico quedan `PioUartPlaca`, `PioUartDiag` y `PioUartFin`.
+
 > **6-dic (el H9 en la S31)** — **La SD, por SDMMC, y el sonido, el ES8389 sin MCLK y con el APLL: hechos y oídos. Los pines de la S31: el inventario, la regla de Eduardo y sus dos primeros pasos, las líneas del ENV que describen la placa y `#940`, la UART que reserva sus pines como un bus. El I²C, con el BME280, en el conector y en el bus de la placa. La red, verde salvo `test-cola` (`#918`) y, una vez, dos samples con dos workers (`#941`, nueva)**
 > - **La SD** (`80b75ba` en `runtime`; Eduardo: *«Podemos hacer la SD y el sonido y ver los pines después»*): por
 >   SDMMC, como la P4, con su driver pasado a la familia y `pullup` en la línea `sd` (la placa no lleva pull-ups). En

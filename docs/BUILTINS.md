@@ -5,8 +5,9 @@ Catálogo de los builtins de la VM BP: qué hace cada uno. **La fuente de la tab
 cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el enum
 `Builtin` de miVM y `bpgenvm-c/src/builtin_ids.h` —con la firma BP al lado de cada
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
-con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **359** (0–358): 346 en
-`Core.bp` (0–344 y, desde V9 `#931`, 358) y 13 en `modPio.bp` (345–357). Cada builtin tiene:
+con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **363** (0–362): 346 en
+`Core.bp` (0–344 y, desde V9 `#931`, 358) y 17 en `modPio.bp` (345–357 y, desde el 6-dic,
+359–362). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -898,6 +899,29 @@ pasa de 379 a 380 nombres, por debajo del umbral de su `HashMap` (384).
 
 - VM-Java: `case THROW_CODIGO` → `throwBpError(tc, claseDeError(tipo), M.t(clave, dato), codigo)`.
 - VM-C: `case BUILTIN_THROW_CODIGO` → `throw_codigo(vm, tc)` (fuera del `switch` grande, `noinline, cold`).
+
+## 359–362 — la PioUART, en `modPio.bp`  *(V9, H6, 6-dic)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 359 | `__pioUartRx` | `(pio: integer, sm: integer, on: integer): integer` | con `on` a 1, lo que recibe la máquina `sm` va a un búfer de 512 bytes, el de las UART del micro, por su interrupción; con 0, ya no, y el búfer se suelta: 0, o -1 si no queda búfer |
+| 360 | `__pioUartWrite` | `(pio: integer, sm: integer, data: integer[], count: integer): integer` | los `count` bytes a su FIFO de envío, en tramos de 256, y vuelve cuando han salido por el pin: `count`, o < 0 si la máquina no los saca |
+| 361 | `__pioUartRead` | `(pio: integer, sm: integer, data: integer[], count: integer, timeoutMs: integer): integer` | hasta `count` bytes de su búfer, esperando los que falten hasta `timeoutMs` (por tramo de 256, como en la UART del micro): los leídos, o < 0 si no tiene búfer |
+| 362 | `__pioUartAvailable` | `(pio: integer, sm: integer): integer` | los que esperan en su búfer, o < 0 si no tiene |
+
+La PioUART (`modPio.PioUART`, una `Uart.UART`: los mismos métodos que `Uart.HardUART` y otro constructor). Sus dos
+máquinas corren los programas de la SDK (`uart_tx` y `uart_rx`, 8N1, 8 ciclos por bit), escritos en BP con `Program`;
+estos cuatro son lo que el BP solo no hace: recibir por interrupción, sin perder lo que llega mientras el programa hace
+otra cosa, y esperar a que lo escrito haya salido (el fin del programa, o un `release`, no corta los últimos bytes). El
+búfer es el anillo de `#473` (`src/uart.c`), con su clave aparte de las UART del micro: `BPVM_UART_RX_PIO(pio, sm)`
+(0x100 + pio·4 + sm). En la Pico, 6 ranuras (`BPVM_UART_RX_SLOTS`: las 2 UART y 4 PioUART). Devuelven NÚMEROS, como
+las de la PIO (-1 sin búfer, -2 no hay PIO, -3 la máquina no es del programa o no recibe), y los textos los pone
+`modPio.bp`; la validación de los arrays, la de la UART del micro (`uart.write: …`, `uart.read: …`). La fachada,
+`src/pio.c` (las máquinas que reciben, y su búfer, que se suelta con la máquina o al final del RUN); el backend,
+`pico/pio_bp.c`: un manejador por PIO en su IRQ 0, con la fuente «FIFO de recibir no vacía» de cada máquina, que mete
+cada byte en el búfer. En el PC (`src/pio_host.c` y `PioSim` de miVM), las líneas `[pio] uart …`, sin nada que leer
+(0): iguales en las dos VMs. Las pruebas: `samples/PioUart.bp` (el PC, en la red) y `samples/PioUartPlaca.bp` (la
+Pico 2 contra un eco en el PC, por un adaptador USB-serie: a 9600, 115200 y 921600).
 
 ---
 
