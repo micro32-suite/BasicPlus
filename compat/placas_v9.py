@@ -30,7 +30,7 @@ class Placa:
         self.conectar()
         self.w.send('ENV_LS'); r = self.w.esperar('ENV_LS_REPLY', 10) or {}
         env = {e.get('key'): str(e.get('value')) for e in (r.get('entries') or r.get('vars') or [])}
-        self.idioma = 'es' if env.get('idioma', '').strip().lower() == 'es' else 'en'   # V9 H8.4: sin la clave, inglés
+        self.idioma = 'es' if env.get('language', '').strip().lower() == 'es' else 'en'  # V9 H8.4: sin la clave, inglés
         print('  [%s] habla %s (su ENV): lo esperado, en el mismo' % (nombre, self.idioma))
         if env.get('log', '0').lower() not in ('1', 'true', 'on'):
             self.log_toque = True; self.log_era = env.get('log')

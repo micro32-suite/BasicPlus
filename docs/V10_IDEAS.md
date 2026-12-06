@@ -48,6 +48,11 @@ Heap )»*.
 Y el idioma: *«El idioma será el que indique len en la variable de entorno.»* Y su clave, corrigiendo la errata:
 *«Perdón la clave del environment será 'lan' o 'language' la que corresponda.»*
 
+Y en inglés, y por qué: *«Si, la ponemos en inglés. A ver, seamos realistas, aunque yo hablo español la lengua franca
+es el inglés. Así que lo que vaya para todo el mundo y solo va en una lengua lo normal es que esté en inglés. En Excel
+las funciones matemáticas las traducen, siempre me pareció algo horroroso, las matemáticas son un lenguaje universal y
+las fórmulas deberian escribirse siempre igual. Nosotros lo dejamos por defecto en inglés.»*
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
@@ -63,10 +68,13 @@ Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
   4. se cierran los dos ficheros, y se pasa al siguiente módulo.
 - **El idioma, el que diga la variable de entorno: en la placa, la clave `language` de su ENV** (`es` o `en`; sin
   ella, inglés). En inglés, como casi todas las del ENV (`stack`, `quantum`, `wifi`, `audio`…); de las dos que dio
-  Eduardo, `language`, porque `lan` se leería como la red local (LAN), y las placas tienen red. Hoy esa clave se
-  llama `idioma` (H8.4, 3-dic) y no está publicada: mejor renombrarla antes de que salga V9; después, las placas que
-  la tengan volverían al inglés sin decir nada. En el PC, el idioma que se le da a la VM (`--idioma=` en la C,
-  `basicplus.idioma` en la Java).
+  Eduardo, `language`, porque `lan` se leería como la red local (LAN), y las placas tienen red. Era `idioma`, la del
+  H8.4 (3-dic), sin publicar: renombrada el 6-dic, ya en V9 (`#943`). En el PC, el idioma que se le da a la VM
+  (`--idioma=` en la C, `basicplus.idioma` en la Java).
+- **Por defecto, el inglés,** como el de las VMs y el compilador desde el H8: lo que va a todo el mundo en una sola
+  lengua, en inglés, la lengua franca.
+- **Los recursos traducen textos, no el lenguaje:** las palabras del lenguaje y los nombres de la API se escriben
+  igual en todos los idiomas (Eduardo: las funciones de Excel, traducidas, *«algo horroroso»*).
 - **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
   programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
@@ -85,7 +93,7 @@ Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
   las VMs.
 - `#927` dejó apuntadas dos piezas que le hacen falta: el idioma de la VM, que el programa pueda verlo (una primitiva:
   «es» o «en»), y un `format` con huecos (`{0}`, `{1}`) para los textos con datos.
-- El idioma de una placa ya existe: el de su ENV (H8.4; sin la clave, inglés), que hoy se llama `idioma`.
+- El idioma de una placa ya existe: el de su ENV, la clave `language` (H8.4 y `#943`; sin la clave, inglés).
 - Un pack ya lleva ficheros sueltos además de sus `.mod`: en la red, `PackRes` lleva un `hola.txt`, que su programa lee
   con `readFile("pack:PackRes/hola.txt")`, igual en las dos VMs del PC; así que el mecanismo se puede probar en el PC
   antes que en la placa. En la placa, la zona de packs está en la flash mapeada: leerlos no pasa por el sistema de
@@ -95,5 +103,4 @@ Y el idioma: *«El idioma será el que indique len en la variable de entorno.»*
 
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.
-- Cuál es «el idioma por defecto» (¿uno que diga el proyecto?).
 - Cómo se nombra el map en el código, y si el compilador comprueba las claves, como proponía `#927`.

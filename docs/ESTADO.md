@@ -27,6 +27,22 @@
 
 ## Última sesión
 
+> **6-dic (noche, V10 E1 y `#943`)** — **Los módulos multilenguaje, apuntados para V10 (`docs/V10_IDEAS.md`, nuevo, §E1). Y la clave del idioma en el ENV, en inglés: `language`, no `idioma` (`#943`)**
+> - Eduardo, *«A ver un tema, para IDEAS de V10. Los módulos multilenguaje»*: el cuaderno de V10, `docs/V10_IDEAS.md`;
+>   en §E1, sus palabras, decisión a decisión, y en limpio: el proyecto BP dice sus idiomas; un recurso por módulo e
+>   idioma, con el formato de los `.properties`; se carga tras su módulo, en un map; de momento, sólo en packs; lo que
+>   cuesta, aceptado; el idioma, el del ENV, y por defecto, el inglés. `#927` apunta allí. Un commit por decisión.
+> - La clave del ENV (Eduardo: *«Si, la ponemos en inglés […] lo que vaya para todo el mundo y solo va en una lengua lo
+>   normal es que esté en inglés»*): `#943`, `language` en el arranque común, su prueba, la ayuda del micro simulado,
+>   `tanda.py`, `placas_v9.py`, la guía para IA y la referencia. Visto en el micro simulado: `language=es`, español;
+>   `idioma=es`, inglés. La red, sin rojos nuevos: sólo el de la pasada de dos workers (`#941`); `test-cola`, bien.
+> - Por la misma regla, las otras claves del ENV en español (`conector`, de hoy, sin publicar; en la 8.5, `latido`,
+>   `imagen`, `imagen.fecha`, `prueba.fallo`, `cdalto`, `pwralto` y `paalto`), como están (Eduardo: *«De momento deja
+>   las variables como están. Si hace falta se puede hacer que sean válidas en los dos idiomas.»*). Fuera del ENV, en
+>   español también, las opciones del PC, `bp placa` y los nombres de las herramientas de la IA: dicho, sin cambios.
+> - Mañana (7-dic), lo de antes: el H2 (el H2.4, el depurador por la IA, y los tres detalles del rodaje); luego, el H6
+>   y el H9, y entre medias, las sueltas. Las placas cogen `language` con su próxima imagen (ninguna tiene la clave).
+
 > **6-dic (tarde, `#917`)** — **Un `.mod` de `out/` de otro formato que el que se emite, con su fuente, ya no se da por al día: se recompila. El proyecto de ejemplo, con su `out/` de antes, enlaza**
 > - Eduardo: *«Ahora, algún pendiente que no sea demasiado complicado.»* `#917`: un fallo de lo publicado, con la causa
 >   y el arreglo escritos en la ficha, que se prueba entero en el PC.

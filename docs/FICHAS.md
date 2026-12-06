@@ -2470,6 +2470,33 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### ✅ `#943` — la clave del idioma en el ENV de la placa, en inglés: `language`, no `idioma` (abierta el 6-dic, al apuntar para V10 los módulos multilenguaje, §E1 de `V10_IDEAS.md` · Eduardo: *«Si, la ponemos en inglés»* · **hecha y CERRADA el mismo día**, `2d00349` de `runtime` y `0facf0b` de `toolchain`)
+
+- **Lo visto:** el idioma de los recursos de V10 será el de la variable de entorno; en la placa, la clave del H8.4
+  (3-dic), `idioma`, de las pocas del ENV en español (casi todas van en inglés: `stack`, `quantum`, `wifi`,
+  `audio`…). Sin publicar (la 8.5 no la lleva) y, en los informes de las tandas, ninguna placa la tenía puesta.
+- **Decidido** (Eduardo, 6-dic): *«Perdón la clave del environment será 'lan' o 'language' la que corresponda»* y
+  *«Si, la ponemos en inglés. A ver, seamos realistas, aunque yo hablo español la lengua franca es el inglés. Así que
+  lo que vaya para todo el mundo y solo va en una lengua lo normal es que esté en inglés.»* De las dos, `language`:
+  `lan` se leería como la red local. Ya en V9: si saliera con `idioma`, cambiarla después dejaría en inglés, sin
+  avisar, las placas que la tuvieran.
+- **Hecho:** el arranque común (`bpvm_boot2.c`, el de todas las placas y el del micro simulado) lee `language=es|en`;
+  `idioma` ya no cuenta (una clave que no conoce: inglés). Con ella, su prueba (`test-boot2`, y un caso para la de
+  antes), la ayuda del micro simulado (la tabla de mensajes, regenerada), `tanda.py` y `compat/placas_v9.py` (el
+  oráculo, en el idioma de cada placa), la guía para IA (los dos `AGENTS.md`) y lo que el servidor le dice a la IA, y
+  la referencia (las variables de entorno, en los dos idiomas, y su `.md`). Las opciones del PC (`--idioma=`,
+  `basicplus.idioma`) no son el ENV: no cambian.
+- **Visto:** `test-boot2`, bien. En el micro simulado, de punta a punta, sin `--idioma`, con la clave puesta y
+  arrancado otra vez (la sonda, un RUN sin `path`): sin la clave, inglés; `idioma=es`, inglés; `language=es`, «falta
+  'path'»; `language=en`, inglés. La red, sin rojos nuevos: MOD9, 227 de 227; MOD8, 218 y sus 9 SKIP; las pruebas
+  de C, el micro simulado, la sombra y el estrés, bien; y el de la pasada de dos workers, `#941`. Esta vez,
+  `test-cola` (`#918`), bien.
+- **Las placas** la leen con su próxima imagen (el arranque es común a todas). Hasta entonces hablan inglés, como
+  ahora: ninguna tiene ninguna de las dos.
+- **Las demás claves del ENV en español**, como están (Eduardo, 6-dic: *«De momento deja las variables como están. Si
+  hace falta se puede hacer que sean válidas en los dos idiomas»*): `conector` (del H9, sin publicar) y, en la 8.5,
+  `latido`, `imagen`, `imagen.fecha`, `prueba.fallo` y, dentro de su línea, `cdalto`, `pwralto` y `paalto`.
+
 #### 🔵 `#942` — la UART del micro, al soltarla, puede cortar lo último que escribió: en la Pico y en las ESP32, `write` vuelve con los bytes en la FIFO del periférico, y `release` lo apaga sin esperar a que salgan (abierta el 6-dic, en el H6, al hacer que `PioUART.write` vuelva con sus bytes fuera · visto en el código, **sin medir**)
 
 - **Lo visto** (en el código): en la Pico, `pico_uart_write_impl` es `uart_write_blocking` de la SDK, que vuelve en
@@ -2997,8 +3024,8 @@ mantiene sola.»*
   proyecto BP dice en su fichero los idiomas de la aplicación; cada módulo, un recurso con su nombre, uno por idioma
   (`_es`, `_en`…), un `.properties` de Java (UTF-8, una línea por entrada: `mikey.text = mi texto`), que se carga con
   el módulo en un map global del módulo, clave y texto: las claves del idioma (el de la variable de entorno; en la
-  placa, la clave `language` de su ENV, que hoy se llama `idioma`, la del H8.4) y, las que falten, las del idioma por
-  defecto. Lo de hoy sigue valiendo. De momento, sólo con packs: los recursos, dentro, como ficheros sueltos, para que
+  placa, la clave `language` de su ENV, la del H8.4: `#943`) y, las que falten, las del idioma por defecto, el inglés.
+  Lo de hoy sigue valiendo. De momento, sólo con packs: los recursos, dentro, como ficheros sueltos, para que
   cualquiera pueda editarlos (los de la stdlib, en el pack estándar); si funciona bien, se amplía. Cuesta RAM, el map
   en el heap, y flash, los ficheros: *«no lo podemos hacer gratis»*; con flash grande y PSRAM, apenas se nota. Cambia
   lo propuesto arriba (los textos, fuera de la RAM): el map se carga con el módulo. Con sus palabras, en

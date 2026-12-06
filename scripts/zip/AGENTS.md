@@ -8,7 +8,7 @@ bytecode (`.mod`) runs the same on the PC and on the boards. Read this page befo
 IDE's). With `--idioma=en` before the command, `bp` and what it starts speak English whatever the system's:
 `bp --idioma=en run X.bp`; the examples on this page are what they say then. The compiler's errors reach you in
 English through the IDE's tools. The boards and the simulated micro speak the language of their environment variable
-`idioma` (`es` or `en`; without it, English), read when they start. The standard library's exceptions are still in
+`language` (`es` or `en`; without it, English), read when they start. The standard library's exceptions are still in
 Spanish, and so are the VMs' own lines on stderr (`[miVM] …`, `[bpvm] …`). What the IDE tells you through its tools
 is in English, whatever language the person uses it in; the names of its tools, of their parameters and of the fields
 of their data are Spanish words ("imprime", "codigo"…), and "salida" is the IDE's console as the person sees it, in

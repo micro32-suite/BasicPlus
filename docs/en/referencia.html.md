@@ -2318,7 +2318,7 @@ The ENV is the set of `key=value` settings that live in the board's flash, outsi
 | **Storage** |  |  |  |  |
 | `part.fs.size` | bytes, a multiple of the sector (4 KB; on the STM32s, 8 KB) | The size of the file system; the packs take the rest of the zone. Not edited by hand: the IDE's partition wizard sets it | all except the C5 and the Waveshare P4 (32 MB: the file system goes on top) | at boot |
 | **Language** |  |  |  |  |
-| `idioma` | `es` / `en` (en) | The language the board speaks: the messages of the VM's exceptions and what it answers the IDE —the cable's errors, why it started degraded, the SD card's state…—. Without the key, English; another value is reported in the log, and it speaks English too. The standard library's exceptions and the board's log are still in Spanish. The IDE's simulated micro reads it the same way | all | at boot |
+| `language` | `es` / `en` (en) | The language the board speaks: the messages of the VM's exceptions and what it answers the IDE —the cable's errors, why it started degraded, the SD card's state…—. Without the key, English; another value is reported in the log, and it speaks English too. The standard library's exceptions and the board's log are still in Spanish. The IDE's simulated micro reads it the same way | all | at boot |
 | **Diagnostics** |  |  |  |  |
 | `log` | `1` / `0` (0) | 1: the flash log keeps recording after boot —each RUN, the heartbeat…—. The boot is always recorded | all | at boot |
 | `gc` | `1` / `0` (1) | 0 turns the garbage collector off for that RUN | all | on each RUN |
