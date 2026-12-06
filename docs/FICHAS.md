@@ -2993,6 +2993,10 @@ mantiene sola.»*
 - **Lo del compilador y `#928`, hecho con `#931`** (5-dic), sin la primitiva del idioma: el compilador (el método
   privado de un null) y el C del AOT (ése y las estrechas) ya no escriben el texto; lanzan con el código del error
   por una primitiva nueva, la 358 (`__throwCodigo`), y la VM pone el texto en su idioma. Queda lo de la stdlib.
+- **El mecanismo, para V10** (Eduardo, 6-dic: *«A ver un tema, para IDEAS de V10. Los módulos multilenguaje»*): un
+  proyecto BP dice en su fichero los idiomas de la aplicación; cada módulo, un recurso con su nombre, uno por idioma
+  (`_es`, `_en`…), que se carga con el módulo (el del idioma actual o, si no lo hay, el del de por defecto) en un map
+  global del módulo, clave y texto. Lo de hoy sigue valiendo. Con sus palabras, en `docs/V10_IDEAS.md` §E1.
 
 #### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
 
