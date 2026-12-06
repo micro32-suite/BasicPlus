@@ -2977,13 +2977,15 @@ var pct: integer := integer(long(Sound.getPosition()) * 100 / Sound.getLength())
 </table>
 <p>
   <strong>The formats:</strong> PCM WAV of 8 or 16 bits, mono or stereo, from 8000 to 48000&nbsp;Hz, at the file's
-  own rate. No MP3.
+  own rate. No MP3. A board may play fewer rates, and then <code>play</code> says so before sounding, with the code of
+  the unsupported format: the S31, whose codec gets no MCLK, only plays at 8000, 16000, 44100 and 48000&nbsp;Hz.
 </p>
 <p>
   <strong>Where it sounds.</strong> On the PC, through the system's audio (the C VM, on Windows); with
   <code>BPVM_SONIDO=mudo</code> in the environment, silently and at the same pace (the tests). On a board, if its family
   carries the sound part and its ENV the <code>audio</code> line (<a href="#env">appendix A</a>) —the P4, with its ES8311
-  codec—; if not, <code>play</code> gives the error with the reason and <code>isAvailable()</code> returns
+  codec, and the S31, with its ES8389—; if not, <code>play</code> gives the error with the reason and
+  <code>isAvailable()</code> returns
   <code>false</code>.
   The codec and the amplifier are only switched on while it sounds. When the program ends, whatever is sounding stops,
   the progress goes back to 0 and the volume to 85.
@@ -4282,7 +4284,7 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <tr><td><code>sd</code> (SPI)</td><td><code>cs:N</code>; <code>sck</code>, <code>mosi</code> and <code>miso</code> if the bus is not in <code>spiN</code>; <code>bus:N</code> (0), <code>cd:N</code>, <code>cdalto:1</code>, <code>khz:N</code> (25000)</td><td>The SPI card reader (<a href="#stdlib-sd">§14.17</a>)</td><td>RP2350 · C5 · C6</td><td>at boot</td></tr>
   <tr><td><code>sd</code> (SDIO)</td><td><code>clk:N,cmd:N,d0:N</code>, and <code>d1</code>, <code>d2</code> and <code>d3</code> all three (4 bits) or none (1 bit); <code>pwr:N</code>, <code>pwralto:1</code>, <code>slot:N</code> (0), <code>khz:N</code> (20000), <code>ldo:N</code> (4; 0 = no LDO), <code>pullup:1</code> (0: the board's own)</td><td>The SDMMC card reader (<a href="#stdlib-sd">§14.17</a>)</td><td>P4, S31</td><td>at boot</td></tr>
   <tr><td colspan="5"><strong>Sound</strong></td></tr>
-  <tr><td><code>audio</code></td><td><code>&lt;codec&gt;,mclk:N,bclk:N,ws:N,dout:N</code>; and <code>i2c:N</code> (0), <code>dir:N</code> (0x18), <code>pa:P</code> (none), <code>paalto:1</code> (1); <code>sda</code> and <code>scl</code>, if the board does not already declare that bus</td><td>The board's sound (<code>Sound</code>, <a href="#stdlib-sound">§14.18</a>): the codec —for now, <code>es8311</code>—, the pins of its I²S, its I²C and the amplifier, which is only switched on while it sounds. Its pins then belong to the system. Without the line, the board has no sound and <code>Sound.play</code> says so. The Waveshare P4: <code>audio=es8311,i2c:0,mclk:13,bclk:12,ws:10,dout:9,pa:53</code></td><td>P4</td><td>at boot</td></tr>
+  <tr><td><code>audio</code></td><td><code>&lt;codec&gt;,bclk:N,ws:N,dout:N</code>; and <code>mclk:N</code> (if the board takes it to the codec), <code>i2c:N</code> (0), <code>dir:N</code> (0x18), <code>pa:P</code> (none), <code>paalto:1</code> (1); <code>sda</code> and <code>scl</code>, if the board does not already declare that bus</td><td>The board's sound (<code>Sound</code>, <a href="#stdlib-sound">§14.18</a>): the codec —<code>es8311</code> or <code>es8389</code>—, the pins of its I²S, its I²C and the amplifier, which is only switched on while it sounds. Its pins then belong to the system. Without the line, the board has no sound and <code>Sound.play</code> says so. The Waveshare P4: <code>audio=es8311,i2c:0,mclk:13,bclk:12,ws:10,dout:9,pa:53</code>; the S31, without MCLK: <code>audio=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57</code></td><td>P4, S31</td><td>at boot</td></tr>
   <tr><td colspan="5"><strong>WiFi</strong></td></tr>
   <tr><td><code>wifi</code></td><td><code>1</code> / <code>0</code></td><td>1: it is switched on at boot, with what <code>/sys/wifi.json</code> says. 0: it is not, even if the file says <code>"autoStart": true</code>. Without the key, the file decides; and without a file, it stays off</td><td>P4 · S3 · C5</td><td>at boot</td></tr>
   <tr><td><code>radio</code></td><td><code>c6</code></td><td>The board carries an ESP32-C6 as its radio (not every P4 does). Without this line it has no WiFi or Bluetooth and its pins are free; with it, the SDIO and reset pins of the C6 belong to the system</td><td>P4</td><td>at boot</td></tr>
