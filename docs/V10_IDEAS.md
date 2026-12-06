@@ -27,16 +27,29 @@ Y ese mismo día: *«Empezaremos con los proyectos BP y vemos que tal funciona e
 resource dos cosas: si es el de un lenguaje se busca el de por defecto y si es el de por defecto se produce un warning y
 se lee un string vacio y así evitamos que la falta de un resource se detenga un programa.»*
 
+Y el mecanismo de la carga, también ese día: *«En el caso de las librerias standar, si están en el pack estandar se
+puede incluir los resources. No, el mecanismo es el siguiente. Se carga un módulo. A continuación se intenta cargar el
+resource de ese módulo. Para ello se hace lo siguiente: se abre el resource del lenguaje y el de por defecto, se van
+cargando las claves del lenguaje. Cuando se termina se cargan las de por defecto que falten en el resource del
+lenguaje, así que en el map podemos tener una compinación de los dos resorces. Una vez cargados los resources en el map
+se cierran los dos ficheros de resources y pasamos a cargar el siguiente módulo.»*
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
 - **Hace falta un proyecto BP:** su fichero dice, en un apartado, los idiomas de la aplicación.
 - **Un recurso por módulo, con su nombre;** con varios idiomas, uno por idioma: `Modulo_es`, `Modulo_en`… (como los
   `.properties` del IDE, del compilador y de las VMs desde el H7 y el H8).
-- **Se carga al cargar el módulo,** sólo el del idioma actual; si no lo hay, el del idioma por defecto.
+- **Se carga justo después de su módulo, y antes del siguiente:**
+  1. se abren dos recursos, el del idioma y el del idioma por defecto;
+  2. se cargan en el map las claves del idioma;
+  3. después, las del idioma por defecto que falten en el del idioma, así que el map puede tener una combinación de
+     los dos;
+  4. se cierran los dos ficheros, y se pasa al siguiente módulo.
 - **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
   programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
+- **Los de la stdlib, si va en el pack estándar,** pueden ir dentro del pack.
 - **Se empieza por los proyectos BP,** y se ve qué tal funciona el mecanismo.
 
 ### Con lo que ya hay
@@ -50,10 +63,8 @@ se lee un string vacio y así evitamos que la falta de un resource se detenga un
 
 ### Lo que habrá que decidir, al diseñarlo
 
-- El formato del recurso (¿`.properties`, con los mismos huecos que los demás?) y dónde va en la placa: junto al `.mod`
-  en `/app`, dentro del `.mod` o en un pack. Y la RAM: el map, en el heap (la C3 va justa).
+- El formato del recurso (¿`.properties`, con los mismos huecos que los demás?), y dónde van en la placa los de un
+  programa: junto al `.mod` en `/app`, o dentro del `.mod` (los de la stdlib, en su pack). Y la RAM: el map, en el
+  heap, con un texto por clave (la C3 va justa).
 - Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
-- Cómo se nombra el map en el código.
-- Una clave que no está en el recurso cargado. Como sólo se carga uno, el del idioma actual o el de por defecto, ¿el
-  aviso y el texto vacío, como cuando falta el recurso? ¿O se busca también en el de por defecto, y entonces se cargan
-  los dos? Y si el compilador comprueba las claves, como proponía `#927`.
+- Cómo se nombra el map en el código, y si el compilador comprueba las claves, como proponía `#927`.
