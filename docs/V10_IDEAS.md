@@ -23,6 +23,10 @@ módulo y se carga nada mas al que corresponda al lenguaje actual y si no existe
 Las entradas se guardan en un map global del módulo con la clave y el texto. El map es accesible por cualquier función
 o clase del módulo.»*
 
+Y ese mismo día: *«Empezaremos con los proyectos BP y vemos que tal funciona el mecanismo. Si no se encuentra un
+resource dos cosas: si es el de un lenguaje se busca el de por defecto y si es el de por defecto se produce un warning y
+se lee un string vacio y así evitamos que la falta de un resource se detenga un programa.»*
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
@@ -30,7 +34,10 @@ o clase del módulo.»*
 - **Un recurso por módulo, con su nombre;** con varios idiomas, uno por idioma: `Modulo_es`, `Modulo_en`… (como los
   `.properties` del IDE, del compilador y de las VMs desde el H7 y el H8).
 - **Se carga al cargar el módulo,** sólo el del idioma actual; si no lo hay, el del idioma por defecto.
+- **Si falta el del idioma por defecto, un aviso, y lo que se lee es un texto vacío:** que falte un recurso no para el
+  programa.
 - **Sus entradas, clave y texto, en un map global del módulo,** que ve cualquier función o clase del módulo.
+- **Se empieza por los proyectos BP,** y se ve qué tal funciona el mecanismo.
 
 ### Con lo que ya hay
 
@@ -46,5 +53,7 @@ o clase del módulo.»*
 - El formato del recurso (¿`.properties`, con los mismos huecos que los demás?) y dónde va en la placa: junto al `.mod`
   en `/app`, dentro del `.mod` o en un pack. Y la RAM: el map, en el heap (la C3 va justa).
 - Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
-- Cómo se nombra el map en el código, y qué pasa con una clave que no está: ¿lo comprueba el compilador, como proponía
-  `#927`?
+- Cómo se nombra el map en el código.
+- Una clave que no está en el recurso cargado. Como sólo se carga uno, el del idioma actual o el de por defecto, ¿el
+  aviso y el texto vacío, como cuando falta el recurso? ¿O se busca también en el de por defecto, y entonces se cargan
+  los dos? Y si el compilador comprueba las claves, como proponía `#927`.
