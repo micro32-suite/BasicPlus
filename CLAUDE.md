@@ -166,6 +166,7 @@ Antes de bucear en el código, el doc correcto suele ahorrar el viaje:
 - **🔒 QUÉ ESTÁ ABIERTO, CERRADO O EN CURSO** → **`docs/FICHAS.md`**. La fuente única
   de verdad: el registro numerado de fichas, con su commit al cerrarlas.
   **Léelo antes de listar pendientes** — y si otro doc lo contradice, manda éste.
+  Desde el 6-dic, sólo V9: lo de V8 hacia atrás, archivado tal cual en `docs/HECHO_V8_FICHAS.md`.
 - **Qué pasó en cada sesión** (diario, por fechas) → `docs/ESTADO.md`
 - **Limitaciones del lenguaje de cara al usuario** → `docs/PENDIENTES.md`
 - **Formato del bytecode** → `docs/MOD_FORMAT.md` · **Opcodes** → `docs/OPCODES.md`

@@ -27,6 +27,16 @@
 
 ## Última sesión
 
+> **6-dic (tarde, FICHAS)** — **Lo de V8 hacia atrás, archivado tal cual en `docs/HECHO_V8_FICHAS.md`: en `FICHAS.md`, sólo V9 (y la 8.5)**
+> - Eduardo, al pedir la lista de pendientes sin los hitos: *«De fichas, todo lo que sea de la V8 hacia atrás se puede
+>   archivar»*. Sacado con un script que comprueba que cada línea de antes está en uno de los dos ficheros: `FICHAS.md`,
+>   de 29 743 líneas a 3 427 (91 fichas con número; el archivo, 414). `CLAUDE.md` y `PENDIENTES.md` («Para V9»)
+>   apuntan allí.
+> - Lo que seguía abierto de V8 (13 fichas, casi todas pasadas a V9 en noviembre: el bajo consumo, los streams, los dos
+>   núcleos de la RP2350…), archivado sin cerrar; sus números, con lo que es cada una, al principio de §ABIERTAS, por
+>   si vuelven. `#728` sigue como el H2.
+> - La lista de pendientes sin los hitos (H2, H6 y H9) ni lo suyo: las 19 fichas sueltas de V9.
+
 > **6-dic (tarde, el H6 en la Pico 2)** — **`PioUART`, hecha y vista en la Pico 2 contra el eco de un FTDI en el PC: 9 de 9 a 9600, 115200 y 921600, dos veces cada una. De paso, los destructores de `PioSPI` y `PioUART`, que tocaban una máquina ya suelta al acabar el programa. Y `#942`, nueva: la HardUART de la Pico y la de las ESP32 pueden cortar lo último que escribieron al soltarlas (visto en el código)**
 > - **`PioUART`** (Eduardo: *«Para esta tarde podemos probar la PIOUART en la Pico2»*): una `Uart.UART` con dos
 >   máquinas y los programas de la SDK, escritos en BP; cuatro primitivas nuevas (359–362): recibir por interrupción al

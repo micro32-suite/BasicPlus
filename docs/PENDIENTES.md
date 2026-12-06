@@ -444,8 +444,8 @@ interesante pero hay que pensarlo un poco mas.»* Para pensarlo:
 
 Lo que V8 deja para V9: el bajo consumo, los streams y los dispositivos, y lo que se aplazó
 al cerrar V8. No son bugs: son piezas que no están, o que están a medias. El estado de cada
-una vive en su ficha (el bloque de V8 de `docs/FICHAS.md`, «A V9»); aquí, lo que cambia al
-escribir un programa.
+una, en su ficha (archivadas el 6-dic, sin cerrar, en `docs/HECHO_V8_FICHAS.md`); aquí, lo
+que cambia al escribir un programa.
 
 - **No hay bajo consumo** (`#490`, a V9). El micro nunca duerme: sin nada que hacer sigue
   girando (y en el STM32 la tarea ociosa ni siquiera llega a correr). No existe un
