@@ -34,12 +34,16 @@ cargando las claves del lenguaje. Cuando se termina se cargan las de por defecto
 lenguaje, así que en el map podemos tener una compinación de los dos resorces. Una vez cargados los resources en el map
 se cierran los dos ficheros de resources y pasamos a cargar el siguiente módulo.»*
 
+Y el formato: *«El formato de los resursos yo creo que los .properties de Java un fichero de texto utf-8 con una línea
+por entrada tipo mikey.text = mi texto»*.
+
 ### En limpio
 
 - **Lo de hoy sigue valiendo:** los textos pueden seguir en el código. Lo multilenguaje es opcional.
 - **Hace falta un proyecto BP:** su fichero dice, en un apartado, los idiomas de la aplicación.
-- **Un recurso por módulo, con su nombre;** con varios idiomas, uno por idioma: `Modulo_es`, `Modulo_en`… (como los
-  `.properties` del IDE, del compilador y de las VMs desde el H7 y el H8).
+- **Un recurso por módulo, con su nombre;** con varios idiomas, uno por idioma: `Modulo_es`, `Modulo_en`…
+- **Su formato, el de los `.properties` de Java:** un fichero de texto en UTF-8, con una línea por entrada,
+  `mikey.text = mi texto`. Es el de los textos del IDE, del compilador y de las VMs desde el H7 y el H8.
 - **Se carga justo después de su módulo, y antes del siguiente:**
   1. se abren dos recursos, el del idioma y el del idioma por defecto;
   2. se cargan en el map las claves del idioma;
@@ -63,8 +67,9 @@ se cierran los dos ficheros de resources y pasamos a cargar el siguiente módulo
 
 ### Lo que habrá que decidir, al diseñarlo
 
-- El formato del recurso (¿`.properties`, con los mismos huecos que los demás?), y dónde van en la placa los de un
-  programa: junto al `.mod` en `/app`, o dentro del `.mod` (los de la stdlib, en su pack). Y la RAM: el map, en el
-  heap, con un texto por clave (la C3 va justa).
+- Dónde van en la placa los recursos de un programa: junto al `.mod` en `/app`, o dentro del `.mod` (los de la stdlib,
+  en su pack). Y la RAM: el map, en el heap, con un texto por clave (la C3 va justa).
+- Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
+  un salto de línea.
 - Cuál es «el idioma actual» (¿el de la VM?, ¿el del ENV?) y cuál «el idioma por defecto» (¿uno que diga el proyecto?).
 - Cómo se nombra el map en el código, y si el compilador comprueba las claves, como proponía `#927`.
