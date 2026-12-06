@@ -1,0 +1,77 @@
+// UartPines.bp — V9 #940 (6-dic): la UART comprueba sus pines, como el SPI y el I2C. Tienen que existir y estar libres,
+// y mientras la UART está abierta son suyos: un Gpio.Pin, un bus u otra UART que pida uno recibe «el pin 4 es de la
+// UART 1»; si uno no vale, no se queda con ninguno; y release() los suelta. Abrirla otra vez con los mismos pines la
+// vuelve a configurar; con otros, un error con nombre. En el PC, el perfil RP2350A: 30 pines y las UART 0 y 1. Lo de la
+// placa —el RS485 entero, el LED, el CAN y el conector, del ENV— lo prueba la VM-C (test-placa).
+module UartPines
+  import Gpio
+  import Spi
+  import Uart
+
+  public function main()
+    var u: Uart.HardUART := Uart.HardUART(1, 4, 5, 9600, 8, 1, Uart.UART.PARITY_NONE)
+
+    // 1. sus pines son suyos: ni un Pin, ni un bus, ni otra UART
+    try
+      var p: Gpio.Pin := Gpio.Pin(4, Gpio.Pin.OUTPUT)
+      print "Pin(4): sí"
+    catch e: RuntimeError
+      print "Pin(4): " + e.msg
+    endtry
+    try
+      var s: Spi.Bus := Spi.Bus(0, 2, 3, 5, 1000000, 0)
+      print "SPI 0 con el 5: sí"
+    catch e: RuntimeError
+      print "SPI 0 con el 5: " + e.msg
+    endtry
+    try
+      var u0: Uart.HardUART := Uart.HardUART(0, 0, 4, 9600, 8, 1, Uart.UART.PARITY_NONE)
+      print "UART 0 con el 4: sí"
+    catch e: RuntimeError
+      print "UART 0 con el 4: " + e.msg
+    endtry
+    // si uno no vale, no se queda con ninguno: el SPI, ni el 2 ni el 3; la UART 0, ni el 0
+    var dos: Gpio.Pin := Gpio.Pin(2, Gpio.Pin.OUTPUT)
+    var cero: Gpio.Pin := Gpio.Pin(0, Gpio.Pin.OUTPUT)
+    print "Pin(2) y Pin(0), libres: sí"
+    dos.release()
+    cero.release()
+
+    // 2. la misma UART: con los mismos pines se vuelve a configurar; con otros, no
+    Uart.init(1, 4, 5, 115200, 8, 1, Uart.PARITY_NONE())
+    try
+      var otra: Uart.HardUART := Uart.HardUART(1, 6, 7, 9600, 8, 1, Uart.UART.PARITY_NONE)
+      print "UART 1 en 6 y 7: sí"
+    catch e: RuntimeError
+      print "UART 1 en 6 y 7: " + e.msg
+    endtry
+
+    // 3. un pin que no existe, y uno en uso (y el otro, libre después)
+    try
+      var lejos: Uart.HardUART := Uart.HardUART(0, 40, 41, 9600, 8, 1, Uart.UART.PARITY_NONE)
+      print "UART 0 en 40 y 41: sí"
+    catch e: RuntimeError
+      print "UART 0 en 40 y 41: " + e.msg
+    endtry
+    var led: Gpio.Pin := Gpio.Pin(25, Gpio.Pin.OUTPUT)
+    try
+      var u2: Uart.HardUART := Uart.HardUART(0, 24, 25, 9600, 8, 1, Uart.UART.PARITY_NONE)
+      print "UART 0 en 24 y 25: sí"
+    catch e: RuntimeError
+      print "UART 0 en 24 y 25: " + e.msg
+    endtry
+    var p24: Gpio.Pin := Gpio.Pin(24, Gpio.Pin.OUTPUT)
+    print "Pin(24), libre: sí"
+    p24.release()
+    led.release()
+
+    // 4. release() los suelta: el pin, y la UART con otros pines
+    u.release()
+    var p4: Gpio.Pin := Gpio.Pin(4, Gpio.Pin.OUTPUT)
+    print "Pin(4) tras release(): sí"
+    p4.release()
+    var u1: Uart.HardUART := Uart.HardUART(1, 6, 7, 9600, 8, 1, Uart.UART.PARITY_NONE)
+    print "UART 1 en 6 y 7 tras release(): sí"
+    u1.release()
+  end main
+end UartPines

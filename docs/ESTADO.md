@@ -27,6 +27,40 @@
 
 ## Última sesión
 
+> **6-dic (el H9 en la S31)** — **La SD, por SDMMC, y el sonido, el ES8389 sin MCLK y con el APLL: hechos y oídos. Los pines de la S31: el inventario, la regla de Eduardo y sus dos primeros pasos, las líneas del ENV que describen la placa y `#940`, la UART que reserva sus pines como un bus. El I²C, con el BME280, en el conector y en el bus de la placa. La red, verde salvo `test-cola` (`#918`) y, una vez, dos samples con dos workers (`#941`, nueva)**
+> - **La SD** (`80b75ba` en `runtime`; Eduardo: *«Podemos hacer la SD y el sonido y ver los pines después»*): por
+>   SDMMC, como la P4, con su driver pasado a la familia y `pullup` en la línea `sd` (la placa no lleva pull-ups). En
+>   la placa, con su OK: `SdCard`, dos veces, y `BusTest`, 2 MB ida y vuelta a 20 MHz sin una diferencia; tras un
+>   reinicio, monta.
+> - **El sonido** (`e21c75e`): el ES8389, en el I2C del táctil, por I2S y sin MCLK; la cintura de la P4, a la familia,
+>   y el `mclk`, opcional. Sin MCLK sólo hay reloj para 8000, 16000, 44100 y 48000 Hz (`admite`). Con el cristal, a
+>   44,1 y 48 kHz se oía con distorsión (Eduardo: *«2 pitidos bien y 2 con distorsión»*); con el APLL, *«Los 4 pitidos
+>   OK»*. La imagen creció una página y movió la zona de los packs: el Gui, sellado otra vez.
+> - **Los pines** (Eduardo: *«Ahora deberíamos listar los periféricos de la placa»*): el inventario (de 60, 8 del
+>   sistema; de los otros 52, todos cableados a algo salvo los 6 del conector y el 60) y la regla, en la fila del H9.
+>   El paso 1 (`00a8425`): las líneas `conector`, `led`, `rs485` y `can` del ENV; `Machine.pins()`, 14.
+> - **El I²C, probado** con el BME280 de Eduardo: en el conector, el I²C 1 por la matriz y el de software (SDA 49, SCL
+>   48; los cables, cruzados al principio); y el I²C 0 de la placa, por los pines 5 y 6 de H4 y su adaptador de nivel.
+>   En ese bus, el reloj (0x51) contesta y el medidor de batería (0x55) no: sus drivers, con el IMU y la cámara, para
+>   V10 (`#939`). El CAN, sin probar (*«no tenemos periféricos ni driver»*); el RS485, a las pruebas finales
+>   (*«necesito un adaptador que ahora mismo no dispongo»*).
+> - **`#940`, el paso 2** (`0666388` en `runtime`, `081966d` en `toolchain`): la UART reserva sus pines como un bus, en
+>   las dos VMs. Los detalles los decidí yo, y se los conté a Eduardo al cerrar: o todos o ninguno; un pin negativo no
+>   se pide; la misma UART con los mismos pines se reconfigura, y con otros, un error; el RS485, entero (el 61, el de
+>   la dirección, ni de tx ni de rx); el LED, ni para un bus ni para una UART; las líneas `rs485` y `can`, enteras o
+>   nada; lo de la placa, sólo en la VM-C. `test-placa`, de 45 a 72; `UartPines`, en CORPUS. En la S31, cada caso con
+>   su error, en dos vueltas iguales; las bases de los packs, las mismas.
+> - **La red:** la paridad, 226; MOD8, 217 y los 9 de siempre; hacia atrás, 59; las pruebas de C, 117 de 118, por
+>   `test-cola`, cortada por su tope (`#918`; sola, PASS en 287 s). Y en la pasada de dos workers, `Utf8Descodifica` y
+>   `Utf8Sistema` acabaron con 1 en la VM-C; en 280 ejecuciones, no volvió: `#941`. La red no decía por qué: ahora
+>   dice la última línea del stderr de cada VM cuando los códigos de salida no casan.
+> - **Riesgos:** las demás placas llevan `#940` en su próxima imagen: una UART de las pruebas de placa en un pin de
+>   otro dirá ahora su porqué. `#918`, por decidir (Eduardo). Los programas de prueba del `/app` de la S31 se quedan
+>   (Eduardo: *«No hace falta borrar»*).
+> - **Lo que queda del H9:** el paso 3 de los pines (el modo RS485, con el adaptador); el botón de 256 KB y
+>   `PinesPantalla` (`#929`); borrar y reescribir un pack en el mismo sitio; la WiFi y el Bluetooth; la instalación,
+>   con las pruebas `Suelta*` sin rama para la S31; y la P4, en su lote, con su OK.
+
 > **5-dic (noche, el H3 en la S31)** — **El SPI, visto en una ESP32: el BME688 en la S31, por la matriz de GPIO de su regleta H4. Tres arreglos de la cintura de las ESP32, vistos en la placa: `#935`, en el modo 3 la primera transferencia llegaba un bit corrida; `#936`, leer de la UART con plazo 0 esperaba; `#937`, 0 bytes por el SPI daban -1. El contrato, 27 y 13, como en las otras dos familias. EL H3, CERRADO**
 > - **El cableado** (Eduardo: *«En la S31 diría que no tengo libres pines para el SPI salvo que utilicemos los que
 >   están sin asignar»*): los GPIO 48 a 53 de la regleta H4, por la matriz (el IO_MUX del SPI 2 no tiene pines
