@@ -143,9 +143,9 @@ para publicar: *«OK, adelante»*.
 > abiertas, casi todas pasadas a V9 en noviembre: `#490` (el bajo consumo), `#584` (el `.mod` multifamilia), `#615`
 > (la Pico sobre el FreeRTOS común), `#665` (la imagen de dos núcleos de la RP2350, más lenta), `#708` (el sonido de
 > la C5), `#710` y `#821` (la RAM interna de las ESP32 con PSRAM), `#719` (la división quirúrgica de la RP2350),
-> `#723` (los streams), `#738` (la caché del XIP de la Metro), `#782` (los recursos, fuera del bloque de datos),
-> `#819` (el programa de configuración del Bluetooth) y `#825` (la P4, colgada una vez en `GuiShot`). `#728` sigue
-> aquí: es el H2.
+> `#738` (la caché del XIP de la Metro), `#782` (los recursos, fuera del bloque de datos), `#819` (el programa de
+> configuración del Bluetooth) y `#825` (la P4, colgada una vez en `GuiShot`). `#728` sigue aquí: es el H2. Y `#723`
+> (los streams), archivada con ellas, volvió el mismo día: es de V9 (abajo; Eduardo: *«Y los streams?»*).
 
 ### ═══ V9 — EN CURSO DESDE EL 21-NOV-2026 ═══
 
@@ -2415,6 +2415,21 @@ mantiene sola.»*
   (docs/INSTALAR_FIRMWARE.md)», o, si calla, «no contesta: ¿es el puerto de la placa?…». La guía para IA lo dice, y la del IDE (§13),
   el orden: primero el servidor, después la IA, y «con BasicPlus». **Probado:** la placa de mentira (11 s, y el mensaje), el COM1 y la
   P4 de verdad, que conecta como antes; en `LatidoSmoke`.
+
+#### 🧬 `#723` — los streams: en cada canal (`File`, `Uart`, `Socket`…), un `InputStream` y un `OutputStream` de bytes, y encima un `TextReader` o un `TextWriter` (abierta el 23-oct, en V8 · **a V9 el 7-nov**, Eduardo: *«será un tema importante»* · archivada con lo de V8 el 6-dic y **de vuelta el mismo día**, Eduardo: *«Y los streams?»* · **por diseñar**)
+
+- **Su historia**, en el archivo (`docs/HECHO_V8_FICHAS.md`, `#723`): el modelo de Eduardo (24-oct, `V8_IDEAS` §E8),
+  los canales con un `InputStream` y un `OutputStream` de bytes, con un buffer que se puede fijar y `flush()`, y
+  encima `TextReader` y `TextWriter`, en UTF-8; sus diez preguntas, cada una con su propuesta; y lo dicho el 7 y el
+  14-nov: una interfaz común por bus, sus clases y, dentro, los streams (*«Para SPI también algo similar»*).
+- **Lo hecho desde entonces, sin streams:** la interfaz común y sus clases. `Uart.UART`, con `HardUART` y `PcUART`
+  (H5) y `PioUART` (H6); `I2c.I2C` y `Spi.SPI`, con las del periférico y las de software (H3), y `PioSPI` (H6). Lo
+  mínimo de un `Reader` ya está en `Net.Tcp.recvStr` (`#711`): los bytes de un carácter a medias esperan al
+  paquete siguiente.
+- **Lo que falta:** los streams y los `Reader` y `Writer` mismos, y lo que cambie en las clases de dispositivos al
+  tenerlos. Con ellos, que un `read` de `Uart` que espera ceda el hilo (`PENDIENTES`, «Para V9»); y la idea del
+  28-nov, leer y escribir números en un `byte[]`, como `DataInputStream` y `DataOutputStream`. Por diseñar, con
+  las preguntas de §E8.
 
 #### 🧬 `#917` — un módulo importado cuyo `.mod` de `out/` es de un formato anterior se da por al día por la fecha, y el programa no enlaza (abierta el 27-nov · vista por Eduardo al probar `#877` con el proyecto de ejemplo del repositorio · de antes: en lo publicado · **a V9**, Eduardo: *«A V9, con una nota»*)
 

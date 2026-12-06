@@ -36,6 +36,8 @@
 >   núcleos de la RP2350…), archivado sin cerrar; sus números, con lo que es cada una, al principio de §ABIERTAS, por
 >   si vuelven. `#728` sigue como el H2.
 > - La lista de pendientes sin los hitos (H2, H6 y H9) ni lo suyo: las 19 fichas sueltas de V9.
+> - Y `#723`, los streams, de vuelta el mismo día (Eduardo: *«Y los streams?»*): la pasó él a V9 el 7-nov, como tema
+>   importante, y no está hecha. La interfaz común de los buses, sí (H3, H5 y H6), pero sin streams. Con ella, 20.
 
 > **6-dic (tarde, el H6 en la Pico 2)** — **`PioUART`, hecha y vista en la Pico 2 contra el eco de un FTDI en el PC: 9 de 9 a 9600, 115200 y 921600, dos veces cada una. De paso, los destructores de `PioSPI` y `PioUART`, que tocaban una máquina ya suelta al acabar el programa. Y `#942`, nueva: la HardUART de la Pico y la de las ESP32 pueden cortar lo último que escribieron al soltarlas (visto en el código)**
 > - **`PioUART`** (Eduardo: *«Para esta tarde podemos probar la PIOUART en la Pico2»*): una `Uart.UART` con dos
