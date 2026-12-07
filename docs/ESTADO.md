@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **7-dic (tarde, H6: la documentación de `modPio`; el H6, cerrado)** — **`modPio`, en la referencia (§14.5b, en los dos idiomas), y el H6, cerrado: la PIO y sus máquinas desde BP, y sobre ella `PioSPI`, `PioI2C` y `PioUART`. Los pines del 32 al 47, a las sueltas: `#953`**
+> - Eduardo: *«OK, haz la documentación. Los pines a pendientes y cerramos H6»*.
+> - La sección nueva, tras la UART: qué es la PIO; los tres buses (un ejemplo, un BME280 por `PioI2C`; lo que gasta
+>   cada uno, lo medido y sus pines); y un programa propio (el parpadeo de los ejemplos de MicroPython, y los métodos de
+>   `Program`, `PIO` y `StateMachine`). En el I2C, el SPI, la UART y el NeoPixel, la referencia a ella. Los ejemplos,
+>   en las dos VMs y en la Pico 2 W; `doc_frags`, sin fallos en las dos páginas; los enlaces, bien (salvo tres de
+>   `V4_IDEAS.md` a ficheros que salieron del `runtime` en julio); `docs_md`, al día.
+> - En el `/app` de la Pico 2 W quedan también `DocPioBus.mod`, `DocPioBlink.mod` y `PioLibres.mod` (las pruebas de la
+>   documentación).
+> - De paso, Eduardo preguntó por varias tiras NeoPixel a la vez: caben tantas como canales (4 en el RP2350, la S3, el
+>   P4 y la S31; 2 en la C3, la C5 y la C6). En el RP2350 el límite es del driver, que sólo usa la PIO 0: el micro
+>   tiene 3, hasta 12 tiras. Y, al mirarlo, en la RP2350 `show()` vuelve con la trama aún saliendo y sólo espera
+>   60 µs (la ESP32, el reset entero, 300 µs): sin probar. Las dos, a lo que Eduardo decida.
+> - Lo siguiente: el H9 y las sueltas; el H10, el último.
+
 > **7-dic (tarde, H6: `PioI2C`)** — **`modPio.PioI2C`, el I2C en una máquina de la PIO, hecho (`e8414bb` en `runtime` y `32cb544` en `toolchain`): en la Pico 2 W con un BME280, el contrato del I2C como el del periférico, y 23 de 23. Del H6 quedan los pines del 32 al 47 y la documentación**
 > - Eduardo, *«continuamos, H6»*, y con el BME280 en GP0 y GP1, *«…cuando lo tengas listo por el PIOI2C»*. Primero, el
 >   I2C 0 del periférico en esos pines: el scan, el id y una medida; e `I2cContrato`, como con `SoftI2C`.

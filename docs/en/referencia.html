@@ -202,6 +202,7 @@
     <li class="sub"><a href="#stdlib-i2c">14.3 I2c</a></li>
     <li class="sub"><a href="#stdlib-spi">14.4 Spi</a></li>
     <li class="sub"><a href="#stdlib-uart">14.5 Uart</a></li>
+    <li class="sub"><a href="#stdlib-pio">14.5b modPio (the RP2350's PIO)</a></li>
     <li class="sub"><a href="#stdlib-pulse">14.6 Pulse</a></li>
     <li class="sub"><a href="#stdlib-pwm">14.7 Pwm</a></li>
     <li class="sub"><a href="#stdlib-adc">14.8 Adc</a></li>
@@ -1486,10 +1487,10 @@ light.release()                                            <span class="comment"
   <b>A bus is an <code>I2c.I2C</code></b> (V8.5), whichever it is: it is the base class, and what a device
   library asks for. <code>I2c.HardI2C(id, sda, scl, baudrate)</code> is a peripheral's, and
   <code>modSoftI2C.SoftI2C(sda, scl)</code> a software one (<a href="#stdlib-softi2c">§14.3.1</a>), for when
-  there are no buses left or the pins do not match. <strong>You go from one to the other by changing
-  only the constructor</strong>: methods, limits and errors are the same. And when it is opened, a
-  device that was left halfway through a read — the board was reset in the middle — is taken out of
-  there.
+  there are no buses left or the pins do not match; on the RP2350, also one in a machine of the PIO,
+  <code>modPio.PioI2C(pio, sda, scl)</code> (<a href="#stdlib-pio">§14.5b</a>). <strong>You go from one to the
+  other by changing only the constructor</strong>: methods, limits and errors are the same. And when it is opened,
+  a device that was left halfway through a read — the board was reset in the middle — is taken out of there.
 </p>
 <pre><code><span class="kw">import</span> I2c
 <span class="kw">import</span> modSoftI2C
@@ -1717,11 +1718,13 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
   <b>A bus is a <code>Spi.SPI</code></b> (V9), the recommended form: the base, with the program's methods.
   <code>Spi.HardSPI(id, sck, mosi, miso, baudrate, mode)</code> is a peripheral's, and
   <code>modSoftSpi.SoftSPI(sck, mosi, miso, baudrate, mode)</code> a software one (<a href="#stdlib-softspi">§14.4.1</a>),
-  for when no buses are left or the pins do not match. <strong>You switch from one to the other by changing only the
-  constructor</strong>, as with <code>I2c</code>. And the device —its CS, its speed and its mode— is given by the bus
-  itself, whichever it is: <code>bus.openDevice(cs, baudrate, mode)</code>, a <code>Spi.Device</code> (below). That is
-  what a sensor's library should ask for: it knows nothing about buses or CS. <code>Spi.Bus</code> is
-  <code>HardSPI</code> under the name it had up to V8: what is written with it does not change.
+  for when no buses are left or the pins do not match; on the RP2350, also one in a machine of the PIO,
+  <code>modPio.PioSPI(pio, sck, mosi, miso, baudrate, mode)</code> (<a href="#stdlib-pio">§14.5b</a>). <strong>You
+  switch from one to the other by changing only the constructor</strong>, as with <code>I2c</code>. And the device
+  —its CS, its speed and its mode— is given by the bus itself, whichever it is:
+  <code>bus.openDevice(cs, baudrate, mode)</code>, a <code>Spi.Device</code> (below). That is what a sensor's library
+  should ask for: it knows nothing about buses or CS. <code>Spi.Bus</code> is <code>HardSPI</code> under the name it
+  had up to V8: what is written with it does not change.
 </p>
 <pre><code><span class="kw">import</span> Spi
 <span class="kw">import</span> modSoftSpi
@@ -1916,9 +1919,10 @@ flash.execute(t)</code></pre>
   <b>A UART is a <code>Uart.UART</code></b> (V9), the recommended form —see <a href="#stdlib-hw-policy">§14.1</a> for
   the general pattern—: the base, with the program's methods. <code>Uart.HardUART(id, tx, rx, baudrate, dataBits,
   stopBits, parity)</code> is the microcontroller's, and <code>modPcUart.PcUART(name, baudrate)</code> a serial port of
-  the PC (<a href="#stdlib-pcuart">§14.5.1</a>). <strong>You switch from one to the other by changing only the
-  constructor</strong>, as with <code>I2c</code>. <code>Uart.Port</code> is <code>HardUART</code> under the name it had
-  up to V8: what is written with it does not change.
+  the PC (<a href="#stdlib-pcuart">§14.5.1</a>); on the RP2350, also one in two machines of the PIO,
+  <code>modPio.PioUART(pio, tx, rx, …)</code> (<a href="#stdlib-pio">§14.5b</a>). <strong>You switch from one to the
+  other by changing only the constructor</strong>, as with <code>I2c</code>. <code>Uart.Port</code> is
+  <code>HardUART</code> under the name it had up to V8: what is written with it does not change.
 </p>
 <pre><code><span class="kw">var</span> port: Uart.UART := Uart.HardUART(<span class="num">0</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">115200</span>,
                                      <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
@@ -1991,6 +1995,202 @@ port.write(tx, <span class="num">4</span>)
   <code>write</code>, <code>read</code> and <code>available</code> throw <code>RuntimeError</code>. The timeout of a
   <code>read</code> is that of the whole read.
 </p>
+
+<!-- =========================================================== -->
+
+<h3 id="stdlib-pio">14.5b <code>modPio</code> — the RP2350's PIO (V9)</h3>
+<p>
+  The PIO (<em>programmable I/O</em>) of the RP2350 —the microcontroller of the Pico 2 and of the Metro— is a set of
+  state machines that drive pins on their own, with small programs and at their own clock, without the CPU. The RP2350
+  has 3 PIOs; each one has 32 instructions of memory, shared by its 4 machines. <code>modPio</code> programs them from
+  BP for when the peripherals are not enough —the micro has 2 I²C, 2 SPI and 2 UART—: one more bus on any two or three
+  pins, or a signal that has no peripheral. It goes in its own module, so whoever does not use it does not pay for it.
+</p>
+<p>
+  Only on the RP2350: on another board it is an error («<code>modPio: esta placa no tiene PIO (es del RP2350)</code>»).
+  On the PC there is no PIO: each machine writes to the output what it would do —the <code>[pio] …</code> lines, the
+  same in both VMs— and what is read is zero, as with I²C and SPI.
+</p>
+
+<h4>One more bus: <code>PioI2C</code>, <code>PioSPI</code> and <code>PioUART</code></h4>
+<p>
+  Each one is the usual bus —an <code>I2c.I2C</code>, a <code>Spi.SPI</code> or a <code>Uart.UART</code>—, with the
+  same methods, limits and errors as the peripheral's: <strong>only the constructor changes</strong>, which takes the
+  PIO instead of the peripheral's number. What was written for a bus —a sensor's library, for example— works as is.
+</p>
+<pre><code><span class="kw">import</span> I2c
+<span class="kw">import</span> modPio
+<span class="kw">import</span> Bmp280
+
+<span class="kw">function</span> <span class="fn">main</span>(arg: <span class="type">string</span>)
+  <span class="kw">var</span> bus: I2c.I2C := modPio.PioI2C(modPio.PIO(<span class="num">0</span>), <span class="num">0</span>, <span class="num">1</span>)    <span class="comment">// SDA on GP0 and SCL on GP1, at 100 kHz</span>
+  <span class="kw">var</span> s: Bmp280.Sensor := Bmp280.Sensor(bus, <span class="num">0x76</span>)          <span class="comment">// as with an I2c.HardI2C</span>
+  <span class="kw">if</span> s.begin() <span class="kw">then</span>
+    s.measure()
+    <span class="kw">print</span> s.temperature()
+  <span class="kw">endif</span>
+  bus.release()
+<span class="kw">end</span> main</code></pre>
+<table>
+  <tr><th>Constructor</th><th>Is a</th><th>What it uses, and its own</th></tr>
+  <tr><td><code>PioI2C(pio, sda, scl)</code> · <code>PioI2C(pio, sda, scl, baudrate)</code></td>
+      <td><code>I2c.I2C</code> (<a href="#stdlib-i2c">§14.3</a>)</td>
+      <td>One machine, and the SDK's <code>i2c</code> program (18 instructions). 100&nbsp;kHz unless told otherwise, up
+          to 1&nbsp;MHz. The pins, open-drain, with the internal pull-up resistor (and the module's, if it has them).
+          A device can hold the clock: if the machine does not advance in 100&nbsp;ms, a named error.</td></tr>
+  <tr><td><code>PioSPI(pio, sck, mosi, miso, baudrate, mode)</code></td>
+      <td><code>Spi.SPI</code> (<a href="#stdlib-spi">§14.4</a>)</td>
+      <td>One machine, and its mode's program (2 or 3 instructions). Up to 37.5&nbsp;MHz. Its devices, with
+          <code>openDevice</code> (the CS, by GPIO); without MISO (<code>-1</code>), it only writes.</td></tr>
+  <tr><td><code>PioUART(pio, tx, rx, baudrate, dataBits, stopBits, parity)</code></td>
+      <td><code>Uart.UART</code> (<a href="#stdlib-uart">§14.5</a>)</td>
+      <td>Two machines, one per direction (with <code>tx</code> or <code>rx</code> at <code>-1</code>, one), and their
+          programs (4 and 9 instructions). Only 8N1: another format is an error. What arrives goes to a 512-byte
+          buffer, and <code>write</code> returns when its bytes have gone out.</td></tr>
+</table>
+<p>
+  A program is loaded once in its PIO even if several buses use it: two I²C buses on the same PIO use two machines and
+  18 instructions. If it does not fit, use another PIO (<code>freeInstructions()</code> and <code>freeMachines()</code>,
+  below, tell what is left). Each operation runs whole: another thread using the same bus waits for it to finish.
+  <code>release()</code> —and the end of the program— frees the machines and the pins, and removes the program if
+  nobody else uses it.
+</p>
+<p>
+  <strong>What it costs.</strong> The PIO moves the bits, and C the bytes: what stays in BP is what surrounds each
+  operation. Measured on the Pico 2, a sensor register (address and answer): over I²C, 1.2&nbsp;ms at 100&nbsp;kHz (the
+  peripheral, 0.7; by software, 2.7) and 0.9 at 400&nbsp;kHz; over SPI, 1&nbsp;ms (the peripheral, 0.25; by software,
+  1.5). And 2560 bytes over SPI, 16&nbsp;ms at 10&nbsp;MHz (the peripheral, 4). The UART, tested at 9600, 115200 and
+  921600 baud.
+</p>
+<p>
+  <strong>Its pins are its own</strong>, like a bus's: when the machine starts, it checks that nobody uses them
+  («<code>PIO 0, máquina 1: el pin 2 es del SPI 0</code>»), and while it runs, whoever asks for one gets the reason
+  («<code>el pin 6 es de la PIO 0</code>»). For now, 0 to 31: with one from 32 to 47 —the extra ones of the Metro's
+  RP2350B—, the machine does not start («<code>… no se pudo arrancar</code>»; the reason, in the diagnostics). A
+  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) uses a machine of PIO 0, and its program; the
+  Metro's own NeoPixel, from startup.
+</p>
+
+<h4>Your own program: <code>Program</code>, <code>PIO</code> and <code>StateMachine</code></h4>
+<p>
+  For a signal that has no class —an encoder, a custom protocol—, the program is written with
+  <code>modPio.Program(name)</code>, <strong>without an assembler</strong>: each method adds one instruction, already
+  encoded —the same codes as <code>pioasm</code>, the Pico SDK's assembler—, and returns the program, so
+  <code>.delay(n)</code> and <code>.side(v)</code> change the last one. What <code>pioasm</code> rejects is a named
+  error. Then <code>pio.stateMachine(program)</code> gives a machine that runs it: it is configured and started. This
+  is the blink from MicroPython's examples:
+</p>
+<pre><code><span class="kw">import</span> modPio
+
+<span class="kw">function</span> <span class="fn">main</span>(arg: <span class="type">string</span>)
+  <span class="kw">var</span> p: modPio.Program := modPio.Program(<span class="str">"blink"</span>)
+  p.addSet(modPio.PINS, <span class="num">1</span>)                            <span class="comment">// the pin, at 1…</span>
+  p.addSet(modPio.X, <span class="num">31</span>).delay(<span class="num">6</span>)
+  p.addLabel(<span class="str">"high"</span>)
+  p.addNop().delay(<span class="num">29</span>)
+  p.addJump(modPio.X_DEC, <span class="str">"high"</span>)                     <span class="comment">// …1000 cycles</span>
+  p.addSet(modPio.PINS, <span class="num">0</span>)                            <span class="comment">// and at 0, another 1000</span>
+  p.addSet(modPio.X, <span class="num">31</span>).delay(<span class="num">6</span>)
+  p.addLabel(<span class="str">"low"</span>)
+  p.addNop().delay(<span class="num">29</span>)
+  p.addJump(modPio.X_DEC, <span class="str">"low"</span>)
+  p.setSetInit([modPio.OUT_LOW])                      <span class="comment">// when it starts, an output at 0</span>
+
+  <span class="kw">var</span> pio0: modPio.PIO := modPio.PIO(<span class="num">0</span>)
+  <span class="kw">var</span> sm: modPio.StateMachine := pio0.stateMachine(p)   <span class="comment">// the first free machine</span>
+  sm.setSetPins(<span class="num">15</span>, <span class="num">1</span>)                                <span class="comment">// an LED on GP15</span>
+  sm.setFreq(<span class="num">2500</span>)                                    <span class="comment">// 2000 cycles per round: 1.25 blinks per second</span>
+  sm.active(<span class="kw">true</span>)
+  <span class="kw">print</span> pio0.freeInstructions(), <span class="str">"instructions and"</span>, pio0.freeMachines(), <span class="str">"machines free"</span>
+  sleep(<span class="num">4000</span>)                                         <span class="comment">// the machine, on its own; the program, free</span>
+  sm.release()
+<span class="kw">end</span> main</code></pre>
+<p>
+  The operands, by name: <code>X</code>, <code>Y</code>, <code>PINS</code>, <code>PINDIRS</code>, <code>PC</code>,
+  <code>ISR</code>, <code>OSR</code>, <code>EXEC</code>, <code>STATUS</code> and <code>NONE</code> (the
+  <code>null</code> of <code>pioasm</code>, which in BP is something else). Each instruction turns them into its code,
+  and one it does not accept is an error.
+</p>
+<table>
+  <tr><th>Method of a <code>Program</code></th><th>Description</th></tr>
+  <tr><td><code>addJump(label)</code> · <code>addJump(cond, label)</code></td>
+      <td>JMP to a label; with <code>cond</code>, if it holds: <code>NOT_X</code>, <code>X_DEC</code>,
+          <code>NOT_Y</code>, <code>Y_DEC</code>, <code>X_NOT_Y</code>, <code>PIN</code> or
+          <code>NOT_OSRE</code>.</td></tr>
+  <tr><td><code>addWait(pol, src, index)</code></td>
+      <td>WAIT: until <code>src</code> (<code>GPIO</code>, <code>PIN</code> or <code>IRQ</code>) is
+          <code>pol</code>.</td></tr>
+  <tr><td><code>addIn(src, bits)</code> · <code>addOut(dst, bits)</code></td>
+      <td>IN, to the ISR; OUT, from the OSR (1 to 32 bits).</td></tr>
+  <tr><td><code>addPush()</code> · <code>addPull()</code> · <code>addPush(ifFull, block)</code> ·
+          <code>addPull(ifEmpty, block)</code></td>
+      <td>PUSH, the ISR to the receive FIFO; PULL, from the transmit FIFO to the OSR. Without flags, always and
+          blocking.</td></tr>
+  <tr><td><code>addMov(dst, src)</code> · <code>addMov(dst, op, src)</code></td>
+      <td>MOV; <code>op</code>, <code>INVERT</code> or <code>REVERSE</code>.</td></tr>
+  <tr><td><code>addIrq(index)</code> · <code>addIrq(mode, index)</code></td>
+      <td>IRQ: raises flag <code>index</code> (0..7, or <code>modPio.rel(n)</code>, relative to the machine);
+          <code>mode</code>, <code>CLEAR</code> (lowers it) or <code>WAIT</code> (waits for it to be lowered).</td></tr>
+  <tr><td><code>addSet(dst, data)</code> · <code>addNop()</code> · <code>addWord(w)</code></td>
+      <td>SET (0 to 31, to <code>PINS</code>, <code>X</code>, <code>Y</code> or <code>PINDIRS</code>); NOP; and an
+          already encoded instruction, as is.</td></tr>
+  <tr><td><code>.delay(cycles)</code> · <code>.side(v)</code></td>
+      <td>The delay (0 to 31 cycles; with side-set, what fits in the bits it leaves) and the side-set of the last
+          instruction.</td></tr>
+  <tr><td><code>addLabel(name)</code> · <code>addWrapTarget()</code> · <code>addWrap()</code></td>
+      <td>The marks: a label for jumps, at the next instruction; where the loop goes back to (by default, the start)
+          and where it ends (by default, at the last one).</td></tr>
+  <tr><td><code>setSideset(bits)</code> · <code>setSideset(bits, optional, pindirs)</code></td>
+      <td>How many side-set pins (0 to 5); optional (each instruction says whether it carries it), and on their
+          direction instead of their value.</td></tr>
+  <tr><td><code>setOutInit(states)</code> · <code>setSetInit(states)</code> · <code>setSidesetInit(states)</code></td>
+      <td>The state of each pin of the group when the machine starts: <code>OUT_LOW</code>, <code>OUT_HIGH</code>,
+          <code>IN_LOW</code> or <code>IN_HIGH</code> (MicroPython's). Without them, the pins stay as they are, and
+          the program sets them (<code>set pindirs</code>).</td></tr>
+  <tr><td><code>getInstructions()</code> · <code>getWrapTarget()</code> · <code>getWrap()</code></td>
+      <td>The program, resolved: its codes —<code>pioasm</code>'s— and its loop.</td></tr>
+</table>
+<p>
+  <code>modPio.PIO(n)</code> is one of the three (<code>n</code>, 0 to 2): <code>stateMachine(program)</code> gives its
+  first free machine, and <code>stateMachine(i, program)</code>, machine <code>i</code> (0 to 3), with the program
+  loaded in the PIO if it was not; <code>freeInstructions()</code> and <code>freeMachines()</code>, what it has left. A
+  machine is configured before starting it; once running, its configuration no longer changes.
+</p>
+<table>
+  <tr><th>Method of a <code>StateMachine</code></th><th>Description</th></tr>
+  <tr><td><code>setFreq(hz)</code></td>
+      <td>Its clock, in Hz: from about 2.3&nbsp;kHz to 150&nbsp;MHz, the system's (<code>0</code>, the system's).
+          Outside that, an error when starting it.</td></tr>
+  <tr><td><code>setOutPins(base, count)</code> · <code>setSetPins(base, count)</code> · <code>setInBase(pin)</code> ·
+          <code>setSidesetBase(pin)</code> · <code>setJmpPin(pin)</code></td>
+      <td>Its pins: those of OUT (and MOV PINS), those of SET (up to 5), the first of IN (and WAIT PIN), the first of
+          the side-set and that of JMP PIN.</td></tr>
+  <tr><td><code>setOutShift(right, autopull, threshold)</code> ·
+          <code>setInShift(right, autopush, threshold)</code></td>
+      <td>The OSR and the ISR: which way they shift, and whether they empty or fill on their own when they reach their
+          threshold (1 to 32 bits).</td></tr>
+  <tr><td><code>setFifoJoin(join)</code></td>
+      <td>The FIFOs joined: <code>JOIN_NONE</code> (4 and 4), <code>JOIN_TX</code> (8 to send) or
+          <code>JOIN_RX</code> (8 to receive).</td></tr>
+  <tr><td><code>active(on)</code> · <code>isActive()</code></td>
+      <td>Starts it, with the configuration at that moment and its pins, or stops it.</td></tr>
+  <tr><td><code>restart()</code> · <code>exec(instr)</code></td>
+      <td>Goes back to the start of its program, with its internals at zero; runs an encoded instruction right
+          away.</td></tr>
+  <tr><td><code>put(value)</code> · <code>get(): integer</code></td>
+      <td>A word to the transmit FIFO, or one from the receive FIFO: if it is full, or empty, it waits, yielding to
+          the other threads.</td></tr>
+  <tr><td><code>txLevel()</code> · <code>rxLevel()</code></td>
+      <td>How many words wait in each FIFO, without blocking: whoever checks first does not wait.</td></tr>
+  <tr><td><code>transfer(tx, rx, n)</code> · <code>transfer(tx, rx, n, shiftOut, shiftIn, mask)</code></td>
+      <td>One word for each, in one go: <code>tx[i]</code> to the transmit FIFO, and what comes out, to
+          <code>rx[i]</code>; each word going in, shifted <code>shiftOut</code> bits left, and each one coming out,
+          <code>shiftIn</code> right and with <code>mask</code>. If the machine does not answer in 100&nbsp;ms, an
+          error.</td></tr>
+  <tr><td><code>release()</code> · <code>~StateMachine()</code></td>
+      <td>Stops it, removes its program from memory if nobody else uses it, and its pins go back to reset. A second
+          call does nothing; using it afterwards is a named error.</td></tr>
+</table>
 
 <!-- =========================================================== -->
 
@@ -2558,7 +2758,8 @@ port.write(tx, <span class="num">4</span>)
   constructor raises <code>RuntimeError</code> ("no implementado en esta plataforma"). The pin is
   validated against the micro's table: one that does not exist, belongs to a bus, to the flash, to
   the IDE cable or to the screen raises a <code>RuntimeError</code> with the reason. As many strips fit at once as the
-  micro has channels (4 on the RP2350, the S3 and the P4; 2 on the C3, C5 and C6); one more raises
+  micro has channels (4 on the RP2350 —the machines of PIO 0, the same ones <code>modPio</code> hands out,
+  <a href="#stdlib-pio">§14.5b</a>—, the S3 and the P4; 2 on the C3, C5 and C6); one more raises
   <code>RuntimeError</code> ("no se pudo iniciar: …"). Framebuffer pattern: the <code>set*</code> calls
   write to memory and <code>show()</code> flushes the whole strip.
 </p>
