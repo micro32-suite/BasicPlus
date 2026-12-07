@@ -27,6 +27,26 @@
 
 ## Última sesión
 
+> **7-dic (H2: el rodaje, la prueba del H2.4, y `#944` y `#945`)** — **Los tres pasos del depurador, como en los depuradores de siempre, iguales en el PC, en el micro simulado y en la Pico 2 (`3dfbff4` en `toolchain`), sin tocar el firmware. Antes, el rodaje de la IA (`202bee8`) y la prueba del H2.4, que sacó los dos fallos.**
+> - Eduardo, *«continuamos, H2»*: los tres detalles del rodaje (`202bee8`); y la prueba del H2.4, una IA depurando
+>   `Notas.bp` con los comandos de hoy (`notas/V9_H2_comandos.md`): faltaron los objetos por dentro y las globales, y
+>   salieron `#944` y `#945`. En el H2.4, las dos y las globales; los objetos, más adelante.
+> - `#944` y `#945` (Eduardo: *«Eso es lo que hacen los depuradores normales»*; a lo propuesto, *«OK, adelante»*): en
+>   la VM-Java, las reglas de los tres pasos (`DebugController`; el gancho de `VirtualMachine`; la stdlib, sin líneas
+>   para el depurador); en la placa, los pasos de línea los da el IDE (`PasoEnLaPlaca`). La recursión pidió una regla
+>   más (volver a la misma línea en un marco de fuera): salió al probar y se arregló en los dos lados.
+> - La prueba, `PasosDelDepuradorSmoke` (`toolchain/BpIde`; con el jar del IDE y la carpeta `bpgenvm-c`, un minuto):
+>   diez guiones en el PC y en el micro simulado; con un sabotaje, cinco rojos. En la Pico 2, el arnés del borrador con
+>   `placa_conectar` en vez del micro simulado: las mismas paradas, con la imagen 8.5. En su `/app` quedan
+>   `Bucles.mod` y `Recursion.mod`, de la prueba.
+> - `DeviceWireOracleSmoke` con un `.mod` recién compilado necesita la stdlib al lado: su servidor (`bpvm_dbgserver`)
+>   no tiene `--libdir`, y hoy todo programa importa `Core`. No es de hoy: sin ella, «no llegó el 1er BP_HIT».
+> - Vistas al probar, cuatro diferencias entre el PC y la placa que ya estaban, `#946` a `#949`, cada una con su
+>   propuesta (la de `#947`, en el compilador: sólo el `.dbg`). La red, sin pasar: el cambio de la VM-Java está en el
+>   gancho del depurador, que sólo se pone con `--listen`.
+> - Lo siguiente: lo que Eduardo decida de `#946` a `#949`; las globales en el resultado (lo que queda del H2.4); y
+>   después, el H6, el H9, las sueltas y el H10.
+
 > **6-dic (noche, V10 E1 y `#943`)** — **Los módulos multilenguaje, apuntados para V10 (`docs/V10_IDEAS.md`, nuevo, §E1). Y la clave del idioma en el ENV, en inglés: `language`, no `idioma` (`#943`)**
 > - Eduardo, *«A ver un tema, para IDEAS de V10. Los módulos multilenguaje»*: el cuaderno de V10, `docs/V10_IDEAS.md`;
 >   en §E1, sus palabras, decisión a decisión, y en limpio: el proyecto BP dice sus idiomas; un recurso por módulo e
