@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **7-dic (mediodía, H2.4: las globales y `#950`; el H2, cerrado)** — **Cada parada del depurador trae las globales del programa, en el PC y en la placa (`bc68d95` en `toolchain`), sin tocar el firmware ni el `.mod`. Y `#950`, vista al probarlas y arreglada: en la placa, un paso desde la iniciación del módulo ejecutaba `Main` entera. Con eso, el H2, cerrado: lo que salió por el camino, a las sueltas**
+> - Eduardo, *«Terminemos H2 primero»*, y a lo propuesto para las globales, *«OK»*: el compilador apunta en el `.dbg`
+>   (su sección `properties`) todas las de quien programa —las variables y las property del módulo, públicas o no, y
+>   las estáticas de sus clases—; antes, sólo las property públicas. La VM-Java las da sin las de la stdlib y con el
+>   render de un local (`DeviceFrameResolver.global`); en la placa, las lee el IDE, con el `.dbg` y `READ_INT`. La
+>   pestaña, «Globales», también en la placa; la guía del IDE, en los dos idiomas.
+> - Las pruebas: `GlobalesDelDbgTest` (miVM) y `GlobalesDelDepuradorTest` (el compilador y la VM-Java, por el cable),
+>   nuevas; en `PasosDelDepuradorSmoke`, las globales en cada parada y tres guiones más (`K`, `L` y `M`, con
+>   `Globales.bp`): los trece, bien. En la Pico 2 (`COM11`, imagen 8.5), con el arnés del borrador, los trece, con las
+>   mismas paradas que en el PC (134 pasos, 100 ms de media); en su `/app` queda también `Globales.mod`.
+> - `#950` la sacó el guion `K`: en el micro simulado, el programa acababa tras la iniciación del módulo. El IDE tomaba
+>   la llamada de `__startup` a `Main` por una función de la línea; ahora, la regla de la VM-Java (el marco del paso).
+> - El compilador nuevo y el de antes, sobre los 785 fuentes del repositorio: los mismos 793 `.mod`, byte a byte, y los
+>   mismos errores. De la stdlib, sus 40 `.mod`, iguales, y el `Stdlib.pack`, salvo la fecha y el CRC de su cabecera.
+>   Sus `.dbg` cambian (`Gui.dbg` y `Log.dbg`, la sección nueva): los de `bpstdlib/` se quedan como están hasta la
+>   próxima vez que se compile la stdlib (la red no los compara).
+> - La red (por el compilador): sin rojos nuevos; sólo el de la pasada de dos workers (`#941`). MOD9, 227 de 227; MOD8,
+>   218 y sus 9 SKIP; el micro simulado, la sombra y el estrés, bien; `test-cola`, también.
+> - **El H2, cerrado** (Eduardo: *«Yo cerraría H2, ya damos de alta los pendientes que faltan. Lo importante de H2 es
+>   que la IA funcione»*). Lo que salió por el camino, a las sueltas, pendiente: `#865`, que sale del bloque del H2
+>   (*«no tiene que ver nada con la IA»*), `#946` a `#949`, y dos nuevas: `#951` (los tipos «?» de la prueba: `this` y
+>   una local de un bloque) y `#952` (los objetos por dentro, con el `INSPECT` que el protocolo describe y no hay).
+> - Lo siguiente: el H6 (`PioI2C`), el H9 y las sueltas; el H10, el último.
+
 > **7-dic (H2: el rodaje, la prueba del H2.4, y `#944` y `#945`)** — **Los tres pasos del depurador, como en los depuradores de siempre, iguales en el PC, en el micro simulado y en la Pico 2 (`3dfbff4` en `toolchain`), sin tocar el firmware. Antes, el rodaje de la IA (`202bee8`) y la prueba del H2.4, que sacó los dos fallos.**
 > - Eduardo, *«continuamos, H2»*: los tres detalles del rodaje (`202bee8`); y la prueba del H2.4, una IA depurando
 >   `Notas.bp` con los comandos de hoy (`notas/V9_H2_comandos.md`): faltaron los objetos por dentro y las globales, y

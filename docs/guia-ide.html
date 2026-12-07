@@ -253,7 +253,7 @@
       del micro con su botonera.</li>
   <li><strong>Consola y depuración</strong> (abajo-derecha): pestañas
       <em>Consola</em>, <em>Errores</em>, <em>Variables</em>,
-      <em>Properties módulo</em>, <em>Call Stack</em> y
+      <em>Globales</em>, <em>Call Stack</em> y
       <em>Breakpoints</em>. Abajo, el prompt <code>/ &gt;</code> de la
       consola de comandos del micro (§7).</li>
 </ul>
@@ -1268,8 +1268,9 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       <strong>F11</strong> step into · <strong>Shift+F11</strong> step out ·
       <strong>Ctrl+F5</strong> stop.</li>
   <li>En pausa: <em>Variables</em> (locales por nombre),
-      <em>Properties módulo</em>, <em>Call Stack</em> y la lista de
-      <em>Breakpoints</em>.</li>
+      <em>Globales</em> (las variables y las property de los módulos del
+      programa, y las estáticas de sus clases; en la placa, las del módulo que
+      se depura), <em>Call Stack</em> y la lista de <em>Breakpoints</em>.</li>
 </ul>
 <p><img src="img/ide-debug.png" alt="Depurador pausado en un breakpoint, con la pestaña Variables"></p>
 <p>

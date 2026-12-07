@@ -254,7 +254,7 @@
       button bar.</li>
   <li><strong>Console and debugging</strong> (bottom-right): the
       <em>Consola</em>, <em>Errores</em>, <em>Variables</em>,
-      <em>Properties módulo</em>, <em>Call Stack</em> and
+      <em>Globals</em>, <em>Call Stack</em> and
       <em>Breakpoints</em> tabs. Below, the <code>/ &gt;</code> prompt of
       the micro command console (§7).</li>
 </ul>
@@ -1274,9 +1274,10 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <li><strong>F5</strong> continue · <strong>F10</strong> step over ·
       <strong>F11</strong> step into · <strong>Shift+F11</strong> step out ·
       <strong>Ctrl+F5</strong> stop.</li>
-  <li>While paused: <em>Variables</em> (locals by name), <em>Properties
-      módulo</em>, <em>Call Stack</em> and the <em>Breakpoints</em>
-      list.</li>
+  <li>While paused: <em>Variables</em> (locals by name), <em>Globals</em>
+      (the variables and properties of the program's modules, and the static
+      ones of their classes; on a board, those of the module being debugged),
+      <em>Call Stack</em> and the <em>Breakpoints</em> list.</li>
 </ul>
 <p><img src="../img/ide-debug.png" alt="Debugger paused at a breakpoint, Variables tab open"></p>
 <p>

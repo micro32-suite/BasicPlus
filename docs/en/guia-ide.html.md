@@ -33,7 +33,7 @@ Four areas:
 - **Project tree** (top-left): sources, resources, compiled output and dependencies of the open project.
 - **Editor** (top-right): tabs with BP syntax highlighting, or JC in a `.jc` (§4.1); the current line is marked and the position shows in the status bar.
 - **Board explorer** (bottom-left): the backend selector (*Placa (serial v1)*, *Placa (red)*, *VM Java (TCP v1)* or *Micro simulado (VM-C)*: the board by cable or over the network, the Java VM over TCP, or the simulated micro), the port or the address, the Connect button and — once connected — the micro's file tree with its button bar.
-- **Console and debugging** (bottom-right): the *Consola*, *Errores*, *Variables*, *Properties módulo*, *Call Stack* and *Breakpoints* tabs. Below, the `/ >` prompt of the micro command console (§7).
+- **Console and debugging** (bottom-right): the *Consola*, *Errores*, *Variables*, *Globals*, *Call Stack* and *Breakpoints* tabs. Below, the `/ >` prompt of the micro command console (§7).
 
 Above them, the toolbar. On the left, files and project; in the middle, execution: *Compile*, *Build Proj*, *Run*, *Run Window* (runs on the PC on the VM-C, with its window — for programs with a graphical interface), *Run on Device*, *Placa* (board, §9), *Entorno* (environment, §9.3), *DAO build* (the project's DAOs from its `@BD`), *Debug* and *Stop*; on the right, indent and comment the selection.
 
@@ -427,7 +427,7 @@ The debugger works the same against the local VM and *inside the micro* (Debug o
 - **F9** — toggle a breakpoint on the line.
 - **Debug → Debug** (Shift+F5) / **Debug on Device** — start in debug mode: up to the first breakpoint; with none, it stops at the first line it runs.
 - **F5** continue · **F10** step over · **F11** step into · **Shift+F11** step out · **Ctrl+F5** stop.
-- While paused: *Variables* (locals by name), *Properties módulo*, *Call Stack* and the *Breakpoints* list.
+- While paused: *Variables* (locals by name), *Globals* (the variables and properties of the program's modules, and the static ones of their classes; on a board, those of the module being debugged), *Call Stack* and the *Breakpoints* list.
 
 ![Debugger paused at a breakpoint, Variables tab open](../img/ide-debug.png)
 
