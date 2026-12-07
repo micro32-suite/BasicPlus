@@ -2479,6 +2479,30 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta, **pendiente**)
+
+- **Para qué** (Eduardo, 7-dic): *«Tengo un proyecto en mente con matrices de leds de 16x16 leds en las que tengo
+  pensado utilizar varios canales neopixel.»* Una matriz, 256 LEDs.
+- **Lo visto en el código** (7-dic, sin medir):
+  - `pico/neopixel.c` (V7, H7.4) va siempre por la PIO 0 (`s_pio = pio0`, `NEOPIXEL_MAX_STRIPS 4`): 4 tiras a la vez,
+    menos las máquinas de `modPio` en esa PIO; en la Metro, 3, porque su NeoPixel toma una al arrancar y no la suelta
+    (`neopixel_init_placa`, en `pico/main.c`). El RP2350 tiene 3 PIO de 4 máquinas: hasta 12. En las ESP32, el tope
+    es el del RMT: 4 canales de transmisión en la S3, el P4 y la S31; 2 en la C3, la C5 y la C6.
+  - `show()` empuja las palabras con `pio_sm_put_blocking` y espera 60 µs: vuelve con hasta 8 aún en la FIFO (unos
+    240 µs de trama), y el WS2812B de hoy pide 280 µs en bajo para el reset. Dos `show()` seguidos a la misma tira,
+    con poco entre medias, podrían ir en una sola trama, y perderse el segundo. La ESP32 cierra cada trama con un
+    reset de 300 µs y espera a que salga.
+- **Lo que haría falta:** el driver, en la primera PIO con una máquina libre (como `modPio`: los mismos `claim` de la
+  SDK, y el programa `ws2812` en cada PIO que use); y el reset, bien: que entre una trama y la siguiente haya al menos
+  280 µs. En la referencia (§14.13), los números nuevos, y la S31, que no la nombra.
+- **Por mirar, para las matrices** (medirlo antes de decidir):
+  - El tiempo: una matriz son unos 7,7 ms de trama, y hoy `show()` tiene a la VM empujando palabras todo ese rato;
+    cuatro, unos 31 ms por imagen. Con DMA en la RP2350 (y sin esperar al RMT en la ESP32), `show()` volvería
+    enseguida y las tiras saldrían a la vez.
+  - Lo de BP: 256 `setPixel` por matriz e imagen; y el orden de los LEDs en la matriz (en zigzag, en muchas).
+  - En el PC una tira no existe: `Strip` lanza en las dos VMs (`#469`; Eduardo, 8-sep: *«si alguien lo pide y no
+    está, que salte una excepción»*). Las animaciones, hoy, sólo se prueban en la placa.
+
 #### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente**)
 
 - **Lo que pasa** (desde la fase 2 del H6, 29-nov): una PIO alcanza 32 pines seguidos: con su base en 0, del 0 al 31;

@@ -35,11 +35,12 @@
 >   en las dos VMs y en la Pico 2 W; `doc_frags`, sin fallos en las dos páginas; los enlaces, bien (salvo tres de
 >   `V4_IDEAS.md` a ficheros que salieron del `runtime` en julio); `docs_md`, al día.
 > - En el `/app` de la Pico 2 W quedan también `DocPioBus.mod`, `DocPioBlink.mod` y `PioLibres.mod` (las pruebas de la
->   documentación).
+>   documentación). Se quedan todas (Eduardo: *«No hace falta que borres las pruebas»*).
 > - De paso, Eduardo preguntó por varias tiras NeoPixel a la vez: caben tantas como canales (4 en el RP2350, la S3, el
 >   P4 y la S31; 2 en la C3, la C5 y la C6). En el RP2350 el límite es del driver, que sólo usa la PIO 0: el micro
 >   tiene 3, hasta 12 tiras. Y, al mirarlo, en la RP2350 `show()` vuelve con la trama aún saliendo y sólo espera
->   60 µs (la ESP32, el reset entero, 300 µs): sin probar. Las dos, a lo que Eduardo decida.
+>   60 µs (la ESP32, el reset entero, 300 µs): sin probar. Las dos, a `#954` (Eduardo: *«Si abre una ficha y lo
+>   modificaremos mas adelante»*), para su proyecto: matrices de 16×16 LEDs con varios canales.
 > - Lo siguiente: el H9 y las sueltas; el H10, el último.
 
 > **7-dic (tarde, H6: `PioI2C`)** — **`modPio.PioI2C`, el I2C en una máquina de la PIO, hecho (`e8414bb` en `runtime` y `32cb544` en `toolchain`): en la Pico 2 W con un BME280, el contrato del I2C como el del periférico, y 23 de 23. Del H6 quedan los pines del 32 al 47 y la documentación**
