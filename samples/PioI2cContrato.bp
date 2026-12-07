@@ -1,0 +1,194 @@
+// PioI2cContrato.bp — V9 H6, la fase 3: el bus I2C de una máquina de la PIO (modPio.PioI2C) cumple el
+// contrato del I2C, el de I2cContrato (#881). La misma secuencia —copiada de I2cContrato, sin tocarla—, que no
+// sabe qué bus le dan, con el del periférico (I2c.HardI2C) y con el de la PIO en los mismos pines, y se comparan
+// las dos actas línea a línea: lo único distinto es el constructor, y el nombre del bus en los textos, que se
+// quita para comparar. Una línea no se compara: el tope de 20 ms de una transacción es del periférico; en la
+// PIO, como por software, cabe.
+//
+// En el PC, sin nadie al otro lado (lo leído, ceros): lo que haría la PIO, en sus líneas [pio]. En una Pico 2,
+// con un BMP280 o un BME280 en 0x76: el I2C 0 en GP0 (SDA) y GP1 (SCL); en la Metro, en su conector STEMMA QT
+// (20 y 21). La PioI2C, en la PIO 0 y en los mismos pines. En otra placa no hay PIO: lo dice y acaba.
+module PioI2cContrato
+  import Core
+  import I2c
+  import modPio
+  import Machine
+
+  var acta: string := ""
+
+  function apunta(que: string, valor: string)
+    acta := acta + que + " -> " + valor + "|"
+  end apunta
+
+  function bytes(d: integer[], n: integer): string
+    var s: string := ""
+    var i: integer := 0
+    while i < n do
+      s := s + " " + intToString(d[i])
+      i := i + 1
+    endwh
+    return s
+  end bytes
+
+  function escribe(b: I2c.I2C, addr: integer, d: integer[], n: integer): string
+    try
+      return intToString(b.write(addr, d, n))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end escribe
+
+  function lee(b: I2c.I2C, addr: integer, d: integer[], n: integer): string
+    try
+      var r: integer := b.read(addr, d, n)
+      if r < 0 then return intToString(r)
+      return intToString(r) + bytes(d, min(r, 6))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end lee
+
+  function escribeLee(b: I2c.I2C, addr: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): string
+    try
+      var r: integer := b.writeRead(addr, tx, ntx, rx, nrx)
+      if r < 0 then return intToString(r)
+      return intToString(r) + bytes(rx, min(r, 6))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end escribeLee
+
+  function ejecuta(b: I2c.I2C, addr: integer, t: I2c.Transaction): string
+    try
+      return intToString(b.execute(addr, t))
+    catch e: RuntimeError
+      return "ERROR " + e.msg
+    endtry
+  end ejecuta
+
+  // La secuencia: `b` es un I2C, y nada más. Devuelve el acta.
+  function secuencia(b: I2c.I2C, conSensor: boolean): string
+    var nula: integer[] := null
+    var d:    integer[] := newIntArray(300)
+    acta := ""
+
+    // lo que va bien
+    apunta("write 1", escribe(b, 0x76, [0xD0], 1))
+    apunta("read 1", lee(b, 0x76, d, 1))
+    apunta("writeRead 1+1", escribeLee(b, 0x76, [0xD0], 1, d, 1))
+    apunta("writeRead 1+24", escribeLee(b, 0x76, [0x88], 1, d, 24))
+    apunta("writeReg", intToString(b.writeReg(0x76, 0xF5, 0x00)))
+    apunta("readReg", intToString(b.readReg(0x76, 0xF5)))
+    apunta("readRegs", intToString(b.readRegs(0x76, 0x88, d, 6)) + bytes(d, 6))
+    apunta("isPresent", boolToString(b.isPresent(0x76)))
+    apunta("0 bytes (sondeo)", escribe(b, 0x76, [1], 0))
+    apunta("read 0 bytes (sondeo)", lee(b, 0x76, d, 0))
+    apunta("y sigue bien", escribeLee(b, 0x76, [0xD0], 1, d, 1))
+    apunta("read 256", lee(b, 0x76, d, 256))
+    var t:  I2c.Transaction := I2c.Transaction()
+    var id: integer[] := [0]
+    t.write([0xD0], 1)
+    t.read(id, 1)
+    apunta("Transaction w r", ejecuta(b, 0x76, t) + bytes(id, 1))
+    var c: integer[] := newIntArray(6)
+    t.clear()
+    t.write([0xF5, 0x00], 2)
+    t.write([0x88], 1)
+    t.read(c, 6)
+    apunta("Transaction w w r", ejecuta(b, 0x76, t) + bytes(c, 6))
+
+    // nadie contesta (en el PC contesta siempre alguien)
+    if conSensor then
+      var hay: integer[] := b.scan()
+      apunta("scan", intToString(len(hay)) + bytes(hay, len(hay)))
+      apunta("write a nadie", escribe(b, 0x10, [1], 1))
+      apunta("read a nadie", lee(b, 0x10, d, 1))
+      apunta("writeRead a nadie", escribeLee(b, 0x10, [1], 1, d, 1))
+      apunta("0 bytes a nadie", escribe(b, 0x10, [1], 0))
+      apunta("read 0 bytes a nadie", lee(b, 0x10, d, 0))
+      apunta("isPresent a nadie", boolToString(b.isPresent(0x10)))
+      apunta("readReg a nadie", intToString(b.readReg(0x10, 0)))
+      apunta("Transaction a nadie", ejecuta(b, 0x10, t))
+    endif
+
+    // lo que va mal
+    apunta("write null", escribe(b, 0x76, nula, 1))
+    apunta("read null", lee(b, 0x76, nula, 1))
+    apunta("write count -1", escribe(b, 0x76, [1], -1))
+    apunta("write 5 de 1", escribe(b, 0x76, [1], 5))
+    apunta("read 300", lee(b, 0x76, d, 300))
+    apunta("writeRead 1+256", escribeLee(b, 0x76, [0x88], 1, d, 256))
+    apunta("(el tope del periferico) writeRead 1+250", escribeLee(b, 0x76, [0x88], 1, d, 250))
+    apunta("writeRead 0+1", escribeLee(b, 0x76, [0xD0], 0, d, 1))
+    apunta("writeRead 1+0", escribeLee(b, 0x76, [0xD0], 1, d, 0))
+    apunta("writeRead rx null", escribeLee(b, 0x76, [0xD0], 1, nula, 1))
+    apunta("direccion 0x80", escribe(b, 0x80, [1], 1))
+    apunta("direccion -1", escribeLee(b, -1, [1], 1, d, 1))
+    t.clear()
+    apunta("Transaction vacia", ejecuta(b, 0x76, t))
+    t.read(c, 2)
+    t.read(c, 2)
+    t.read(c, 2)
+    apunta("Transaction r r r", ejecuta(b, 0x76, t))
+    t.clear()
+    t.write(d, 200)
+    t.write(d, 100)
+    apunta("Transaction 300 bytes", ejecuta(b, 0x76, t))
+    t.clear()
+    t.write([1], 1)
+    t.write([1], 0)
+    apunta("Transaction con un mensaje vacio", ejecuta(b, 0x76, t))
+    t.write([1], 1)
+    t.write([1], 1)
+    apunta("Transaction de 4", ejecuta(b, 0x76, t))
+    apunta("y sigue bien", escribeLee(b, 0x76, [0xD0], 1, d, 1))
+
+    // soltarlo, y usarlo después
+    b.release()
+    apunta("write tras release()", escribe(b, 0x76, [0xD0], 1))
+    apunta("execute tras release()", ejecuta(b, 0x76, t))
+    b.release()
+    apunta("release() otra vez", "bien")
+    return acta
+  end secuencia
+
+  function Main()
+    var micro: string := Machine.getMicro()
+    if micro != "host" and not startsWith(micro, "rp2350") then
+      print "PioI2cContrato: " + micro + " no tiene PIO (es del RP2350)"
+      return
+    endif
+    var conSensor: boolean := micro != "host"
+    var sda: integer := 0
+    var scl: integer := 1
+    if micro == "rp2350b" then       // la Metro: su conector STEMMA QT
+      sda := 20
+      scl := 21
+    endif
+    var h: string[] := split(secuencia(I2c.HardI2C(0, sda, scl, I2c.I2C.STANDARD), conSensor), "|")
+    var p: string[] := split(secuencia(modPio.PioI2C(modPio.PIO(0), sda, scl), conSensor), "|")
+    var nh: string := "I2C 0"
+    var np: string := "PioI2C " + intToString(sda) + "/" + intToString(scl)
+    var iguales:   integer := 0
+    var distintas: integer := 0
+    var i: integer := 0
+    print "lineas:", len(h), len(p)
+    while i < len(h) and i < len(p) do
+      if h[i] == "" then
+        i := i + 1
+        continue
+      endif
+      if replace(h[i], nh, "BUS") == replace(p[i], np, "BUS") then
+        iguales := iguales + 1
+        print "  = " + h[i]
+      else
+        if not startsWith(h[i], "(") then distintas := distintas + 1
+        print "  H " + h[i]
+        print "  P " + p[i]
+      endif
+      i := i + 1
+    endwh
+    print "iguales:", iguales, " distintas:", distintas
+  end Main
+
+end PioI2cContrato

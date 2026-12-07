@@ -41,12 +41,13 @@
 // hay PIO. En el PC sólo se escribe el programa (Eduardo, 2-oct): las máquinas escriben por la salida
 // lo que harían, y lo leído es 0, como el I2C y el SPI.
 //
-// LOS BUSES (la fase 3): PioSPI, un Spi.SPI en una máquina, y PioUART, un Uart.UART en dos (ver
-// sus clases). Lo que viene: PioI2C.
+// LOS BUSES (la fase 3): PioSPI, un Spi.SPI en una máquina; PioUART, un Uart.UART en dos; y
+// PioI2C, un I2c.I2C en una (ver sus clases).
 // ============================================================
 module modPio
 
   import Core
+  import I2c
   import Spi
   import Uart
 
@@ -156,6 +157,12 @@ module modPio
   public function __pioUartAvailable(pio: integer, sm: integer): integer
     inline CALL_BUILTIN 362
   end __pioUartAvailable
+  // V9 H6 (7-dic) — la de PioI2C: UNA transacción I2C por la máquina, entera en C (START, cada mensaje con un repeated
+  // START entre dos, y STOP), con los mensajes de una I2c.Transaction: pares (1 escribir · 2 leer, bytes) en `ops`; lo
+  // que se escribe y lo que se lee, seguido. Los bytes movidos; -1, no contestan (un NAK); menos, la máquina no avanza.
+  public function __pioI2c(pio: integer, sm: integer, addr: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+    inline CALL_BUILTIN 363
+  end __pioI2c
   public function __micro(): string
     inline CALL_BUILTIN 233
   end __micro
@@ -188,6 +195,7 @@ module modPio
     var nl_:     integer
     var wrapTarget_: integer
     var wrap_:       integer
+    var entry_:      integer      // donde arranca la máquina (-1: en la primera)
     // el side-set: sus bits, opcional, sobre las direcciones
     var sideBits_:    integer
     var sideOpt_:     boolean
@@ -210,6 +218,7 @@ module modPio
       this.nl_ := 0
       this.wrapTarget_ := -1
       this.wrap_       := -1
+      this.entry_      := -1
     end Program
 
     // ---- las instrucciones
@@ -381,6 +390,12 @@ module modPio
       this.wrap_ := this.n_ - 1
     end addWrap
 
+    // Donde arranca la máquina (interno, para PioI2C: el entry_point del i2c de la SDK; por omisión, la
+    // primera): la instrucción que venga.
+    public function __addEntry()
+      this.entry_ := this.n_
+    end __addEntry
+
     // ---- lo que cambia la última instrucción
 
     // Su side-set: el valor de los pines de side-set mientras se ejecuta.
@@ -480,6 +495,12 @@ module modPio
       if this.wrap_ < 0 then return this.n_ - 1
       return this.wrap_
     end getWrap
+
+    // Donde arranca la máquina (interno; por omisión, 0).
+    public function __entry(): integer
+      if this.entry_ < 0 then return 0
+      return this.entry_
+    end __entry
 
     // Lo del side-set, para la máquina (internos).
     public function __sideBits(): integer
@@ -676,7 +697,8 @@ module modPio
         throw RuntimeError("PIO " + intToString(this.pio) + ": el programa «" + p.name + "» (" + intToString(len(code)) + " instrucciones) no cabe en las " + intToString(libres) + " que le quedan")
       endif
       this.offset_ := off
-      this.cfg_ := [p.getWrapTarget(), p.getWrap(), p.__sideBits(), 0, 0, 0, -1, 0, -1, 0, -1, -1, -1, 0, 0, 32, 0, 0, 32, JOIN_NONE, 0, 0, 0, 0]
+      // 7-dic (PioI2C): y en la 24, donde arranca; en la 25, los pines en colector abierto (__openDrain)
+      this.cfg_ := [p.getWrapTarget(), p.getWrap(), p.__sideBits(), 0, 0, 0, -1, 0, -1, 0, -1, -1, -1, 0, 0, 32, 0, 0, 32, JOIN_NONE, 0, 0, 0, 0, p.__entry(), 0]
       if p.__sideOpt() then this.cfg_[3] := 1
       if p.__sidePindirs() then this.cfg_[4] := 1
     end StateMachine
@@ -768,6 +790,15 @@ module modPio
       this.pin_("__syncBypass", pin)
       if pin < 32 then this.cfg_[23] := this.cfg_[23] | (1 shl pin)
     end __syncBypass
+
+    // En colector abierto (interno, para PioI2C; el gpio_set_oeover de la SDK): la dirección que pone la máquina va
+    // al revés —un 1 suelta el pin, que sube por su resistencia; un 0 lo baja (su salida, siempre a 0)—, y con la
+    // resistencia de dentro a la alimentación (pull-up), como el I2C del micro. Hasta el pin 31.
+    public function __openDrain(pin: integer)
+      this.parada_("__openDrain")
+      this.pin_("__openDrain", pin)
+      if pin < 32 then this.cfg_[25] := this.cfg_[25] | (1 shl pin)
+    end __openDrain
 
     // ---- la máquina
 
@@ -1479,5 +1510,202 @@ module modPio
     end drop_
 
   end PioUART
+
+  // ---- para PioI2C: el programa i2c de la SDK de la Pico (pico-examples, pio/i2c; el de samples/PioCodigos.bp),
+  // escrito con el writer: 18 instrucciones, 32 ciclos de la PIO por bit. Lo mueve una palabra de 16 bits por orden
+  // —| 15:10 instrucciones | 9 final | 8:1 el byte | 0 NAK |, arriba en la de la FIFO: las pone __pioI2c—. Con
+  // instrucciones, las ejecuta (las de START, STOP y repeated START, que mueven las dos líneas); sin ellas, un byte: sale
+  // por SDA con el reloj en el side-set, lo que hay en la línea entra a la vez, y su ACK. Un NAK en un byte sin `final`
+  // levanta la bandera de la máquina, y ella espera: __pioI2c lo recoge. `dist`, la distancia de SDA a SCL en los pines
+  // de IN (módulo 32): la SDK lo escribe con SCL justo después de SDA (1); aquí, cualquiera. El side-set, sobre las
+  // direcciones: los pines van en colector abierto (StateMachine.__openDrain), y al arrancar, sueltos.
+  public function __i2cPrograma(dist: integer): Program
+    var p: Program := Program("i2c")
+    p.setSideset(1, true, true)
+    p.addLabel("do_nack")
+    p.addJump(Y_DEC, "entry_point")
+    p.addIrq(WAIT, rel(0))
+    p.addLabel("do_byte")
+    p.addSet(X, 7)
+    p.addLabel("bitloop")
+    p.addOut(PINDIRS, 1).delay(7)
+    p.addNop().side(1).delay(2)
+    p.addWait(1, PIN, dist).delay(4)
+    p.addIn(PINS, 1).delay(7)
+    p.addJump(X_DEC, "bitloop").side(0).delay(7)
+    p.addOut(PINDIRS, 1).delay(7)
+    p.addNop().side(1).delay(7)
+    p.addWait(1, PIN, dist).delay(7)
+    p.addJump(PIN, "do_nack").side(0).delay(2)
+    p.addLabel("entry_point")
+    p.__addEntry()
+    p.addWrapTarget()
+    p.addOut(X, 6)
+    p.addOut(Y, 1)
+    p.addJump(NOT_X, "do_byte")
+    p.addOut(NONE, 32)
+    p.addLabel("do_exec")
+    p.addOut(EXEC, 16)
+    p.addJump(X_DEC, "do_exec")
+    p.addWrap()
+    p.setOutInit([OUT_HIGH])
+    p.setSidesetInit([OUT_HIGH])
+    return p
+  end __i2cPrograma
+
+  // ============================================================
+  // Clase PioI2C — un bus I2C en una máquina de una PIO (V9 H6, la fase 3): en dos pines
+  // cualesquiera, como modSoftI2C.SoftI2C, pero con los bits en la PIO y la transacción en C.
+  // Es un I2c.I2C: los mismos métodos que el del periférico, con los mismos límites (3 mensajes
+  // y 256 bytes por transacción) y los mismos errores; sólo cambia el constructor, que recibe
+  // la PIO.
+  //
+  //   import I2c
+  //   import modPio
+  //   var bus: I2c.I2C := modPio.PioI2C(modPio.PIO(0), 0, 1)     // sda 0, scl 1
+  //   var s: Bmp280.Sensor := Bmp280.Sensor(bus, 0x76)           // como con un I2c.HardI2C
+  //
+  // Gasta una máquina, y su programa (el i2c de la SDK, 18 instrucciones: __i2cPrograma) se
+  // carga una vez en su PIO aunque lo usen varios buses, si llevan SCL a la misma distancia de
+  // SDA (con otra, es otro programa, y dos no caben). 32 ciclos de la PIO por bit: el baudrate,
+  // hasta 1000000 (el Fast-mode Plus); por omisión, 100 kHz. Los pines, en colector abierto, con
+  // la resistencia de dentro a la alimentación, como el I2C del micro (y las del módulo, si las
+  // trae). Un dispositivo puede sujetar el reloj: la máquina lo espera, y si no avanza en 100 ms,
+  // un error con nombre.
+  //
+  // Cada operación va ENTERA: otro hilo que use el mismo bus espera a que acabe. En el PC, las
+  // líneas [pio] de su máquina —una por transacción—, y lo leído, cero.
+  // ============================================================
+  public class PioI2C extends I2c.I2C
+
+    public property pio:      integer    // su PIO (0..2)
+    public property sda:      integer
+    public property scl:      integer
+    public property baudrate: integer
+
+    // La máquina, owner (como las de PioSPI y PioUART): muere con el bus y antes que él, y suelta sus pines. Sin
+    // destructor: no toma nada más.
+    var owner sm_: StateMachine
+    var lock_: Mutex             // una operación a la vez
+
+    public function PioI2C(pio: PIO, sda: integer, scl: integer)
+      PioI2C(pio, sda, scl, 100000)
+    end PioI2C
+
+    public function PioI2C(pio: PIO, sda: integer, scl: integer, baudrate: integer)
+      this.lock_    := Mutex()
+      this.sda      := sda
+      this.scl      := scl
+      this.baudrate := baudrate
+      if pio == null then throw RuntimeError(this.name_() + ": falta su PIO")
+      this.pio := pio.number
+      if sda == scl then throw RuntimeError(this.name_() + ": sda y scl no pueden ser el mismo pin")
+      if baudrate < 1 or baudrate > 1000000 then throw RuntimeError(this.name_() + ": baudrate no válido (" + intToString(baudrate) + ")")
+      try
+        var s: StateMachine := pio.stateMachine(__i2cPrograma((scl - sda) & 31))
+        this.sm_ := s                    // ya es suya: si algo falla después, drop_ la suelta
+        s.setOutPins(sda, 1)
+        s.setSetPins(sda, 1)
+        s.setInBase(sda)
+        s.setJmpPin(sda)
+        s.setSidesetBase(scl)
+        s.setOutShift(false, true, 16)   // una orden por palabra: sus 16 bits, el de más peso primero
+        s.setInShift(false, true, 8)     // y cada byte, el que sale y el que entra, de vuelta
+        s.setFreq(32 * baudrate)
+        s.__openDrain(sda)
+        s.__openDrain(scl)
+        s.active(true)
+      catch e: RuntimeError
+        this.drop_()
+        throw e
+      endtry
+    end PioI2C
+
+    // ---- los métodos de un I2c.I2C
+
+    public function write(addr: integer, data: integer[], count: integer): integer
+      this.check_(addr)
+      I2c.__checkArray(data, count, "i2c.write", "el array", 256)
+      return this.move_(addr, [1, count], 1, data, null)
+    end write
+
+    public function read(addr: integer, data: integer[], count: integer): integer
+      this.check_(addr)
+      I2c.__checkArray(data, count, "i2c.read", "el array", 256)
+      // 0 bytes, el sondeo de la dirección, en escritura (#888), como SoftI2C: al que contesta a una
+      // lectura le toca ya sacar su primer bit, y con un 0 sujeta los datos: no habría STOP.
+      if count == 0 then return this.move_(addr, [1, 0], 1, null, null)
+      return this.move_(addr, [2, count], 1, null, data)
+    end read
+
+    public function writeRead(addr: integer, tx: integer[], ntx: integer, rx: integer[], nrx: integer): integer
+      this.check_(addr)
+      I2c.__checkArray(tx, ntx, "i2c.writeRead", "el array tx", 256)
+      I2c.__checkArray(rx, nrx, "i2c.writeRead", "el array rx", 256)
+      var ops: integer[] := [1, ntx, 2, nrx]
+      this.messages_(ops, 2, "i2c.writeRead")
+      if this.move_(addr, ops, 2, tx, rx) < 0 then return -1
+      return nrx
+    end writeRead
+
+    // ---- para la base
+
+    function run_(addr: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      this.messages_(ops, nops, "i2c.execute")
+      return this.move_(addr, ops, nops, tx, rx)
+    end run_
+
+    function name_(): string
+      return "PioI2C " + intToString(this.sda) + "/" + intToString(this.scl)
+    end name_
+
+    function close_()
+      this.lock_.lock()                // la operación que haya en marcha, entera
+      this.drop_()
+      this.lock_.unlock()
+    end close_
+
+    function drop_()
+      if this.sm_ != null then
+        this.sm_.release()
+        this.sm_ := null
+      endif
+    end drop_
+
+    // ---- lo que cabe en una transacción: lo del periférico (I2c.bp), con sus textos (los de SoftI2C)
+    function messages_(ops: integer[], n: integer, op: string)
+      if n < 1 or n > 3 then throw RuntimeError(op + ": una transacción lleva de 1 a 3 mensajes (tiene " + intToString(n) + ")")
+      var total:   integer := 0
+      var ordenes: integer := 1        // el STOP
+      var vacio:   integer := 0
+      var i: integer := 0
+      while i < n do
+        var c: integer := ops[2 * i + 1]
+        if c == 0 and vacio == 0 then vacio := i + 1
+        total := total + c
+        ordenes := ordenes + 2
+        if ops[2 * i] == 2 and c > 1 then ordenes := ordenes + 1
+        i := i + 1
+      endwh
+      if total > 256 then throw RuntimeError(op + ": " + intToString(total) + " bytes supera el máximo de 256 bytes por transacción")
+      if vacio > 0 then throw RuntimeError(this.name_() + ": el mensaje " + intToString(vacio) + " está vacío")
+      if ordenes > 8 then throw RuntimeError(this.name_() + ": la transacción necesita " + intToString(ordenes) + " órdenes del bus y caben 8 (cada mensaje 2, una lectura de más de un byte 3, y el STOP)")
+    end messages_
+
+    // ---- la transacción, entera en la máquina: los bytes movidos, o -1 si no contestan
+    function move_(addr: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
+      var r: integer := 0
+      this.lock_.lock()
+      try
+        this.check_(addr)              // otro hilo pudo soltarlo mientras se esperaba el turno
+        r := __pioI2c(this.pio, this.sm_.index, addr, ops, nops, tx, rx)
+      finally
+        this.lock_.unlock()
+      endtry
+      if r < -1 then throw RuntimeError(this.name_() + ": la máquina no avanza (¿un dispositivo sujeta el reloj?)")
+      return r
+    end move_
+
+  end PioI2C
 
 end modPio

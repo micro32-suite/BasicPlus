@@ -27,6 +27,23 @@
 
 ## Última sesión
 
+> **7-dic (tarde, H6: `PioI2C`)** — **`modPio.PioI2C`, el I2C en una máquina de la PIO, hecho (`e8414bb` en `runtime` y `32cb544` en `toolchain`): en la Pico 2 W con un BME280, el contrato del I2C como el del periférico, y 23 de 23. Del H6 quedan los pines del 32 al 47 y la documentación**
+> - Eduardo, *«continuamos, H6»*, y con el BME280 en GP0 y GP1, *«…cuando lo tengas listo por el PIOI2C»*. Primero, el
+>   I2C 0 del periférico en esos pines: el scan, el id y una medida; e `I2cContrato`, como con `SoftI2C`.
+> - Lo hecho, en `notas/V9_H6_pio.md` (§La fase 3: `PioI2C`): el programa `i2c` de la SDK, con el writer; dos casillas
+>   más en la configuración de una máquina (la entrada del programa y el colector abierto); la transacción entera en C,
+>   el builtin 363; y `PioI2C` en BP, con los textos de `SoftI2C`.
+> - La red (15:50), sin rojos nuevos: `test-cola` dio el 124 (el tope de `#918`; sola, bien, en 279 s), y los dos de
+>   la pasada de dos workers (`#941`). Después, partidas once líneas de más de 120 en Java y en C (sin cambiar nada):
+>   la paridad de los seis samples de la PIO, otra vez bien, y las imágenes, compiladas otra vez.
+> - En la Pico 2 W (`COM11`): la imagen nueva y, con la zona de packs formateada (Eduardo: *«Formatear y grabar»*), el
+>   `Stdlib.pack` nuevo. `PioI2cContrato` y `PioI2cPlaca`, dos veces cada una. En su `/app` quedan también
+>   `PioI2cContrato.mod`, `PioI2cPlaca.mod` y `PioCoste.mod` (la medida del coste fijo, del borrador).
+> - Medido: la PIO, 1,17 ms por registro a 100 kHz (el periférico, 0,68); el builtin solo, 0,42, casi todo el bus: lo
+>   de más, el `writeRead` de BP.
+> - Lo siguiente: lo que Eduardo decida del cierre del H6 (los pines del 32 al 47 y la documentación); luego, el H9 y
+>   las sueltas; el H10, el último.
+
 > **7-dic (mediodía, H2.4: las globales y `#950`; el H2, cerrado)** — **Cada parada del depurador trae las globales del programa, en el PC y en la placa (`bc68d95` en `toolchain`), sin tocar el firmware ni el `.mod`. Y `#950`, vista al probarlas y arreglada: en la placa, un paso desde la iniciación del módulo ejecutaba `Main` entera. Con eso, el H2, cerrado: lo que salió por el camino, a las sueltas**
 > - Eduardo, *«Terminemos H2 primero»*, y a lo propuesto para las globales, *«OK»*: el compilador apunta en el `.dbg`
 >   (su sección `properties`) todas las de quien programa —las variables y las property del módulo, públicas o no, y

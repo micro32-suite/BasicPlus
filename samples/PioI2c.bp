@@ -1,0 +1,183 @@
+// PioI2c.bp — V9 H6, fase 3: un bus I2C en una máquina de una PIO (modPio.PioI2C) en el PC. Es un I2c.I2C: los mismos
+// métodos que HardI2C, y sólo cambia el constructor. Lo que haría la placa sale por la salida (las líneas [pio] …,
+// iguales en las dos VMs): su máquina con el programa i2c de la SDK (18 instrucciones, con su entrada en la 12 y los
+// dos pines en colector abierto), una línea por transacción —lo que se escribe y cuánto se lee— y, en el PC, lo leído a
+// cero. Dos buses en una PIO con el mismo programa; con SCL antes que SDA, otro, que ya no cabe. Y los errores con
+// nombre: sin PIO, el mismo pin, la velocidad, un pin de otro o que no existe, la frecuencia, los límites de una
+// transacción (los del periférico, con sus textos), la dirección, y usarlo ya suelto.
+//
+// Todo se suelta a mano, en su sitio (como en PioUart: lo que suelta un destructor sale cuando pasa el GC, que no es
+// igual en las dos VMs). Sólo el último se deja a su máquina, que se suelta al final.
+module PioI2c
+
+  import Core
+  import Gpio
+  import I2c
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function libres(pio: modPio.PIO)
+    var n: string := intToString(pio.number)
+    var ins: string := intToString(pio.freeInstructions())
+    var maq: string := intToString(pio.freeMachines())
+    print "  PIO " + n + ": " + ins + " instrucciones y " + maq + " máquinas libres"
+  end libres
+
+  function bytes(d: integer[], n: integer): string
+    var s: string := ""
+    var i: integer := 0
+    while i < n do
+      s := s + " " + intToString(d[i])
+      i := i + 1
+    endwh
+    return s
+  end bytes
+
+  // Un caso de error: lo que toma, lo suelta después, haya error o no.
+  function falla(nombre: string, caso: integer, b: I2c.I2C)
+    var otro: I2c.I2C := null
+    var pin: Gpio.Pin := null
+    var pio1: modPio.PIO := modPio.PIO(1)
+    var d: integer[] := newIntArray(300)
+    var t: I2c.Transaction := I2c.Transaction()
+    try
+      if caso == 1 then
+        otro := modPio.PioI2C(null, 2, 3)
+      elseif caso == 2 then
+        otro := modPio.PioI2C(pio1, 2, 2)
+      elseif caso == 3 then
+        otro := modPio.PioI2C(pio1, 2, 3, 0)
+      elseif caso == 4 then
+        otro := modPio.PioI2C(pio1, 2, 3, 2000000)
+      elseif caso == 5 then
+        pin := Gpio.Pin(8, Gpio.Pin.OUTPUT)
+        otro := modPio.PioI2C(pio1, 8, 9)          // SDA: el 8, de un Pin
+      elseif caso == 6 then
+        otro := modPio.PioI2C(pio1, 9, 0)          // SCL: el 0, del primero
+      elseif caso == 7 then
+        otro := modPio.PioI2C(pio1, 30, 9)         // no existe
+      elseif caso == 8 then
+        otro := modPio.PioI2C(pio1, 9, 10, 50)     // 1600 Hz: el divisor no llega
+      elseif caso == 9 then
+        b.write(0x76, [0xF4, 0x27], 3)
+      elseif caso == 10 then
+        b.write(0x76, null, 1)
+      elseif caso == 11 then
+        b.read(0x76, d, 300)
+      elseif caso == 12 then
+        b.writeRead(0x76, [0x88], 1, d, 256)
+      elseif caso == 13 then
+        b.writeRead(0x76, [0xD0], 0, d, 1)
+      elseif caso == 14 then
+        b.write(0x80, [1], 1)
+      elseif caso == 15 then
+        t.read(d, 2)
+        t.read(d, 2)
+        t.read(d, 2)
+        b.execute(0x76, t)
+      elseif caso == 16 then
+        t.write([1], 1)
+        t.write([1], 1)
+        t.write([1], 1)
+        t.write([1], 1)
+        b.execute(0x76, t)
+      elseif caso == 17 then
+        b.write(0x76, [0xD0], 1)
+      endif
+      mal := mal + 1
+      print nombre + ": SIN ERROR"
+    catch e: RuntimeError
+      bien := bien + 1
+      print nombre + ": " + e.msg
+    endtry
+    if otro != null then otro.release()
+    if pin != null then pin.release()
+  end falla
+
+  public function main()
+    var pio0: modPio.PIO := modPio.PIO(0)
+    print "== al empezar"
+    libres(pio0)
+
+    print "== un bus: SDA en el 0 y SCL en el 1, a 100 kHz (por omisión)"
+    var b: I2c.I2C := modPio.PioI2C(pio0, 0, 1)
+    libres(pio0)
+
+    print "== lo de un I2c.I2C, una línea por transacción"
+    var d: integer[] := newIntArray(256)
+    print "  write: " + intToString(b.write(0x76, [0xF4, 0x27], 2))
+    print "  read: " + intToString(b.read(0x76, d, 6)) + bytes(d, 6)
+    print "  writeRead: " + intToString(b.writeRead(0x76, [0xD0], 1, d, 1)) + bytes(d, 1)
+    print "  writeReg: " + intToString(b.writeReg(0x76, 0xF5, 0x00))
+    print "  readReg: " + intToString(b.readReg(0x76, 0xD0))
+    print "  readRegs: " + intToString(b.readRegs(0x76, 0x88, d, 24))
+    print "  isPresent: " + boolToString(b.isPresent(0x77))
+    print "  write de 0 bytes (el sondeo): " + intToString(b.write(0x76, [1], 0))
+    print "  read de 0 bytes (el sondeo, en escritura): " + intToString(b.read(0x76, d, 0))
+    print "  read de 256: " + intToString(b.read(0x76, d, 256))
+    var t: I2c.Transaction := I2c.Transaction()
+    var c: integer[] := newIntArray(6)
+    t.write([0xF5, 0x00], 2)
+    t.write([0x88], 1)
+    t.read(c, 6)
+    print "  Transaction w w r: " + intToString(b.execute(0x76, t)) + bytes(c, 6)
+
+    print "== otro en la misma PIO, con SCL justo después de SDA: el mismo programa, sin cargarlo otra vez"
+    var otro: I2c.I2C := modPio.PioI2C(pio0, 2, 3, 400000)
+    libres(pio0)
+    print "  readReg: " + intToString(otro.readReg(0x3C, 0x00))
+    otro.release()
+    libres(pio0)
+
+    print "== con SCL antes que SDA, otro programa (wait 1 pin, 31): en la PIO 0 ya no cabe; en la 2, sí"
+    try
+      var no: I2c.I2C := modPio.PioI2C(pio0, 5, 4)
+      mal := mal + 1
+      print "  SIN ERROR"
+      no.release()
+    catch e: RuntimeError
+      bien := bien + 1
+      print "  " + e.msg
+    endtry
+    var pio2: modPio.PIO := modPio.PIO(2)
+    var alreves: I2c.I2C := modPio.PioI2C(pio2, 5, 4, 1000000)
+    libres(pio2)
+    print "  write: " + intToString(alreves.write(0x50, [0x00, 0x10, 0xAB], 3))
+    alreves.release()
+
+    print "== los errores con nombre"
+    falla("sin PIO", 1, b)
+    falla("el mismo pin", 2, b)
+    falla("baudrate 0", 3, b)
+    falla("baudrate 2000000", 4, b)
+    falla("SDA en un pin de un Pin", 5, b)
+    falla("SCL en un pin del otro", 6, b)
+    falla("un pin que no existe", 7, b)
+    falla("a 50 baudios", 8, b)
+    falla("count mayor que el array", 9, b)
+    falla("el array, null", 10, b)
+    falla("read de 300", 11, b)
+    falla("writeRead de 1+256", 12, b)
+    falla("writeRead de 0+1", 13, b)
+    falla("la dirección 0x80", 14, b)
+    falla("Transaction r r r", 15, b)
+    falla("Transaction de 4", 16, b)
+    print "  la PIO 1, como estaba:"
+    libres(modPio.PIO(1))
+
+    print "== soltarlo: su máquina, y sus pines"
+    b.release()
+    libres(pio0)
+    b.release()
+    print "  otra vez: nada"
+    falla("escribir ya suelto", 17, b)
+
+    print "== " + intToString(bien) + " errores con nombre, " + intToString(mal) + " sin error"
+    print "== el último, a su máquina (al final)"
+    var ultimo: I2c.I2C := modPio.PioI2C(pio0, 6, 7)
+    print "  readReg: " + intToString(ultimo.readReg(0x76, 0xD0))
+  end main
+
+end PioI2c

@@ -1,8 +1,8 @@
 // PioCodigos.bp — V9 H6: el writer de la PIO (modPio.Program) frente a pioasm. Los programas de la SDK (ws2812), de
-// los ejemplos de la Pico (spi_cpha0, spi_cpha1, uart_tx, uart_rx) y de MicroPython (el parpadeo), y uno con todas las
-// instrucciones y operandos, escritos con sus métodos, dan los códigos y el wrap de pioasm (el ensamblador del build de la
-// Pico; sus códigos, aquí). Y lo que pioasm rechaza, el writer lo rechaza con un error con nombre. Sólo BP: igual en el PC y
-// en la placa, y en las dos VMs.
+// los ejemplos de la Pico (spi_cpha0, spi_cpha1, uart_tx, uart_rx; y el i2c, con las órdenes de set_scl_sda, que PioI2C
+// tiene en C) y de MicroPython (el parpadeo), y uno con todas las instrucciones y operandos, escritos con sus métodos,
+// dan los códigos y el wrap de pioasm (el ensamblador del build de la Pico; sus códigos, aquí). Y lo que pioasm rechaza,
+// el writer lo rechaza con un error con nombre. Sólo BP: igual en el PC y en la placa, y en las dos VMs.
 module PioCodigos
 
   import Core
@@ -98,6 +98,60 @@ module PioCodigos
     sm.addPush()
     return sm
   end uartRx
+
+  // El i2c de pico-examples (pio/i2c), con SCL justo después de SDA; su entrada, entry_point (la 12).
+  function i2c(): modPio.Program
+    var sm: modPio.Program := modPio.Program("i2c")
+    sm.setSideset(1, true, true)
+    sm.addLabel("do_nack")
+    sm.addJump(modPio.Y_DEC, "entry_point")
+    sm.addIrq(modPio.WAIT, modPio.rel(0))
+    sm.addLabel("do_byte")
+    sm.addSet(modPio.X, 7)
+    sm.addLabel("bitloop")
+    sm.addOut(modPio.PINDIRS, 1).delay(7)
+    sm.addNop().side(1).delay(2)
+    sm.addWait(1, modPio.PIN, 1).delay(4)
+    sm.addIn(modPio.PINS, 1).delay(7)
+    sm.addJump(modPio.X_DEC, "bitloop").side(0).delay(7)
+    sm.addOut(modPio.PINDIRS, 1).delay(7)
+    sm.addNop().side(1).delay(7)
+    sm.addWait(1, modPio.PIN, 1).delay(7)
+    sm.addJump(modPio.PIN, "do_nack").side(0).delay(2)
+    sm.addLabel("entry_point")
+    sm.addWrapTarget()
+    sm.addOut(modPio.X, 6)
+    sm.addOut(modPio.Y, 1)
+    sm.addJump(modPio.NOT_X, "do_byte")
+    sm.addOut(modPio.NONE, 32)
+    sm.addLabel("do_exec")
+    sm.addOut(modPio.EXEC, 16)
+    sm.addJump(modPio.X_DEC, "do_exec")
+    sm.addWrap()
+    return sm
+  end i2c
+
+  // Sus órdenes (set_scl_sda: las ejecuta el i2c con `out exec`): las dos líneas, a 0 o sueltas.
+  function setSclSda(): modPio.Program
+    var sm: modPio.Program := modPio.Program("set_scl_sda")
+    sm.setSideset(1, true, false)
+    sm.addSet(modPio.PINDIRS, 0).side(0).delay(7)
+    sm.addSet(modPio.PINDIRS, 1).side(0).delay(7)
+    sm.addSet(modPio.PINDIRS, 0).side(1).delay(7)
+    sm.addSet(modPio.PINDIRS, 1).side(1).delay(7)
+    return sm
+  end setSclSda
+
+  // Donde arranca la máquina (Program.__entry): la del programa, o un fallo.
+  function entrada(nombre: string, sm: modPio.Program, esperada: integer)
+    if sm.__entry() == esperada then
+      bien := bien + 1
+      print nombre + ": arranca en la " + intToString(esperada)
+    else
+      mal := mal + 1
+      print nombre + ": DISTINTO: arranca en la " + intToString(sm.__entry()) + " y no en la " + intToString(esperada)
+    endif
+  end entrada
 
   function blink(): modPio.Program
     var sm: modPio.Program := modPio.Program("blink_1hz")
@@ -229,6 +283,12 @@ module PioCodigos
     compara("PioSPI, el modo 2 (el 0, con el side-set al revés)", modPio.__spiPrograma(2), [0x7101, 0x4101], 0, 1)
     compara("PioSPI, el modo 3 (el 1, con el side-set al revés)", modPio.__spiPrograma(3), [0x7021, 0xa101, 0x5001], 0, 2)
     compara("todas las instrucciones", todo(), [0x1473, 0x19b3, 0x00f3, 0x2085, 0x2052, 0x4060, 0x40c3, 0x6084, 0x60f0, 0x60a5, 0x8040, 0x80e0, 0xa0cf, 0xa0f6, 0xa085, 0xa0a2, 0xc043, 0xc031, 0xe087, 0xff40], 0, 19)
+    compara("i2c (la SDK)", i2c(), [0x008c, 0xc030, 0xe027, 0x6781, 0xba42, 0x24a1, 0x4701, 0x1743, 0x6781, 0xbf42, 0x27a1, 0x12c0, 0x6026, 0x6041, 0x0022, 0x6060, 0x60f0, 0x0050], 12, 17)
+    compara("set_scl_sda (la SDK)", setSclSda(), [0xf780, 0xf781, 0xff80, 0xff81], 0, 3)
+    compara("PioI2C, SCL tras SDA (el i2c)", modPio.__i2cPrograma(1), [0x008c, 0xc030, 0xe027, 0x6781, 0xba42, 0x24a1, 0x4701, 0x1743, 0x6781, 0xbf42, 0x27a1, 0x12c0, 0x6026, 0x6041, 0x0022, 0x6060, 0x60f0, 0x0050], 12, 17)
+    compara("PioI2C, SCL antes de SDA (wait 1 pin, 31)", modPio.__i2cPrograma(31), [0x008c, 0xc030, 0xe027, 0x6781, 0xba42, 0x24bf, 0x4701, 0x1743, 0x6781, 0xbf42, 0x27bf, 0x12c0, 0x6026, 0x6041, 0x0022, 0x6060, 0x60f0, 0x0050], 12, 17)
+    entrada("PioI2C", modPio.__i2cPrograma(1), 12)
+    entrada("PioSPI", modPio.__spiPrograma(0), 0)
     falla("una etiqueta que no existe", 1)
     falla("33 instrucciones", 2)
     falla("OUT a STATUS", 3)

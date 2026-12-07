@@ -1,0 +1,229 @@
+// PioI2cPlaca.bp — V9 H6: la PioI2C (modPio.PioI2C) en la placa, de verdad, con un BMP280 o un BME280 en 0x76. El
+// bus del periférico (I2c.HardI2C) y el de la PIO, en los mismos pines, uno detrás de otro: lo que lee el periférico,
+// el de la PIO tiene que leerlo igual. Se comprueba sola («OK …» o «FALLO …») y acaba con la cuenta.
+//
+// El cableado, el del banco: SDA en GP0 y SCL en GP1, con el sensor y sus resistencias (las del módulo; la PIO pone
+// también las de dentro). Con otros pines, como argumento («sda,scl»); el I2C del periférico, el que les toque:
+//
+//   bp run --placa=COM11 samples/PioI2cPlaca.bp
+//   bp run --placa=COM11 samples/PioI2cPlaca.bp 20,21
+//
+// Lo que prueba: el id y la calibración, iguales por los dos buses; una medida (la temperatura y la presión, cerca de
+// las del periférico); el scan; una dirección que no contesta (-1), y que el bus sigue bien; 250 bytes en una
+// transacción (el periférico no: pasa de sus 20 ms) y 256; a 400 kHz y a 1 MHz; dos hilos con el mismo bus; la última
+// máquina de otra PIO, con las demás ocupadas (su bandera de NAK no es la 0); y soltarla: los pines vuelven, y el
+// periférico los toma. Y el tiempo de 500 lecturas de un registro: con el periférico, con la PIO y por software.
+//
+// En el PC no hay sensor (lo leído es 0): sale FALLO. No va en la red.
+module PioI2cPlaca
+
+  import Core
+  import Machine
+  import I2c
+  import modSoftI2C
+  import modPio
+  import Bmp280
+
+  const ADDR: integer := 0x76       // el sensor
+  const NADIE: integer := 0x10      // una dirección en la que no hay nadie
+  const VUELTAS: integer := 500     // las lecturas del cronómetro
+
+  var bien: integer := 0
+  var mal: integer := 0
+  var sda: integer := 0
+  var scl: integer := 1
+  var id: integer := 0              // lo que leyó el periférico: el id, la temperatura y la presión
+  var tH: double := 0.0d
+  var pH: double := 0.0d
+
+  // Lee el id del sensor `n` veces; cuenta las que salen bien.
+  class Lector extends Thread
+    public property bus: I2c.I2C
+    public property addr: integer
+    public property esperado: integer
+    public property n: integer
+    public property buenas: integer
+
+    public function Lector(bus: I2c.I2C, addr: integer, esperado: integer, n: integer)
+      super(4096)
+      this.bus := bus
+      this.addr := addr
+      this.esperado := esperado
+      this.n := n
+      this.buenas := 0
+    end Lector
+
+    public function run()
+      var i: integer := 0
+      while i < this.n do
+        if this.bus.readReg(this.addr, 0xD0) == this.esperado then this.buenas := this.buenas + 1
+        i := i + 1
+      endwh
+    end run
+  end Lector
+
+  function mira(que: string, ok: boolean, detalle: string)
+    if ok then
+      bien := bien + 1
+      print "OK: " + que
+    else
+      mal := mal + 1
+      print "FALLO: " + que + " (" + detalle + ")"
+    endif
+  end mira
+
+  function iguales(a: integer[], b: integer[], n: integer): boolean
+    var i: integer := 0
+    while i < n do
+      if a[i] != b[i] then return false
+      i := i + 1
+    endwh
+    return true
+  end iguales
+
+  // pull, mov isr osr, push (3 instrucciones): para ocupar una máquina
+  function eco(): modPio.Program
+    var p: modPio.Program := modPio.Program("eco")
+    p.addPull()
+    p.addMov(modPio.ISR, modPio.OSR)
+    p.addPush()
+    return p
+  end eco
+
+  // Una medida con el sensor por el bus `b`: cerca de la del periférico (un grado, un hPa).
+  function mide(b: I2c.I2C, que: string)
+    var s: Bmp280.Sensor := Bmp280.Sensor(b, ADDR)
+    if not s.begin() then
+      mira(que + ": el sensor arranca", false, "chip " + intToString(s.chipID()))
+      return
+    endif
+    s.measure()
+    var t: double := s.temperature()
+    var p: double := s.pressure()
+    var dt: double := t - tH
+    var dp: double := p - pH
+    mira(que + ": T=" + formatDouble(t, 2) + " C, P=" + formatDouble(p, 2) + " hPa, cerca de las del periférico",
+         dt < 1.0d and dt > -1.0d and dp < 1.0d and dp > -1.0d,
+         "el periférico, T=" + formatDouble(tH, 2) + " y P=" + formatDouble(pH, 2))
+  end mide
+
+  // VUELTAS lecturas del id: los ms que tardan.
+  function cronometra(b: I2c.I2C, que: string): integer
+    var buenas: integer := 0
+    var t0: integer := Machine.uptimeMs()
+    var i: integer := 0
+    while i < VUELTAS do
+      if b.readReg(ADDR, 0xD0) == id then buenas := buenas + 1
+      i := i + 1
+    endwh
+    var t: integer := Machine.uptimeMs() - t0
+    mira(que + ": " + intToString(VUELTAS) + " lecturas del id, en " + intToString(t) + " ms", buenas == VUELTAS,
+         intToString(buenas) + " bien")
+    return t
+  end cronometra
+
+  public function Main(arg: string := "")
+    var micro: string := Machine.getMicro()
+    if micro != "host" and not startsWith(micro, "rp2350") then
+      print "PioI2cPlaca: " + micro + " no tiene PIO (es del RP2350)"
+      return
+    endif
+    if arg != "" then
+      var pines: string[] := split(arg, ",")
+      sda := parseInt(pines[0])
+      scl := parseInt(pines[1])
+    endif
+    var hw: integer := (sda shr 1) & 1       // en el RP2350, GP0/1, 4/5…: el I2C 0; GP2/3, 6/7…: el 1
+    var pinesTxt: string := "SDA en " + intToString(sda) + ", SCL en " + intToString(scl)
+    print "PioI2cPlaca: " + pinesTxt + "; el periférico, el I2C " + intToString(hw)
+    var d: integer[] := newIntArray(256)
+    var r: integer := 0
+
+    print "== el periférico: lo que el de la PIO tiene que leer igual"
+    var h: I2c.I2C := I2c.HardI2C(hw, sda, scl, I2c.I2C.STANDARD)
+    id := h.readReg(ADDR, 0xD0)
+    mira("el id del sensor (0x58, un BMP280; 0x60, un BME280)", id == 0x58 or id == 0x60, "id " + intToString(id))
+    var cal: integer[] := newIntArray(24)
+    r := h.readRegs(ADDR, 0x88, cal, 24)
+    var s: Bmp280.Sensor := Bmp280.Sensor(h, ADDR)
+    if s.begin() then
+      s.measure()
+      tH := s.temperature()
+      pH := s.pressure()
+    endif
+    print "  T=" + formatDouble(tH, 2) + " C, P=" + formatDouble(pH, 2) + " hPa"
+    var tHard: integer := cronometra(h, "el periférico")
+    h.release()
+
+    print "== la PIO 0, a 100 kHz, en los mismos pines"
+    var pio0: modPio.PIO := modPio.PIO(0)
+    var b: I2c.I2C := modPio.PioI2C(pio0, sda, scl)
+    var hay: integer[] := b.scan()
+    mira("el scan lo ve, y sólo a él", len(hay) == 1 and hay[0] == ADDR, intToString(len(hay)) + " direcciones")
+    mira("el id", b.readReg(ADDR, 0xD0) == id, "")
+    var c: integer[] := newIntArray(24)
+    r := b.readRegs(ADDR, 0x88, c, 24)
+    mira("la calibración, la misma (24 bytes)", r == 24 and iguales(cal, c, 24), "readRegs dio " + intToString(r))
+    mide(b, "a 100 kHz")
+    mira("una dirección que no contesta: write da -1", b.write(NADIE, [1], 1) == -1, "")
+    mira("y isPresent, false", not b.isPresent(NADIE), "")
+    mira("y el bus sigue bien", b.readReg(ADDR, 0xD0) == id, "")
+    r := b.writeRead(ADDR, [0x88], 1, d, 250)
+    mira("250 bytes en una transacción (el periférico no: pasa de 20 ms)", r == 250 and iguales(cal, d, 24),
+         "dio " + intToString(r))
+    r := b.read(ADDR, d, 256)
+    mira("256 bytes leídos", r == 256, "dio " + intToString(r))
+    mira("y el bus sigue bien", b.readReg(ADDR, 0xD0) == id, "")
+    var tPio: integer := cronometra(b, "la PIO a 100 kHz")
+
+    print "== dos hilos con el mismo bus, 200 lecturas cada uno"
+    var l1: Lector := Lector(b, ADDR, id, 200)
+    var l2: Lector := Lector(b, ADDR, id, 200)
+    l1.start()
+    l2.start()
+    l1.join()
+    l2.join()
+    mira("las 400, bien", l1.buenas + l2.buenas == 400, intToString(l1.buenas) + " y " + intToString(l2.buenas))
+    b.release()
+
+    print "== a 400 kHz y a 1 MHz"
+    b := modPio.PioI2C(pio0, sda, scl, 400000)
+    mide(b, "a 400 kHz")
+    var t400: integer := cronometra(b, "la PIO a 400 kHz")
+    b.release()
+    b := modPio.PioI2C(pio0, sda, scl, 1000000)
+    mide(b, "a 1 MHz")
+    b.release()
+
+    print "== la última máquina de la PIO 1, con las otras tres ocupadas: su bandera de NAK es la 3"
+    var pio1: modPio.PIO := modPio.PIO(1)
+    var m0: modPio.StateMachine := pio1.stateMachine(eco())
+    var m1: modPio.StateMachine := pio1.stateMachine(eco())
+    var m2: modPio.StateMachine := pio1.stateMachine(eco())
+    b := modPio.PioI2C(pio1, sda, scl)
+    mira("la PIO 1, sin máquinas libres", pio1.freeMachines() == 0, intToString(pio1.freeMachines()) + " libres")
+    mira("el id", b.readReg(ADDR, 0xD0) == id, "")
+    mira("una dirección que no contesta: -1", b.write(NADIE, [1], 1) == -1, "")
+    mira("y el bus sigue bien", b.readReg(ADDR, 0xD0) == id, "")
+    b.release()
+    m0.release()
+    m1.release()
+    m2.release()
+
+    print "== suelta: el periférico vuelve a tomar los pines"
+    h := I2c.HardI2C(hw, sda, scl, I2c.I2C.STANDARD)
+    mira("el periférico lee el id", h.readReg(ADDR, 0xD0) == id, "")
+    h.release()
+
+    print "== por software, para comparar"
+    var sw: I2c.I2C := modSoftI2C.SoftI2C(sda, scl)
+    var tSoft: integer := cronometra(sw, "por software")
+    sw.release()
+
+    print "== " + intToString(VUELTAS) + " lecturas del id (writeRead de 1+1), en ms:"
+    print "   el periférico, " + intToString(tHard) + "; por software, " + intToString(tSoft)
+    print "   la PIO, " + intToString(tPio) + " (a 400 kHz, " + intToString(t400) + ")"
+    print "== " + intToString(bien) + " OK, " + intToString(mal) + " FALLO"
+  end Main
+
+end PioI2cPlaca

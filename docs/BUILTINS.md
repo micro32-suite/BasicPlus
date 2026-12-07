@@ -5,9 +5,9 @@ Catálogo de los builtins de la VM BP: qué hace cada uno. **La fuente de la tab
 cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el enum
 `Builtin` de miVM y `bpgenvm-c/src/builtin_ids.h` —con la firma BP al lado de cada
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
-con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **363** (0–362): 346 en
-`Core.bp` (0–344 y, desde V9 `#931`, 358) y 17 en `modPio.bp` (345–357 y, desde el 6-dic,
-359–362). Cada builtin tiene:
+con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **364** (0–363): 346 en
+`Core.bp` (0–344 y, desde V9 `#931`, 358) y 18 en `modPio.bp` (345–357; desde el 6-dic,
+359–362; y desde el 7-dic, 363). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -852,9 +852,9 @@ La prueba: `samples/UartPcPar.bp`, con un par de puertos unidos (COM40 ↔ COM41
 | 345 | `__pioClaim` | `(pio: integer, sm: integer): integer` | ocupa la máquina `sm` (0–3) de la PIO `pio` (0–2), o la primera libre (-1): su número, o un error |
 | 346 | `__pioAdd` | `(pio: integer, code: integer[], n: integer): integer` | carga un programa (una instrucción por casilla, con los saltos relativos a su principio): su sitio; si ya estaba en esa PIO, el mismo, y uno más que lo usa |
 | 347 | `__pioRemove` | `(pio: integer, offset: integer)` | uno menos que usa el programa de `offset`; sin nadie, sale de la memoria |
-| 348 | `__pioStart` | `(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer` | la configura (`cfg`, 24 enteros: el `cfg_` de `StateMachine`; desde la fase 3, con el estado de sus pines al arrancar —cuáles, los de salida y los que van a 1— y los que lee sin el sincronizador de la entrada) y la arranca, con sus pines de OUT, SET y el side-set: 0, o un error |
+| 348 | `__pioStart` | `(pio: integer, sm: integer, offset: integer, cfg: integer[]): integer` | la configura (`cfg`, 26 enteros: el `cfg_` de `StateMachine`; desde la fase 3, con el estado de sus pines al arrancar —cuáles, los de salida y los que van a 1— y los que lee sin el sincronizador de la entrada; desde el 7-dic, con donde arranca —la entrada de su programa— y los pines en colector abierto, y uno de 24, el de un `modPio` de antes, vale: lo que falta, a 0) y la arranca, con sus pines de OUT, SET y el side-set: 0, o un error |
 | 349 | `__pioStop` | `(pio: integer, sm: integer)` | la para |
-| 350 | `__pioRestart` | `(pio: integer, sm: integer)` | lo de dentro, a cero, y al principio de su programa |
+| 350 | `__pioRestart` | `(pio: integer, sm: integer)` | lo de dentro, a cero, y donde arrancó (la entrada de su programa; sin ella, el principio) |
 | 351 | `__pioExec` | `(pio: integer, sm: integer, instr: integer)` | ejecuta una instrucción, ya |
 | 352 | `__pioPut` | `(pio: integer, sm: integer, value: integer): integer` | una palabra a la FIFO de envío: 1, o 0 si estaba llena (no espera) |
 | 353 | `__pioGet` | `(pio: integer, sm: integer): integer` | una de la de recibir, o 0 si no había (no espera) |
@@ -922,6 +922,27 @@ las de la PIO (-1 sin búfer, -2 no hay PIO, -3 la máquina no es del programa o
 cada byte en el búfer. En el PC (`src/pio_host.c` y `PioSim` de miVM), las líneas `[pio] uart …`, sin nada que leer
 (0): iguales en las dos VMs. Las pruebas: `samples/PioUart.bp` (el PC, en la red) y `samples/PioUartPlaca.bp` (la
 Pico 2 contra un eco en el PC, por un adaptador USB-serie: a 9600, 115200 y 921600).
+
+## 363 — la PioI2C, en `modPio.bp`  *(V9, H6, 7-dic)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 363 | `__pioI2c` | `(pio: integer, sm: integer, addr: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer` | una transacción I2C entera por la máquina `sm`, que corre el `i2c` de la SDK, al dispositivo `addr` (0–0x7F): `nops` mensajes (1–3), por pares en `ops` (1 escribir · 2 leer, y sus bytes); lo que se escribe, seguido en `tx`, y lo leído, seguido a `rx`. Los bytes movidos; -1 si no contestan (un NAK); -5 si la máquina no avanza; u otro error |
+
+La PioI2C (`modPio.PioI2C`, un `I2c.I2C`: los mismos métodos que `I2c.HardI2C` y otro constructor, que recibe la PIO).
+Su máquina corre el programa `i2c` de la SDK (pico-examples, `pio/i2c`: 18 instrucciones, `modPio.__i2cPrograma`),
+escrito en BP con `Program`, con su entrada (`__addEntry`) y los dos pines en colector abierto (`__openDrain`): por eso
+la configuración de una máquina pasa a 26 enteros. La transacción, entera en C, como `pio_i2c.c` de la SDK: las órdenes
+de 16 bits a la FIFO de envío (START; la dirección y los bytes de cada mensaje, con un repeated START entre dos; y
+STOP), y cada byte que sale o entra, de vuelta por la de recibir. A diferencia de la SDK, un NAK en cualquier byte que
+se escribe es un error, como en el periférico. Tras un error, la máquina vuelve a su entrada y pone un STOP. Un plazo
+de 100 ms sin avanzar (más dos bytes): un dispositivo que sujeta el reloj. Lo que cabe en una transacción —3 mensajes,
+256 bytes— lo mira `modPio.bp`, con los textos del periférico; aquí, lo justo para no salirse: un array que no vale, el
+error de los buses (`pio.i2c: …`); lo demás, -3. La fachada, `src/pio.c` (la máquina, del programa y en marcha); el
+backend, `pico/pio_bp.c` (`b_i2c`). En el PC (`src/pio_host.c` y `PioSim` de miVM), una línea `[pio] i2c …` por
+transacción —lo que se escribe y cuánto se lee— y lo leído, 0: iguales en las dos VMs. Las pruebas:
+`samples/PioI2c.bp` y `samples/PioI2cContrato.bp` (el contrato del I2C frente a `I2c.HardI2C`), en la red; y
+`samples/PioI2cPlaca.bp`, en la Pico 2 con un BME280.
 
 ---
 
