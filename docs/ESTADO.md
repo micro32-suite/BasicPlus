@@ -27,6 +27,22 @@
 
 ## Última sesión
 
+> **7-dic (noche, sueltas: `#941` y `#918`)** — **`#941`, hecha y CERRADA: la VM-C ya no tiene tope de nombres en `listDir` (`8e73299` en `runtime`), y cada sample de la red corre en su carpeta. `#918`: el 124, arreglado (`test-cola`, 600 s en la red); el 127, la (b) hecha (`4c916b1`), y no basta. La red, VERDE entera, la primera sin sus dos rojos de cada día**
+> - Eduardo, a las dos propuestas: *«1) y 2) si»*.
+> - `#941`: los nombres que no caben en la zona de rascar siguen en un búfer de C que crece; sin memoria, «listDir: sin
+>   memoria»; «demasiadas entradas», fuera. `ListDirGrande`, nuevo en CORPUS (18 200 bytes de nombres; con la VM-C de
+>   antes, rojo), y el caso 6 de `test-sinmemoria` (el primer búfer y el `realloc`, sin memoria, sin fugas). En la red,
+>   `$caso`: una carpeta nueva por sample.
+> - De paso, comprobado que quitar una clave de la tabla de mensajes no corre nada fuera de la imagen: ni el pack de la
+>   GUI, ni el de SQLite, ni los drivers, ni el C del AOT usan sus números.
+> - `#918`: el sabotaje de la GUI para en la primera pasada que lo caza (*«0 de 1 bien»*). Pero, 18 a la vez como el
+>   5-dic, 1 de 540 murió igual (0xC0000374) en su única pasada: el montón se rompe ya en la primera. Queda la (a), que
+>   la receta acepte esa muerte: la decide Eduardo.
+> - La red (18:48 a 19:14): la paridad, 230; MOD8, 221 y los 9 de siempre; dos workers, 230; las pruebas de C, 118 de
+>   118; hacia atrás, 59. Las nueve imágenes compilan; no se grabó ninguna.
+> - Lo siguiente (Eduardo: *«cuando termine podemos cerrar por hoy»*): mañana, el H9. Las sueltas que quedan piden una
+>   decisión suya: la (a) de `#918`, `#946` a `#949` (el depurador en la placa) y el paso 2 de `#931`.
+
 > **7-dic (noche, sueltas: `#951`)** — **Hecha y CERRADA: el depurador enseña `this` y las locales de una clase como lo que son, referencias («@» y su handle), y no con «?» y crudas (`084cfa0` en `toolchain`). Era el `.dbg`, que el compilador escribía sin su tipo**
 > - No era el bloque del `while`, era la clase: el compilador no apuntaba el tipo de `this` ni el de ninguna local de
 >   una clase o de un array. Y, mirando todos los sitios que declaran una variable, otras cuatro: la de un `catch`, la

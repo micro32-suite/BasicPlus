@@ -151,7 +151,7 @@ C_OPC="$ROOT/bpgenvm-c/include/bpvm_opcodes.h"
 CORPUS="hello arith strings concat charat counter MethodCall trycatch BreakTry CampoFijo FirmaUsa \
         bytetest longtest longarr doubletest powtest casttest utf8test idxtest \
         convtest strops OverloadTest OverloadMethod OverloadCtor SlotPropPriv SlotThreadSub \
-        AirWifi AirBluetooth MutexBucle Teclado Raton GuiTeclas samples/VarParam.bp samples/IgualdadRefs.bp samples/ErroresConTipo.bp NatErrores samples/LocalArrTest.bp samples/StrOps348.bp samples/MathOps348.bp samples/PathOps348.bp samples/EvFin.bp samples/ThreadTrasMain.bp samples/ExcDosCatch.bp samples/NullRecv.bp samples/ThreadPrint.bp EnumFirma samples/EnumCadena.bp samples/SyncHijo.bp SyncUsa HomUsa samples/PropRedecl.bp samples/FinallySolo.bp samples/SelfNew.bp samples/ForStep.bp samples/CtorInit.bp VisUsa samples/SyncSinCtor.bp samples/CastBaja.bp samples/MapTipado.bp samples/Destructor.bp samples/TimeDemo.bp samples/ArrayFijo.bp samples/FileCursor.bp samples/PathLargo.bp samples/Caps.bp samples/PinMapa.bp samples/PinesPlaca.bp samples/UartPines.bp         SciPar ArrLitAncho ObjArray CastExt ListaBp ListaHer CastSelf OwnerBp SuperExt samples/BusBug.bp samples/AdcDemo.bp samples/ArgDemo.bp samples/MathRango.bp samples/mathtest.bp samples/NeoCatch.bp samples/WdtCatch.bp samples/StubParidad.bp samples/BusCompartido.bp samples/I2cContrato.bp samples/SpiContrato.bp samples/PioCodigos.bp samples/PioMaquinas.bp samples/PioSpiContrato.bp samples/PioUart.bp samples/PioI2c.bp samples/PioI2cContrato.bp samples/IoPrompt.bp samples/IoPathAbs.bp samples/ThrowSinAtrapar.bp samples/MachineHost.bp samples/MachineAlias.bp samples/MachineId.bp samples/GuiParidad.bp samples/GuiParidad2.bp GuiChurn OwnerCascada GuiArbol samples/GuiWinJson.bp samples/GuiShot.bp samples/GuiLazoAcabado.bp CamposHijo StrNulo CadenaNace EstaticosHijo CtorHijo LibMarcaUsa samples/diamondtest.bp samples/frompathtest.bp samples/fromtest.bp samples/libimport.bp samples/BusCount.bp samples/SpiDevice.bp samples/MoveRango.bp HiloUsa samples/SwitchTipos.bp samples/PropField.bp samples/ContinueFor.bp samples/NpShowTope.bp samples/FloatNat.bp samples/ArrayNegativo.bp NatArr NatEstrecha NatTuplas CatCadena SbPiezas GlobalesIni samples/ModInit.bp EvDos EventoNulo HeapInfo HeapCompact HeapReposo HeapCompactEv PrintEntero PrintSinSalto OwnerSmp HilosMuchos PilaMuro HiloExc TablaHandles FormsSetter CedeCero SleepCede DatosGrandes DatosAnchos SobrecargaEspecifica BoolBits BucleConNombre ArrayNuevo DivBordes EnumNombre DescarteAncho TempRetiene FinallyAnidado RtcPc RtcEnHora FicheroOCarpeta GuiOrdenHijos OwnerReasigna GuiArbolG2 GcHondo OwnerHondo EvReceptorMuerto InvocaRanura BusDosHilos FicheroYaAbierto DestruyeArbol DestruyeLanza DestruyeGc DestruyeFinal DestruyeTrasError SueltaRecursos OwnerHondoDtor bpgenvm-c/samples/importhondo/ImportHondo.bp StrDosCaminos StrCursor StrPorBytes MapDesplaza StrOrden MoveSoloLectura Utf8Descodifica Utf8Gui Utf8Sistema ArrayEnorme TcpCloseSuelto ParseNumero CharCodeAtFuera JsonErrores NatDoContinue UnaLineaAlFinal RaiseEnSet SonidoParalelo PilasDelHeap PilaOperandos DestruyeBoton IntATexto Compuestos Iif NatCompuestos Genericos GenericosOrden GenericosOrdenUsa IndiceObjeto SobrecargaVisible ListaBorde EnumEntero Eol Interfaces InterfacesUsa ClaseAbajo SuperProp NuloPrivado SuperSinCtor ProtegidoHija FlashCarpetas RefCaducadaBuiltin GcHuecoPila RutaFueraFlash BorraCarpetaFichero UptimeArranque MutexSuelto"
+        AirWifi AirBluetooth MutexBucle Teclado Raton GuiTeclas samples/VarParam.bp samples/IgualdadRefs.bp samples/ErroresConTipo.bp NatErrores samples/LocalArrTest.bp samples/StrOps348.bp samples/MathOps348.bp samples/PathOps348.bp samples/EvFin.bp samples/ThreadTrasMain.bp samples/ExcDosCatch.bp samples/NullRecv.bp samples/ThreadPrint.bp EnumFirma samples/EnumCadena.bp samples/SyncHijo.bp SyncUsa HomUsa samples/PropRedecl.bp samples/FinallySolo.bp samples/SelfNew.bp samples/ForStep.bp samples/CtorInit.bp VisUsa samples/SyncSinCtor.bp samples/CastBaja.bp samples/MapTipado.bp samples/Destructor.bp samples/TimeDemo.bp samples/ArrayFijo.bp samples/FileCursor.bp samples/PathLargo.bp samples/Caps.bp samples/PinMapa.bp samples/PinesPlaca.bp samples/UartPines.bp         SciPar ArrLitAncho ObjArray CastExt ListaBp ListaHer CastSelf OwnerBp SuperExt samples/BusBug.bp samples/AdcDemo.bp samples/ArgDemo.bp samples/MathRango.bp samples/mathtest.bp samples/NeoCatch.bp samples/WdtCatch.bp samples/StubParidad.bp samples/BusCompartido.bp samples/I2cContrato.bp samples/SpiContrato.bp samples/PioCodigos.bp samples/PioMaquinas.bp samples/PioSpiContrato.bp samples/PioUart.bp samples/PioI2c.bp samples/PioI2cContrato.bp samples/IoPrompt.bp samples/IoPathAbs.bp samples/ThrowSinAtrapar.bp samples/MachineHost.bp samples/MachineAlias.bp samples/MachineId.bp samples/GuiParidad.bp samples/GuiParidad2.bp GuiChurn OwnerCascada GuiArbol samples/GuiWinJson.bp samples/GuiShot.bp samples/GuiLazoAcabado.bp CamposHijo StrNulo CadenaNace EstaticosHijo CtorHijo LibMarcaUsa samples/diamondtest.bp samples/frompathtest.bp samples/fromtest.bp samples/libimport.bp samples/BusCount.bp samples/SpiDevice.bp samples/MoveRango.bp HiloUsa samples/SwitchTipos.bp samples/PropField.bp samples/ContinueFor.bp samples/NpShowTope.bp samples/FloatNat.bp samples/ArrayNegativo.bp NatArr NatEstrecha NatTuplas CatCadena SbPiezas GlobalesIni samples/ModInit.bp EvDos EventoNulo HeapInfo HeapCompact HeapReposo HeapCompactEv PrintEntero PrintSinSalto OwnerSmp HilosMuchos PilaMuro HiloExc TablaHandles FormsSetter CedeCero SleepCede DatosGrandes DatosAnchos SobrecargaEspecifica BoolBits BucleConNombre ArrayNuevo DivBordes EnumNombre DescarteAncho TempRetiene FinallyAnidado RtcPc RtcEnHora FicheroOCarpeta GuiOrdenHijos OwnerReasigna GuiArbolG2 GcHondo OwnerHondo EvReceptorMuerto InvocaRanura BusDosHilos FicheroYaAbierto DestruyeArbol DestruyeLanza DestruyeGc DestruyeFinal DestruyeTrasError SueltaRecursos OwnerHondoDtor bpgenvm-c/samples/importhondo/ImportHondo.bp StrDosCaminos StrCursor StrPorBytes MapDesplaza StrOrden MoveSoloLectura Utf8Descodifica Utf8Gui Utf8Sistema ArrayEnorme TcpCloseSuelto ParseNumero CharCodeAtFuera JsonErrores NatDoContinue UnaLineaAlFinal RaiseEnSet SonidoParalelo PilasDelHeap PilaOperandos DestruyeBoton IntATexto Compuestos Iif NatCompuestos Genericos GenericosOrden GenericosOrdenUsa IndiceObjeto SobrecargaVisible ListaBorde EnumEntero Eol Interfaces InterfacesUsa ClaseAbajo SuperProp NuloPrivado SuperSinCtor ProtegidoHija FlashCarpetas RefCaducadaBuiltin GcHuecoPila RutaFueraFlash BorraCarpetaFichero UptimeArranque MutexSuelto ListDirGrande"
 
 # Un item del CORPUS es (a) un nombre suelto -> $SAMPLES/<n>.bp, o (b) una RUTA
 # relativa a la raiz del repo (lleva '/') -> tal cual. La (b) existe para que los
@@ -367,6 +367,7 @@ check_parity() {
     return 1
   fi
   local pass=0 fail=0 skip=0 s bp mod oj oc fmt="" libres=0 smp_marca="" ordena="" ref_txt="" hechos=0 total
+  local caso="$WORK/caso"   # V9 #941: la carpeta de cada sample (abajo)
   total=$(echo $CORPUS | wc -w)
   [ -n "$PAR_FORMATO" ] && fmt="--formato=$PAR_FORMATO"
   for s in $CORPUS; do
@@ -398,13 +399,18 @@ check_parity() {
           fail=$((fail+1)); continue ;;
       esac
     fi
-    rm -rf "$WORK"/*.mod "$WORK/src" "$WORK/p.bpbuild"
+    # V9 #941 (7-dic) — CADA SAMPLE, EN SU CARPETA, NUEVA Y VACÍA ($caso, en la $WORK del grupo), como su flash (#808):
+    # lo que compila, lo que copia y lo que crea, allí, y ninguno ve lo que dejaron los de antes. Compartían la $WORK:
+    # entre uno y otro se borraban los .mod, y no los .dbg ni los .slots; los dos que listan su carpeta
+    # (Utf8Descodifica y Utf8Sistema) veían cientos de nombres ajenos, más de los que cabían en la VM-C (su tope,
+    # quitado con la ficha).
+    rm -rf "${caso:?}"; mkdir -p "$caso"
     # V6/G2-4 — un sample puede necesitar un fichero al lado (GuiWinJson carga
     # el main.win REAL de formdemo). Lo declara el en su cabecera, con
     # `// recurso: ruta/desde/la/raiz`, igual que el modulo raiz se lee del
     # propio .bp: el arnes no sabe de samples concretos.
     sed -nE 's|^//[[:space:]]*recurso:[[:space:]]*([^[:space:]]+).*|\1|p' "$bp" | while read -r rec; do
-      cp "$ROOT/$rec" "$WORK/" 2>/dev/null || echo "  (aviso) $s: recurso '$rec' no encontrado"
+      cp "$ROOT/$rec" "$caso/" 2>/dev/null || echo "  (aviso) $s: recurso '$rec' no encontrado"
     done
     # V8 #763 (2-nov) — un sample que necesita un ARGUMENTO DE EJECUCION (#412: el segundo posicional de las dos VMs,
     # `X.mod "loquesea"`) lo declara igual, `// argumento: <texto>`, y el arnes se lo da a las dos (run_vm). Sin la
@@ -419,14 +425,14 @@ check_parity() {
     # (CastExt/ListaBp/ListaHer pidiendo Integer#value#2 donde la stdlib
     # exporta #7) con un diagnostico equivocado de "stdlib rancia". La stdlib
     # estaba bien; el arnes mezclaba las dos.
-    cp "$STDLIB"/*.mod "$WORK/" 2>/dev/null
-    # V11 (17-sep) — `--stdlibDir=$WORK`: la stdlib es la copiada a $WORK, dicha a mano.
+    cp "$STDLIB"/*.mod "$caso/" 2>/dev/null
+    # V11 (17-sep) — `--stdlibDir=$caso`: la stdlib es la copiada a $caso (era la $WORK), dicha a mano.
     # Sin esto el frontend autodescubre BpVM.cfg subiendo desde el FUENTE y toma la de
     # bpstdlib/ (#467: la stdlib PRIMERO): en la pasada MOD8 sellaba la interfaz MOD9
     # de bpstdlib/ y la norma rechazaba con razon («no es la interfaz con la que se
-    # compilo»). (Compilar una COPIA del .bp en $WORK no vale: siete samples importan
+    # compilo»). (Compilar una COPIA del .bp en $caso no vale: siete samples importan
     # a sus hermanos del directorio del fuente.)
-    if ! java -jar "$V3_FE" "$bp" --compile "$WORK" --backend=mivm --stdlibDir="$WORK" $fmt >/dev/null 2>&1; then
+    if ! java -jar "$V3_FE" "$bp" --compile "$caso" --backend=mivm --stdlibDir="$caso" $fmt >/dev/null 2>&1; then
       # 2o intento POR PROYECTO. Un sample que importa stdlib (Math, IO, ...) no
       # compila con --compile a secas: el frontend no sabe donde buscar, y eso
       # hoy solo se le dice con un .bpbuild. Antes esos samples caian a SKIP, o
@@ -439,17 +445,17 @@ check_parity() {
       if [ -z "$mname" ]; then
         echo "  FAIL $s (no compila y no se le ve el 'module')"; fail=$((fail+1)); continue   # #775
       fi
-      mkdir -p "$WORK/src"; cp "$bp" "$WORK/src/"
+      mkdir -p "$caso/src"; cp "$bp" "$caso/src/"
       printf '{ "sourceDir": "src", "outDir": ".", "main": "%s", "dependencies": ["%s"] }\n' \
-             "$mname" "$STDLIB" > "$WORK/p.bpbuild"
-      if ! ( cd "$WORK" && java -jar "$V3_FE" --project p.bpbuild --backend=mivm --stdlibDir="$WORK" $fmt ) > "$WORK/.compila.log" 2>&1; then
+             "$mname" "$STDLIB" > "$caso/p.bpbuild"
+      if ! ( cd "$caso" && java -jar "$V3_FE" --project p.bpbuild --backend=mivm --stdlibDir="$caso" $fmt ) > "$WORK/.compila.log" 2>&1; then
         echo "  FAIL $s (no compila con el frontend actual, ni suelto ni por proyecto):"   # #775
         grep -a -iE "error" "$WORK/.compila.log" | grep -v "^--" | head -3 | tr -d '\r' | cut -c1-150 | sed 's/^/       /'
         fail=$((fail+1)); continue
       fi
       # Las deps de stdlib se resuelven en EJECUCION junto al .mod (es lo que
       # hace el dispositivo, que las tiene instaladas), asi que van al lado.
-      cp "$STDLIB"/*.mod "$WORK/" 2>/dev/null
+      cp "$STDLIB"/*.mod "$caso/" 2>/dev/null
     fi
     # El .mod raiz se localiza POR NOMBRE DE MODULO, leido del propio .bp.
     #
@@ -462,12 +468,12 @@ check_parity() {
     rootname="$(sed -nE 's/^[[:space:]]*module[[:space:]]+([A-Za-z_][A-Za-z0-9_]*).*/\1/p' "$bp" | head -1)"
     # V7/H2 (#518) - un modulo con `library "x.y"` se escribe como x.y.Modulo.mod.
     rootlib="$(sed -nE 's/^[[:space:]]*library[[:space:]]+"([A-Za-z0-9_.]+)".*/\1/p' "$bp" | head -1)"
-    mod="$WORK/$rootname.mod"
-    [ -n "$rootlib" ] && mod="$WORK/$rootlib.$rootname.mod"
+    mod="$caso/$rootname.mod"
+    [ -n "$rootlib" ] && mod="$caso/$rootlib.$rootname.mod"
     if [ -z "$rootname" ] || [ ! -f "$mod" ]; then
       echo "  FAIL $s (no se encontro $rootname.mod tras compilar)"; fail=$((fail+1)); continue   # #775
     fi
-    [ -f "$WORK/Core.mod" ] || cp "$STDLIB/Core.mod" "$WORK/" 2>/dev/null
+    [ -f "$caso/Core.mod" ] || cp "$STDLIB/Core.mod" "$caso/" 2>/dev/null
     # V7/H2 (#523 V5) — el ARTEFACTO, no el log: el .mod raiz tiene que llevar el
     # magic del formato de la pasada (el del compilador, 9, o el pedido con $fmt).
     # Un $fmt ignorado por el frontend daria una pasada «MOD8» que en realidad
@@ -561,10 +567,10 @@ check_parity() {
       # ejecutado en las dos VMs, imprime LO MISMO que el de BP y acaba con el mismo código. El `.mod` no es el
       # mismo: el `print` de JC es otro árbol (`print a, b` se escribe `print(a, " ", b, "\n")`, #700), y por eso
       # se compara la salida. Lo que el escritor no escribe —lo acordado: el paso de un `for` en una variable, el
-      # nombre `base`— es un SKIP sólo si el sample lo declara (#775, abajo). El `.jc` se compila en el mismo $WORK que el de BP:
+      # nombre `base`— es un SKIP sólo si el sample lo declara (#775, abajo). El `.jc` se compila en el mismo $caso que el de BP:
       # los módulos hermanos que importe ya están ahí, compilados desde su `.bp`.
       if [ -n "$PAR_JC" ]; then
-        local jcd="$WORK/srcjc" jcf ojj ocj rcjj rccj jc_marca
+        local jcd="$caso/srcjc" jcf ojj ocj rcjj rccj jc_marca
         # V8 #775 (3-nov) — lo que el escritor no escribe, por lo acordado (el paso de un `for` en una variable), lo
         # DECLARA el sample en su cabecera, `// jc: fuera — <por que>`, como el de MOD8: un SKIP a la vista. Sin la
         # marca, que el escritor no lo escriba es un FAIL (un sample nuevo que tropieza no se queda fuera callado); y
@@ -578,9 +584,9 @@ check_parity() {
             echo "  FAIL $s — la marca '// jc: $jc_marca' no la conoce el arnes (es 'fuera')"
             fail=$((fail+1)); continue ;;
         esac
-        rm -rf "$jcd" "$WORK/pjc.bpbuild"; mkdir -p "$jcd"
+        rm -rf "$jcd" "$caso/pjc.bpbuild"; mkdir -p "$jcd"
         jcf="$jcd/$rootname.jc"
-        java -jar "$V3_FE" "$bp" --escribir-jc --stdlibDir="$WORK" > "$jcf" 2> "$WORK/.jc.err"
+        java -jar "$V3_FE" "$bp" --escribir-jc --stdlibDir="$caso" > "$jcf" 2> "$WORK/.jc.err"
         case $? in
           0) ;;
           2) echo "  FAIL $s — JC: el escritor no lo escribe y el sample no lo declara (// jc: fuera — <por que>): $(tr -d '\r' < "$WORK/.jc.err" | head -1 | cut -c1-110)"
@@ -588,11 +594,11 @@ check_parity() {
           *) echo "  FAIL $s — JC: el escritor falla:"; tr -d '\r' < "$WORK/.jc.err" | head -3 | sed 's/^/       /'
              fail=$((fail+1)); continue ;;
         esac
-        if ! java -jar "$V3_FE" "$jcf" --compile "$WORK" --backend=mivm --stdlibDir="$WORK" $fmt > "$WORK/.jc.log" 2>&1; then
+        if ! java -jar "$V3_FE" "$jcf" --compile "$caso" --backend=mivm --stdlibDir="$caso" $fmt > "$WORK/.jc.log" 2>&1; then
           # El mismo 2o intento que el de BP: por proyecto (el main, `srcjc/<modulo>.jc`).
           printf '{ "sourceDir": "srcjc", "outDir": ".", "main": "%s", "dependencies": ["%s"] }\n' \
-                 "$rootname" "$STDLIB" > "$WORK/pjc.bpbuild"
-          if ! ( cd "$WORK" && java -jar "$V3_FE" --project pjc.bpbuild --backend=mivm --stdlibDir="$WORK" $fmt ) >> "$WORK/.jc.log" 2>&1; then
+                 "$rootname" "$STDLIB" > "$caso/pjc.bpbuild"
+          if ! ( cd "$caso" && java -jar "$V3_FE" --project pjc.bpbuild --backend=mivm --stdlibDir="$caso" $fmt ) >> "$WORK/.jc.log" 2>&1; then
             echo "  FAIL $s — JC: el .jc no compila:"; grep -i 'error' "$WORK/.jc.log" | head -3 | sed 's/^/       /'
             fail=$((fail+1)); continue
           fi
@@ -1111,7 +1117,11 @@ check_testc() {
   for t in $lista; do
     [ "$hechos" -gt 0 ] && [ $(( hechos % 20 )) -eq 0 ] && progreso "$hechos/$n"   # V8 #726: por dónde va, cada 20
     hechos=$(( hechos + 1 ))
-    sal="$(timeout 300 make -C "$ROOT/bpgenvm-c" "$t" 2>&1)"; rc=$?
+    # V9 #918 (7-dic) — test-cola ya no cabía en los 300 s con margen (sola, de 266 a 295; en la red, a veces no): la
+    # suya, 600. Las demás, como estaban. Aun así, el grupo B acaba antes que el A, que es el que marca lo que tarda
+    # la red.
+    local tope=300; [ "$t" = "test-cola" ] && tope=600
+    sal="$(timeout "$tope" make -C "$ROOT/bpgenvm-c" "$t" 2>&1)"; rc=$?
     ok="$(printf '%s\n' "$sal" | grep -E "$(senal_testc "$t")" | head -1)"
     if [ "$rc" -eq 0 ] && [ -n "$ok" ]; then
       echo "  ok  $t: $(printf '%s' "$ok" | cut -c1-90)"

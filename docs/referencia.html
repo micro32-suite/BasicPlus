@@ -3083,8 +3083,9 @@ IO.<span class="fn">mkdir</span>(<span class="str">"/sd/registros"</span>)
   ficheros, y así el mismo programa imprime lo mismo en el PC y en la placa— y lanza
   <code>RuntimeError</code> atrapable, <em>«listDir('…'): no se pudo abrir»</em>, si el
   directorio no existe (antes la VM Java devolvía una lista vacía en silencio). Sin
-  <code>.</code> ni <code>..</code>. En placa los nombres pasan por la zona de rascar de la VM
-  (8-16 KB): un directorio cuyos nombres no quepan lanza <em>«demasiadas entradas»</em>.<br><br>
+  <code>.</code> ni <code>..</code>. El único tope es la memoria: sin ella para los nombres, lanza
+  <em>«listDir: sin memoria»</em> (hasta V9, en placa, un directorio con más de 8 KB de nombres
+  —16 en la STM32— lanzaba <em>«demasiadas entradas»</em>).<br><br>
   No lo confundas con el árbol de ficheros del IDE, que también lista la tarjeta: eso lo hace
   el firmware por el protocolo de depuración, no tu programa.
 </p>

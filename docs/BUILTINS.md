@@ -140,7 +140,7 @@ Convención general:
 | 39 | `writeFile` | `(path, content: string)` | `void` | Sobreescribe. Crea el fichero si no existe. RTErr sandbox. |
 | 40 | `appendFile` | `(path, content: string)` | `void` | Append. RTErr sandbox. |
 | 41 | `fileExists` | `(path: string)` | `bool` | Sólo FICHEROS: una carpeta da `false` (V7/H10 #630, 2-oct, Eduardo; la VM-Java decía `true`, la VM-C `false`). Para una carpeta, `IO.dirExists`. RTErr sandbox. |
-| 42 | `listDir` | `(path: string)` | `string[]` | Nombres de las entradas (no recursivo), **ordenados por bytes**, en las dos VMs y en placa (V7/H3, 21-sep: la VM-C no lo tenía; el orden de un listado es del FS, y el mismo programa tiene que imprimir lo mismo en el PC y en la placa). RTErr `listDir('p'): no se pudo abrir` (antes miVM devolvía una lista vacía); en la VM-C, también `demasiadas entradas` si los nombres no caben en la zona de rascar. |
+| 42 | `listDir` | `(path: string)` | `string[]` | Nombres de las entradas (no recursivo), **ordenados por bytes**, en las dos VMs y en placa (V7/H3, 21-sep: la VM-C no lo tenía; el orden de un listado es del FS, y el mismo programa tiene que imprimir lo mismo en el PC y en la placa). RTErr `listDir('p'): no se pudo abrir` (antes miVM devolvía una lista vacía). Sin tope de nombres (V9 #941: en la VM-C, los que no caben en la zona de rascar siguen en un búfer de C que crece; antes, `demasiadas entradas`); sin memoria para ellos, `listDir: sin memoria`. |
 | 126 | `readFileBytes` | `(path: string)` | `byte[]` | Lee fichero entero como `byte[]` crudo (binario sin pérdidas: NUL/>127/UTF-8 inválido). #247. |
 | 127 | `writeFileBytes` | `(path, data: byte[])` | `void` | Escribe los bytes crudos del `byte[]` (sobreescribe). #247. |
 

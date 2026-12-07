@@ -3102,8 +3102,9 @@ IO.<span class="fn">mkdir</span>(<span class="str">"/sd/logs"</span>)
   system, and this way the same program prints the same on the PC and on the board — and
   throws a catchable <code>RuntimeError</code>, <em>«listDir('…'): no se pudo abrir»</em>, if
   the directory does not exist (the Java VM used to return an empty list silently). No
-  <code>.</code> or <code>..</code>. On the board the names go through the VM's scratch area
-  (8-16 KB): a directory whose names do not fit throws <em>«demasiadas entradas»</em>.<br><br>
+  <code>.</code> or <code>..</code>. The only limit is memory: without it for the names, it throws
+  <em>«listDir: out of memory»</em> (until V9, on the board, a directory with more than 8 KB of
+  names —16 on the STM32— threw <em>«too many entries»</em>).<br><br>
   Do not confuse it with the IDE's file tree, which also lists the card: that is the firmware
   over the debug protocol, not your program.
 </p>

@@ -2730,7 +2730,7 @@ mantiene sola.»*
   `uart_wait_tx_done` con un plazo en las ESP32); o que `write` vuelva con sus bytes fuera, como la PioUART: el mismo
   contrato en las dos.
 
-#### 🔵 `#941` — en la red, la pasada de dos workers: `Utf8Descodifica` y `Utf8Sistema`, uno detrás de otro, acaban con 1 en la VM-C y con 0 en la VM Java (abierta el 6-dic · la red de `#940` · volvió en la de `PioUART`, y su rastro estaba mudo · **la causa, vista con el rastro arreglado, en la red de cierre: `listDir('.')` de la carpeta de trabajo de la red, que pasa del tope de la VM-C; no es intermitente. Lo que se hace, lo decide Eduardo**)
+#### ✅ `#941` — en la red, la pasada de dos workers: `Utf8Descodifica` y `Utf8Sistema`, uno detrás de otro, acaban con 1 en la VM-C y con 0 en la VM Java (abierta el 6-dic · la red de `#940` · volvió en la de `PioUART`, y su rastro estaba mudo · la causa, vista con el rastro arreglado, en la red de cierre: `listDir('.')` de la carpeta de trabajo de la red, que pasa del tope de la VM-C; no es intermitente · **decidida y hecha** el 7-dic, `8e73299` de `runtime` y, en la red, `compat.sh`: **CERRADA**; las placas, con su próxima imagen)
 
 - **Lo visto** (6-dic, la red de `#940`, hacia las 12:30, al final de la pasada de dos workers, con los grupos B y C ya
   acabados): «el codigo de salida no casa: VM-Java 0, VM-C 1», en los dos; los otros 224, bien. La red no dijo más:
@@ -2775,6 +2775,24 @@ mantiene sola.»*
   ante un directorio con más de 8 KB de nombres: en la VM-C, un error; en miVM, la lista. O miVM pone el mismo tope
   (el PC avisa de lo que fallaría en la placa), o la VM-C lo quita. En una placa que deja ficheros en una carpeta
   durante días, el tope llega.
+- **Decidido** (7-dic, noche; Eduardo: *«1) y 2) si»*): las dos cosas, y en la (2), la VM-C quita el tope.
+- **(1), hecho en la red** (`compat.sh`): cada sample compila y corre en una carpeta nueva (`$caso`, dentro de la
+  `$WORK` de su grupo), con su stdlib y sus recursos, y ya no ve lo que dejaron los demás; los registros de la red,
+  donde estaban.
+- **(2), hecho en la VM-C** (`8e73299` de `runtime`): `listDir` junta los nombres en la zona de rascar y, si no caben,
+  sigue en un búfer de C que crece, en la misma pasada. Con el cerrojo del motor cogido se puede reservar memoria de C;
+  la del programa, no (el GC cierra ficheros tomando ese cerrojo). El único tope, la memoria: sin ella, «listDir: sin
+  memoria», como al crear la lista; «demasiadas entradas», fuera. La referencia (`listDir`, en los dos idiomas) y
+  `BUILTINS.md`, al día.
+- **Probado:** `samples/ListDirGrande.bp`, nuevo en CORPUS: 200 ficheros con nombres de 90 caracteres (18 200 bytes de
+  nombres, más del doble del tope de antes) y una carpeta de 3; igual en las dos VMs, con uno y con dos workers. Con la
+  VM-C de antes, «demasiadas entradas»: sin el arreglo, rojo. `test-sinmemoria`, su caso 6: sin tope, la lista entera;
+  con `builtins.c` sin memoria por encima de la zona, falla el primer búfer de C, y por encima del doble, al crecer
+  (el `realloc`): las dos, «listDir: sin memoria», sin fugas, y después la carpeta pequeña, bien. La red (7-dic, de
+  las 18:48 a las 19:14), VERDE entera: la paridad, 230 de 230; MOD8, 221 y los 9 SKIP de siempre; dos workers, 230 de
+  230; las pruebas de C, 118 de 118; hacia atrás, 59. Las nueve imágenes compilan; no se grabó ninguna.
+- **Una nota:** sin el tope, el número de nombres ya no está acotado, y la VM-C los ordena por inserción (sin memoria
+  aparte): casi lineal si el FS los da ya ordenados, y cuadrática si no. Con miles de entradas desordenadas, se notaría.
 
 #### ✅ `#940` — la UART no comprueba sus pines, en ninguna familia: en la S31, `Uart.HardUART(1, 20, 21, …)` se lleva la SD sin un error (abierta el 6-dic, en el H9, al estudiar los pines de la S31 con Eduardo · **hecha y vista en la S31** el mismo día, `0666388` de `runtime` y `081966d` de `toolchain`: **CERRADA**; las demás placas, con su próxima imagen)
 
@@ -3564,7 +3582,7 @@ su `bin/` (sin ventana).
 - **Decidido** (Eduardo, 1-dic, la regla «por quién la da»: *«B»*): las rutas que da el PC son del PC; las de un
   programa BP, de la placa. **Hecho** con `#921` (su punto 3; y lo de compilar, su punto 4).
 
-#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · **el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127; el arreglo de la receta, por decidir** · **el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s—: por decidir**)
+#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127 · el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s— · **el 124, hecho el 7-dic: su tope en la red, 600 s** · **el 127: la (b), hecha el 7-dic, `4c916b1` de `runtime`, y no basta —con una sola pasada, 1 de 540 muere igual—; la (a), por decidir**)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
   --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
@@ -3620,6 +3638,20 @@ su `bin/` (sin ventana).
 - **6-dic, otra vez 124** (la red de los pines de la S31, a las 11:06: 22:50; mientras corría, yo probaba el I²C en la
   placa y escribía la referencia): la pasada buena, OK; cortada en los sabotajes 3 a 5, como la de las 10:23. **Sola,
   enseguida:** PASS, con sus veintiún sabotajes rojos, en **295 s**: 5 s de margen. Sigue por decidir.
+- **Decidido** (7-dic, noche; Eduardo: *«1) y 2) si»*): el 124, subirle el tope sólo a ella; el 127, la (b), que el
+  sabotaje de la GUI pare en la primera pasada que lo caza.
+- **Hecho:** en `compat.sh`, el tope de `test-cola`, 600 s; las demás pruebas de C, en sus 300. En `test_cola.c`
+  (`gui_dos_runs`, `4c916b1` de `runtime`): con el sabotaje, sale en cuanto una pasada encuentra un builtin de la GUI
+  fuera del run 0, y el informe dice las pasadas hechas; sin él, las veinte, como antes.
+- **En la red** (7-dic, a las 18:48, la de `#941`): VERDE entera, y `test-cola`, dentro de su tope nuevo (acabó a las
+  18:58:51; el grupo B iba por la prueba 100 de 118 a las 18:53:51). El sabotaje de la GUI, cazado en su primera
+  pasada: «SABOTEADO: 0 de 1 bien».
+- **Y la (b) no basta** (7-dic, medido como el 5-dic: el sabotaje de la GUI, 18 a la vez, 30 rondas): 539 de 540 con su
+  veredicto, y uno muerto con 0xC0000374, sin veredicto, en su única pasada, tras una colecta. El 5-dic, con veinte
+  pasadas, 1 de 270. Con un caso en cada lado no se sabe cuánto baja, pero no desaparece: el montón se rompe ya en la
+  primera pasada. **Lo que queda, la (a)** (por decidir, Eduardo): que la receta dé el sabotaje por cazado si el
+  proceso muere así; 127 es también «no se pudo lanzar», y eso lo distingue su stderr (el programa corrió si hay
+  líneas de la VM).
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 

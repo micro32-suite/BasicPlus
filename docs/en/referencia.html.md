@@ -1611,7 +1611,7 @@ next f
 
 It returns a `string[]`, and arrays are walked with `for … in … next`. Careful with this, it is easy to mix up: `.length()` belongs to **objects** —a `List`, a `StringBuilder`—, not to arrays.
 
-**In both VMs since V7** (H3, 21-sep): before, only in the Java VM. It returns the names **sorted by bytes** — the order of a listing belongs to the file system, and this way the same program prints the same on the PC and on the board — and throws a catchable `RuntimeError`, *«listDir('…'): no se pudo abrir»*, if the directory does not exist (the Java VM used to return an empty list silently). No `.` or `..`. On the board the names go through the VM's scratch area (8-16 KB): a directory whose names do not fit throws *«demasiadas entradas»*.  
+**In both VMs since V7** (H3, 21-sep): before, only in the Java VM. It returns the names **sorted by bytes** — the order of a listing belongs to the file system, and this way the same program prints the same on the PC and on the board — and throws a catchable `RuntimeError`, *«listDir('…'): no se pudo abrir»*, if the directory does not exist (the Java VM used to return an empty list silently). No `.` or `..`. The only limit is memory: without it for the names, it throws *«listDir: out of memory»* (until V9, on the board, a directory with more than 8 KB of names —16 on the STM32— threw *«too many entries»*).  
 Do not confuse it with the IDE's file tree, which also lists the card: that is the firmware over the debug protocol, not your program.
 
 And a note on cost: on a micro, listing a directory with many files **takes real time**, especially if the card is slow. It is not a free operation you can put inside a loop.
