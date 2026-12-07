@@ -316,370 +316,370 @@ vars
 func __init 0
 func __startup 29
 func Comparator.compare 40
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
 func Comparator.__init 55
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Comparator() 61
 func __cls_init_Comparator() 91
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparator#compare(LObject;LObject;)i 105
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
 func StringComparator.compare 128
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
 sa 4 8 0 string
 sb 12 8 0 string
 func StringComparator.__init 173
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_StringComparator() 189
 func __cls_init_StringComparator() 219
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StringComparator#compare(LObject;LObject;)i 233
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
 func NaturalComparator.compare 256
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
-ca 4 8 0 ?
+ca 4 8 0 ref
 func NaturalComparator.__init 291
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_NaturalComparator() 307
 func __cls_init_NaturalComparator() 337
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_NaturalComparator#compare(LObject;LObject;)i 351
-this -36 8 0 ?
+this -36 8 0 ref
 a -28 8 0 ref
 b -20 8 0 ref
 func SyncList.add 374
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func SyncList.get 457
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func SyncList.set 565
-this -32 8 0 ?
+this -32 8 0 ref
 idx -24 4 0 integer
 o -20 8 0 ref
 func SyncList.length 650
-this -20 8 0 ?
+this -20 8 0 ref
 n 8 4 0 integer
 func SyncList.remove 698
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func SyncList.pop 780
-this -20 8 0 ?
-r 12 8 0 ?
+this -20 8 0 ref
+r 12 8 0 ref
 n 20 4 0 integer
 func SyncList.popBlocking 875
-this -20 8 0 ?
-r 8 8 0 ?
+this -20 8 0 ref
+r 8 8 0 ref
 func SyncList.__init 933
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_SyncList() 956
 func __cls_init_SyncList() 986
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SyncList#add(LObject;)V 1000
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_SyncList#pop()LObject; 1017
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SyncList#popBlocking()LObject; 1036
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SyncList#set(iLObject;)V 1055
-this -32 8 0 ?
+this -32 8 0 ref
 idx -24 4 0 integer
 o -20 8 0 ref
 func __cls_m_SyncList#get(i)LObject; 1074
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_SyncList#length()i 1095
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SyncList#remove(i)V 1112
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func OwnerList.grow 1128
-this -20 8 0 ?
-viejo 0 8 0 ?
+this -20 8 0 ref
+viejo 0 8 0 ref
 n 8 4 0 integer
 i 16 4 0 integer
 func OwnerList.removeAndFree 1277
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 muerto 0 8 0 ref
 func OwnerList.__init 1390
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_OwnerList() 1491
 func __cls_init_OwnerList() 1521
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_OwnerList#grow()V 1535
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_OwnerList#removeAndFree(i)V 1549
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func Map.withComparator 1565
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Map.bsearch 1617
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 lo 4 4 0 integer
 hi 8 4 0 integer
 mid 12 4 0 integer
-midKey 16 8 0 ?
+midKey 16 8 0 ref
 c 24 4 0 integer
 func Map.insertAt 1756
-this -40 8 0 ?
+this -40 8 0 ref
 ip -32 4 0 integer
 key -28 8 0 ref
 val -20 8 0 ref
 n 0 4 0 integer
-ks 8 8 0 ?
-vs 16 8 0 ?
+ks 8 8 0 ref
+vs 16 8 0 ref
 func Map.size 1923
-this -20 8 0 ?
+this -20 8 0 ref
 n 8 4 0 integer
 func Map.put 1975
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 ref
 val -20 8 0 ref
 idx 4 4 0 integer
 func Map.get 2090
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 idx 12 4 0 integer
-result 16 8 0 ?
+result 16 8 0 ref
 func Map.containsKey 2201
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 found 8 4 0 boolean
 func Map.remove 2278
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 idx 8 4 0 integer
 existed 12 4 0 boolean
 n 16 4 0 integer
-ks 20 8 0 ?
-vs 28 8 0 ?
+ks 20 8 0 ref
+vs 28 8 0 ref
 func Map.put$iLObject; 2508
-this -32 8 0 ?
+this -32 8 0 ref
 k -24 4 0 integer
 v -20 8 0 ref
 func Map.put$sLObject; 2531
-this -36 8 0 ?
+this -36 8 0 ref
 k -28 8 0 string
 v -20 8 0 ref
-o 0 8 0 ?
+o 0 8 0 ref
 func Map.get$i 2558
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.get$s 2586
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 8 8 0 ?
+o 8 8 0 ref
 func Map.containsKey$i 2618
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.containsKey$s 2644
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 4 8 0 ?
+o 4 8 0 ref
 func Map.remove$i 2674
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.remove$s 2700
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 4 8 0 ?
+o 4 8 0 ref
 func Map.getString 2730
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-o 8 8 0 ?
-e 16 8 0 ?
+o 8 8 0 ref
+e 16 8 0 ref
 func Map.getString$i 2869
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getString$s 2897
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 8 8 0 ?
+o 8 8 0 ref
 func Map.getInteger 2929
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-c 4 8 0 ?
+c 4 8 0 ref
 func Map.getInteger$i 2968
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getInteger$s 2994
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 4 8 0 ?
+o 4 8 0 ref
 func Map.getLong 3024
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-c 8 8 0 ?
+c 8 8 0 ref
 func Map.getLong$i 3065
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getLong$s 3093
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 8 8 0 ?
+o 8 8 0 ref
 func Map.getFloat 3125
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-c 4 8 0 ?
+c 4 8 0 ref
 func Map.getFloat$i 3164
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getFloat$s 3190
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 4 8 0 ?
+o 4 8 0 ref
 func Map.getDouble 3220
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-c 8 8 0 ?
+c 8 8 0 ref
 func Map.getDouble$i 3261
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getDouble$s 3289
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 8 8 0 ?
+o 8 8 0 ref
 func Map.getBoolean 3321
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
-c 4 8 0 ?
+c 4 8 0 ref
 func Map.getBoolean$i 3360
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func Map.getBoolean$s 3386
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
-o 4 8 0 ?
+o 4 8 0 ref
 func Map.keyAt 3416
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
-k 12 8 0 ?
+k 12 8 0 ref
 func Map.valueAt 3521
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
-v 12 8 0 ?
+v 12 8 0 ref
 func Map.__init 3626
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Map() 3689
 func __cls_init_Map() 3719
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Map#keyAt(i)LObject; 3733
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_Map#containsKey(LObject;)z 3754
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 func __cls_m_Map#containsKey(i)z 3774
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#containsKey(s)z 3793
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#getDouble(LObject;)d 3813
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getDouble(i)d 3835
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getDouble(s)d 3856
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#getInteger(LObject;)i 3878
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getInteger(i)i 3898
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getInteger(s)i 3917
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#valueAt(i)LObject; 3937
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_Map#withComparator(LCollections/Comparator;)LCollections/Map; 3958
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Map#getString(LObject;)s 3980
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getString(i)s 4002
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getString(s)s 4023
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#getFloat(LObject;)f 4045
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getFloat(i)f 4065
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getFloat(s)f 4084
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#put(LObject;LObject;)V 4104
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 ref
 val -20 8 0 ref
 func __cls_m_Map#put(iLObject;)V 4124
-this -32 8 0 ?
+this -32 8 0 ref
 k -24 4 0 integer
 v -20 8 0 ref
 func __cls_m_Map#put(sLObject;)V 4143
-this -36 8 0 ?
+this -36 8 0 ref
 k -28 8 0 string
 v -20 8 0 ref
 func __cls_m_Map#remove(LObject;)z 4163
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 func __cls_m_Map#remove(i)z 4183
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#remove(s)z 4202
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#getLong(LObject;)j 4222
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getLong(i)j 4244
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getLong(s)j 4265
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#size()i 4287
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Map#get(LObject;)LObject; 4304
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 ref
 func __cls_m_Map#get(i)LObject; 4326
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#get(s)LObject; 4347
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func __cls_m_Map#getBoolean(LObject;)z 4369
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 ref
 func __cls_m_Map#getBoolean(i)z 4389
-this -24 8 0 ?
+this -24 8 0 ref
 k -16 4 0 integer
 func __cls_m_Map#getBoolean(s)z 4408
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 8 0 string
 func stringMap 4428
 func numericMap 4463

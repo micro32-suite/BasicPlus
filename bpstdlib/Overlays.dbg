@@ -76,46 +76,46 @@ vars
 func __init 0
 func __startup 24
 func Overlay.limpiaError 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Overlay.load 65
-this -28 8 0 ?
+this -28 8 0 ref
 ruta -20 8 0 string
 func Overlay.tryExe 102
-this -28 8 0 ?
+this -28 8 0 ref
 arg -20 8 0 string
 hilos 8 4 0 integer
 bien 12 4 0 boolean
-e 16 8 0 ?
+e 16 8 0 ref
 func Overlay.unload 306
-this -20 8 0 ?
+this -20 8 0 ref
 antes 4 4 0 integer
 rondas 8 4 0 integer
 func Overlay.isLoaded 443
-this -20 8 0 ?
+this -20 8 0 ref
 func Overlay.getError 463
-this -20 8 0 ?
+this -20 8 0 ref
 func Overlay.getErrorClass 485
-this -20 8 0 ?
+this -20 8 0 ref
 func Overlay.getTrace 507
-this -20 8 0 ?
+this -20 8 0 ref
 func Overlay.__init 529
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Overlay() 589
 func __cls_init_Overlay() 619
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Overlay#tryExe(s)z 633
-this -28 8 0 ?
+this -28 8 0 ref
 arg -20 8 0 string
 func __cls_m_Overlay#isLoaded()z 653
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Overlay#getError()s 670
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Overlay#load(s)V 689
-this -28 8 0 ?
+this -28 8 0 ref
 ruta -20 8 0 string
 func __cls_m_Overlay#unload()V 706
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Overlay#getTrace()s 720
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Overlay#getErrorClass()s 739
-this -20 8 0 ?
+this -20 8 0 ref

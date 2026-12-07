@@ -1198,111 +1198,111 @@ vars
 func __init 0
 func __startup 41
 func Program.getName 52
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.setName 69
-this -28 8 0 ?
+this -28 8 0 ref
 func Program.addJump 84
-this -28 8 0 ?
+this -28 8 0 ref
 target -20 8 0 string
 func Program.addJump$is 111
-this -32 8 0 ?
+this -32 8 0 ref
 cond -24 4 0 integer
 target -20 8 0 string
 c 8 4 0 integer
 func Program.addWait 335
-this -32 8 0 ?
+this -32 8 0 ref
 pol -24 4 0 integer
 src -20 4 0 integer
 index -16 4 0 integer
 s 8 4 0 integer
 func Program.addIn 629
-this -28 8 0 ?
+this -28 8 0 ref
 src -20 4 0 integer
 bits -16 4 0 integer
 s 8 4 0 integer
 func Program.addOut 834
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 bits -16 4 0 integer
 d 8 4 0 integer
 func Program.addPush 1085
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.addPush$zz 1110
-this -28 8 0 ?
+this -28 8 0 ref
 ifFull -20 4 0 boolean
 block -16 4 0 boolean
 w 8 4 0 integer
 func Program.addPull 1186
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.addPull$zz 1211
-this -28 8 0 ?
+this -28 8 0 ref
 ifEmpty -20 4 0 boolean
 block -16 4 0 boolean
 w 8 4 0 integer
 func Program.addMov 1287
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 src -16 4 0 integer
 func Program.addMov$iii 1315
-this -32 8 0 ?
+this -32 8 0 ref
 dst -24 4 0 integer
 op -20 4 0 integer
 src -16 4 0 integer
 o 8 4 0 integer
 func Program.addIrq 1423
-this -24 8 0 ?
+this -24 8 0 ref
 index -16 4 0 integer
 func Program.addIrq$ii 1468
-this -28 8 0 ?
+this -28 8 0 ref
 mode -20 4 0 integer
 index -16 4 0 integer
 m 8 4 0 integer
 func Program.addSet 1603
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 data -16 4 0 integer
 d 8 4 0 integer
 func Program.addNop 1813
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.addWord 1841
-this -24 8 0 ?
+this -24 8 0 ref
 w -16 4 0 integer
 func Program.addLabel 1927
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 func Program.addWrapTarget 2134
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.addWrap 2152
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__addEntry 2209
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.side 2227
-this -24 8 0 ?
+this -24 8 0 ref
 v -16 4 0 integer
 func Program.delay 2316
-this -24 8 0 ?
+this -24 8 0 ref
 cycles -16 4 0 integer
 func Program.setSideset 2425
-this -24 8 0 ?
+this -24 8 0 ref
 bits -16 4 0 integer
 func Program.setSideset$izz 2444
-this -32 8 0 ?
+this -32 8 0 ref
 bits -24 4 0 integer
 optional -20 4 0 boolean
 pindirs -16 4 0 boolean
 total 0 4 0 integer
 func Program.setOutInit 2557
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func Program.setSetInit 2587
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func Program.setSidesetInit 2617
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func Program.getInstructions 2647
-this -20 8 0 ?
-out 8 8 0 ?
+this -20 8 0 ref
+out 8 8 0 ref
 total 16 4 0 integer
 dbits 20 4 0 integer
 dmax 24 4 0 integer
@@ -1313,296 +1313,296 @@ d 40 4 0 integer
 f 44 4 0 integer
 s 48 4 0 integer
 func Program.getWrapTarget 3322
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.getWrap 3368
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__entry 3421
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__sideBits 3467
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__sideOpt 3487
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__sidePindirs 3507
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__outInit 3527
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__setInit 3549
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.__sideInit 3571
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.name_ 3593
-this -20 8 0 ?
+this -20 8 0 ref
 func Program.add_ 3624
-this -24 8 0 ?
+this -24 8 0 ref
 w -16 4 0 integer
 func Program.jump_ 3769
-this -32 8 0 ?
+this -32 8 0 ref
 c -24 4 0 integer
 target -20 8 0 string
 func Program.mov_ 3891
-this -32 8 0 ?
+this -32 8 0 ref
 dst -24 4 0 integer
 o -20 4 0 integer
 src -16 4 0 integer
 d 8 4 0 integer
 s 12 4 0 integer
 func Program.bits_ 4300
-this -32 8 0 ?
+this -32 8 0 ref
 op -24 8 0 string
 bits -16 4 0 integer
 func Program.irqIndex_ 4389
-this -32 8 0 ?
+this -32 8 0 ref
 op -24 8 0 string
 index -16 4 0 integer
 func Program.label_ 4501
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 i 4 4 0 integer
 func Program.last_ 4585
-this -28 8 0 ?
+this -28 8 0 ref
 op -20 8 0 string
 func Program.init_ 4634
-this -40 8 0 ?
+this -40 8 0 ref
 op -32 8 0 string
 states -24 8 0 ref
 tope -16 4 0 integer
-c 8 8 0 ?
+c 8 8 0 ref
 i 16 4 0 integer
 s 20 4 0 integer
 func Program.__init 4930
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 func __cls_new_Program(s) 5129
 name -20 8 0 string
 func __cls_init_Program(s) 5162
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 func __cls_m_Program#addWrap()V 5179
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#setOutInit([i)V 5193
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func __cls_m_Program#addMov(ii)LmodPio/Program; 5210
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 src -16 4 0 integer
 func __cls_m_Program#addMov(iii)LmodPio/Program; 5233
-this -32 8 0 ?
+this -32 8 0 ref
 dst -24 4 0 integer
 op -20 4 0 integer
 src -16 4 0 integer
 func __cls_m_Program#getInstructions()[i 5258
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addPull()LmodPio/Program; 5277
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addPull(zz)LmodPio/Program; 5296
-this -28 8 0 ?
+this -28 8 0 ref
 ifEmpty -20 4 0 boolean
 block -16 4 0 boolean
 func __cls_m_Program#addLabel(s)V 5319
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 func __cls_m_Program#addIn(ii)LmodPio/Program; 5336
-this -28 8 0 ?
+this -28 8 0 ref
 src -20 4 0 integer
 bits -16 4 0 integer
 func __cls_m_Program#addIrq(i)LmodPio/Program; 5359
-this -24 8 0 ?
+this -24 8 0 ref
 index -16 4 0 integer
 func __cls_m_Program#addIrq(ii)LmodPio/Program; 5380
-this -28 8 0 ?
+this -28 8 0 ref
 mode -20 4 0 integer
 index -16 4 0 integer
 func __cls_m_Program#__sidePindirs()z 5403
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#delay(i)LmodPio/Program; 5420
-this -24 8 0 ?
+this -24 8 0 ref
 cycles -16 4 0 integer
 func __cls_m_Program#addSet(ii)LmodPio/Program; 5441
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 data -16 4 0 integer
 func __cls_m_Program#getWrapTarget()i 5464
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addWait(iii)LmodPio/Program; 5481
-this -32 8 0 ?
+this -32 8 0 ref
 pol -24 4 0 integer
 src -20 4 0 integer
 index -16 4 0 integer
 func __cls_m_Program#__addEntry()V 5506
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addWord(i)LmodPio/Program; 5520
-this -24 8 0 ?
+this -24 8 0 ref
 w -16 4 0 integer
 func __cls_m_Program#addWrapTarget()V 5541
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#__sideOpt()z 5555
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#getWrap()i 5572
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#__sideBits()i 5589
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addPush()LmodPio/Program; 5606
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#addPush(zz)LmodPio/Program; 5625
-this -28 8 0 ?
+this -28 8 0 ref
 ifFull -20 4 0 boolean
 block -16 4 0 boolean
 func __cls_m_Program#addOut(ii)LmodPio/Program; 5648
-this -28 8 0 ?
+this -28 8 0 ref
 dst -20 4 0 integer
 bits -16 4 0 integer
 func __cls_m_Program#setSetInit([i)V 5671
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func __cls_m_Program#addNop()LmodPio/Program; 5688
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#__entry()i 5707
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#setSideset(i)V 5724
-this -24 8 0 ?
+this -24 8 0 ref
 bits -16 4 0 integer
 func __cls_m_Program#setSideset(izz)V 5740
-this -32 8 0 ?
+this -32 8 0 ref
 bits -24 4 0 integer
 optional -20 4 0 boolean
 pindirs -16 4 0 boolean
 func __cls_m_Program#side(i)LmodPio/Program; 5760
-this -24 8 0 ?
+this -24 8 0 ref
 v -16 4 0 integer
 func __cls_m_Program#addJump(s)LmodPio/Program; 5781
-this -28 8 0 ?
+this -28 8 0 ref
 target -20 8 0 string
 func __cls_m_Program#addJump(is)LmodPio/Program; 5803
-this -32 8 0 ?
+this -32 8 0 ref
 cond -24 4 0 integer
 target -20 8 0 string
 func __cls_m_Program#__outInit()[i 5827
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#setSidesetInit([i)V 5846
-this -28 8 0 ?
+this -28 8 0 ref
 states -20 8 0 ref
 func __cls_m_Program#__setInit()[i 5863
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Program#__sideInit()[i 5882
-this -20 8 0 ?
+this -20 8 0 ref
 func PIO.getNumber 5901
-this -20 8 0 ?
+this -20 8 0 ref
 func PIO.setNumber 5916
-this -24 8 0 ?
+this -24 8 0 ref
 func PIO.stateMachine 5930
-this -28 8 0 ?
+this -28 8 0 ref
 p -20 8 0 ref
 func PIO.stateMachine$iLProgram; 5973
-this -32 8 0 ?
+this -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
 func PIO.freeInstructions 6073
-this -20 8 0 ?
+this -20 8 0 ref
 func PIO.freeMachines 6100
-this -20 8 0 ?
+this -20 8 0 ref
 func PIO.name_ 6133
-this -20 8 0 ?
+this -20 8 0 ref
 func PIO.free_ 6167
-this -20 8 0 ?
+this -20 8 0 ref
 f 4 4 0 integer
 func PIO.__init 6220
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_new_PIO(i) 6287
 n -16 4 0 integer
 func __cls_init_PIO(i) 6319
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_PIO#freeMachines()i 6335
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_PIO#stateMachine(LmodPio/Program;)LmodPio/StateMachine; 6352
-this -28 8 0 ?
+this -28 8 0 ref
 p -20 8 0 ref
 func __cls_m_PIO#stateMachine(iLmodPio/Program;)LmodPio/StateMachine; 6374
-this -32 8 0 ?
+this -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
 func __cls_m_PIO#freeInstructions()i 6398
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.getPio 6415
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.setPio 6430
-this -24 8 0 ?
+this -24 8 0 ref
 func StateMachine.getIndex 6444
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.setIndex 6459
-this -24 8 0 ?
+this -24 8 0 ref
 func StateMachine.getProgram 6473
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.setProgram 6490
-this -28 8 0 ?
+this -28 8 0 ref
 func StateMachine.setFreq 6505
-this -24 8 0 ?
+this -24 8 0 ref
 hz -16 4 0 integer
 func StateMachine.setOutPins 6578
-this -28 8 0 ?
+this -28 8 0 ref
 base -20 4 0 integer
 count -16 4 0 integer
 func StateMachine.setSetPins 6699
-this -28 8 0 ?
+this -28 8 0 ref
 base -20 4 0 integer
 count -16 4 0 integer
 func StateMachine.setInBase 6820
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func StateMachine.setSidesetBase 6866
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func StateMachine.setJmpPin 6912
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func StateMachine.setOutShift 6958
-this -32 8 0 ?
+this -32 8 0 ref
 right -24 4 0 boolean
 autopull -20 4 0 boolean
 threshold -16 4 0 integer
 func StateMachine.setInShift 7080
-this -32 8 0 ?
+this -32 8 0 ref
 right -24 4 0 boolean
 autopush -20 4 0 boolean
 threshold -16 4 0 integer
 func StateMachine.setFifoJoin 7202
-this -24 8 0 ?
+this -24 8 0 ref
 join -16 4 0 integer
 func StateMachine.__syncBypass 7297
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func StateMachine.__openDrain 7376
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func StateMachine.active 7455
-this -24 8 0 ?
+this -24 8 0 ref
 on -16 4 0 boolean
 r 4 4 0 integer
 func StateMachine.isActive 7742
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.restart 7762
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.exec 7796
-this -24 8 0 ?
+this -24 8 0 ref
 instr -16 4 0 integer
 func StateMachine.put 7893
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 integer
 func StateMachine.get 7942
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.rxLevel 8037
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.txLevel 8083
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.transfer 8135
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 n -16 4 0 integer
 func StateMachine.transfer$[i[iiiii 8168
-this -52 8 0 ?
+this -52 8 0 ref
 tx -44 8 0 ref
 rx -36 8 0 ref
 n -28 4 0 integer
@@ -1611,31 +1611,31 @@ shiftIn -20 4 0 integer
 mask -16 4 0 integer
 r 8 4 0 integer
 func StateMachine.release 8560
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.__dtor 8659
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.name_ 8682
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.vivo_ 8729
-this -20 8 0 ?
+this -20 8 0 ref
 func StateMachine.parada_ 8771
-this -28 8 0 ?
+this -28 8 0 ref
 op -20 8 0 string
 func StateMachine.pin_ 8827
-this -32 8 0 ?
+this -32 8 0 ref
 op -24 8 0 string
 pin -16 4 0 integer
 func StateMachine.umbral_ 8900
-this -32 8 0 ?
+this -32 8 0 ref
 op -24 8 0 string
 threshold -16 4 0 integer
 func StateMachine.pinesInit_ 8973
-this -20 8 0 ?
+this -20 8 0 ref
 m 0 4 0 integer
 d 4 4 0 integer
 v 8 4 0 integer
 g 12 4 0 integer
-st 16 8 0 ?
+st 16 8 0 ref
 base 24 4 0 integer
 cuantos 28 4 0 integer
 grupo 32 8 0 string
@@ -1645,11 +1645,11 @@ i 56 4 0 integer
 p 60 4 0 integer
 b 64 4 0 integer
 func StateMachine.__init 9603
-this -40 8 0 ?
+this -40 8 0 ref
 pio -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
-code 4 8 0 ?
+code 4 8 0 ref
 sm 12 4 0 integer
 off 16 4 0 integer
 libres 20 4 0 integer
@@ -1658,61 +1658,61 @@ pio -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
 func __cls_init_StateMachine(LmodPio/PIO;iLmodPio/Program;) 10374
-this -40 8 0 ?
+this -40 8 0 ref
 pio -32 8 0 ref
 i -24 4 0 integer
 p -20 8 0 ref
 func __cls_m_StateMachine#release()V 10396
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#isActive()z 10410
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#put(i)V 10427
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 integer
 func __cls_m_StateMachine#__dtor()V 10443
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#get()i 10457
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#txLevel()i 10474
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#setFifoJoin(i)V 10491
-this -24 8 0 ?
+this -24 8 0 ref
 join -16 4 0 integer
 func __cls_m_StateMachine#__openDrain(i)V 10507
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func __cls_m_StateMachine#restart()V 10523
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#setJmpPin(i)V 10537
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func __cls_m_StateMachine#active(z)V 10553
-this -24 8 0 ?
+this -24 8 0 ref
 on -16 4 0 boolean
 func __cls_m_StateMachine#setOutPins(ii)V 10569
-this -28 8 0 ?
+this -28 8 0 ref
 base -20 4 0 integer
 count -16 4 0 integer
 func __cls_m_StateMachine#setSidesetBase(i)V 10587
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func __cls_m_StateMachine#__syncBypass(i)V 10603
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func __cls_m_StateMachine#setFreq(i)V 10619
-this -24 8 0 ?
+this -24 8 0 ref
 hz -16 4 0 integer
 func __cls_m_StateMachine#setSetPins(ii)V 10635
-this -28 8 0 ?
+this -28 8 0 ref
 base -20 4 0 integer
 count -16 4 0 integer
 func __cls_m_StateMachine#transfer([i[ii)i 10653
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_StateMachine#transfer([i[iiiii)i 10678
-this -52 8 0 ?
+this -52 8 0 ref
 tx -44 8 0 ref
 rx -36 8 0 ref
 n -28 4 0 integer
@@ -1720,69 +1720,69 @@ shiftOut -24 4 0 integer
 shiftIn -20 4 0 integer
 mask -16 4 0 integer
 func __cls_m_StateMachine#setOutShift(zzi)V 10709
-this -32 8 0 ?
+this -32 8 0 ref
 right -24 4 0 boolean
 autopull -20 4 0 boolean
 threshold -16 4 0 integer
 func __cls_m_StateMachine#rxLevel()i 10729
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StateMachine#setInBase(i)V 10746
-this -24 8 0 ?
+this -24 8 0 ref
 pin -16 4 0 integer
 func __cls_m_StateMachine#exec(i)V 10762
-this -24 8 0 ?
+this -24 8 0 ref
 instr -16 4 0 integer
 func __cls_m_StateMachine#setInShift(zzi)V 10778
-this -32 8 0 ?
+this -32 8 0 ref
 right -24 4 0 boolean
 autopush -20 4 0 boolean
 threshold -16 4 0 integer
 func PioSPI.getPio 10798
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setPio 10813
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.getSck 10827
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setSck 10842
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.getMosi 10856
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setMosi 10871
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.getMiso 10885
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setMiso 10900
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.getBaudrate 10914
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setBaudrate 10929
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.getMode 10943
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.setMode 10958
-this -24 8 0 ?
+this -24 8 0 ref
 func PioSPI.__dtor 10972
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.write 10995
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func PioSPI.read 11084
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func PioSPI.transfer 11173
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func PioSPI.__devOpen 11279
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func PioSPI.__devXfer 11394
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -1792,7 +1792,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func PioSPI.__devRun 11808
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -1807,19 +1807,19 @@ i 24 4 0 integer
 k 28 4 0 integer
 n 32 4 0 integer
 func PioSPI.name_ 12160
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.close_ 12220
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.drop_ 12259
-this -20 8 0 ?
+this -20 8 0 ref
 func PioSPI.prepara_ 12421
-this -28 8 0 ?
+this -28 8 0 ref
 hz -20 4 0 integer
 mode -16 4 0 integer
-sm 32 8 0 ?
-e 40 8 0 ?
+sm 32 8 0 ref
+e 40 8 0 ref
 func PioSPI.run_ 12969
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -1833,7 +1833,7 @@ i 12 4 0 integer
 k 20 4 0 integer
 n 24 4 0 integer
 func PioSPI.xfer_ 13314
-this -48 8 0 ?
+this -48 8 0 ref
 tx -40 8 0 ref
 pt -32 4 0 integer
 rx -28 8 0 ref
@@ -1841,15 +1841,15 @@ pr -20 4 0 integer
 n -16 4 0 integer
 hecho 0 4 0 integer
 k 4 4 0 integer
-src 8 8 0 ?
+src 8 8 0 ref
 func PioSPI.bytes_ 13578
-this -32 8 0 ?
+this -32 8 0 ref
 ops -24 8 0 ref
 nops -16 4 0 integer
 t 4 4 0 integer
 i 8 4 0 integer
 func PioSPI.__init 13633
-this -48 8 0 ?
+this -48 8 0 ref
 pio -40 8 0 ref
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -1865,7 +1865,7 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_PioSPI(LmodPio/PIO;iiiii) 14122
-this -48 8 0 ?
+this -48 8 0 ref
 pio -40 8 0 ref
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -1873,9 +1873,9 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_PioSPI#__dtor()V 14149
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_PioSPI#__devXfer(iiii[ii[ii)i 14163
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -1885,20 +1885,20 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_PioSPI#write([ii)i 14198
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_PioSPI#read([ii)i 14220
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_PioSPI#transfer([i[ii)i 14242
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_PioSPI#__devRun(iii[ii[i[i)i 14267
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -1907,62 +1907,62 @@ nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func __cls_m_PioSPI#__devOpen(iii)V 14301
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func PioUART.getPio 14321
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setPio 14336
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getTx 14350
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setTx 14365
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getRx 14379
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setRx 14394
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getBaudrate 14408
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setBaudrate 14423
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getDataBits 14437
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setDataBits 14452
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getStopBits 14466
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setStopBits 14481
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.getParity 14495
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.setParity 14510
-this -24 8 0 ?
+this -24 8 0 ref
 func PioUART.write 14524
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 r 4 4 0 integer
 func PioUART.read 14716
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func PioUART.available 14814
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.name_ 14905
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.cuenta_ 14952
-this -32 8 0 ?
+this -32 8 0 ref
 op -24 8 0 string
 r -16 4 0 integer
 func PioUART.close_ 15015
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.drop_ 15054
-this -20 8 0 ?
+this -20 8 0 ref
 func PioUART.__init 15367
-this -52 8 0 ?
+this -52 8 0 ref
 pio -44 8 0 ref
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -1970,9 +1970,9 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-s 4 8 0 ?
-r 40 8 0 ?
-e 76 8 0 ?
+s 4 8 0 ref
+r 40 8 0 ref
+e 76 8 0 ref
 func __cls_new_PioUART(LmodPio/PIO;iiiiii) 16253
 pio -44 8 0 ref
 tx -36 4 0 integer
@@ -1982,7 +1982,7 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_init_PioUART(LmodPio/PIO;iiiiii) 16298
-this -52 8 0 ?
+this -52 8 0 ref
 pio -44 8 0 ref
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -1991,65 +1991,65 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_m_PioUART#read([iii)i 16327
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_PioUART#available()i 16351
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_PioUART#write([ii)i 16368
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func PioI2C.getPio 16390
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.setPio 16405
-this -24 8 0 ?
+this -24 8 0 ref
 func PioI2C.getSda 16419
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.setSda 16434
-this -24 8 0 ?
+this -24 8 0 ref
 func PioI2C.getScl 16448
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.setScl 16463
-this -24 8 0 ?
+this -24 8 0 ref
 func PioI2C.getBaudrate 16477
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.setBaudrate 16492
-this -24 8 0 ?
+this -24 8 0 ref
 func PioI2C.write 16506
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func PioI2C.read 16588
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func PioI2C.writeRead 16725
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
-ops 8 8 0 ?
+ops 8 8 0 ref
 func PioI2C.run_ 16892
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func PioI2C.name_ 16943
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.close_ 16990
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.drop_ 17029
-this -20 8 0 ?
+this -20 8 0 ref
 func PioI2C.messages_ 17148
-this -40 8 0 ?
+this -40 8 0 ref
 ops -32 8 0 ref
 n -24 4 0 integer
 op -20 8 0 string
@@ -2059,7 +2059,7 @@ vacio 8 4 0 integer
 i 12 4 0 integer
 c 16 4 0 integer
 func PioI2C.move_ 17465
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
@@ -2067,18 +2067,18 @@ tx -28 8 0 ref
 rx -20 8 0 ref
 r 4 4 0 integer
 func PioI2C.__init 17630
-this -36 8 0 ?
+this -36 8 0 ref
 pio -28 8 0 ref
 sda -20 4 0 integer
 scl -16 4 0 integer
 func PioI2C.__init$LPIO;iii 17658
-this -40 8 0 ?
+this -40 8 0 ref
 pio -32 8 0 ref
 sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
-s 4 8 0 ?
-e 40 8 0 ?
+s 4 8 0 ref
+e 40 8 0 ref
 func __cls_new_PioI2C(LmodPio/PIO;ii) 18148
 pio -28 8 0 ref
 sda -20 4 0 integer
@@ -2089,30 +2089,30 @@ sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_init_PioI2C(LmodPio/PIO;ii) 18224
-this -36 8 0 ?
+this -36 8 0 ref
 pio -28 8 0 ref
 sda -20 4 0 integer
 scl -16 4 0 integer
 func __cls_init_PioI2C(LmodPio/PIO;iii) 18245
-this -40 8 0 ?
+this -40 8 0 ref
 pio -32 8 0 ref
 sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_m_PioI2C#read(i[ii)i 18268
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_PioI2C#writeRead(i[ii[ii)i 18292
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_PioI2C#write(i[ii)i 18321
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
@@ -2122,14 +2122,14 @@ func __spiPrograma 18421
 mode -16 4 0 integer
 reposo 8 4 0 integer
 activo 12 4 0 integer
-p 16 8 0 ?
+p 16 8 0 ref
 func __uartTxPrograma 18758
-p 8 8 0 ?
+p 8 8 0 ref
 func __uartRxPrograma 18976
-p 8 8 0 ?
+p 8 8 0 ref
 func __i2cPrograma 19261
 dist -16 4 0 integer
-p 8 8 0 ?
+p 8 8 0 ref
 func __strconcat 19943
 a -28 8 0 ?
 b -20 8 0 ?

@@ -52,6 +52,14 @@ lines
 494 0
 551 0
 636 0
+properties
+nivelMin integer -20
+ruta string -28
+aConsola boolean -44
+aFichero boolean -48
+conTiempo boolean -52
+maxBytes integer -56
+mtx ref -64
 vars
 func __init 0
 func __startup 41
@@ -81,7 +89,7 @@ nivel -32 4 0 integer
 etiqueta -28 8 0 string
 msg -20 8 0 string
 linea 0 8 0 string
-e 12 8 0 ?
+e 12 8 0 ref
 func rotaSiHaceFalta 431
 entrante -16 4 0 integer
 func __strconcat 494

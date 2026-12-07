@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **7-dic (noche, sueltas: `#951`)** — **Hecha y CERRADA: el depurador enseña `this` y las locales de una clase como lo que son, referencias («@» y su handle), y no con «?» y crudas (`084cfa0` en `toolchain`). Era el `.dbg`, que el compilador escribía sin su tipo**
+> - No era el bloque del `while`, era la clase: el compilador no apuntaba el tipo de `this` ni el de ninguna local de
+>   una clase o de un array. Y, mirando todos los sitios que declaran una variable, otras cuatro: la de un `catch`, la
+>   de un `for` sobre una `List`, el parámetro del `set` de una property y la variable de un hilo de `parallel`.
+> - Probado: `LocalesDelDepuradorTest`, nueva (sin el arreglo, en rojo); el smoke del depurador, 27 de 27, en el PC y
+>   en el micro simulado; los `.mod`, iguales byte a byte (797; la stdlib y su pack, también). En una placa, no: el
+>   `.dbg` lo lee el IDE, y el micro simulado va por el mismo camino.
+> - Los `.dbg` de `bpstdlib`, regenerados (32): sólo cambia el tipo de sus variables; y a `Gui` y `Log` les llega la
+>   sección de las globales del H2.4, que no tenían.
+> - La red (24:45), sin nada nuevo: el rojo de siempre de la pasada de dos workers (`#941`); `test-cola`, esta vez,
+>   cupo en su tope (`#918`).
+> - Lo siguiente: las sueltas que quedan piden, casi todas, una decisión de Eduardo: `#941` y `#918` (los dos rojos de
+>   cada red), `#946` a `#949` (el depurador en la placa) y el paso 2 de `#931` (decidido, pero grande). Y mañana, el
+>   H9.
+
 > **7-dic (noche, sueltas: `#932` y `#933`)** — **Las dos, hechas y CERRADAS: con el FS lleno, la imagen ya no deja en `/lib` módulos a 0 bytes (`d9e71e2` en `runtime`); y el IDE conecta con una placa detrás de un pseudoterminal de Linux (`11ec30e` en `toolchain`)**
 > - Eduardo, tras la pausa: *«continuamos 932, 933, etc»*.
 > - `#932`: en `bpvm_mods_sincronizar`, si instalar un módulo falla, lo que dejó el `put`, fuera; al reponer no hacía

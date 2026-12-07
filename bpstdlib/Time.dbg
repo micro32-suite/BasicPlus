@@ -137,58 +137,58 @@ vars
 func __init 0
 func __startup 29
 func Date.getEpoch 40
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setEpoch 57
-this -28 8 0 ?
+this -28 8 0 ref
 func Date.getYear 72
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setYear 87
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getMonth 101
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setMonth 116
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getDay 130
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setDay 145
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getHour 159
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setHour 174
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getMinute 188
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setMinute 203
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getSecond 217
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setSecond 232
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.getWeekday 246
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.setWeekday 261
-this -24 8 0 ?
+this -24 8 0 ref
 func Date.addSeconds 275
-this -28 8 0 ?
+this -28 8 0 ref
 n -20 8 0 long
 func Date.addDays 321
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func Date.secondsSince 377
-this -28 8 0 ?
+this -28 8 0 ref
 otro -20 8 0 ref
 func Date.compareTo 408
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Date.toString 501
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.toDateString 538
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.toTimeString 599
-this -20 8 0 ?
+this -20 8 0 ref
 func Date.__init 660
-this -28 8 0 ?
+this -28 8 0 ref
 e -20 8 0 long
 dias 4 8 0 long
 resto 12 8 0 long
@@ -197,7 +197,7 @@ mo 24 4 0 integer
 d 28 4 0 integer
 wd 52 8 0 long
 func Date.__init$iiiiii 1034
-this -44 8 0 ?
+this -44 8 0 ref
 y -36 4 0 integer
 mo -32 4 0 integer
 d -28 4 0 integer
@@ -205,7 +205,7 @@ h -24 4 0 integer
 mi -20 4 0 integer
 s -16 4 0 integer
 func Date.__init$iii 1067
-this -32 8 0 ?
+this -32 8 0 ref
 y -24 4 0 integer
 mo -20 4 0 integer
 d -16 4 0 integer
@@ -223,10 +223,10 @@ y -24 4 0 integer
 mo -20 4 0 integer
 d -16 4 0 integer
 func __cls_init_Date(j) 1203
-this -28 8 0 ?
+this -28 8 0 ref
 e -20 8 0 long
 func __cls_init_Date(iiiiii) 1220
-this -44 8 0 ?
+this -44 8 0 ref
 y -36 4 0 integer
 mo -32 4 0 integer
 d -28 4 0 integer
@@ -234,28 +234,28 @@ h -24 4 0 integer
 mi -20 4 0 integer
 s -16 4 0 integer
 func __cls_init_Date(iii) 1246
-this -32 8 0 ?
+this -32 8 0 ref
 y -24 4 0 integer
 mo -20 4 0 integer
 d -16 4 0 integer
 func __cls_m_Date#toDateString()s 1266
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Date#compareTo(LObject;)i 1285
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Date#secondsSince(LTime/Date;)j 1305
-this -28 8 0 ?
+this -28 8 0 ref
 otro -20 8 0 ref
 func __cls_m_Date#addSeconds(j)LTime/Date; 1327
-this -28 8 0 ?
+this -28 8 0 ref
 n -20 8 0 long
 func __cls_m_Date#addDays(i)LTime/Date; 1349
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_Date#toString()s 1370
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Date#toTimeString()s 1389
-this -20 8 0 ?
+this -20 8 0 ref
 func divFloor 1408
 a -28 8 0 long
 b -20 8 0 long

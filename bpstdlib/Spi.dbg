@@ -322,40 +322,40 @@ vars
 func __init 0
 func __startup 29
 func SPI.write 40
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func SPI.read 53
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func SPI.transfer 66
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func SPI.release 79
-this -20 8 0 ?
+this -20 8 0 ref
 func SPI.openDevice 118
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func SPI.name_ 171
-this -20 8 0 ?
+this -20 8 0 ref
 func SPI.close_ 189
-this -20 8 0 ?
+this -20 8 0 ref
 func SPI.check_ 195
-this -20 8 0 ?
+this -20 8 0 ref
 func SPI.__number 236
-this -20 8 0 ?
+this -20 8 0 ref
 func SPI.__devOpen 252
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func SPI.__devXfer 277
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -365,7 +365,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func SPI.__devRun 303
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -375,20 +375,20 @@ tx -28 8 0 ref
 rx -20 8 0 ref
 func __cls_new_SPI() 329
 func __cls_m_SPI#read([ii)i 349
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SPI#release()V 371
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SPI#__number()i 385
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SPI#transfer([i[ii)i 402
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SPI#__devXfer(iiii[ii[ii)i 427
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -398,12 +398,12 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_SPI#openDevice(iii)LSpi/Device; 462
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_SPI#__devRun(iii[ii[i[i)i 487
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -412,64 +412,64 @@ nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func __cls_m_SPI#write([ii)i 521
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SPI#__devOpen(iii)V 543
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func HardSPI.getId 563
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setId 578
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.getSck 592
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setSck 607
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.getMosi 621
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setMosi 636
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.getMiso 650
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setMiso 665
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.getBaudrate 679
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setBaudrate 694
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.getMode 708
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.setMode 723
-this -24 8 0 ?
+this -24 8 0 ref
 func HardSPI.write 737
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func HardSPI.read 775
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func HardSPI.transfer 813
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func HardSPI.close_ 854
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.name_ 872
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.__number 906
-this -20 8 0 ?
+this -20 8 0 ref
 func HardSPI.__devOpen 927
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func HardSPI.__devXfer 960
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -479,7 +479,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func HardSPI.__devRun 1011
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -488,7 +488,7 @@ nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func HardSPI.__init 1061
-this -44 8 0 ?
+this -44 8 0 ref
 id -36 4 0 integer
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -503,7 +503,7 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_HardSPI(iiiiii) 1192
-this -44 8 0 ?
+this -44 8 0 ref
 id -36 4 0 integer
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -511,18 +511,18 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_HardSPI#read([ii)i 1218
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_HardSPI#__number()i 1240
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_HardSPI#transfer([i[ii)i 1257
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_HardSPI#__devXfer(iiii[ii[ii)i 1282
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -532,7 +532,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_HardSPI#__devRun(iii[ii[i[i)i 1317
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -541,16 +541,16 @@ nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func __cls_m_HardSPI#write([ii)i 1351
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_HardSPI#__devOpen(iii)V 1373
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func Bus.__init 1393
-this -44 8 0 ?
+this -44 8 0 ref
 id -36 4 0 integer
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -565,7 +565,7 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_Bus(iiiiii) 1463
-this -44 8 0 ?
+this -44 8 0 ref
 id -36 4 0 integer
 sck -32 4 0 integer
 mosi -28 4 0 integer
@@ -573,163 +573,163 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func Op.getKind 1489
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setKind 1504
-this -24 8 0 ?
+this -24 8 0 ref
 func Op.getCount 1518
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setCount 1533
-this -24 8 0 ?
+this -24 8 0 ref
 func Op.getTx 1547
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setTx 1564
-this -28 8 0 ?
+this -28 8 0 ref
 func Op.getRx 1579
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setRx 1596
-this -28 8 0 ?
+this -28 8 0 ref
 func Op.getNextOp 1611
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setNextOp 1628
-this -28 8 0 ?
+this -28 8 0 ref
 func Op.__init 1643
-this -44 8 0 ?
+this -44 8 0 ref
 kind -36 4 0 integer
 count -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func Transaction.write 1695
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Transaction.read 1763
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Transaction.transfer 1831
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func Transaction.size 1919
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.clear 1939
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.executeOn 1968
-this -36 8 0 ?
+this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 r 8 4 0 integer
 func Transaction.__gather 2053
-this -20 8 0 ?
+this -20 8 0 ref
 sale 0 4 0 integer
 entra 4 4 0 integer
-o 8 8 0 ?
+o 8 8 0 ref
 p 16 4 0 integer
 func Transaction.__scatter 2404
-this -20 8 0 ?
+this -20 8 0 ref
 p 0 4 0 integer
-o 4 8 0 ?
+o 4 8 0 ref
 func Transaction.__ops 2504
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.__tx 2526
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.__rx 2548
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.add 2570
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
-mas 4 8 0 ?
+mas 4 8 0 ref
 func Transaction.checkArray 2797
-this -48 8 0 ?
+this -48 8 0 ref
 data -40 8 0 ref
 count -32 4 0 integer
 op -28 8 0 string
 cual -20 8 0 string
 func Transaction.__init 2933
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Transaction() 2946
 func __cls_init_Transaction() 2976
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__scatter()V 2990
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#read([ii)V 3004
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_Transaction#clear()V 3023
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__tx()[i 3037
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__rx()[i 3056
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__gather()V 3075
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#executeOn(iiii)i 3089
-this -36 8 0 ?
+this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_Transaction#transfer([i[ii)V 3114
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_Transaction#size()i 3136
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__ops()[i 3153
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#write([ii)V 3172
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Device.getBus 3191
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.setBus 3206
-this -24 8 0 ?
+this -24 8 0 ref
 func Device.getCs 3220
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.setCs 3235
-this -24 8 0 ?
+this -24 8 0 ref
 func Device.getBaudrate 3249
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.setBaudrate 3264
-this -24 8 0 ?
+this -24 8 0 ref
 func Device.getMode 3278
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.setMode 3293
-this -24 8 0 ?
+this -24 8 0 ref
 func Device.write 3307
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Device.read 3362
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Device.transfer 3417
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func Device.writeRead 3473
-this -44 8 0 ?
+this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func Device.execute 3529
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 ref
 func Device.release 3578
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.__dtor 3619
-this -20 8 0 ?
+this -20 8 0 ref
 func Device.__init 3642
-this -36 8 0 ?
+this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
@@ -740,65 +740,65 @@ cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_Device(iiii) 3764
-this -36 8 0 ?
+this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_Device#read([ii)i 3786
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_Device#release()V 3808
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Device#execute(LSpi/Transaction;)i 3822
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 ref
 func __cls_m_Device#transfer([i[ii)i 3842
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_Device#__dtor()V 3867
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Device#writeRead([ii[ii)i 3881
-this -44 8 0 ?
+this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_Device#write([ii)i 3908
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func BusDevice.write 3930
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func BusDevice.read 3997
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func BusDevice.transfer 4064
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func BusDevice.writeRead 4132
-this -44 8 0 ?
+this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func BusDevice.execute 4200
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 ref
 r 8 4 0 integer
 func BusDevice.listo_ 4321
-this -28 8 0 ?
+this -28 8 0 ref
 op -20 8 0 string
 func BusDevice.__init 4372
-this -40 8 0 ?
+this -40 8 0 ref
 b -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer

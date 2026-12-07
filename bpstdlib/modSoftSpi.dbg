@@ -260,47 +260,47 @@ vars
 func __init 0
 func __startup 29
 func SoftSPI.getSck 40
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.setSck 55
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftSPI.getMosi 69
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.setMosi 84
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftSPI.getMiso 98
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.setMiso 113
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftSPI.getBaudrate 127
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.setBaudrate 142
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftSPI.getMode 156
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.setMode 171
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftSPI.__dtor 185
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.write 208
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func SoftSPI.read 295
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func SoftSPI.transfer 382
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func SoftSPI.__devOpen 484
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func SoftSPI.__devXfer 599
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -310,7 +310,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func SoftSPI.__devRun 1003
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -325,13 +325,13 @@ i 24 4 0 integer
 k 28 4 0 integer
 n 32 4 0 integer
 func SoftSPI.name_ 1353
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.close_ 1413
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.drop_ 1452
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftSPI.run_ 1555
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -349,13 +349,13 @@ k 32 4 0 integer
 n 36 4 0 integer
 j 40 4 0 integer
 func SoftSPI.bytes_ 2128
-this -32 8 0 ?
+this -32 8 0 ref
 ops -24 8 0 ref
 nops -16 4 0 integer
 t 4 4 0 integer
 i 8 4 0 integer
 func SoftSPI.log_ 2183
-this -52 8 0 ?
+this -52 8 0 ref
 cs -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
@@ -370,7 +370,7 @@ k 28 4 0 integer
 n 32 4 0 integer
 j 36 4 0 integer
 func SoftSPI.__init 2603
-this -40 8 0 ?
+this -40 8 0 ref
 sck -32 4 0 integer
 mosi -28 4 0 integer
 miso -24 4 0 integer
@@ -383,25 +383,25 @@ miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_SoftSPI(iiiii) 2974
-this -40 8 0 ?
+this -40 8 0 ref
 sck -32 4 0 integer
 mosi -28 4 0 integer
 miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_SoftSPI#read([ii)i 2998
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SoftSPI#transfer([i[ii)i 3020
-this -40 8 0 ?
+this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SoftSPI#__dtor()V 3045
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SoftSPI#__devXfer(iiii[ii[ii)i 3059
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -411,7 +411,7 @@ ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_SoftSPI#__devRun(iii[ii[i[i)i 3094
-this -60 8 0 ?
+this -60 8 0 ref
 cs -52 4 0 integer
 baudrate -48 4 0 integer
 mode -44 4 0 integer
@@ -420,11 +420,11 @@ nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func __cls_m_SoftSPI#write([ii)i 3128
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SoftSPI#__devOpen(iii)V 3150
-this -32 8 0 ?
+this -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer

@@ -748,414 +748,414 @@ vars
 func __init 0
 func __startup 24
 func JsonValue.isNull 35
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isBool 50
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isNumber 65
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isInt 80
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isFloat 95
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isString 110
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isArray 125
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.isObject 140
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asBool 155
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asInt 176
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asFloat 197
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asString 222
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asArray 246
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.asObject 271
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonValue.writeTo 296
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonValue.toJson 302
-this -20 8 0 ?
-sb 8 8 0 ?
+this -20 8 0 ref
+sb 8 8 0 ref
 func JsonValue.__init 343
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_JsonValue() 349
 func __cls_init_JsonValue() 379
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isObject()z 393
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asArray()LJson/JsonArray; 410
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asBool()z 429
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isFloat()z 446
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asFloat()f 463
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asInt()i 480
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#writeTo(LStringBuilder;)V 497
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonValue#toJson()s 514
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isBool()z 533
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asObject()LJson/JsonObject; 550
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isNumber()z 569
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isNull()z 586
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isInt()z 603
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isString()z 620
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#isArray()z 637
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonValue#asString()s 654
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonNull.isNull 673
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonNull.writeTo 688
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonNull.__init 706
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_JsonNull() 722
 func __cls_init_JsonNull() 752
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonNull#writeTo(LStringBuilder;)V 766
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonNull#isNull()z 783
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonBool.getValue 800
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonBool.setValue 815
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonBool.isBool 829
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonBool.asBool 844
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonBool.writeTo 865
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonBool.__init 912
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 boolean
 func __cls_new_JsonBool(z) 939
 value -16 4 0 boolean
 func __cls_init_JsonBool(z) 971
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 boolean
 func __cls_m_JsonBool#writeTo(LStringBuilder;)V 987
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonBool#isBool()z 1004
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonBool#asBool()z 1021
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonInt.getValue 1038
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonInt.setValue 1053
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonInt.isNumber 1067
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonInt.isInt 1082
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonInt.asInt 1097
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonInt.writeTo 1118
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonInt.__init 1140
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 integer
 func __cls_new_JsonInt(i) 1167
 value -16 4 0 integer
 func __cls_init_JsonInt(i) 1199
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 integer
 func __cls_m_JsonInt#asInt()i 1215
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonInt#writeTo(LStringBuilder;)V 1232
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonInt#isNumber()z 1249
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonInt#isInt()z 1266
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonFloat.getValue 1283
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonFloat.setValue 1298
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonFloat.isNumber 1312
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonFloat.isFloat 1327
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonFloat.asFloat 1342
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonFloat.writeTo 1363
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonFloat.__init 1388
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 float
 func __cls_new_JsonFloat(f) 1415
 value -16 4 0 float
 func __cls_init_JsonFloat(f) 1447
-this -24 8 0 ?
+this -24 8 0 ref
 value -16 4 0 float
 func __cls_m_JsonFloat#writeTo(LStringBuilder;)V 1463
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonFloat#isNumber()z 1480
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonFloat#isFloat()z 1497
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonFloat#asFloat()f 1514
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonString.getValue 1531
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonString.setValue 1548
-this -28 8 0 ?
+this -28 8 0 ref
 func JsonString.isString 1563
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonString.asString 1578
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonString.writeTo 1601
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func JsonString.__init 1624
-this -28 8 0 ?
+this -28 8 0 ref
 value -20 8 0 string
 func __cls_new_JsonString(s) 1660
 value -20 8 0 string
 func __cls_init_JsonString(s) 1693
-this -28 8 0 ?
+this -28 8 0 ref
 value -20 8 0 string
 func __cls_m_JsonString#writeTo(LStringBuilder;)V 1710
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonString#isString()z 1727
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonString#asString()s 1744
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonArray.getItems 1763
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonArray.setItems 1780
-this -28 8 0 ?
+this -28 8 0 ref
 func JsonArray.isArray 1795
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonArray.asArray 1810
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonArray.add 1829
-this -28 8 0 ?
+this -28 8 0 ref
 v -20 8 0 ref
 func JsonArray.at 1851
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func JsonArray.length 1885
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonArray.writeTo 1910
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 n 4 4 0 integer
 i 8 4 0 integer
-v 12 8 0 ?
+v 12 8 0 ref
 func JsonArray.__init 2039
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_JsonArray() 2067
 func __cls_init_JsonArray() 2097
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonArray#add(LJson/JsonValue;)V 2111
-this -28 8 0 ?
+this -28 8 0 ref
 v -20 8 0 ref
 func __cls_m_JsonArray#writeTo(LStringBuilder;)V 2128
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonArray#at(i)LJson/JsonValue; 2145
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_JsonArray#asArray()LJson/JsonArray; 2166
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonArray#length()i 2185
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonArray#isArray()z 2202
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.getKeys 2219
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.setKeys 2236
-this -28 8 0 ?
+this -28 8 0 ref
 func JsonObject.getValues 2251
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.setValues 2268
-this -28 8 0 ?
+this -28 8 0 ref
 func JsonObject.isObject 2283
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.asObject 2298
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.length 2317
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonObject.indexOfKey 2342
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 n 4 4 0 integer
 i 8 4 0 integer
-kw 12 8 0 ?
+kw 12 8 0 ref
 func JsonObject.put 2447
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 string
 v -20 8 0 ref
 idx 0 4 0 integer
 func JsonObject.find 2553
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 idx 8 4 0 integer
 func JsonObject.has 2623
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.keyAt 2649
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
-kw 8 8 0 ?
+kw 8 8 0 ref
 func JsonObject.valueAt 2693
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func JsonObject.req 2727
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
-v 8 8 0 ?
+v 8 8 0 ref
 func JsonObject.getString 2793
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getInt 2823
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getFloat 2851
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getBool 2879
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getObject 2907
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getArray 2937
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonObject.getStringOr 2967
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 string
 def -20 8 0 string
-v 8 8 0 ?
+v 8 8 0 ref
 func JsonObject.getIntOr 3059
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 integer
-v 4 8 0 ?
+v 4 8 0 ref
 func JsonObject.getFloatOr 3145
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 float
-v 4 8 0 ?
+v 4 8 0 ref
 func JsonObject.getBoolOr 3231
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 boolean
-v 4 8 0 ?
+v 4 8 0 ref
 func JsonObject.writeTo 3317
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 n 4 4 0 integer
 i 8 4 0 integer
-kw 12 8 0 ?
-v 20 8 0 ?
+kw 12 8 0 ref
+v 20 8 0 ref
 func JsonObject.__init 3499
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_JsonObject() 3539
 func __cls_init_JsonObject() 3569
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonObject#keyAt(i)s 3583
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_JsonObject#getBoolOr(sz)z 3604
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 boolean
 func __cls_m_JsonObject#getObject(s)LJson/JsonObject; 3626
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#isObject()z 3648
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonObject#getIntOr(si)i 3665
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 integer
 func __cls_m_JsonObject#length()i 3687
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonObject#getArray(s)LJson/JsonArray; 3704
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#valueAt(i)LJson/JsonValue; 3726
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_JsonObject#getString(s)s 3747
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#getFloat(s)f 3769
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#put(sLJson/JsonValue;)V 3789
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 string
 v -20 8 0 ref
 func __cls_m_JsonObject#getInt(s)i 3809
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#writeTo(LStringBuilder;)V 3829
-this -28 8 0 ?
+this -28 8 0 ref
 sb -20 8 0 ref
 func __cls_m_JsonObject#asObject()LJson/JsonObject; 3846
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonObject#indexOfKey(s)i 3865
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#find(s)LJson/JsonValue; 3885
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#getFloatOr(sf)f 3907
-this -32 8 0 ?
+this -32 8 0 ref
 key -24 8 0 string
 def -16 4 0 float
 func __cls_m_JsonObject#has(s)z 3929
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#getBool(s)z 3949
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func __cls_m_JsonObject#getStringOr(ss)s 3969
-this -36 8 0 ?
+this -36 8 0 ref
 key -28 8 0 string
 def -20 8 0 string
 func __cls_m_JsonObject#req(s)LJson/JsonValue; 3994
-this -28 8 0 ?
+this -28 8 0 ref
 key -20 8 0 string
 func JsonError.getLine 4016
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonError.setLine 4031
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonError.getColumn 4045
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonError.setColumn 4060
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonError.__init 4074
-this -36 8 0 ?
+this -36 8 0 ref
 m -28 8 0 string
 line -20 4 0 integer
 column -16 4 0 integer
@@ -1164,39 +1164,39 @@ m -28 8 0 string
 line -20 4 0 integer
 column -16 4 0 integer
 func __cls_init_JsonError(sii) 4150
-this -36 8 0 ?
+this -36 8 0 ref
 m -28 8 0 string
 line -20 4 0 integer
 column -16 4 0 integer
 func AggregateError.getErrors 4171
-this -20 8 0 ?
+this -20 8 0 ref
 func AggregateError.setErrors 4188
-this -28 8 0 ?
+this -28 8 0 ref
 func AggregateError.__init 4203
-this -36 8 0 ?
+this -36 8 0 ref
 m -28 8 0 string
 errors -20 8 0 ref
 func __cls_new_AggregateError(sLCore/List;) 4232
 m -28 8 0 string
 errors -20 8 0 ref
 func __cls_init_AggregateError(sLCore/List;) 4268
-this -36 8 0 ?
+this -36 8 0 ref
 m -28 8 0 string
 errors -20 8 0 ref
 func JsonReader.getText 4288
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonReader.setText 4305
-this -28 8 0 ?
+this -28 8 0 ref
 func JsonReader.getPos 4320
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonReader.setPos 4335
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonReader.getLen 4349
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonReader.setLen 4364
-this -24 8 0 ?
+this -24 8 0 ref
 func JsonReader.nuevoError 4378
-this -32 8 0 ?
+this -32 8 0 ref
 p -24 4 0 integer
 texto -20 8 0 string
 linea 8 4 0 integer
@@ -1204,62 +1204,62 @@ ini 12 4 0 integer
 i 16 4 0 integer
 col 20 4 0 integer
 func JsonReader.error 4541
-this -32 8 0 ?
+this -32 8 0 ref
 p -24 4 0 integer
 texto -20 8 0 string
 func JsonReader.agregado 4560
-this -20 8 0 ?
+this -20 8 0 ref
 n 8 4 0 integer
 cabeza 24 8 0 string
 func JsonReader.apunta 4752
-this -28 8 0 ?
+this -28 8 0 ref
 e -20 8 0 ref
 func JsonReader.hayErrores 4951
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonReader.peek 4977
-this -20 8 0 ?
+this -20 8 0 ref
 func JsonReader.advance 5042
-this -20 8 0 ?
+this -20 8 0 ref
 c 4 4 0 integer
 func JsonReader.expect 5085
-this -24 8 0 ?
+this -24 8 0 ref
 expected -16 4 0 integer
 func JsonReader.skipWs 5163
-this -20 8 0 ?
+this -20 8 0 ref
 done 0 4 0 boolean
 c 4 4 0 integer
 func JsonReader.__init 5329
-this -28 8 0 ?
+this -28 8 0 ref
 text -20 8 0 string
 func __cls_new_JsonReader(s) 5412
 text -20 8 0 string
 func __cls_init_JsonReader(s) 5445
-this -28 8 0 ?
+this -28 8 0 ref
 text -20 8 0 string
 func __cls_m_JsonReader#agregado()LJson/AggregateError; 5462
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonReader#nuevoError(is)LJson/JsonError; 5481
-this -32 8 0 ?
+this -32 8 0 ref
 p -24 4 0 integer
 texto -20 8 0 string
 func __cls_m_JsonReader#skipWs()V 5505
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonReader#error(is)V 5519
-this -32 8 0 ?
+this -32 8 0 ref
 p -24 4 0 integer
 texto -20 8 0 string
 func __cls_m_JsonReader#peek()i 5538
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonReader#advance()i 5555
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_JsonReader#expect(i)V 5572
-this -24 8 0 ?
+this -24 8 0 ref
 expected -16 4 0 integer
 func __cls_m_JsonReader#apunta(LJson/JsonError;)V 5588
-this -28 8 0 ?
+this -28 8 0 ref
 e -20 8 0 ref
 func __cls_m_JsonReader#hayErrores()z 5605
-this -20 8 0 ?
+this -20 8 0 ref
 func appendQuotedString 5622
 sb -28 8 0 ref
 s -20 8 0 string
@@ -1301,7 +1301,7 @@ func empiezaValor 7265
 c -16 4 0 integer
 func caracterJson 7426
 c -16 4 0 integer
-sb 8 8 0 ?
+sb 8 8 0 ref
 func sincronizaOn 7466
 r -20 8 0 ref
 hondo 4 4 0 integer
@@ -1313,7 +1313,7 @@ s 4 4 0 integer
 func parseStringLitOn 7940
 r -20 8 0 ref
 inicio 8 4 0 integer
-sb 16 8 0 ?
+sb 16 8 0 ref
 done 24 4 0 boolean
 c 28 4 0 integer
 donde 32 4 0 integer
@@ -1334,33 +1334,33 @@ r -36 8 0 ref
 numStr -28 8 0 string
 startPos -20 4 0 integer
 isF -16 4 0 boolean
-v 8 8 0 ?
-e 52 8 0 ?
+v 8 8 0 ref
+e 52 8 0 ref
 func parseArrayOn 9568
 r -20 8 0 ref
-arr 12 8 0 ?
+arr 12 8 0 ref
 done 32 4 0 boolean
-v 36 8 0 ?
+v 36 8 0 ref
 c 44 4 0 integer
-e 48 8 0 ?
+e 48 8 0 ref
 func parseObjectOn 9938
 r -20 8 0 ref
-obj 12 8 0 ?
+obj 12 8 0 ref
 done 32 4 0 boolean
 key 36 8 0 string
-v 44 8 0 ?
+v 44 8 0 ref
 c 52 4 0 integer
-e 56 8 0 ?
+e 56 8 0 ref
 func parseJson 10434
 text -20 8 0 string
-r 8 8 0 ?
-v 28 8 0 ?
-e 52 8 0 ?
+r 8 8 0 ref
+v 28 8 0 ref
+e 52 8 0 ref
 func writeJson 10641
 root -20 8 0 ref
 func writeJsonPretty 10664
 root -20 8 0 ref
-sb 8 8 0 ?
+sb 8 8 0 ref
 func jsonIndent 10707
 sb -24 8 0 ref
 depth -16 4 0 integer
@@ -1369,10 +1369,10 @@ func prettyOn 10762
 sb -32 8 0 ref
 v -24 8 0 ref
 depth -16 4 0 integer
-o 0 8 0 ?
+o 0 8 0 ref
 n 8 4 0 integer
 i 16 4 0 integer
-a 20 8 0 ?
+a 20 8 0 ref
 m 28 4 0 integer
 j 32 4 0 integer
 func readJsonFile 11250

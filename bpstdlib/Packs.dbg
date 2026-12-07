@@ -34,12 +34,12 @@ vars
 func __init 0
 func __startup 29
 func list 40
-l 8 8 0 ?
+l 8 8 0 ref
 c 16 4 0 integer
 func listIn 104
 pack -28 8 0 string
 ext -20 8 0 string
-l 8 8 0 ?
+l 8 8 0 ref
 p 16 4 0 integer
 e 20 4 0 integer
 f 24 8 0 string

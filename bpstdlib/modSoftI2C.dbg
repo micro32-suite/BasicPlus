@@ -266,52 +266,52 @@ vars
 func __init 0
 func __startup 29
 func SoftI2C.getSda 40
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.setSda 55
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftI2C.getScl 69
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.setScl 84
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftI2C.getBaudrate 98
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.setBaudrate 113
-this -24 8 0 ?
+this -24 8 0 ref
 func SoftI2C.__dtor 127
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.write 150
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func SoftI2C.read 230
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func SoftI2C.writeRead 365
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
-ops 8 8 0 ?
+ops 8 8 0 ref
 func SoftI2C.run_ 527
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func SoftI2C.name_ 577
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.close_ 623
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.drop_ 662
-this -20 8 0 ?
+this -20 8 0 ref
 func SoftI2C.messages_ 735
-this -40 8 0 ?
+this -40 8 0 ref
 ops -32 8 0 ref
 n -24 4 0 integer
 op -20 8 0 string
@@ -321,7 +321,7 @@ vacio 8 4 0 integer
 i 12 4 0 integer
 c 16 4 0 integer
 func SoftI2C.move_ 1052
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
@@ -333,14 +333,14 @@ pr 12 4 0 integer
 ok 16 4 0 boolean
 n 24 4 0 integer
 func SoftI2C.idle_ 1411
-this -20 8 0 ?
+this -20 8 0 ref
 i 4 4 0 integer
 func SoftI2C.stuck_ 1711
-this -32 8 0 ?
+this -32 8 0 ref
 pin -24 4 0 integer
 cual -20 8 0 string
 func SoftI2C.log_ 1759
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
@@ -353,11 +353,11 @@ pr 20 4 0 integer
 n 24 4 0 integer
 k 28 4 0 integer
 func SoftI2C.__init 2073
-this -28 8 0 ?
+this -28 8 0 ref
 sda -20 4 0 integer
 scl -16 4 0 integer
 func SoftI2C.__init$iii 2098
-this -32 8 0 ?
+this -32 8 0 ref
 sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
@@ -369,30 +369,30 @@ sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_init_SoftI2C(ii) 2383
-this -28 8 0 ?
+this -28 8 0 ref
 sda -20 4 0 integer
 scl -16 4 0 integer
 func __cls_init_SoftI2C(iii) 2401
-this -32 8 0 ?
+this -32 8 0 ref
 sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_m_SoftI2C#read(i[ii)i 2421
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_SoftI2C#__dtor()V 2445
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_SoftI2C#writeRead(i[ii[ii)i 2459
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_SoftI2C#write(i[ii)i 2488
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer

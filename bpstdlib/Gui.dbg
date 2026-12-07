@@ -1021,100 +1021,103 @@ lines
 15525 0
 15592 0
 15677 0
+properties
+cerrojoArbol ref -8
+hilo ref -16
 vars
 func __init 0
 func __startup 41
 func Color.getRgb 52
-this -20 8 0 ?
+this -20 8 0 ref
 func Color.setRgb 67
-this -24 8 0 ?
+this -24 8 0 ref
 func Color.__init 81
-this -24 8 0 ?
+this -24 8 0 ref
 rgb -16 4 0 integer
 func __cls_new_Color(i) 98
 rgb -16 4 0 integer
 func __cls_init_Color(i) 130
-this -24 8 0 ?
+this -24 8 0 ref
 rgb -16 4 0 integer
 func __cls_new_Align() 146
 func __cls_new_ScrollDir() 166
 func Component.getLvglId 186
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setLvglId 201
-this -24 8 0 ?
+this -24 8 0 ref
 func Component.getName 215
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setName 232
-this -28 8 0 ?
+this -28 8 0 ref
 func Component.getX 247
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setX 271
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.getY 295
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setY 319
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.getWidth 343
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setWidth 367
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.getHeight 391
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setHeight 415
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.getScrollDir 439
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setScrollDir 463
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.getFontSize 487
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setFontSize 511
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Component.setPos 535
-this -28 8 0 ?
+this -28 8 0 ref
 px -20 4 0 integer
 py -16 4 0 integer
 func Component.setSize 569
-this -28 8 0 ?
+this -28 8 0 ref
 w -20 4 0 integer
 h -16 4 0 integer
 func Component.setBounds 603
-this -36 8 0 ?
+this -36 8 0 ref
 px -28 4 0 integer
 py -24 4 0 integer
 w -20 4 0 integer
 h -16 4 0 integer
 func Component.align 665
-this -32 8 0 ?
+this -32 8 0 ref
 a -24 4 0 integer
 dx -20 4 0 integer
 dy -16 4 0 integer
 func Component.setBgColor 689
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Component.setTextColor 734
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Component.refresh 779
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.setHandlerNames 797
-this -36 8 0 ?
+this -36 8 0 ref
 clic -28 8 0 string
 change -20 8 0 string
 func Component.typeName 821
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.jsonProps 839
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Component.toJson 845
-this -20 8 0 ?
-o 8 8 0 ?
+this -20 8 0 ref
+o 8 8 0 ref
 a 20 4 0 integer
 dx 24 4 0 integer
 dy 28 4 0 integer
@@ -1122,802 +1125,802 @@ w 32 4 0 integer
 h 36 4 0 integer
 fs 40 4 0 integer
 func Component.toJsonText 1464
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.attach 1491
-this -28 8 0 ?
+this -28 8 0 ref
 padre -20 8 0 ref
-c 0 8 0 ?
+c 0 8 0 ref
 func Component.register 1555
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Component.unregister 1561
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Component.getParent 1567
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.clean 1589
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.delete 1607
-this -20 8 0 ?
-c 4 8 0 ?
+this -20 8 0 ref
+c 4 8 0 ref
 func Component.__dtor 1673
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.__fireClick 1722
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.__fireChange 1752
-this -20 8 0 ?
+this -20 8 0 ref
 func Component.__init 1782
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Component() 1815
 func __cls_init_Component() 1845
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#toJsonText()s 1859
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#typeName()s 1878
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#jsonProps(LJson/JsonObject;)V 1897
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Component#align(iii)V 1914
-this -32 8 0 ?
+this -32 8 0 ref
 a -24 4 0 integer
 dx -20 4 0 integer
 dy -16 4 0 integer
 func __cls_m_Component#delete()V 1934
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#setHandlerNames(ss)V 1948
-this -36 8 0 ?
+this -36 8 0 ref
 clic -28 8 0 string
 change -20 8 0 string
 func __cls_m_Component#setPos(ii)V 1968
-this -28 8 0 ?
+this -28 8 0 ref
 px -20 4 0 integer
 py -16 4 0 integer
 func __cls_m_Component#__fireChange()V 1986
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#setSize(ii)V 2000
-this -28 8 0 ?
+this -28 8 0 ref
 w -20 4 0 integer
 h -16 4 0 integer
 func __cls_m_Component#__fireClick()V 2018
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#setBgColor(LGui/Color;)V 2032
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Component#__dtor()V 2049
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#attach(LGui/Container;)V 2063
-this -28 8 0 ?
+this -28 8 0 ref
 padre -20 8 0 ref
 func __cls_m_Component#getParent()LGui/Container; 2080
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#setTextColor(LGui/Color;)V 2099
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Component#unregister(LGui/Component;)V 2116
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Component#refresh()V 2133
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#clean()V 2147
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#setBounds(iiii)V 2161
-this -36 8 0 ?
+this -36 8 0 ref
 px -28 4 0 integer
 py -24 4 0 integer
 w -20 4 0 integer
 h -16 4 0 integer
 func __cls_m_Component#toJson()LJson/JsonObject; 2183
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Component#register(LGui/Component;)V 2202
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Container.register 2219
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
-m 0 8 0 ?
+m 0 8 0 ref
 func Container.unregister 2305
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
-m 0 8 0 ?
+m 0 8 0 ref
 i 12 4 0 integer
 n 16 4 0 integer
 func Container.childCount 2503
-this -20 8 0 ?
-m 4 8 0 ?
+this -20 8 0 ref
+m 4 8 0 ref
 func Container.childAt 2639
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
-m 8 8 0 ?
+m 8 8 0 ref
 func Container.typeName 2752
-this -20 8 0 ?
+this -20 8 0 ref
 func Container.jsonChild 2771
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Container.toJson 2786
-this -20 8 0 ?
-o 8 8 0 ?
-arr 16 8 0 ?
+this -20 8 0 ref
+o 8 8 0 ref
+arr 16 8 0 ref
 n 24 4 0 integer
 i 28 4 0 integer
-c 32 8 0 ?
+c 32 8 0 ref
 func Container.delete 2932
-this -20 8 0 ?
+this -20 8 0 ref
 i 0 4 0 integer
 func Container.clean 2989
-this -20 8 0 ?
+this -20 8 0 ref
 i 0 4 0 integer
 func Container.__init 3046
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Container() 3145
 func __cls_init_Container() 3175
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#jsonChild(LGui/Component;)z 3189
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Container#toJson()LJson/JsonObject; 3209
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#childAt(i)LGui/Component; 3228
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_Container#unregister(LGui/Component;)V 3249
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Container#typeName()s 3266
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#childCount()i 3285
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#clean()V 3302
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#delete()V 3316
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Container#register(LGui/Component;)V 3330
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Screen.typeName 3347
-this -20 8 0 ?
+this -20 8 0 ref
 func Screen.load 3366
-this -20 8 0 ?
+this -20 8 0 ref
 func Screen.__fireKey 3392
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 4 0 integer
 cp -16 4 0 integer
 func Screen.caracter 3433
-this -24 8 0 ?
+this -24 8 0 ref
 cp -16 4 0 integer
-sb 8 8 0 ?
+sb 8 8 0 ref
 func Screen.__init 3557
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Screen() 3604
 func __cls_init_Screen() 3634
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Screen#load()V 3648
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Screen#typeName()s 3662
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Screen#__fireKey(ii)V 3681
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 4 0 integer
 cp -16 4 0 integer
 func Panel.typeName 3699
-this -20 8 0 ?
+this -20 8 0 ref
 func Panel.__init 3718
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Panel(LGui/Container;) 3765
 parent -20 8 0 ref
 func __cls_init_Panel(LGui/Container;) 3798
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Panel#typeName()s 3815
-this -20 8 0 ?
+this -20 8 0 ref
 func Label.typeName 3834
-this -20 8 0 ?
+this -20 8 0 ref
 func Label.jsonProps 3853
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 t 0 8 0 string
 func Label.setText 3908
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 string
 func Label.setFont 3929
-this -24 8 0 ?
+this -24 8 0 ref
 font -16 4 0 integer
 func Label.__init 3949
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_new_Label(LGui/Container;s) 4011
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_init_Label(LGui/Container;s) 4047
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_m_Label#typeName()s 4067
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Label#jsonProps(LJson/JsonObject;)V 4086
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Label#setFont(i)V 4103
-this -24 8 0 ?
+this -24 8 0 ref
 font -16 4 0 integer
 func __cls_m_Label#setText(s)V 4119
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 string
 func Button.typeName 4136
-this -20 8 0 ?
+this -20 8 0 ref
 func Button.jsonProps 4155
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 t 0 8 0 string
 func Button.jsonChild 4232
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func Button.__init 4291
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_new_Button(LGui/Container;s) 4407
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_init_Button(LGui/Container;s) 4443
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_m_Button#jsonChild(LGui/Component;)z 4463
-this -28 8 0 ?
+this -28 8 0 ref
 c -20 8 0 ref
 func __cls_m_Button#typeName()s 4483
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Button#jsonProps(LJson/JsonObject;)V 4502
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Checkbox.getChecked 4519
-this -20 8 0 ?
+this -20 8 0 ref
 func Checkbox.setChecked 4543
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 boolean
 func Checkbox.typeName 4567
-this -20 8 0 ?
+this -20 8 0 ref
 func Checkbox.jsonProps 4586
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 t 0 8 0 string
 func Checkbox.setText 4674
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 string
 func Checkbox.__init 4695
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_new_Checkbox(LGui/Container;s) 4757
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_init_Checkbox(LGui/Container;s) 4793
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 text -20 8 0 string
 func __cls_m_Checkbox#typeName()s 4813
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Checkbox#jsonProps(LJson/JsonObject;)V 4832
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Checkbox#setText(s)V 4849
-this -28 8 0 ?
+this -28 8 0 ref
 t -20 8 0 string
 func Toggle.getChecked 4866
-this -20 8 0 ?
+this -20 8 0 ref
 func Toggle.setChecked 4890
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 boolean
 func Toggle.typeName 4914
-this -20 8 0 ?
+this -20 8 0 ref
 func Toggle.jsonProps 4933
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Toggle.__init 4972
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Toggle(LGui/Container;) 5019
 parent -20 8 0 ref
 func __cls_init_Toggle(LGui/Container;) 5052
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Toggle#typeName()s 5069
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Toggle#jsonProps(LJson/JsonObject;)V 5088
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Slider.getValue 5105
-this -20 8 0 ?
+this -20 8 0 ref
 func Slider.setValue 5129
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Slider.typeName 5153
-this -20 8 0 ?
+this -20 8 0 ref
 func Slider.jsonProps 5172
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Slider.setRange 5320
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func Slider.__init 5365
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Slider(LGui/Container;) 5412
 parent -20 8 0 ref
 func __cls_init_Slider(LGui/Container;) 5445
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Slider#setRange(ii)V 5462
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func __cls_m_Slider#typeName()s 5480
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Slider#jsonProps(LJson/JsonObject;)V 5499
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Bar.getValue 5516
-this -20 8 0 ?
+this -20 8 0 ref
 func Bar.setValue 5540
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Bar.typeName 5564
-this -20 8 0 ?
+this -20 8 0 ref
 func Bar.jsonProps 5583
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Bar.setRange 5731
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func Bar.__init 5776
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Bar(LGui/Container;) 5823
 parent -20 8 0 ref
 func __cls_init_Bar(LGui/Container;) 5856
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Bar#setRange(ii)V 5873
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func __cls_m_Bar#typeName()s 5891
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bar#jsonProps(LJson/JsonObject;)V 5910
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Spinbox.getValue 5927
-this -20 8 0 ?
+this -20 8 0 ref
 func Spinbox.setValue 5951
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Spinbox.typeName 5975
-this -20 8 0 ?
+this -20 8 0 ref
 func Spinbox.jsonProps 5994
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Spinbox.setRange 6142
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func Spinbox.__init 6187
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Spinbox(LGui/Container;) 6234
 parent -20 8 0 ref
 func __cls_init_Spinbox(LGui/Container;) 6267
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Spinbox#setRange(ii)V 6284
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func __cls_m_Spinbox#typeName()s 6302
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Spinbox#jsonProps(LJson/JsonObject;)V 6321
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Led.getValue 6338
-this -20 8 0 ?
+this -20 8 0 ref
 func Led.setValue 6362
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Led.typeName 6386
-this -20 8 0 ?
+this -20 8 0 ref
 func Led.jsonProps 6405
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Led.on 6452
-this -20 8 0 ?
+this -20 8 0 ref
 func Led.off 6471
-this -20 8 0 ?
+this -20 8 0 ref
 func Led.__init 6490
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Led(LGui/Container;) 6537
 parent -20 8 0 ref
 func __cls_init_Led(LGui/Container;) 6570
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Led#typeName()s 6587
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Led#jsonProps(LJson/JsonObject;)V 6606
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Led#off()V 6623
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Led#on()V 6637
-this -20 8 0 ?
+this -20 8 0 ref
 func Dropdown.getSelected 6651
-this -20 8 0 ?
+this -20 8 0 ref
 func Dropdown.setSelected 6675
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Dropdown.typeName 6699
-this -20 8 0 ?
+this -20 8 0 ref
 func Dropdown.jsonProps 6718
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 op 0 8 0 string
 func Dropdown.setOptions 6814
-this -28 8 0 ?
+this -28 8 0 ref
 opts -20 8 0 string
 func Dropdown.__init 6835
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Dropdown(LGui/Container;) 6882
 parent -20 8 0 ref
 func __cls_init_Dropdown(LGui/Container;) 6915
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Dropdown#typeName()s 6932
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Dropdown#setOptions(s)V 6951
-this -28 8 0 ?
+this -28 8 0 ref
 opts -20 8 0 string
 func __cls_m_Dropdown#jsonProps(LJson/JsonObject;)V 6968
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Textarea.getText 6985
-this -20 8 0 ?
+this -20 8 0 ref
 func Textarea.setText 7011
-this -28 8 0 ?
-v 0 8 0 ?
+this -28 8 0 ref
+v 0 8 0 string
 func Textarea.getReadOnly 7038
-this -20 8 0 ?
+this -20 8 0 ref
 func Textarea.setReadOnly 7064
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 boolean
 func Textarea.typeName 7112
-this -20 8 0 ?
+this -20 8 0 ref
 func Textarea.jsonProps 7131
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Textarea.__init 7214
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Textarea(LGui/Container;) 7261
 parent -20 8 0 ref
 func __cls_init_Textarea(LGui/Container;) 7294
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Textarea#typeName()s 7311
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Textarea#jsonProps(LJson/JsonObject;)V 7330
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func ListBox.getSelected 7347
-this -20 8 0 ?
+this -20 8 0 ref
 func ListBox.setSelected 7371
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func ListBox.typeName 7395
-this -20 8 0 ?
+this -20 8 0 ref
 func ListBox.jsonProps 7414
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 it 0 8 0 string
 func ListBox.setItems 7510
-this -28 8 0 ?
+this -28 8 0 ref
 items -20 8 0 string
 func ListBox.__init 7531
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_ListBox(LGui/Container;) 7578
 parent -20 8 0 ref
 func __cls_init_ListBox(LGui/Container;) 7611
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_ListBox#setItems(s)V 7628
-this -28 8 0 ?
+this -28 8 0 ref
 items -20 8 0 string
 func __cls_m_ListBox#typeName()s 7645
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_ListBox#jsonProps(LJson/JsonObject;)V 7664
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Keyboard.typeName 7681
-this -20 8 0 ?
+this -20 8 0 ref
 func Keyboard.setTextarea 7700
-this -28 8 0 ?
+this -28 8 0 ref
 ta -20 8 0 ref
 func Keyboard.__init 7725
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Keyboard(LGui/Container;) 7772
 parent -20 8 0 ref
 func __cls_init_Keyboard(LGui/Container;) 7805
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Keyboard#typeName()s 7822
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#setTextarea(LGui/Textarea;)V 7841
-this -28 8 0 ?
+this -28 8 0 ref
 ta -20 8 0 ref
 func Msgbox.getResult 7858
-this -20 8 0 ?
+this -20 8 0 ref
 func Msgbox.setResult 7882
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Msgbox.typeName 7906
-this -20 8 0 ?
+this -20 8 0 ref
 func Msgbox.jsonProps 7925
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 t 0 8 0 string
 func Msgbox.setButtons 8022
-this -28 8 0 ?
+this -28 8 0 ref
 labels -20 8 0 string
 func Msgbox.__init 8052
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 message -20 8 0 string
 func __cls_new_Msgbox(LGui/Container;s) 8123
 parent -28 8 0 ref
 message -20 8 0 string
 func __cls_init_Msgbox(LGui/Container;s) 8159
-this -36 8 0 ?
+this -36 8 0 ref
 parent -28 8 0 ref
 message -20 8 0 string
 func __cls_m_Msgbox#typeName()s 8179
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Msgbox#jsonProps(LJson/JsonObject;)V 8198
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Msgbox#setButtons(s)V 8215
-this -28 8 0 ?
+this -28 8 0 ref
 labels -20 8 0 string
 func TabPage.typeName 8232
-this -20 8 0 ?
+this -20 8 0 ref
 func TabPage.__init 8251
-this -24 8 0 ?
+this -24 8 0 ref
 pageId -16 4 0 integer
 func __cls_new_TabPage(i) 8278
 pageId -16 4 0 integer
 func __cls_init_TabPage(i) 8310
-this -24 8 0 ?
+this -24 8 0 ref
 pageId -16 4 0 integer
 func __cls_m_TabPage#typeName()s 8326
-this -20 8 0 ?
+this -20 8 0 ref
 func Tabview.getActive 8345
-this -20 8 0 ?
+this -20 8 0 ref
 func Tabview.setActive 8369
-this -24 8 0 ?
-v 0 4 0 ?
+this -24 8 0 ref
+v 0 4 0 integer
 func Tabview.typeName 8393
-this -20 8 0 ?
+this -20 8 0 ref
 func Tabview.addTab 8412
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
-p 8 8 0 ?
+p 8 8 0 ref
 func Tabview.__init 8483
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Tabview(LGui/Container;) 8530
 parent -20 8 0 ref
 func __cls_init_Tabview(LGui/Container;) 8563
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Tabview#addTab(s)LGui/TabPage; 8580
-this -28 8 0 ?
+this -28 8 0 ref
 name -20 8 0 string
 func __cls_m_Tabview#typeName()s 8602
-this -20 8 0 ?
+this -20 8 0 ref
 func Chart.typeName 8621
-this -20 8 0 ?
+this -20 8 0 ref
 func Chart.jsonProps 8640
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func Chart.setRange 8822
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func Chart.setPointCount 8867
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func Chart.addSeries 8895
-this -24 8 0 ?
+this -24 8 0 ref
 rgb -16 4 0 integer
 func Chart.push 8921
-this -28 8 0 ?
+this -28 8 0 ref
 series -20 4 0 integer
 v -16 4 0 integer
 func Chart.setValue 8943
-this -32 8 0 ?
+this -32 8 0 ref
 series -24 4 0 integer
 idx -20 4 0 integer
 v -16 4 0 integer
 func Chart.setType 8967
-this -24 8 0 ?
+this -24 8 0 ref
 t -16 4 0 integer
 func Chart.__init 8995
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Chart(LGui/Container;) 9042
 parent -20 8 0 ref
 func __cls_init_Chart(LGui/Container;) 9075
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Chart#addSeries(i)i 9092
-this -24 8 0 ?
+this -24 8 0 ref
 rgb -16 4 0 integer
 func __cls_m_Chart#setRange(ii)V 9111
-this -28 8 0 ?
+this -28 8 0 ref
 mn -20 4 0 integer
 mx -16 4 0 integer
 func __cls_m_Chart#typeName()s 9129
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Chart#jsonProps(LJson/JsonObject;)V 9148
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Chart#setType(i)V 9165
-this -24 8 0 ?
+this -24 8 0 ref
 t -16 4 0 integer
 func __cls_m_Chart#push(ii)V 9181
-this -28 8 0 ?
+this -28 8 0 ref
 series -20 4 0 integer
 v -16 4 0 integer
 func __cls_m_Chart#setPointCount(i)V 9199
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_Chart#setValue(iii)V 9215
-this -32 8 0 ?
+this -32 8 0 ref
 series -24 4 0 integer
 idx -20 4 0 integer
 v -16 4 0 integer
 func Table.typeName 9235
-this -20 8 0 ?
+this -20 8 0 ref
 func Table.jsonProps 9254
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 algo 4 4 0 boolean
-filasJ 8 8 0 ?
+filasJ 8 8 0 ref
 f 16 4 0 integer
-fila 20 8 0 ?
+fila 20 8 0 ref
 c 28 4 0 integer
 celda 32 8 0 string
 func Table.setGrid 9499
-this -28 8 0 ?
+this -28 8 0 ref
 rows -20 4 0 integer
 cols -16 4 0 integer
 func Table.setCell 9537
-this -36 8 0 ?
+this -36 8 0 ref
 row -28 4 0 integer
 col -24 4 0 integer
 text -20 8 0 string
 func Table.getCell 9562
-this -28 8 0 ?
+this -28 8 0 ref
 row -20 4 0 integer
 col -16 4 0 integer
 func Table.__init 9592
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_Table(LGui/Container;) 9639
 parent -20 8 0 ref
 func __cls_init_Table(LGui/Container;) 9672
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_Table#setGrid(ii)V 9689
-this -28 8 0 ?
+this -28 8 0 ref
 rows -20 4 0 integer
 cols -16 4 0 integer
 func __cls_m_Table#getCell(ii)s 9707
-this -28 8 0 ?
+this -28 8 0 ref
 row -20 4 0 integer
 col -16 4 0 integer
 func __cls_m_Table#typeName()s 9730
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Table#jsonProps(LJson/JsonObject;)V 9749
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_Table#setCell(iis)V 9766
-this -36 8 0 ?
+this -36 8 0 ref
 row -28 4 0 integer
 col -24 4 0 integer
 text -20 8 0 string
 func Image.getAssetId 9787
-this -20 8 0 ?
+this -20 8 0 ref
 func Image.setAssetId 9802
-this -24 8 0 ?
+this -24 8 0 ref
 func Image.loadFile 9816
-this -28 8 0 ?
+this -28 8 0 ref
 path -20 8 0 string
 func Image.width 9845
-this -20 8 0 ?
+this -20 8 0 ref
 func Image.height 9869
-this -20 8 0 ?
+this -20 8 0 ref
 func Image.__init 9893
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Image() 9911
 func __cls_init_Image() 9941
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Image#width()i 9955
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Image#loadFile(s)z 9972
-this -28 8 0 ?
+this -28 8 0 ref
 path -20 8 0 string
 func __cls_m_Image#height()i 9992
-this -20 8 0 ?
+this -20 8 0 ref
 func ImageView.typeName 10009
-this -20 8 0 ?
+this -20 8 0 ref
 func ImageView.setImage 10028
-this -28 8 0 ?
+this -28 8 0 ref
 img -20 8 0 ref
 func ImageView.refresh 10053
-this -20 8 0 ?
+this -20 8 0 ref
 func ImageView.__init 10083
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_new_ImageView(LGui/Container;) 10130
 parent -20 8 0 ref
 func __cls_init_ImageView(LGui/Container;) 10163
-this -28 8 0 ?
+this -28 8 0 ref
 parent -20 8 0 ref
 func __cls_m_ImageView#typeName()s 10180
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_ImageView#refresh()V 10199
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_ImageView#setImage(LGui/Image;)V 10213
-this -28 8 0 ?
+this -28 8 0 ref
 img -20 8 0 ref
 func HiloGui.pedirParada 10230
-this -20 8 0 ?
+this -20 8 0 ref
 func HiloGui.haAcabado 10243
-this -20 8 0 ?
+this -20 8 0 ref
 func HiloGui.run 10263
-this -20 8 0 ?
+this -20 8 0 ref
 ocio 0 4 0 integer
 func HiloGui.__init 10340
-this -20 8 0 ?
+this -20 8 0 ref
 func Window.typeName 10373
-this -20 8 0 ?
+this -20 8 0 ref
 func Window.load 10392
-this -28 8 0 ?
+this -28 8 0 ref
 path -20 8 0 string
-root 8 8 0 ?
-node 16 8 0 ?
-w 24 8 0 ?
+root 8 8 0 ref
+node 16 8 0 ref
+w 24 8 0 ref
 scr 32 4 0 integer
 func Window.destroy 10646
-this -20 8 0 ?
+this -20 8 0 ref
 func Window.__init 10661
-this -20 8 0 ?
+this -20 8 0 ref
 scr 4 4 0 integer
 func __cls_new_Window() 10735
 func __cls_init_Window() 10765
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Window#load(s)LGui/Component; 10779
-this -28 8 0 ?
+this -28 8 0 ref
 path -20 8 0 string
 func __cls_m_Window#typeName()s 10801
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Window#destroy()V 10820
-this -20 8 0 ?
+this -20 8 0 ref
 func __guiCerrojoArbol 10834
 func __guiClick 10853
 w -20 8 0 ref
@@ -1954,19 +1957,19 @@ node -36 8 0 ref
 parent -28 8 0 ref
 win -20 8 0 ref
 t 8 8 0 string
-w 16 8 0 ?
+w 16 8 0 ref
 nom 28 8 0 string
-o 36 8 0 ?
-cont 44 8 0 ?
-arr 52 8 0 ?
+o 36 8 0 ref
+cont 44 8 0 ref
+arr 52 8 0 ref
 i 60 4 0 integer
-child 64 8 0 ?
+child 64 8 0 ref
 func bindMember 11654
 win -36 8 0 ref
 w -28 8 0 ref
 nom -20 8 0 string
 n 0 4 0 integer
-cs 4 8 0 ?
+cs 4 8 0 ref
 i 12 4 0 integer
 slot 16 4 0 integer
 func bindHandler 11839
@@ -1984,23 +1987,23 @@ func makeWidget 12232
 t -36 8 0 string
 parent -28 8 0 ref
 node -20 8 0 ref
-cb 44 8 0 ?
-tg 68 8 0 ?
-sl 88 8 0 ?
-ta 108 8 0 ?
-br 128 8 0 ?
-sp 148 8 0 ?
-ld 168 8 0 ?
-dd 188 8 0 ?
-lb 208 8 0 ?
-mb 228 8 0 ?
-ch 248 8 0 ?
-tb 268 8 0 ?
+cb 44 8 0 ref
+tg 68 8 0 ref
+sl 88 8 0 ref
+ta 108 8 0 ref
+br 128 8 0 ref
+sp 148 8 0 ref
+ld 168 8 0 ref
+dd 188 8 0 ref
+lb 208 8 0 ref
+mb 228 8 0 ref
+ch 248 8 0 ref
+tb 268 8 0 ref
 nf 288 4 0 integer
 nc 292 4 0 integer
-filasJ 296 8 0 ?
+filasJ 296 8 0 ref
 f 304 4 0 integer
-fila 308 8 0 ?
+fila 308 8 0 ref
 c 316 4 0 integer
 func applyCommon 14024
 w -28 8 0 ref
@@ -2014,7 +2017,7 @@ c 16 4 0 integer
 d 20 4 0 integer
 func colorToHex 14806
 rgb -16 4 0 integer
-cs 8 8 0 ?
+cs 8 8 0 ref
 v 16 4 0 integer
 i 20 4 0 integer
 d 24 4 0 integer

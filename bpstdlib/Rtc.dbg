@@ -32,26 +32,26 @@ vars
 func __init 0
 func __startup 29
 func Clock.epochSec 40
-this -20 8 0 ?
+this -20 8 0 ref
 func Clock.setEpochSec 57
-this -24 8 0 ?
+this -24 8 0 ref
 sec -16 4 0 integer
 func Clock.isSet 70
-this -20 8 0 ?
+this -20 8 0 ref
 f 4 8 0 string
 i 12 4 0 integer
 c 16 4 0 integer
 func Clock.__init 248
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Clock() 254
 func __cls_init_Clock() 284
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Clock#isSet()z 298
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Clock#epochSec()i 315
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Clock#setEpochSec(i)V 332
-this -24 8 0 ?
+this -24 8 0 ref
 sec -16 4 0 integer
 func __strconcat3 348
 s0 -36 8 0 ?

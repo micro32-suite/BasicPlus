@@ -190,13 +190,13 @@ func doubleToString 136
 x -20 8 0 double
 func toHex 158
 x -20 8 0 long
-sb 8 8 0 ?
+sb 8 8 0 ref
 started 16 4 0 boolean
 i 20 4 0 integer
 nib 24 4 0 integer
 func fromCharCode 306
 cp -16 4 0 integer
-sb 8 8 0 ?
+sb 8 8 0 ref
 func caracteresAntes 450
 s -24 8 0 string
 hasta -16 4 0 integer
@@ -218,14 +218,14 @@ func padLeft 763
 s -24 8 0 string
 ancho -16 4 0 integer
 n 8 4 0 integer
-sb 12 8 0 ?
+sb 12 8 0 ref
 pad 20 4 0 integer
 i 24 4 0 integer
 func padRight 880
 s -24 8 0 string
 ancho -16 4 0 integer
 n 8 4 0 integer
-sb 12 8 0 ?
+sb 12 8 0 ref
 pad 24 4 0 integer
 i 28 4 0 integer
 func parseLong 997

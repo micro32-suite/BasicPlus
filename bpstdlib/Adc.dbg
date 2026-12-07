@@ -52,50 +52,50 @@ vars
 func __init 0
 func __startup 24
 func Channel.getCh_ 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.setCh_ 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Channel.getPin_ 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.setPin_ 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Channel.release 93
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.__dtor 134
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.vivo_ 157
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.leer 203
-this -20 8 0 ?
+this -20 8 0 ref
 raw 8 4 0 integer
 func Channel.read 277
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.readVolts 298
-this -20 8 0 ?
+this -20 8 0 ref
 func Channel.readAvg 332
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 sum 4 4 0 integer
 i 8 4 0 integer
 func Channel.__init 415
-this -24 8 0 ?
+this -24 8 0 ref
 ch -16 4 0 integer
 func __cls_new_Channel(i) 453
 ch -16 4 0 integer
 func __cls_init_Channel(i) 485
-this -24 8 0 ?
+this -24 8 0 ref
 ch -16 4 0 integer
 func __cls_m_Channel#read()i 501
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Channel#__dtor()V 518
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Channel#release()V 532
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Channel#readAvg(i)i 546
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_Channel#readVolts()f 565
-this -20 8 0 ?
+this -20 8 0 ref
 func __strconcat3 582
 s0 -36 8 0 ?
 s1 -28 8 0 ?

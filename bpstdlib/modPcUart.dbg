@@ -91,53 +91,53 @@ vars
 func __init 0
 func __startup 29
 func PcUART.getPortName 40
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.setPortName 57
-this -28 8 0 ?
+this -28 8 0 ref
 func PcUART.getBaudrate 72
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.setBaudrate 87
-this -24 8 0 ?
+this -24 8 0 ref
 func PcUART.getDataBits 101
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.setDataBits 116
-this -24 8 0 ?
+this -24 8 0 ref
 func PcUART.getStopBits 130
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.setStopBits 145
-this -24 8 0 ?
+this -24 8 0 ref
 func PcUART.getParity 159
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.setParity 174
-this -24 8 0 ?
+this -24 8 0 ref
 func PcUART.write 188
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 n 8 4 0 integer
 func PcUART.read 261
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 n 8 4 0 integer
 func PcUART.available 336
-this -20 8 0 ?
+this -20 8 0 ref
 n 8 4 0 integer
 func PcUART.name_ 404
-this -20 8 0 ?
+this -20 8 0 ref
 func PcUART.close_ 434
-this -20 8 0 ?
+this -20 8 0 ref
 h 0 4 0 integer
 func PcUART.formato_ 480
-this -20 8 0 ?
+this -20 8 0 ref
 p 8 8 0 string
 func PcUART.__init 578
-this -32 8 0 ?
+this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
 func PcUART.__init$siiii 606
-this -44 8 0 ?
+this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
@@ -154,25 +154,25 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_init_PcUART(si) 1226
-this -32 8 0 ?
+this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
 func __cls_init_PcUART(siiii) 1245
-this -44 8 0 ?
+this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_m_PcUART#read([iii)i 1270
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_PcUART#available()i 1294
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_PcUART#write([ii)i 1311
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __strconcat 1333

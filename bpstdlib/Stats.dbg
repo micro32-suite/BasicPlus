@@ -315,152 +315,152 @@ vars
 func __init 0
 func __startup 24
 func Accumulator.add 35
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 delta 0 8 0 double
 delta2 8 8 0 double
 func Accumulator.count 243
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.mean 263
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.variance 320
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.stdDev 387
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.min 415
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.max 472
-this -20 8 0 ?
+this -20 8 0 ref
 func Accumulator.__init 529
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Accumulator() 602
 func __cls_init_Accumulator() 632
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#add(d)V 646
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func __cls_m_Accumulator#max()d 663
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#count()i 682
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#min()d 699
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#variance()d 718
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#mean()d 737
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Accumulator#stdDev()d 756
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.clearData 775
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.addPoint 863
-this -36 8 0 ?
+this -36 8 0 ref
 x -28 8 0 double
 y -20 8 0 double
 func LinReg.subPoint 975
-this -36 8 0 ?
+this -36 8 0 ref
 x -28 8 0 double
 y -20 8 0 double
 func LinReg.addData 1110
-this -40 8 0 ?
+this -40 8 0 ref
 dataX -32 8 0 ref
 dataY -24 8 0 ref
 n -16 4 0 integer
 i 0 4 0 integer
 func LinReg.count 1158
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.meanX 1178
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.meanY 1243
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.slope 1308
-this -20 8 0 ?
+this -20 8 0 ref
 nn 8 8 0 double
 sxx 16 8 0 double
 sxy 24 8 0 double
 func LinReg.intercept 1470
-this -20 8 0 ?
+this -20 8 0 ref
 func LinReg.r 1544
-this -20 8 0 ?
+this -20 8 0 ref
 nn 8 8 0 double
 sxx 16 8 0 double
 syy 24 8 0 double
 sxy 32 8 0 double
 func LinReg.stdDevX 1767
-this -20 8 0 ?
+this -20 8 0 ref
 nn 8 8 0 double
 sxx 16 8 0 double
 func LinReg.stdDevY 1913
-this -20 8 0 ?
+this -20 8 0 ref
 nn 8 8 0 double
 syy 16 8 0 double
 func LinReg.predict 2059
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func LinReg.__init 2094
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_LinReg() 2182
 func __cls_init_LinReg() 2212
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#subPoint(dd)V 2226
-this -36 8 0 ?
+this -36 8 0 ref
 x -28 8 0 double
 y -20 8 0 double
 func __cls_m_LinReg#stdDevX()d 2246
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#stdDevY()d 2265
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#count()i 2284
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#addData([d[di)V 2301
-this -40 8 0 ?
+this -40 8 0 ref
 dataX -32 8 0 ref
 dataY -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_LinReg#slope()d 2323
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#addPoint(dd)V 2342
-this -36 8 0 ?
+this -36 8 0 ref
 x -28 8 0 double
 y -20 8 0 double
 func __cls_m_LinReg#clearData()V 2362
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#r()d 2376
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#intercept()d 2395
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#predict(d)d 2414
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func __cls_m_LinReg#meanY()d 2436
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinReg#meanX()d 2455
-this -20 8 0 ?
+this -20 8 0 ref
 func LinFit.slope 2474
-this -20 8 0 ?
+this -20 8 0 ref
 func LinFit.intercept 2496
-this -20 8 0 ?
+this -20 8 0 ref
 func LinFit.predict 2518
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func LinFit.__init 2551
-this -36 8 0 ?
+this -36 8 0 ref
 slope -28 8 0 double
 intercept -20 8 0 double
 func __cls_new_LinFit(dd) 2575
 slope -28 8 0 double
 intercept -20 8 0 double
 func __cls_init_LinFit(dd) 2611
-this -36 8 0 ?
+this -36 8 0 ref
 slope -28 8 0 double
 intercept -20 8 0 double
 func __cls_m_LinFit#intercept()d 2631
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_LinFit#predict(d)d 2650
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func __cls_m_LinFit#slope()d 2672
-this -20 8 0 ?
+this -20 8 0 ref
 func sqrtD 2691
 x -20 8 0 double
 g 8 8 0 double
@@ -510,14 +510,14 @@ func median 3498
 data -28 8 0 ref
 off -20 4 0 integer
 n -16 4 0 integer
-tmp 8 8 0 ?
+tmp 8 8 0 ref
 mid 16 4 0 integer
 func percentile 3621
 data -36 8 0 ref
 off -28 4 0 integer
 n -24 4 0 integer
 p -20 8 0 double
-tmp 8 8 0 ?
+tmp 8 8 0 ref
 rank 16 8 0 double
 lo 24 4 0 integer
 frac 28 8 0 double
@@ -558,7 +558,7 @@ func sortedCopy 4509
 data -28 8 0 ref
 off -20 4 0 integer
 n -16 4 0 integer
-tmp 8 8 0 ?
+tmp 8 8 0 ref
 i 16 4 0 integer
 j 20 4 0 integer
 key 24 8 0 double

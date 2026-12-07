@@ -184,43 +184,43 @@ vars
 func __init 0
 func __startup 34
 func Wifi.isAvailable 45
-this -20 8 0 ?
+this -20 8 0 ref
 func Wifi.turnOn 62
-this -20 8 0 ?
+this -20 8 0 ref
 i 8 4 0 integer
 estado 12 4 0 integer
 func Wifi.turnOff 184
-this -20 8 0 ?
+this -20 8 0 ref
 i 4 4 0 integer
 func Wifi.isConnected 245
-this -20 8 0 ?
+this -20 8 0 ref
 func Wifi.__init 262
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Wifi() 268
 func __cls_init_Wifi() 298
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Wifi#isAvailable()z 312
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Wifi#turnOff()V 329
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Wifi#turnOn()z 343
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Wifi#isConnected()z 360
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.getName 377
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.getAddress 399
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.getAddressType 421
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.getKind 443
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.getRssi 465
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.isConnected 485
-this -20 8 0 ?
+this -20 8 0 ref
 func BtDevice.__init 508
-this -56 8 0 ?
+this -56 8 0 ref
 name -48 8 0 string
 address -40 8 0 string
 addressType -32 8 0 string
@@ -233,119 +233,119 @@ addressType -32 8 0 string
 kind -24 8 0 string
 rssi -16 4 0 integer
 func __cls_init_BtDevice(ssssi) 634
-this -56 8 0 ?
+this -56 8 0 ref
 name -48 8 0 string
 address -40 8 0 string
 addressType -32 8 0 string
 kind -24 8 0 string
 rssi -16 4 0 integer
 func __cls_m_BtDevice#getName()s 662
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_BtDevice#getAddressType()s 681
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_BtDevice#isConnected()z 700
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_BtDevice#getRssi()i 717
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_BtDevice#getAddress()s 734
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_BtDevice#getKind()s 753
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.isAvailable 772
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.turnOn 789
-this -20 8 0 ?
+this -20 8 0 ref
 i 8 4 0 integer
 func Bluetooth.turnOff 886
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.isOn 897
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.isConnected 916
-this -20 8 0 ?
-l 4 8 0 ?
+this -20 8 0 ref
+l 4 8 0 ref
 i 12 4 0 integer
-d 16 8 0 ?
+d 16 8 0 ref
 func Bluetooth.scan 1009
-this -24 8 0 ?
+this -24 8 0 ref
 ms -16 4 0 integer
-l 12 8 0 ?
+l 12 8 0 ref
 n 20 4 0 integer
 i 24 4 0 integer
 func Bluetooth.connect 1158
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
 i 8 4 0 integer
-raiz 12 8 0 ?
-aparatos 20 8 0 ?
-a 28 8 0 ?
+raiz 12 8 0 ref
+aparatos 20 8 0 ref
+a 28 8 0 ref
 func Bluetooth.disconnect 1439
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
 func Bluetooth.forget 1457
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
-raiz 4 8 0 ?
-aparatos 12 8 0 ?
-quedan 20 8 0 ?
+raiz 4 8 0 ref
+aparatos 12 8 0 ref
+quedan 20 8 0 ref
 i 28 4 0 integer
 func Bluetooth.listDevices 1615
-this -20 8 0 ?
-l 8 8 0 ?
-aparatos 16 8 0 ?
+this -20 8 0 ref
+l 8 8 0 ref
+aparatos 16 8 0 ref
 i 24 4 0 integer
-a 28 8 0 ?
+a 28 8 0 ref
 func Bluetooth.isAutoStart 1777
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.setAutoStart 1806
-this -24 8 0 ?
+this -24 8 0 ref
 b -16 4 0 boolean
-raiz 0 8 0 ?
+raiz 0 8 0 ref
 func Bluetooth.encendido 1851
-this -28 8 0 ?
+this -28 8 0 ref
 que -20 8 0 string
 func Bluetooth.fichero 1890
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.leer 1909
-this -20 8 0 ?
+this -20 8 0 ref
 func Bluetooth.aparatosDe 1971
-this -28 8 0 ?
+this -28 8 0 ref
 raiz -20 8 0 ref
 func Bluetooth.escribir 2026
-this -28 8 0 ?
+this -28 8 0 ref
 raiz -20 8 0 ref
 func Bluetooth.__init 2072
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Bluetooth() 2078
 func __cls_init_Bluetooth() 2108
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#isAvailable()z 2122
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#turnOff()V 2139
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#disconnect(LAir/BtDevice;)V 2153
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
 func __cls_m_Bluetooth#turnOn()z 2170
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#isConnected()z 2187
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#scan(i)LCore/List; 2204
-this -24 8 0 ?
+this -24 8 0 ref
 ms -16 4 0 integer
 func __cls_m_Bluetooth#setAutoStart(z)V 2225
-this -24 8 0 ?
+this -24 8 0 ref
 b -16 4 0 boolean
 func __cls_m_Bluetooth#listDevices()LCore/List; 2241
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#isAutoStart()z 2260
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#forget(LAir/BtDevice;)V 2277
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
 func __cls_m_Bluetooth#isOn()z 2294
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Bluetooth#connect(LAir/BtDevice;)z 2311
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 ref
 func __strconcat3 2331
 s0 -36 8 0 ?

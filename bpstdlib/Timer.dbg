@@ -38,36 +38,36 @@ vars
 func __init 0
 func __startup 24
 func Alarm.getPeriodMs_ 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Alarm.setPeriodMs_ 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Alarm.getNextFire_ 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Alarm.setNextFire_ 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Alarm.check 93
-this -20 8 0 ?
+this -20 8 0 ref
 cur 4 4 0 integer
 func Alarm.wait 201
-this -20 8 0 ?
+this -20 8 0 ref
 rem 0 4 0 integer
 func Alarm.reset 261
-this -20 8 0 ?
+this -20 8 0 ref
 func Alarm.since 287
-this -20 8 0 ?
+this -20 8 0 ref
 func Alarm.__init 320
-this -24 8 0 ?
+this -24 8 0 ref
 periodMs -16 4 0 integer
 func __cls_new_Alarm(i) 352
 periodMs -16 4 0 integer
 func __cls_init_Alarm(i) 384
-this -24 8 0 ?
+this -24 8 0 ref
 periodMs -16 4 0 integer
 func __cls_m_Alarm#wait()V 400
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Alarm#reset()V 414
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Alarm#check()z 428
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Alarm#since()i 445
-this -20 8 0 ?
+this -20 8 0 ref

@@ -49,52 +49,52 @@ vars
 func __init 0
 func __startup 29
 func Meter.getPin 40
-this -20 8 0 ?
+this -20 8 0 ref
 func Meter.setPin 55
-this -24 8 0 ?
+this -24 8 0 ref
 func Meter.getEdge 69
-this -20 8 0 ?
+this -20 8 0 ref
 func Meter.setEdge 84
-this -24 8 0 ?
+this -24 8 0 ref
 func Meter.measureHz 98
-this -24 8 0 ?
+this -24 8 0 ref
 windowMs -16 4 0 integer
 n 8 4 0 integer
 func Meter.measureHzAvg 178
-this -28 8 0 ?
+this -28 8 0 ref
 windowMs -20 4 0 integer
 samples -16 4 0 integer
 s 4 4 0 integer
 sum 8 4 0 integer
 i 12 4 0 integer
 func Meter.maxHz 256
-this -24 8 0 ?
+this -24 8 0 ref
 windowMs -16 4 0 integer
 func Meter.close 284
-this -20 8 0 ?
+this -20 8 0 ref
 func Meter.__init 302
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 edge -16 4 0 integer
 func __cls_new_Meter(ii) 417
 pin -20 4 0 integer
 edge -16 4 0 integer
 func __cls_init_Meter(ii) 451
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 edge -16 4 0 integer
 func __cls_m_Meter#measureHz(i)i 469
-this -24 8 0 ?
+this -24 8 0 ref
 windowMs -16 4 0 integer
 func __cls_m_Meter#measureHzAvg(ii)i 488
-this -28 8 0 ?
+this -28 8 0 ref
 windowMs -20 4 0 integer
 samples -16 4 0 integer
 func __cls_m_Meter#maxHz(i)i 509
-this -24 8 0 ?
+this -24 8 0 ref
 windowMs -16 4 0 integer
 func __cls_m_Meter#close()V 528
-this -20 8 0 ?
+this -20 8 0 ref
 func RISING 542
 func FALLING 557
 func BOTH 572

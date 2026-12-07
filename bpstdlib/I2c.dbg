@@ -260,249 +260,249 @@ vars
 func __init 0
 func __startup 24
 func Op.getKind 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setKind 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Op.getCount 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setCount 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Op.getData 93
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setData 110
-this -28 8 0 ?
+this -28 8 0 ref
 func Op.getNextOp 125
-this -20 8 0 ?
+this -20 8 0 ref
 func Op.setNextOp 142
-this -28 8 0 ?
+this -28 8 0 ref
 func Op.__init 157
-this -36 8 0 ?
+this -36 8 0 ref
 kind -28 4 0 integer
 count -24 4 0 integer
 data -20 8 0 ref
 func Transaction.write 197
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Transaction.read 259
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Transaction.size 321
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.clear 341
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.executeOn 370
-this -28 8 0 ?
+this -28 8 0 ref
 bus -20 4 0 integer
 addr -16 4 0 integer
 r 8 4 0 integer
 func Transaction.__gather 451
-this -20 8 0 ?
+this -20 8 0 ref
 sale 0 4 0 integer
 entra 4 4 0 integer
-o 8 8 0 ?
+o 8 8 0 ref
 p 16 4 0 integer
 func Transaction.__scatter 783
-this -20 8 0 ?
+this -20 8 0 ref
 p 0 4 0 integer
-o 4 8 0 ?
+o 4 8 0 ref
 func Transaction.__ops 883
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.__tx 905
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.__rx 927
-this -20 8 0 ?
+this -20 8 0 ref
 func Transaction.add 949
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
-mas 4 8 0 ?
+mas 4 8 0 ref
 func Transaction.__init 1176
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Transaction() 1189
 func __cls_init_Transaction() 1219
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__scatter()V 1233
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#read([ii)V 1247
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_Transaction#clear()V 1266
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__tx()[i 1280
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__rx()[i 1299
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__gather()V 1318
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#executeOn(ii)i 1332
-this -28 8 0 ?
+this -28 8 0 ref
 bus -20 4 0 integer
 addr -16 4 0 integer
 func __cls_m_Transaction#size()i 1353
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#__ops()[i 1370
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Transaction#write([ii)V 1389
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func I2C.write 1408
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func I2C.read 1421
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func I2C.release 1435
-this -20 8 0 ?
+this -20 8 0 ref
 func I2C.writeRead 1474
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func I2C.execute 1488
-this -32 8 0 ?
+this -32 8 0 ref
 addr -24 4 0 integer
 t -20 8 0 ref
 r 8 4 0 integer
 func I2C.scan 1586
-this -20 8 0 ?
-nada 8 8 0 ?
-max 24 8 0 ?
+this -20 8 0 ref
+nada 8 8 0 ref
+max 24 8 0 ref
 found 32 4 0 integer
 addr 36 4 0 integer
-result 40 8 0 ?
+result 40 8 0 ref
 func I2C.isPresent 1731
-this -24 8 0 ?
+this -24 8 0 ref
 addr -16 4 0 integer
-nada 4 8 0 ?
+nada 4 8 0 ref
 func I2C.writeReg 1782
-this -32 8 0 ?
+this -32 8 0 ref
 addr -24 4 0 integer
 reg -20 4 0 integer
 value -16 4 0 integer
 func I2C.readRegs 1828
-this -40 8 0 ?
+this -40 8 0 ref
 addr -32 4 0 integer
 reg -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func I2C.readReg 1872
-this -28 8 0 ?
+this -28 8 0 ref
 addr -20 4 0 integer
 reg -16 4 0 integer
-b 4 8 0 ?
+b 4 8 0 ref
 func I2C.name_ 1974
-this -20 8 0 ?
+this -20 8 0 ref
 func I2C.close_ 1993
-this -20 8 0 ?
+this -20 8 0 ref
 func I2C.run_ 1999
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func I2C.check_ 2013
-this -24 8 0 ?
+this -24 8 0 ref
 addr -16 4 0 integer
 func __cls_new_I2C() 2118
 func __cls_m_I2C#read(i[ii)i 2138
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_I2C#writeReg(iii)i 2162
-this -32 8 0 ?
+this -32 8 0 ref
 addr -24 4 0 integer
 reg -20 4 0 integer
 value -16 4 0 integer
 func __cls_m_I2C#release()V 2185
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_I2C#scan()[i 2199
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_I2C#isPresent(i)z 2218
-this -24 8 0 ?
+this -24 8 0 ref
 addr -16 4 0 integer
 func __cls_m_I2C#execute(iLI2c/Transaction;)i 2237
-this -32 8 0 ?
+this -32 8 0 ref
 addr -24 4 0 integer
 t -20 8 0 ref
 func __cls_m_I2C#writeRead(i[ii[ii)i 2259
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_I2C#readReg(ii)i 2288
-this -28 8 0 ?
+this -28 8 0 ref
 addr -20 4 0 integer
 reg -16 4 0 integer
 func __cls_m_I2C#readRegs(ii[ii)i 2309
-this -40 8 0 ?
+this -40 8 0 ref
 addr -32 4 0 integer
 reg -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_I2C#write(i[ii)i 2335
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func HardI2C.getId 2359
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.setId 2374
-this -24 8 0 ?
+this -24 8 0 ref
 func HardI2C.getSda 2388
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.setSda 2403
-this -24 8 0 ?
+this -24 8 0 ref
 func HardI2C.getScl 2417
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.setScl 2432
-this -24 8 0 ?
+this -24 8 0 ref
 func HardI2C.getBaudrate 2446
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.setBaudrate 2461
-this -24 8 0 ?
+this -24 8 0 ref
 func HardI2C.write 2475
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func HardI2C.read 2517
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func HardI2C.writeRead 2559
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func HardI2C.run_ 2606
-this -52 8 0 ?
+this -52 8 0 ref
 addr -44 4 0 integer
 ops -40 8 0 ref
 nops -32 4 0 integer
 tx -28 8 0 ref
 rx -20 8 0 ref
 func HardI2C.close_ 2643
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.name_ 2661
-this -20 8 0 ?
+this -20 8 0 ref
 func HardI2C.__init 2695
-this -36 8 0 ?
+this -36 8 0 ref
 id -28 4 0 integer
 sda -24 4 0 integer
 scl -20 4 0 integer
@@ -513,30 +513,30 @@ sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_init_HardI2C(iiii) 2796
-this -36 8 0 ?
+this -36 8 0 ref
 id -28 4 0 integer
 sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_m_HardI2C#read(i[ii)i 2818
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func __cls_m_HardI2C#writeRead(i[ii[ii)i 2842
-this -48 8 0 ?
+this -48 8 0 ref
 addr -40 4 0 integer
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
 func __cls_m_HardI2C#write(i[ii)i 2871
-this -36 8 0 ?
+this -36 8 0 ref
 addr -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
 func Bus.__init 2895
-this -36 8 0 ?
+this -36 8 0 ref
 id -28 4 0 integer
 sda -24 4 0 integer
 scl -20 4 0 integer
@@ -547,7 +547,7 @@ sda -24 4 0 integer
 scl -20 4 0 integer
 baudrate -16 4 0 integer
 func __cls_init_Bus(iiii) 2957
-this -36 8 0 ?
+this -36 8 0 ref
 id -28 4 0 integer
 sda -24 4 0 integer
 scl -20 4 0 integer
@@ -578,12 +578,12 @@ rx -24 8 0 ref
 nrx -16 4 0 integer
 func scan 3094
 bus -16 4 0 integer
-nada 8 8 0 ?
-max 24 8 0 ?
+nada 8 8 0 ref
+max 24 8 0 ref
 found 32 4 0 integer
 addr 36 4 0 integer
 rc 40 4 0 integer
-result 44 8 0 ?
+result 44 8 0 ref
 func BUS0 3241
 func BUS1 3256
 func STANDARD 3271

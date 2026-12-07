@@ -61,41 +61,41 @@ vars
 func __init 0
 func __startup 24
 func Keyboard.hasKey 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Keyboard.readKey 52
-this -20 8 0 ?
+this -20 8 0 ref
 k 4 4 0 integer
 func Keyboard.getChar 89
-this -20 8 0 ?
+this -20 8 0 ref
 func Keyboard.isConnected 111
-this -20 8 0 ?
+this -20 8 0 ref
 func Keyboard.close 128
-this -20 8 0 ?
+this -20 8 0 ref
 func Keyboard.__despacha 142
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 4 0 integer
 cp -16 4 0 integer
 func Keyboard.caracter 183
-this -24 8 0 ?
+this -24 8 0 ref
 cp -16 4 0 integer
-sb 8 8 0 ?
+sb 8 8 0 ref
 func Keyboard.__init 306
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Keyboard() 336
 func __cls_init_Keyboard() 366
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#hasKey()z 380
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#getChar()s 397
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#isConnected()z 416
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#readKey()i 433
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#close()V 450
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Keyboard#__despacha(ii)V 464
-this -28 8 0 ?
+this -28 8 0 ref
 k -20 4 0 integer
 cp -16 4 0 integer
 func getCode 482

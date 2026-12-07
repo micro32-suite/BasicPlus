@@ -57,39 +57,39 @@ vars
 func __init 0
 func __startup 24
 func Slice.getPin 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.setPin 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Slice.getId 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.setId 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Slice.getFreqHz 93
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.setFreqHz 108
-this -24 8 0 ?
+this -24 8 0 ref
 func Slice.getDutyPct 122
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.setDutyPct 137
-this -24 8 0 ?
+this -24 8 0 ref
 func Slice.setDuty 151
-this -24 8 0 ?
+this -24 8 0 ref
 dutyPct -16 4 0 integer
 func Slice.setFreq 198
-this -24 8 0 ?
+this -24 8 0 ref
 freqHz -16 4 0 integer
 func Slice.start 238
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.stop 265
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.release 292
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.__dtor 340
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.vivo_ 363
-this -20 8 0 ?
+this -20 8 0 ref
 func Slice.__init 409
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 freqHz -16 4 0 integer
 msg 4 8 0 string
@@ -97,23 +97,23 @@ func __cls_new_Slice(ii) 513
 pin -20 4 0 integer
 freqHz -16 4 0 integer
 func __cls_init_Slice(ii) 547
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 freqHz -16 4 0 integer
 func __cls_m_Slice#release()V 565
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Slice#start()V 579
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Slice#setFreq(i)V 593
-this -24 8 0 ?
+this -24 8 0 ref
 freqHz -16 4 0 integer
 func __cls_m_Slice#setDuty(i)V 609
-this -24 8 0 ?
+this -24 8 0 ref
 dutyPct -16 4 0 integer
 func __cls_m_Slice#stop()V 625
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Slice#__dtor()V 639
-this -20 8 0 ?
+this -20 8 0 ref
 func __strconcat3 653
 s0 -36 8 0 ?
 s1 -28 8 0 ?

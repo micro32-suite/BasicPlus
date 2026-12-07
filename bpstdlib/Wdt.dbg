@@ -37,35 +37,35 @@ vars
 func __init 0
 func __startup 24
 func Timer.getTimeoutMs_ 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.setTimeoutMs_ 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Timer.getActive_ 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.setActive_ 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Timer.feed 93
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.disable 121
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.reenable 142
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.__dtor 170
-this -20 8 0 ?
+this -20 8 0 ref
 func Timer.__init 210
-this -24 8 0 ?
+this -24 8 0 ref
 timeoutMs -16 4 0 integer
 t 0 4 0 integer
 func __cls_new_Timer(i) 273
 timeoutMs -16 4 0 integer
 func __cls_init_Timer(i) 305
-this -24 8 0 ?
+this -24 8 0 ref
 timeoutMs -16 4 0 integer
 func __cls_m_Timer#feed()V 321
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Timer#__dtor()V 335
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Timer#disable()V 349
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Timer#reenable()V 363
-this -20 8 0 ?
+this -20 8 0 ref

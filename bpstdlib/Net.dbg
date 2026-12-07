@@ -75,81 +75,81 @@ vars
 func __init 0
 func __startup 24
 func Tcp.getH 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Tcp.setH 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Tcp.connect 64
-this -36 8 0 ?
+this -36 8 0 ref
 host -28 8 0 string
 port -20 4 0 integer
 timeoutMs -16 4 0 integer
 func Tcp.isOpen 106
-this -20 8 0 ?
+this -20 8 0 ref
 func Tcp.send 129
-this -28 8 0 ?
+this -28 8 0 ref
 data -20 8 0 ref
 func Tcp.sendStr 156
-this -28 8 0 ?
+this -28 8 0 ref
 s -20 8 0 string
 func Tcp.recv 186
-this -28 8 0 ?
+this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
 func Tcp.recvStr 216
-this -32 8 0 ?
+this -32 8 0 ref
 max -24 4 0 integer
 timeoutMs -20 4 0 integer
 ignorarError -16 4 0 boolean
-llega 8 8 0 ?
+llega 8 8 0 ref
 np 16 4 0 integer
 n 20 4 0 integer
-b 24 8 0 ?
+b 24 8 0 ref
 corte 36 4 0 integer
 i 40 4 0 integer
 parar 44 4 0 boolean
 c 48 4 0 integer
 pide 52 4 0 integer
-cuerpo 56 8 0 ?
+cuerpo 56 8 0 ref
 func Tcp.recvStr$ii 677
-this -28 8 0 ?
+this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
 func Tcp.close 705
-this -20 8 0 ?
+this -20 8 0 ref
 func Tcp.__dtor 752
-this -20 8 0 ?
+this -20 8 0 ref
 func Tcp.__init 775
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Tcp() 799
 func __cls_init_Tcp() 829
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Tcp#recvStr(iiz)s 843
-this -32 8 0 ?
+this -32 8 0 ref
 max -24 4 0 integer
 timeoutMs -20 4 0 integer
 ignorarError -16 4 0 boolean
 func __cls_m_Tcp#recvStr(ii)s 868
-this -28 8 0 ?
+this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_Tcp#isOpen()z 891
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Tcp#recv(ii)[B 908
-this -28 8 0 ?
+this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_Tcp#__dtor()V 931
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Tcp#sendStr(s)i 945
-this -28 8 0 ?
+this -28 8 0 ref
 s -20 8 0 string
 func __cls_m_Tcp#send([B)i 965
-this -28 8 0 ?
+this -28 8 0 ref
 data -20 8 0 ref
 func __cls_m_Tcp#close()V 985
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Tcp#connect(sii)z 999
-this -36 8 0 ?
+this -36 8 0 ref
 host -28 8 0 string
 port -20 4 0 integer
 timeoutMs -16 4 0 integer

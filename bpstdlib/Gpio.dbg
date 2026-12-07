@@ -94,86 +94,86 @@ vars
 func __init 0
 func __startup 29
 func Pin.getNum 40
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.setNum 55
-this -24 8 0 ?
+this -24 8 0 ref
 func Pin.getMode 69
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.setMode 84
-this -24 8 0 ?
+this -24 8 0 ref
 func Pin.release 98
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.__dtor 139
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.vivo_ 162
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.on 208
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.off 236
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.toggle 264
-this -20 8 0 ?
+this -20 8 0 ref
 v 4 4 0 integer
 func Pin.value 331
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.isHigh 364
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.isLow 399
-this -20 8 0 ?
+this -20 8 0 ref
 func Pin.setPull 434
-this -24 8 0 ?
+this -24 8 0 ref
 pullMode -16 4 0 integer
 func Pin.__init 463
-this -28 8 0 ?
+this -28 8 0 ref
 num -20 4 0 integer
 mode -16 4 0 integer
 func __cls_new_Pin(ii) 507
 num -20 4 0 integer
 mode -16 4 0 integer
 func __cls_init_Pin(ii) 541
-this -28 8 0 ?
+this -28 8 0 ref
 num -20 4 0 integer
 mode -16 4 0 integer
 func __cls_m_Pin#release()V 559
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#setPull(i)V 573
-this -24 8 0 ?
+this -24 8 0 ref
 pullMode -16 4 0 integer
 func __cls_m_Pin#toggle()V 589
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#off()V 603
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#isHigh()z 617
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#__dtor()V 634
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#isLow()z 648
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#value()i 665
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Pin#on()V 682
-this -20 8 0 ?
+this -20 8 0 ref
 func AnPin.channel 696
-this -20 8 0 ?
+this -20 8 0 ref
 func AnPin.read 716
-this -20 8 0 ?
+this -20 8 0 ref
 raw 8 4 0 integer
 func AnPin.readVolts 789
-this -20 8 0 ?
+this -20 8 0 ref
 func AnPin.__init 823
-this -24 8 0 ?
+this -24 8 0 ref
 num -16 4 0 integer
 func __cls_new_AnPin(i) 853
 num -16 4 0 integer
 func __cls_init_AnPin(i) 885
-this -24 8 0 ?
+this -24 8 0 ref
 num -16 4 0 integer
 func __cls_m_AnPin#read()i 901
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_AnPin#channel()i 918
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_AnPin#readVolts()f 935
-this -20 8 0 ?
+this -20 8 0 ref
 func INPUT 952
 func OUTPUT 967
 func LOW 982

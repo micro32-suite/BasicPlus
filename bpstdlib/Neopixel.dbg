@@ -60,74 +60,74 @@ vars
 func __init 0
 func __startup 24
 func Strip.getPin_ 35
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.setPin_ 50
-this -24 8 0 ?
+this -24 8 0 ref
 func Strip.getN_ 64
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.setN_ 79
-this -24 8 0 ?
+this -24 8 0 ref
 func Strip.getPx_ 93
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.setPx_ 110
-this -28 8 0 ?
+this -28 8 0 ref
 func Strip.setPixel 125
-this -36 8 0 ?
+this -36 8 0 ref
 i -28 4 0 integer
 r -24 4 0 integer
 g -20 4 0 integer
 b -16 4 0 integer
 func Strip.setColor 205
-this -32 8 0 ?
+this -32 8 0 ref
 r -24 4 0 integer
 g -20 4 0 integer
 b -16 4 0 integer
 c 4 4 0 integer
 i 8 4 0 integer
 func Strip.clear 280
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.show 307
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.count 348
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.release 369
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.__dtor 428
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.vivo_ 451
-this -20 8 0 ?
+this -20 8 0 ref
 func Strip.__init 497
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 count -16 4 0 integer
 func __cls_new_Strip(ii) 553
 pin -20 4 0 integer
 count -16 4 0 integer
 func __cls_init_Strip(ii) 587
-this -28 8 0 ?
+this -28 8 0 ref
 pin -20 4 0 integer
 count -16 4 0 integer
 func __cls_m_Strip#setPixel(iiii)V 605
-this -36 8 0 ?
+this -36 8 0 ref
 i -28 4 0 integer
 r -24 4 0 integer
 g -20 4 0 integer
 b -16 4 0 integer
 func __cls_m_Strip#release()V 627
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Strip#clear()V 641
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Strip#show()V 655
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Strip#count()i 669
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Strip#setColor(iii)V 686
-this -32 8 0 ?
+this -32 8 0 ref
 r -24 4 0 integer
 g -20 4 0 integer
 b -16 4 0 integer
 func __cls_m_Strip#__dtor()V 706
-this -20 8 0 ?
+this -20 8 0 ref
 func __strconcat3 720
 s0 -36 8 0 ?
 s1 -28 8 0 ?

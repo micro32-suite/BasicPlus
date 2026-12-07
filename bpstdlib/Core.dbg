@@ -504,118 +504,118 @@ vars
 func __init 0
 func __startup 19
 func Object.toString 30
-this -20 8 0 ?
+this -20 8 0 ref
 func Object.compareTo 59
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func Object.__dtor 81
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Object() 87
 func __cls_m_Object#__dtor()V 107
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Object#toString()s 121
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Object#compareTo(LObject;)i 140
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func Thread.run 160
-this -20 8 0 ?
+this -20 8 0 ref
 func Thread.start 166
-this -20 8 0 ?
+this -20 8 0 ref
 func Thread.join 180
-this -20 8 0 ?
+this -20 8 0 ref
 func Thread.toString 194
-this -20 8 0 ?
+this -20 8 0 ref
 func Thread.__dtor 223
-this -20 8 0 ?
+this -20 8 0 ref
 func Thread.__init 229
-this -24 8 0 ?
+this -24 8 0 ref
 stackSize -16 4 0 integer
 func __cls_new_Thread(i) 248
 stackSize -16 4 0 integer
 func __cls_init_Thread(i) 280
-this -24 8 0 ?
+this -24 8 0 ref
 stackSize -16 4 0 integer
 func __cls_m_Thread#__dtor()V 296
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Thread#start()V 310
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Thread#run()V 324
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Thread#toString()s 338
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Thread#join()V 357
-this -20 8 0 ?
+this -20 8 0 ref
 func Mutex.lock 371
-this -20 8 0 ?
+this -20 8 0 ref
 func Mutex.unlock 385
-this -20 8 0 ?
+this -20 8 0 ref
 func Mutex.__init 399
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Mutex() 413
 func __cls_init_Mutex() 443
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Mutex#unlock()V 457
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Mutex#lock()V 471
-this -20 8 0 ?
+this -20 8 0 ref
 func StringBuilder.pieza 485
-this -28 8 0 ?
+this -28 8 0 ref
 s -20 8 0 string
 func StringBuilder.vaciaCache 560
-this -20 8 0 ?
+this -20 8 0 ref
 func StringBuilder.appendChar 610
-this -24 8 0 ?
+this -24 8 0 ref
 c -16 4 0 integer
 func StringBuilder.appendStr 670
-this -28 8 0 ?
+this -28 8 0 ref
 s -20 8 0 string
 func StringBuilder.appendInt 695
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func StringBuilder.toString 714
-this -20 8 0 ?
+this -20 8 0 ref
 total 12 4 0 integer
 i 16 4 0 integer
-buf 20 8 0 ?
+buf 20 8 0 ref
 pos 28 4 0 integer
 func StringBuilder.length 836
-this -20 8 0 ?
+this -20 8 0 ref
 n 4 4 0 integer
 i 8 4 0 integer
 func StringBuilder.__init 899
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_StringBuilder() 943
 func __cls_init_StringBuilder() 973
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StringBuilder#appendChar(i)V 987
-this -24 8 0 ?
+this -24 8 0 ref
 c -16 4 0 integer
 func __cls_m_StringBuilder#appendInt(i)V 1003
-this -24 8 0 ?
+this -24 8 0 ref
 n -16 4 0 integer
 func __cls_m_StringBuilder#appendStr(s)V 1019
-this -28 8 0 ?
+this -28 8 0 ref
 s -20 8 0 string
 func __cls_m_StringBuilder#length()i 1036
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_StringBuilder#toString()s 1053
-this -20 8 0 ?
+this -20 8 0 ref
 func Exception.getMsg 1072
-this -20 8 0 ?
+this -20 8 0 ref
 func Exception.setMsg 1088
-this -28 8 0 ?
+this -28 8 0 ref
 func Exception.getCode 1102
-this -20 8 0 ?
+this -20 8 0 ref
 func Exception.setCode 1116
-this -24 8 0 ?
+this -24 8 0 ref
 func Exception.toString 1129
-this -20 8 0 ?
+this -20 8 0 ref
 func Exception.__init 1151
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func Exception.__init$si 1176
-this -32 8 0 ?
+this -32 8 0 ref
 m -24 8 0 string
 c -16 4 0 integer
 func __cls_new_Exception(s) 1211
@@ -624,19 +624,19 @@ func __cls_new_Exception(si) 1244
 m -24 8 0 string
 c -16 4 0 integer
 func __cls_init_Exception(s) 1279
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_init_Exception(si) 1296
-this -32 8 0 ?
+this -32 8 0 ref
 m -24 8 0 string
 c -16 4 0 integer
 func __cls_m_Exception#toString()s 1315
-this -20 8 0 ?
+this -20 8 0 ref
 func RuntimeError.__init 1334
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func RuntimeError.__init$si 1353
-this -32 8 0 ?
+this -32 8 0 ref
 m -24 8 0 string
 c -16 4 0 integer
 func __cls_new_RuntimeError(s) 1374
@@ -645,409 +645,409 @@ func __cls_new_RuntimeError(si) 1407
 m -24 8 0 string
 c -16 4 0 integer
 func __cls_init_RuntimeError(s) 1442
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_init_RuntimeError(si) 1459
-this -32 8 0 ?
+this -32 8 0 ref
 m -24 8 0 string
 c -16 4 0 integer
 func ArithmeticError.__init 1478
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_ArithmeticError(s) 1497
 m -20 8 0 string
 func __cls_init_ArithmeticError(s) 1530
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func NullReferenceError.__init 1547
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_NullReferenceError(s) 1566
 m -20 8 0 string
 func __cls_init_NullReferenceError(s) 1599
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func IndexError.__init 1616
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_IndexError(s) 1635
 m -20 8 0 string
 func __cls_init_IndexError(s) 1668
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func CastError.__init 1685
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_CastError(s) 1704
 m -20 8 0 string
 func __cls_init_CastError(s) 1737
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func IOError.__init 1754
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_IOError(s) 1773
 m -20 8 0 string
 func __cls_init_IOError(s) 1806
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func EncodingError.__init 1823
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_EncodingError(s) 1842
 m -20 8 0 string
 func __cls_init_EncodingError(s) 1875
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func Comparable.compareTo 1892
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func Comparable.toInteger 1907
-this -20 8 0 ?
+this -20 8 0 ref
 func Comparable.toLong 1937
-this -20 8 0 ?
+this -20 8 0 ref
 func Comparable.toFloat 1968
-this -20 8 0 ?
+this -20 8 0 ref
 func Comparable.toDouble 1998
-this -20 8 0 ?
+this -20 8 0 ref
 func Comparable.toBoolean 2029
-this -20 8 0 ?
+this -20 8 0 ref
 func Comparable.__init 2059
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_Comparable() 2065
 func __cls_init_Comparable() 2095
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#toInteger()i 2109
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#toDouble()d 2126
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#toLong()j 2145
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#toBoolean()z 2164
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#toFloat()f 2181
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Comparable#compareTo(LObject;)i 2198
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func Integer.value 2218
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.compareTo 2237
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Integer.toString 2322
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.toInteger 2346
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.toLong 2365
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.toFloat 2387
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.toDouble 2407
-this -20 8 0 ?
+this -20 8 0 ref
 func Integer.__init 2429
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 integer
 func __cls_new_Integer(i) 2452
 x -16 4 0 integer
 func __cls_init_Integer(i) 2484
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 integer
 func __cls_m_Integer#toInteger()i 2500
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Integer#toDouble()d 2517
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Integer#toLong()j 2536
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Integer#toFloat()f 2555
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Integer#toString()s 2572
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Integer#compareTo(LObject;)i 2591
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Integer#value()i 2611
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.value 2628
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.compareTo 2649
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Long.toString 2734
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.toInteger 2760
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.toLong 2856
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.toFloat 2877
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.toDouble 2897
-this -20 8 0 ?
+this -20 8 0 ref
 func Long.__init 2919
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 long
 func __cls_new_Long(j) 2943
 x -20 8 0 long
 func __cls_init_Long(j) 2976
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 long
 func __cls_m_Long#toInteger()i 2993
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Long#toDouble()d 3010
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Long#toLong()j 3029
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Long#toFloat()f 3048
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Long#toString()s 3065
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Long#compareTo(LObject;)i 3084
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Long#value()j 3104
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.value 3123
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.compareTo 3144
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Double.toString 3229
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.toInteger 3255
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.toLong 3351
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.toFloat 3373
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.toDouble 3393
-this -20 8 0 ?
+this -20 8 0 ref
 func Double.__init 3414
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func __cls_new_Double(d) 3438
 x -20 8 0 double
 func __cls_init_Double(d) 3471
-this -28 8 0 ?
+this -28 8 0 ref
 x -20 8 0 double
 func __cls_m_Double#toInteger()i 3488
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Double#toDouble()d 3505
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Double#toLong()j 3524
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Double#toFloat()f 3543
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Double#toString()s 3560
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Double#compareTo(LObject;)i 3579
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Double#value()d 3599
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.value 3618
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.compareTo 3637
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Float.toString 3722
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.toInteger 3749
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.toLong 3847
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.toFloat 3869
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.toDouble 3888
-this -20 8 0 ?
+this -20 8 0 ref
 func Float.__init 3910
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 float
 func __cls_new_Float(f) 3933
 x -16 4 0 float
 func __cls_init_Float(f) 3965
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 float
 func __cls_m_Float#toInteger()i 3981
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Float#toDouble()d 3998
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Float#toLong()j 4017
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Float#toFloat()f 4036
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Float#toString()s 4053
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Float#compareTo(LObject;)i 4072
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Float#value()f 4092
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.value 4109
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.compareTo 4128
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
-o 4 8 0 ?
+o 4 8 0 ref
 func Boolean.toString 4235
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.toInteger 4259
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.toLong 4297
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.toFloat 4320
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.toDouble 4341
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.toBoolean 4364
-this -20 8 0 ?
+this -20 8 0 ref
 func Boolean.__init 4383
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 boolean
 func __cls_new_Boolean(z) 4406
 x -16 4 0 boolean
 func __cls_init_Boolean(z) 4438
-this -24 8 0 ?
+this -24 8 0 ref
 x -16 4 0 boolean
 func __cls_m_Boolean#toInteger()i 4454
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#toDouble()d 4471
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#toLong()j 4490
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#toBoolean()z 4509
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#toFloat()f 4526
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#toString()s 4543
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_Boolean#compareTo(LObject;)i 4562
-this -28 8 0 ?
+this -28 8 0 ref
 other -20 8 0 ref
 func __cls_m_Boolean#value()z 4582
-this -20 8 0 ?
+this -20 8 0 ref
 func List.add 4599
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func List.add$i 4660
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func List.add$j 4700
-this -28 8 0 ?
+this -28 8 0 ref
 l -20 8 0 long
 func List.add$d 4741
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 double
 func List.add$f 4782
-this -24 8 0 ?
+this -24 8 0 ref
 f -16 4 0 float
 func List.add$z 4822
-this -24 8 0 ?
+this -24 8 0 ref
 b -16 4 0 boolean
 func List.fuera 4862
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func List.get 4924
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func List.set 4978
-this -32 8 0 ?
+this -32 8 0 ref
 idx -24 4 0 integer
 o -20 8 0 ref
 func List.getString 5025
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-o 8 8 0 ?
-e 16 8 0 ?
+o 8 8 0 ref
+e 16 8 0 ref
 func List.getInteger 5160
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-c 4 8 0 ?
+c 4 8 0 ref
 func List.getLong 5196
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-c 8 8 0 ?
+c 8 8 0 ref
 func List.getFloat 5234
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-c 4 8 0 ?
+c 4 8 0 ref
 func List.getDouble 5270
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-c 8 8 0 ?
+c 8 8 0 ref
 func List.getBoolean 5308
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
-c 4 8 0 ?
+c 4 8 0 ref
 func List.length 5344
-this -20 8 0 ?
+this -20 8 0 ref
 func List.remove 5363
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 i 4 4 0 integer
 func List.grow 5485
-this -20 8 0 ?
+this -20 8 0 ref
 func List.backing 5521
-this -20 8 0 ?
+this -20 8 0 ref
 func List.__init 5542
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_List() 5573
 func __cls_init_List() 5603
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_List#add(LObject;)V 5617
-this -28 8 0 ?
+this -28 8 0 ref
 o -20 8 0 ref
 func __cls_m_List#add(i)V 5634
-this -24 8 0 ?
+this -24 8 0 ref
 i -16 4 0 integer
 func __cls_m_List#add(j)V 5650
-this -28 8 0 ?
+this -28 8 0 ref
 l -20 8 0 long
 func __cls_m_List#add(d)V 5667
-this -28 8 0 ?
+this -28 8 0 ref
 d -20 8 0 double
 func __cls_m_List#add(f)V 5684
-this -24 8 0 ?
+this -24 8 0 ref
 f -16 4 0 float
 func __cls_m_List#add(z)V 5700
-this -24 8 0 ?
+this -24 8 0 ref
 b -16 4 0 boolean
 func __cls_m_List#set(iLObject;)V 5716
-this -32 8 0 ?
+this -32 8 0 ref
 idx -24 4 0 integer
 o -20 8 0 ref
 func __cls_m_List#grow()V 5735
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_List#length()i 5749
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_List#getDouble(i)d 5766
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#getInteger(i)i 5787
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#getString(i)s 5806
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#getFloat(i)f 5827
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#remove(i)V 5846
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#getLong(i)j 5862
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#backing()[LObject; 5883
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_List#get(i)LObject; 5902
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func __cls_m_List#getBoolean(i)z 5923
-this -24 8 0 ?
+this -24 8 0 ref
 idx -16 4 0 integer
 func formatDouble 5942
 x -24 8 0 double
@@ -1059,7 +1059,7 @@ i 28 4 0 integer
 scaled 32 8 0 long
 intPart 40 8 0 long
 fracPart 48 8 0 long
-sb 56 8 0 ?
+sb 56 8 0 ref
 fs 80 8 0 string
 pad 88 4 0 integer
 k 92 4 0 integer
@@ -1071,10 +1071,10 @@ func longToString 6400
 x -20 8 0 long
 neg 8 4 0 boolean
 v 12 8 0 long
-digits 20 8 0 ?
+digits 20 8 0 ref
 nd 28 4 0 integer
 d 32 4 0 integer
-sb 36 8 0 ?
+sb 36 8 0 ref
 i 60 4 0 integer
 func __dtorDeObject 6646
 o -20 8 0 ref
@@ -1082,11 +1082,11 @@ func __dtorDeThread 6660
 t -20 8 0 ref
 func __destruye 6674
 x -20 8 0 ?
-orden 0 8 0 ?
+orden 0 8 0 ref
 i 8 4 0 integer
 n 12 8 0 ?
 raiz 20 4 0 integer
-e 28 8 0 ?
+e 28 8 0 ref
 func __destruyePendientes 6841
 o 0 8 0 ?
 func __strconcat 6882

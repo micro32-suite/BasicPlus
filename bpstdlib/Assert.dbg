@@ -67,12 +67,12 @@ vars
 func __init 0
 func __startup 24
 func Failure.__init 35
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func __cls_new_Failure(s) 52
 m -20 8 0 string
 func __cls_init_Failure(s) 85
-this -28 8 0 ?
+this -28 8 0 ref
 m -20 8 0 string
 func con 102
 que -28 8 0 string

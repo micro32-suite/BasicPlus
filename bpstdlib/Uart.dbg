@@ -117,87 +117,87 @@ vars
 func __init 0
 func __startup 24
 func UART.write 35
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func UART.read 48
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func UART.available 61
-this -20 8 0 ?
+this -20 8 0 ref
 func UART.release 74
-this -20 8 0 ?
+this -20 8 0 ref
 func UART.__dtor 113
-this -20 8 0 ?
+this -20 8 0 ref
 func UART.name_ 136
-this -20 8 0 ?
+this -20 8 0 ref
 func UART.close_ 154
-this -20 8 0 ?
+this -20 8 0 ref
 func UART.vivo_ 160
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_new_UART() 201
 func __cls_m_UART#read([iii)i 221
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_UART#__dtor()V 245
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_UART#release()V 259
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_UART#available()i 273
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_UART#write([ii)i 290
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func HardUART.getId 312
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setId 327
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getTx 341
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setTx 356
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getRx 370
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setRx 385
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getBaudrate 399
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setBaudrate 414
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getDataBits 428
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setDataBits 443
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getStopBits 457
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setStopBits 472
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.getParity 486
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.setParity 501
-this -24 8 0 ?
+this -24 8 0 ref
 func HardUART.write 515
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func HardUART.read 553
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func HardUART.available 593
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.close_ 626
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.name_ 681
-this -20 8 0 ?
+this -20 8 0 ref
 func HardUART.__init 715
-this -48 8 0 ?
+this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -214,7 +214,7 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_init_HardUART(iiiiiii) 868
-this -48 8 0 ?
+this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -223,20 +223,20 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_m_HardUART#read([iii)i 896
-this -36 8 0 ?
+this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 func __cls_m_HardUART#available()i 920
-this -20 8 0 ?
+this -20 8 0 ref
 func __cls_m_HardUART#write([ii)i 937
-this -32 8 0 ?
+this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 func Port.name_ 959
-this -20 8 0 ?
+this -20 8 0 ref
 func Port.__init 993
-this -48 8 0 ?
+this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -253,7 +253,7 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 func __cls_init_Port(iiiiiii) 1067
-this -48 8 0 ?
+this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
