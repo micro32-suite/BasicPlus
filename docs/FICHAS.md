@@ -1228,8 +1228,8 @@ C3 y la C6; *«OK»*).
   7E1 y 921600 8N1 con 4 KiB). Las dos VMs de Windows, igual byte a byte, en MOD9 y en MOD8, y dos veces seguidas.
 - **CERRADO el 5-dic** (Eduardo: *«OK, cierra H5»*): lo que faltaba, hecho —la VM-Java en Linux (5-dic, por la
   mañana), `#919` (1-dic) y verlo en una placa (arriba)—. Fuera del hito, para después: mover RTS (arriba); en el IDE,
-  conectar con una placa detrás de un pseudoterminal (`#933`, pendiente); y, de las notas («cuando se quiera»), el PC
-  hablando con un programa de la placa por un adaptador USB-serie.
+  conectar con una placa detrás de un pseudoterminal (`#933`, hecha el 7-dic); y, de las notas («cuando se quiera»),
+  el PC hablando con un programa de la placa por un adaptador USB-serie.
 
 #### 🧩 H6 — la PIO del RP2350, `modPio` (abierto el 29-nov; Eduardo: *«OK, H6»*) · ✅ **CERRADO el 7-dic**
 
@@ -2908,7 +2908,7 @@ mantiene sola.»*
   veces tras ese mismo programa: si sale en unas condiciones, es intermitente, y se buscan. Con un analizador lógico en
   SCK y SDO se vería el flanco de más.
 
-#### 🔵 `#933` — el IDE no conectaría con una placa detrás de un pseudoterminal de Linux: `BpvmClient.connectSerial` pone DTR y RTS, y en un pseudoterminal purejavacomm lanza (abierta el 5-dic · vista en el código al arreglar lo mismo en la VM-Java, en el H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **pendiente**)
+#### ✅ `#933` — el IDE no conectaría con una placa detrás de un pseudoterminal de Linux: `BpvmClient.connectSerial` pone DTR y RTS, y en un pseudoterminal purejavacomm lanza (abierta el 5-dic · vista en el código al arreglar lo mismo en la VM-Java, en el H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha y CERRADA** el 7-dic, `11ec30e` de `toolchain`)
 
 - **Lo visto** (5-dic, el H5 en la Ubuntu de WSL, con un par de pseudoterminales): la VM-Java no abría el puerto. Un
   pseudoterminal no tiene líneas de módem, y purejavacomm lanza al poner DTR (TIOCMGET, una `RuntimeException`).
@@ -2921,8 +2921,16 @@ mantiene sola.»*
 - **El arreglo, a la vista:** el de la VM-Java, DTR y RTS si el puerto las tiene (con un USB de verdad no cambia nada:
   la Pico mira DTR para saber que hay alguien al otro lado, y en las ESP32 las dos van al reinicio); y cerrar el puerto
   si algo lanza después de abrirlo.
+- **Hecho** (7-dic, noche; Eduardo: *«continuamos 932, 933, etc»*; `11ec30e` de `toolchain`): el de la VM-Java.
+  `lineasDeModem` pone DTR y RTS a 1 y, si el puerto no las tiene, sigue y lo dice al diagnóstico; y lo que falla con
+  el puerto ya abierto (configurarlo, sus streams) lo cierra antes de lanzar. Con un USB de verdad, igual que antes.
+- **Probado** en la Ubuntu de WSL, sin `socat` (no está): un puente pseudoterminal-TCP en Python, con la VM-Java de
+  servidor (`--listen`) detrás. Con el jar de antes, `bp placa <pty> info` daba «PureJavaIllegalStateException:
+  ioctl(m_FD, TIOCMGET, m_ioctl) == -1»; con el nuevo, `info` entero, y `bp run --placa=<pty>` de un programa, con su
+  salida. En la Pico 2 W, por su USB, `info` y un `run`, como antes. La red, sin nada nuevo: los dos rojos de siempre
+  (`#918`, y sola, PASS en 278 s; y `#941`).
 
-#### 🔵 `#932` — con el FS lleno, la imagen deja en `/lib`, a 0 bytes, los módulos que no pudo copiar (abierta el 5-dic · vista en la Nucleo, en el lote del H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **pendiente**)
+#### ✅ `#932` — con el FS lleno, la imagen deja en `/lib`, a 0 bytes, los módulos que no pudo copiar (abierta el 5-dic · vista en la Nucleo, en el lote del H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha** el 7-dic, `d9e71e2` de `runtime`: **CERRADA**; las placas, con su próxima imagen)
 
 - **Lo visto** (5-dic, la Nucleo con la imagen de `#931`): su FS, lleno (26 ficheros de pruebas de otros días en
   `/app`; la tanda deja los suyos allí). Nueve de los módulos que la imagen lleva dentro no cupieron en `/lib` y se
@@ -2938,6 +2946,16 @@ mantiene sola.»*
 - **El arreglo, a la vista:** si el `put` falla, quitar lo que dejó (en `bpvm_mods_sincronizar`, común a las
   familias); y su prueba en `test/test_mods.c`, con un `put` que deje el fichero a medias (el `put_roto` de hoy no lo
   crea).
+- **Hecho** (7-dic, noche; Eduardo: *«continuamos 932, 933, etc»*; `d9e71e2` de `runtime`): en
+  `bpvm_mods_sincronizar`, al instalar un módulo que faltaba, si el `put` falla, se quita lo que dejó (y si no se puede,
+  el aviso lo dice). Al reponer uno que ya estaba no hace falta, y no se toca: littlefs no confirma la escritura que
+  falla, y el de antes sigue entero.
+- **Lo que pasaba después** (del código, sin probarlo en una placa): `/lib` va delante de la zona de packs al buscar un
+  módulo, y el de 0 bytes, de otro tamaño que el del pack, le ganaba: un módulo vacío que tapaba al bueno.
+- **Probado:** `test_mods`, de 46 a 56 comprobaciones: un `put` que deja el fichero a medias; y el FS lleno de verdad
+  (un relleno de 4 KB en 4 KB en `/app`): instalar falla y no deja nada; reponer falla y el de antes sigue entero
+  (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
+  (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
 #### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime`; el paso 2, el siguiente)
 

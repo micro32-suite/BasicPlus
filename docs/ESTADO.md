@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **7-dic (noche, sueltas: `#932` y `#933`)** — **Las dos, hechas y CERRADAS: con el FS lleno, la imagen ya no deja en `/lib` módulos a 0 bytes (`d9e71e2` en `runtime`); y el IDE conecta con una placa detrás de un pseudoterminal de Linux (`11ec30e` en `toolchain`)**
+> - Eduardo, tras la pausa: *«continuamos 932, 933, etc»*.
+> - `#932`: en `bpvm_mods_sincronizar`, si instalar un módulo falla, lo que dejó el `put`, fuera; al reponer no hacía
+>   falta (littlefs no confirma la escritura que falla). `test_mods` lo prueba con el FS lleno de verdad: sin el
+>   arreglo, tres en rojo. Las nueve imágenes compilan; no se grabó ninguna.
+> - `#933`: `connectSerial`, DTR y RTS si el puerto las tiene, como la VM-Java, y el puerto se cierra si algo falla tras
+>   abrirlo. En la Ubuntu de WSL, con un puente pseudoterminal-TCP en Python (no hay `socat`) y la VM-Java de servidor
+>   detrás: antes, la excepción de purejavacomm; ahora, `info` y un `run`. En la Pico 2 W, por su USB, como antes.
+> - La red (24:17), sin nada nuevo: los dos rojos de siempre, `test-cola` cortada por su tope (`#918`; sola, PASS en
+>   278 s) y la pasada de dos workers (`#941`: el `listDir` de la VM-C, con su tope de 8 KB de nombres).
+> - Lo siguiente: `#951`, el tipo «?» de `this` y de una local de una clase en el depurador; y, para decidir con
+>   Eduardo, `#941` y `#918`, los dos rojos de cada red.
+
 > **7-dic (tarde, H6: la documentación de `modPio`; el H6, cerrado)** — **`modPio`, en la referencia (§14.5b, en los dos idiomas), y el H6, cerrado: la PIO y sus máquinas desde BP, y sobre ella `PioSPI`, `PioI2C` y `PioUART`. Los pines del 32 al 47, a las sueltas: `#953`**
 > - Eduardo: *«OK, haz la documentación. Los pines a pendientes y cerramos H6»*.
 > - La sección nueva, tras la UART: qué es la PIO; los tres buses (un ejemplo, un BME280 por `PioI2C`; lo que gasta
@@ -41,7 +54,8 @@
 >   tiene 3, hasta 12 tiras. Y, al mirarlo, en la RP2350 `show()` vuelve con la trama aún saliendo y sólo espera
 >   60 µs (la ESP32, el reset entero, 300 µs): sin probar. Las dos, a `#954` (Eduardo: *«Si abre una ficha y lo
 >   modificaremos mas adelante»*), para su proyecto: matrices de 16×16 LEDs con varios canales.
-> - Lo siguiente: el H9 y las sueltas; el H10, el último.
+> - Lo siguiente (Eduardo: *«Mas o menos llevaremos unos 3/4 de la V9»*; el H9, a medias, y el H10, entero): *«depues
+>   de la pausa hacemos algunas pendientes y mañana retomamos H9»*. El H10, el último.
 
 > **7-dic (tarde, H6: `PioI2C`)** — **`modPio.PioI2C`, el I2C en una máquina de la PIO, hecho (`e8414bb` en `runtime` y `32cb544` en `toolchain`): en la Pico 2 W con un BME280, el contrato del I2C como el del periférico, y 23 de 23. Del H6 quedan los pines del 32 al 47 y la documentación**
 > - Eduardo, *«continuamos, H6»*, y con el BME280 en GP0 y GP1, *«…cuando lo tengas listo por el PIOI2C»*. Primero, el
