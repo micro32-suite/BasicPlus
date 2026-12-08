@@ -93,6 +93,10 @@ sea: no hay más hitos que los diez. El orden: el H2 (el 7-dic); después, los o
 también el 7-dic) y el H9 (cerrado el 8-dic); entre medias, las fichas sueltas que se puedan cerrar; el H10, más
 adelante; y al final, como en las versiones anteriores, la documentación, las pruebas finales y la publicación.
 
+**Lo que queda** (Eduardo, 8-dic, con los nueve primeros hitos cerrados): *«Los próximos dias iremos haciendo
+pendientes y dejamos H10 para unos dias mas adelante. Con eso tendremos la V9 a poco para acabar.»* Ahora, las fichas
+sueltas; el H10, después.
+
 🏁 **Los hitos de V9** (los nombra Eduardo; los dos primeros, el 22-nov, a la vista del análisis de otra sesión: *«Lo
 que veas que se puede aprovechar apúntalo como mejoras pendientes y le dedicamos un hito»*; del nombre, *«OK, puede ser
 el hito 1»*; y de `#728`, *«lo puedes meter dentro o lo puedes poner como hito 2, y sí, se complementan»*). El detalle,
@@ -2523,7 +2527,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **por decidir**, Eduardo)
+#### ✅ `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **decidida** el mismo día por Eduardo, *«OK»* a lo propuesto · **hecha y CERRADA** el mismo día, `480bea0` de `toolchain` y `f5da3a6` de `runtime`)
 
 - **Lo visto** (8-dic, las dos VMs del PC, con la flash en una carpeta aparte): sin la carpeta `sd` en la flash,
   `writeFile("/sd/x")` falla igual en las dos («error de escritura»). `IO.mkdir("/sd")`, en la VM-Java, bien (crea
@@ -2538,6 +2542,22 @@ mantiene sola.»*
   final (en el PC no hay tarjeta: siempre falla), con los mismos mensajes. `//sd/x`, en el PC, como hoy en las dos: a la
   carpeta `sd` de la flash (la regla de la barra es de la placa, `#963`).
 - **Hecho cuando:** por decidir (Eduardo); si se hace, `/sd` lo mismo en las dos VMs del PC, con su prueba en la red.
+- **Decidido** (Eduardo, el mismo día): *«OK»*, a lo propuesto.
+- **Hecho** (8-dic, `480bea0` de `toolchain` y `f5da3a6` de `runtime`): en la VM-Java, `enFlash` —la única traducción de
+  una ruta de la placa: la usan el programa, el cable y el RUN— da `null` con una ruta de `/sd` (la ruta tal cual
+  empieza por `/sd` y sigue una `/` o el final), como con una que se sale de la flash; y cada operación falla con su
+  texto, el de la VM-C (`#810`). `//sd/x`, como antes en las dos: a la carpeta `sd` de la flash. El cable de la VM-Java,
+  con `/sd`, contesta `INVALID_PATH` («la ruta se sale de la flash»): falla, como la placa sin tarjeta, con su texto.
+  La prueba, `SdSinTarjeta` (en el CORPUS): crea la carpeta `sd` de la flash por `//sd` y pasa por `/sd` 21
+  operaciones —preguntar, leer, escribir, crear y borrar carpetas, listar, `File` y `TextFile`, copiar y renombrar de
+  y a `/sd`, borrar—; lo de la flash queda sin tocar; y `/sdx.txt`, que no es de `/sd`, va.
+- **Lo que cambia para un programa:** nada en los ejemplos de la SD (`SdCard`, `SdPaso`, `C5SdGui`…): preguntan antes
+  `IO.isDirectory("/sd")`, que en el PC ya daba `false` (la flash del PC no trae la carpeta `sd`). Lo que cambia es lo
+  que funcionaba sólo en la VM-Java, tras crear `/sd`: ahora falla, como en la VM-C y en una placa sin tarjeta.
+- **Visto** (8-dic): antes del cambio, en la VM-Java iban todas, y el programa acababa en un error (el `rename` se
+  había llevado el fichero); después, las dos VMs, iguales línea a línea, con MOD9, con MOD8 y en JC; las 88 pruebas de
+  la VM-Java y las 472 del compilador, bien; la red (21:55 a 22:20), VERDE: la paridad, 232; MOD8, 223 y los 9 de
+  siempre; las pruebas de C, 118.
 
 #### 🧊 `#966` — la zona de los packs, con los del sistema delante: un formateo que los deja y otro que lo borra todo (abierta el 8-dic · 🧊 **para V10**, Eduardo: *«Esto también para V10.»* · **decidido el cómo** el mismo día, por Eduardo)
 
@@ -2663,7 +2683,7 @@ mantiene sola.»*
     `//sd/b963.db`, bien, en 22,9 s (en la SD, el 8-dic, 22,4; en la flash, 583), y la base, en la tarjeta. Lo de la
     prueba se queda en la placa: `/sd/B963`, `/sd/b963.db` y los dos programas en `/app`.
 - **Visto de paso** (no es de `#963`: ya estaba): en el PC, `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C; a
-  `#967`.
+  `#967`, hecha y cerrada el mismo día.
 
 #### ✅ `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **hecha y CERRADA** el mismo día, `0776f8e` de `runtime`: vista en la P4 sin la WiFi y con ella)
 
@@ -4183,7 +4203,7 @@ su `bin/` (sin ventana).
   cambios pregunta, y salir (Exit y cerrar la ventana) también; probado por Eduardo en el IDE. El comando de cerrar
   pestaña, sin hacer: no lo pide nadie aún (si llega, con cambios sin guardar no cierra y lo dice).
 
-#### 🧬 `#865` — Run on Device contra la VM Java del panel no funciona: «PUT: path escapa del workdir: /lib/Machine.mod» (abierta el 22-nov, en el H2.2 · Eduardo, con su captura: *«Hay algún problema con VM-Java (quizás no hay partición?)»* · **fuera del H2** el 7-dic, al cerrarlo: *«#865 fuera de H2, no tiene que ver nada con la IA»*; una suelta, **pendiente**)
+#### 🧬 `#865` — Run on Device contra la VM Java del panel no funciona: «PUT: path escapa del workdir: /lib/Machine.mod» (abierta el 22-nov, en el H2.2 · Eduardo, con su captura: *«Hay algún problema con VM-Java (quizás no hay partición?)»* · **fuera del H2** el 7-dic, al cerrarlo: *«#865 fuera de H2, no tiene que ver nada con la IA»*; una suelta, **pendiente** · **en parte, hecha** el 4-dic con el 7 de `#921`)
 
 - **Lo visto:** con «VM Java (TCP v1)» conectada desde el panel (su «Arrancar», `#848`), el Run on Device de `Bench`
   acaba en «VM error [INTERNAL_ERROR]: PUT: path escapa del workdir: /lib/Machine.mod». **Reproducido** con la ventana sin
@@ -4218,4 +4238,8 @@ su `bin/` (sin ventana).
 - **Hecho cuando:** un Run on Device contra la VM Java del panel ejecuta un programa con imports de la stdlib, y otro
   detrás sin reiniciarla; el árbol del panel enseña su FS como el de una placa; y la red, igual (cambia la VM de
   referencia).
+- **En parte, hecha** (4-dic, con el 7 de `#921`, `26a063c` de `toolchain`: «la VM-Java como placa, con UNA raíz;
+  encima, el STAT por nombre y el RUN de una ruta de la placa»): las piezas 1 y 2, y el RUN de `/app/…`. Por ver, las
+  otras: el 3 (`/lib` delante de su stdlib), el 4 (el LIST de la placa) y el 5 (varios programas seguidos: hoy, la
+  VM-Java del panel acaba con el programa). Anotado el 8-dic, al contar los pendientes: la ficha no lo decía.
 

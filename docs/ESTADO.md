@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#962`, hecha y cerrada; `#963`, hecha y cerrada; `#964` a `#967`, abiertas)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. `#962`, hecha y CERRADA: el Bluetooth de la P4, sin la WiFi y con ella (`0776f8e`). `#963`, hecha y CERRADA: en la placa, dos barras seguidas son una (`57dd98a` en `runtime` y `abb897a` en `toolchain`), vista en el PC, en el micro simulado y en la S31. Abiertas, para V10, `#964` (los ficheros, lentos), `#965` (la memoria USB) y `#966` (los packs del sistema); y `#967` (`/sd` en el PC, distinto en las dos VMs)**
+> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#962`, `#963` y `#967`, hechas y cerradas; `#964` a `#966`, abiertas, para V10)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. `#962`, hecha y CERRADA: el Bluetooth de la P4, sin la WiFi y con ella (`0776f8e`). `#963`, hecha y CERRADA: en la placa, dos barras seguidas son una (`57dd98a` en `runtime` y `abb897a` en `toolchain`), vista en el PC, en el micro simulado y en la S31. `#967`, hecha y CERRADA: en el PC, `/sd` lo mismo en las dos VMs, reservado (`480bea0` en `toolchain` y `f5da3a6` en `runtime`). Abiertas, para V10, `#964` (los ficheros, lentos), `#965` (la memoria USB) y `#966` (los packs del sistema)**
 > - Eduardo, a la vuelta de la pausa: *«continuamos»*.
 > - `#961`: `BPVM_PIO_N`, con 0 por defecto; el 3, del Makefile del PC y del build de la Pico, por capacidad como el
 >   TLS. Con 0, `pio.c` sin sus tablas, y cada primitiva dice lo de sin backend. En el `.map` de las siete ESP32 y las
@@ -74,8 +74,16 @@
 >   y `SqlBench` con la base en `//sd/b963.db`, en 22,9 s y en la tarjeta. Cerrada. De paso, `#961` en una placa: el
 >   mínimo libre de la RAM del sistema, 7 504 B más. Lo de la prueba se queda en la S31 (`/sd/B963`, `/sd/b963.db`).
 > - `#967`, vista de paso: en el PC, `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, que reserva `/sd` como la
->   placa; y lo que se escribe después en `/sd`, igual. Por decidir.
-> - **Lo siguiente:** `#967`, cuando diga Eduardo; las demás sueltas de V9, en FICHAS.
+>   placa; y lo que se escribe después en `/sd`, igual. Decidida (Eduardo: *«OK»*) y hecha: la VM-Java reserva `/sd`
+>   en `enFlash`, y cada operación falla con el texto de la VM-C. La prueba, `SdSinTarjeta`, al CORPUS: 21 operaciones
+>   por `/sd`, iguales en las dos VMs, con MOD9, con MOD8 y en JC. La red (21:55 a 22:20), VERDE: la paridad, 232;
+>   MOD8, 223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
+> - Eduardo, al acabar: *«Con esto acabamos por hoy. Los próximos dias iremos haciendo pendientes y dejamos H10 para
+>   unos dias mas adelante. Con eso tendremos la V9 a poco para acabar.»* Anotado en FICHAS, en el cierre de V9.
+> - **Lo siguiente:** las sueltas de V9, en FICHAS («ABIERTAS»): 21, sin el H10 ni las de V10 (Eduardo: *«en unos
+>   dias podemos reducir las pendientes a la mitad»*); el H10, unos días después. En la S31 queda un
+>   `/C:/Program Files/Git/app/SqlDemo.mod` en la flash, de una subida de antes con la ruta convertida por el bash de
+>   Git: no se ha borrado (hace falta su OK).
 
 > **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4; el H9, CERRADO)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Lo que gasta la S31, en `MEMORIA.md`. El H9, CERRADO; el Bluetooth de la P4 no enciende sin la WiFi (`#962`), a las sueltas con `#956` a `#961`**
 > - Eduardo: *«Continuamos, H9»*; a lo que quedaba, *«1) OK 2) adelante con la prueba 3) OK 4) OK y 5) OK»*; y por
