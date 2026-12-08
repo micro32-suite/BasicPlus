@@ -2523,6 +2523,34 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🧊 `#964` — las operaciones con ficheros, lentas: la capa de ficheros de los packs (`bpvm_bios_fs.c`, la de SQLite) abre y cierra el fichero en cada lectura y cada escritura, y en la flash interna littlefs, al escribir en medio de un fichero, copia lo que va detrás (abierta el 8-dic, de lo medido en `#957` · 🧊 **para V10**, Eduardo: *«Antes he visto que algunas operaciones con archivos van lentas en nuestro sistema. Añade una entrada como una mejora pendiente para V10»*)
+
+- **Lo medido** (8-dic, `#957`, con su tabla): `SqlBench` en la S31, 583 s con la base en la flash interna y 22 s en
+  su SD; en la flash, 20 filas con un commit cada una, 68 s, y borrar 5 000 filas, 278 s.
+- **Por qué** (el código): el descriptor de `bpvm_bios_fs.c` guarda el camino, no un fichero abierto: cada lectura y
+  cada escritura van a la fachada, que abre el fichero por su nombre —recorriendo el directorio— y lo cierra, en la
+  flash y en la SD. Lo dice su cabecera: una deuda elegida, para que la API sea la de un descriptor y, el día que
+  moleste, guardar en él el fichero abierto sin que los packs se enteren. Y littlefs no escribe en el sitio: al cerrar
+  un fichero escrito en medio, copia lo que va detrás; SQLite reescribe la página 1 en cada commit, así que cada
+  commit copia la base entera.
+- **Por analizar** (lo de `#957`): el fichero abierto en el descriptor y el volcado en `sincronizar` (quita las
+  aperturas, no la copia de lo de detrás); el diario de SQLite en WAL (escribe al final, lo que littlefs hace bien; el
+  punto de control sigue escribiendo en medio); y las demás operaciones con ficheros, medidas antes de tocar nada.
+- **Hecho cuando:** por decidir (Eduardo), con su análisis; y el banco de `#957` otra vez, en la flash y en la SD.
+
+#### 🔵 `#963` — una ruta con dos barras seguidas (`//sd/x.db`) no va a la SD: cae en la flash interna sin decir nada (abierta el 8-dic, vista en `#957` al lanzar `SqlBench` en la S31 desde Git Bash · decidido cómo por Eduardo el mismo día · **pendiente**)
+
+- **Lo visto** (8-dic, la S31): con la base en `//sd/x.db`, SQLite da «disk I/O error», y la base no va a la SD.
+- **Por qué:** la fachada de ficheros (`fs_facade.c`, `route`) elige el montaje por el prefijo: `/sd` coincide si la
+  ruta empieza por `/sd` y sigue una `/` o el final, y `//sd/x.db` no empieza por él; tampoco la reconoce lo de `/sd`
+  reservado (sin tarjeta, un error en vez de la flash). Va a la raíz: la flash interna. Las escrituras no pasan por
+  `bpvm_fs_resolve` (una ruta, tal cual): el arreglo, en la fachada, en cada operación con una ruta.
+- **Decidido** (Eduardo, 8-dic): *«// es un error de enlazar dos rutas, yo ignoraría la segunda barra y la dejaría
+  como una sola y lo admitiría como ruta válida.»*
+- **Por mirar antes de hacerlo:** la VM-Java, por la paridad; y en el PC con Windows, una ruta que empieza por `//` es
+  de la red (`//servidor/carpeta/x.db`): si allí también, una sola barra.
+- **Hecho cuando:** en las dos VMs y en la placa, `//sd/x.db` y `/sd//x.db` son `/sd/x.db`; con su prueba en la red.
+
 #### 🔵 `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **pendiente**)
 
 - **Lo visto** (8-dic, la P4 de Waveshare, COM15, con la imagen de HEAD): con `radio=c6` y sin la WiFi encendida,
@@ -2612,7 +2640,7 @@ mantiene sola.»*
 - **Se prueba con el adaptador** (Eduardo, 6-dic: *«necesito un adaptador que ahora mismo no dispongo»*).
 - **Hecho cuando:** decidido en BP (Eduardo), hecho en las ESP32 y probado con el adaptador, en los dos sentidos.
 
-#### 🔵 `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **pendiente**: decirlo en la guía de la base de datos)
+#### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 
 - **Lo medido** (8-dic; `SqlBench`, en el scratchpad: crear dos tablas, 10 000 filas en una sentencia, 1 000 desde BP
   en una transacción, 20 con un commit cada una, recorridos, un índice y búsquedas, el cursor, actualizar y borrar).
@@ -2647,13 +2675,20 @@ mantiene sola.»*
   aperturas, no la copia de lo de detrás); el diario en WAL (escribe al final, lo que littlefs hace bien; el punto de
   control sigue escribiendo en medio); y, mientras, la SD para las bases que escriben mucho (y decirlo en el manual).
 - **Visto de paso:** una ruta con dos barras (`//sd/x.db`) no va a la SD: cae en la flash interna (el montaje de `/sd`
-  no la reconoce), y SQLite da «disk I/O error». Pasó al lanzar la prueba desde Git Bash.
+  no la reconoce), y SQLite da «disk I/O error». Pasó al lanzar la prueba desde Git Bash: `#963`.
 - **Hecho cuando:** por decidir (Eduardo), con su análisis, y el banco otra vez.
 - **Decidido** (Eduardo, 8-dic): *«Las BD es mejor que vayan en disco SD o memoria USB. La flash interna si bien
   funciona con el uso acabaría estropeándose, para BD la recomendación es que mejor no.»* En la capa de ficheros no se
-  toca nada (ni el fichero abierto ni el diario en WAL). Una memoria USB, hoy ninguna placa la tiene en BasicPlus (no
-  hay driver de almacenamiento USB): en la guía, la SD. **Hecho cuando:** la guía de la base de datos (`basedatos.html`,
-  en los dos idiomas) lo dice donde explica dónde vive la base: en la SD; la flash del micro, para probar.
+  toca nada (ni el fichero abierto ni el diario en WAL; a V10, `#964`). Una memoria USB, hoy ninguna placa la tiene en
+  BasicPlus (no hay driver de almacenamiento USB): en la guía, la SD. **Hecho cuando:** la guía de la base de datos
+  (`basedatos.html`, en los dos idiomas) lo dice donde explica dónde vive la base: en la SD; la flash del micro, para
+  probar.
+- **La `Estacion` de la P4**, con `estacion.db` en la flash interna, se queda así (Eduardo, 8-dic: *«La estación es una
+  demo. La DB se puede dejar en la Flash interna porque es un ejemplo, no un programa que tenga que funcionar miles de
+  veces en un micro.»*).
+- **Hecho** (8-dic): la guía de la base de datos (`basedatos.html`, y en inglés con su `.md`), en «Dónde vive la
+  base»: en la SD; la flash del micro, para probar —y la del micro simulado, sin tarjeta—, no para una base que se usa
+  de verdad: cada commit la reescribe entera, va mucho más lenta y, con el uso, la flash acabaría estropeándose.
 
 #### 🔵 `#956` — el ratón por Bluetooth, «un poco lento» en la S31: el retraso (LVGL lee la entrada cada 33 ms, y con la WiFi, huecos de hasta 89 ms) y la ganancia (la flecha se mueve lo mismo que el ratón, sin aceleración) (abierta el 8-dic, en el H9 · Eduardo, 8-dic: *«El ratón funcionaba pero un poco lento»*; *«cierto retraso. También puede ser la relación de desplazamiento»*; y al decidir: *«El ratón, si como un pendiente a parte, tampoco es nada grave.»* · **pendiente**)
 

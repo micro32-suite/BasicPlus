@@ -661,10 +661,11 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
-  <strong>Dónde vive la base.</strong> En la placa con tarjeta, en la tarjeta:
-  <code>/sd/medidas.db</code>; sin tarjeta —y en el micro simulado del IDE, que no la
-  tiene—, en la flash del micro: <code>medidas.db</code>. <strong>No la pongas en
-  <code>resources/</code></strong>, que esa carpeta se copia al micro en cada ejecución y se
+  <strong>Dónde vive la base.</strong> En la tarjeta SD: <code>/sd/medidas.db</code>. La flash
+  del micro, <code>medidas.db</code>, sirve para probar —y es la del micro simulado del IDE, que
+  no tiene tarjeta—, pero no para una base que se usa de verdad: cada commit la reescribe entera,
+  así que va mucho más lenta y, con el uso, la flash acabaría estropeándose. <strong>No la pongas
+  en <code>resources/</code></strong>, que esa carpeta se copia al micro en cada ejecución y se
   machacaría tu base con la del proyecto.
 </p>
 

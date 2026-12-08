@@ -317,7 +317,7 @@ The rule: **if two DAOs work on the same database, they share a connection.** Pa
 
 **The apostrophe.** Concatenating user text by hand breaks the statement. Use `Where`, or `Orm.esc(...)` if you write the SQL yourself.
 
-**Where the database lives.** On a board with a card, on the card: `/sd/readings.db`; without one —and on the IDE's simulated micro, which has none—, in the micro's flash: `readings.db`. **Do not put it in `resources/`** — that folder is copied to the micro on every run and would overwrite your database with the project's.
+**Where the database lives.** On the SD card: `/sd/readings.db`. The micro's flash, `readings.db`, is fine for trying things out —and it is what the IDE's simulated micro has, with no card—, but not for a database in real use: every commit rewrites it whole, so it is much slower and, with use, the flash would end up worn out. **Do not put it in `resources/`** — that folder is copied to the micro on every run and would overwrite your database with the project's.
 
 **The path comes as an argument.** Since V6 `Main` receives the run argument, and the default is declared on the parameter itself — which is where deployment is configured:
 

@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida: las bases, en la SD**
+> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#963` y `#964`, abiertas)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. Abiertas, `#963` (las dos barras) y `#964` (los ficheros, lentos; para V10)**
 > - Eduardo, a la vuelta de la pausa: *«continuamos»*.
 > - `#961`: `BPVM_PIO_N`, con 0 por defecto; el 3, del Makefile del PC y del build de la Pico, por capacidad como el
 >   TLS. Con 0, `pio.c` sin sus tablas, y cada primitiva dice lo de sin backend. En el `.map` de las siete ESP32 y las
@@ -38,12 +38,17 @@
 >   lanzador con icono, en ninguno de los dos sistemas (*«damos un ZIP para que cada uno lo descomprima donde quiera,
 >   tanto en Windows como en Linux. El que quiera que se cree un .desktop o un bat»*).
 > - `#957`, decidida (Eduardo: *«Las BD es mejor que vayan en disco SD o memoria USB. La flash interna si bien funciona
->   con el uso acabaría estropeándose, para BD la recomendación es que mejor no.»*): queda decirlo en la guía de la base
->   de datos. Propuestos, sin contestar: la memoria USB (hoy, en ninguna placa) a las ideas de V10; `estacion.db`, de la
->   `Estacion` de Eduardo, en la flash interna de la P4 (su programa: lo decide él); y una ruta con dos barras
->   (`//sd/x.db`), que cae en la flash sin decir nada, como suelta pequeña.
-> - **Lo siguiente:** la guía de `#957`, y `#962` (una línea; grabar la P4, con el OK de Eduardo). Con `#961`, la
->   imagen de la P4 cambia de RAM: el `nm` antes de grabarla, por los packs sellados.
+>   con el uso acabaría estropeándose, para BD la recomendación es que mejor no.»*). Hecha y cerrada: la guía de la
+>   base de datos, en los dos idiomas, en «Dónde vive la base»: en la SD; la flash del micro, para probar. A lo que
+>   propuse: la `Estacion` de la P4 se queda con `estacion.db` en la flash interna (*«La estación es una demo»*); una
+>   ruta con dos barras (`//sd/x.db`), que hoy cae en la flash sin decir nada, *«yo ignoraría la segunda barra»*:
+>   `#963`, con una pregunta antes de hacerla (en Windows, `//servidor/carpeta` es una ruta de la red); y la memoria
+>   USB, que Eduardo quiere para V10 (*«podemos soportarla? Y cuanto costaría?»*), mirándose placa a placa.
+> - `#964`, para V10 (Eduardo: *«Antes he visto que algunas operaciones con archivos van lentas en nuestro sistema»*):
+>   la capa de ficheros de los packs abre y cierra el fichero en cada lectura y escritura, y littlefs, al escribir en
+>   medio, copia lo que va detrás (lo medido en `#957`).
+> - **Lo siguiente:** la respuesta de la memoria USB, y `#962` (una línea; grabar la P4, con el OK de Eduardo). Con
+>   `#961`, la imagen de la P4 cambia de RAM: el `nm` antes de grabarla, por los packs sellados.
 
 > **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4; el H9, CERRADO)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Lo que gasta la S31, en `MEMORIA.md`. El H9, CERRADO; el Bluetooth de la P4 no enciende sin la WiFi (`#962`), a las sueltas con `#956` a `#961`**
 > - Eduardo: *«Continuamos, H9»*; a lo que quedaba, *«1) OK 2) adelante con la prueba 3) OK 4) OK y 5) OK»*; y por

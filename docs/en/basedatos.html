@@ -656,10 +656,11 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
-  <strong>Where the database lives.</strong> On a board with a card, on the card:
-  <code>/sd/readings.db</code>; without one —and on the IDE's simulated micro, which has none—,
-  in the micro's flash: <code>readings.db</code>. <strong>Do not put it in
-  <code>resources/</code></strong> — that folder is copied to the micro on every run and would
+  <strong>Where the database lives.</strong> On the SD card: <code>/sd/readings.db</code>. The
+  micro's flash, <code>readings.db</code>, is fine for trying things out —and it is what the IDE's
+  simulated micro has, with no card—, but not for a database in real use: every commit rewrites it
+  whole, so it is much slower and, with use, the flash would end up worn out. <strong>Do not put it
+  in <code>resources/</code></strong> — that folder is copied to the micro on every run and would
   overwrite your database with the project's.
 </p>
 
