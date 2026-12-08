@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Para cerrar el H9 quedan dos cosas que piden el OK de Eduardo: `log=1` en la S31, para `MEMORIA.md`, y `radio=c6` en la P4, para el Bluetooth de `#955`**
+> - Eduardo: *«Continuamos, H9»*; a lo que quedaba, *«1) OK 2) adelante con la prueba 3) OK 4) OK y 5) OK»*; y por
+>   la tarde, *«Entonces centremonos en terminar H9. El resto abre pendientes si es necesario»*.
+> - **Los packs, reescritos en el mismo sitio** (`c162e3c3`, sin tocar el código): borrar, formatear y regrabar en la
+>   S31, bien. La pantalla con la flash, sin parpadeo, y `PinesPantalla` con su rama (`83928bf` en `runtime`).
+> - **La WiFi y el Bluetooth, probados.** Apagar el Bluetooth reiniciaba la S31: `#955`, hecha y cerrada (`e29d3ca`).
+> - **El IDF 6.1.1** (`aa21886`): la S31, un 30 % más rápida; la P4, un 3-4 % más lenta. **La imagen definitiva**
+>   (`f6b9177`): QIO, y el asignador, el GC y los handles en la IRAM: `AllocBench` −51 %, la pantalla −22 %, 10 KB de
+>   SRAM. Las tandas de V9 y de V7, bien (`PinesPantalla`, rojo sólo por el idioma: `#929`).
+> - **A pendientes:** `#956` (el ratón), `#957` (SQLite en la flash interna, 26 veces más lento que en la SD), `#958`
+>   (el modo RS485), `#959` (las demás ESP32 con el 6.1.1, y QIO) y `#960` (el código nativo en la SRAM).
+> - **La instalación** (`bc54c492`; `b3dece5` en `toolchain` y `3a77bdb` en `runtime`): `placas.json` y `PLACAS.md`;
+>   dos guiones con las seis líneas de la placa; la imagen en el ZIP, con su receta probada; su sección en
+>   `INSTALAR_FIRMWARE.md`; el manual, en los dos idiomas; la ayuda de `placa_comprobar` y `tanda.py`. El jar del IDE,
+>   rehecho. Las portadas y las cuentas de las pruebas, al publicar.
+> - **El lote de la P4** (COM15; la `Estacion`, parada con un KILL y otra vez en marcha con un reset): la imagen de
+>   HEAD (`2b06983a`, el mismo CRC que el PC), el `Stdlib.pack` de hoy y `SqlDemo`, idéntico a la S31 (6,2 y 7,5 s; la
+>   S31, 2,6). La `Estacion` guarda su base en `estacion.db`, en la flash interna (`#957`).
+> - **Riesgos:** con el 6.1.1, la vista de la zona de packs de las demás ESP32 puede moverse: al grabarlas, el `nm`
+>   antes (`#959`). El `Stdlib.pack` viejo de la P4 sigue en su zona, tapado y sin RAM, hasta formatear. `PinesPlaca`
+>   pierde los pines del sistema en una placa que habla inglés (`#929`, con el paso 2 de `#931`).
+> - **Lo siguiente:** con el OK de Eduardo, `log=1` en la S31 y `radio=c6` en la P4; y cerrar el H9. Después, las
+>   sueltas.
+
 > **7-dic (noche, sueltas: `#941` y `#918`)** — **`#941`, hecha y CERRADA: la VM-C ya no tiene tope de nombres en `listDir` (`8e73299` en `runtime`), y cada sample de la red corre en su carpeta. `#918`: el 124, arreglado (`test-cola`, 600 s en la red); el 127, la (b) hecha (`4c916b1`), y no basta. La red, VERDE entera, la primera sin sus dos rojos de cada día**
 > - Eduardo, a las dos propuestas: *«1) y 2) si»*.
 > - `#941`: los nombres que no caben en la zona de rascar siguen en un búfer de C que crece; sin memoria, «listDir: sin
