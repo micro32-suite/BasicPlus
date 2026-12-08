@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#963` y `#964`, abiertas)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. Abiertas, `#963` (las dos barras) y `#964` (los ficheros, lentos; para V10)**
+> **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#963` y `#964`, abiertas; `#962`, hecha)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. Abiertas, `#963` (las dos barras) y `#964` (los ficheros, lentos; para V10)**
 > - Eduardo, a la vuelta de la pausa: *«continuamos»*.
 > - `#961`: `BPVM_PIO_N`, con 0 por defecto; el 3, del Makefile del PC y del build de la Pico, por capacidad como el
 >   TLS. Con 0, `pio.c` sin sus tablas, y cada primitiva dice lo de sin backend. En el `.map` de las siete ESP32 y las
@@ -47,8 +47,10 @@
 > - `#964`, para V10 (Eduardo: *«Antes he visto que algunas operaciones con archivos van lentas en nuestro sistema»*):
 >   la capa de ficheros de los packs abre y cierra el fichero en cada lectura y escritura, y littlefs, al escribir en
 >   medio, copia lo que va detrás (lo medido en `#957`).
-> - **Lo siguiente:** la respuesta de la memoria USB, y `#962` (una línea; grabar la P4, con el OK de Eduardo). Con
->   `#961`, la imagen de la P4 cambia de RAM: el `nm` antes de grabarla, por los packs sellados.
+> - `#962`, hecha (`0776f8e` en `runtime`): `abrir_c6` crea el bucle de eventos si no está. La P4, grabada (Eduardo:
+>   *«Puedes grabar la P4 cuando quieras»*; con el `nm` antes, y sus packs aguantan) y, sin la WiFi, las tres pruebas
+>   del Bluetooth, bien. Con la WiFi, sin probar: la P4 no tiene `/sys/wifi.json`. Su `Estacion`, otra vez en marcha.
+> - **Lo siguiente:** la respuesta de la memoria USB, y la WiFi de la P4 para acabar `#962` (lo decide Eduardo).
 
 > **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4; el H9, CERRADO)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Lo que gasta la S31, en `MEMORIA.md`. El H9, CERRADO; el Bluetooth de la P4 no enciende sin la WiFi (`#962`), a las sueltas con `#956` a `#961`**
 > - Eduardo: *«Continuamos, H9»*; a lo que quedaba, *«1) OK 2) adelante con la prueba 3) OK 4) OK y 5) OK»*; y por

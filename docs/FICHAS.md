@@ -2551,7 +2551,7 @@ mantiene sola.»*
   de la red (`//servidor/carpeta/x.db`): si allí también, una sola barra.
 - **Hecho cuando:** en las dos VMs y en la placa, `//sd/x.db` y `/sd//x.db` son `/sd/x.db`; con su prueba en la red.
 
-#### 🔵 `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **pendiente**)
+#### 🔵 `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **hecha** el mismo día, `0776f8e` de `runtime`, y vista en la P4 sin la WiFi; **pendiente**: con la WiFi, que la P4 no tiene configurada)
 
 - **Lo visto** (8-dic, la P4 de Waveshare, COM15, con la imagen de HEAD): con `radio=c6` y sin la WiFi encendida,
   `S31BtApaga` acaba a los 26 ms, en su `turnOn`, con «the esp_hosted events: ESP_ERR_INVALID_STATE». La placa sigue
@@ -2567,6 +2567,16 @@ mantiene sola.»*
   `ESP_ERR_INVALID_STATE`: ya estaba creado). Una línea; después, la imagen de la P4 y sus pruebas del Bluetooth.
 - **Hecho cuando:** en la P4 con `radio=c6` y sin la WiFi, `S31BtApaga`, `S31BtEncargos` y `S31BtFin` (las de `#955`),
   bien y sin reiniciarse; y con la WiFi, como antes.
+- **Hecho** (8-dic, `0776f8e` de `runtime`): `abrir_c6` crea el bucle de eventos si no está, y si ya estaba
+  (`ESP_ERR_INVALID_STATE`) lo da por bueno, como la WiFi. Compilan la P4 y la P4X; frente a la imagen que llevaba la
+  P4, el texto y el rodata acaban en las mismas páginas de 64 KB y el heap no se mueve: sus packs, sin regrabar.
+- **Visto** (8-dic, la P4, grabada sólo la app; Eduardo: *«Puedes grabar la P4 cuando quieras»*; su `Estacion`, parada
+  con un KILL y otra vez en marcha con un reset al acabar): sin la WiFi, `S31BtApaga` (`turnOn: true`, apagar y
+  `EXITED OK`), `S31BtEncargos` (tres vueltas de encender, buscar —un aparato— y apagar) y `S31BtFin` (con la GUI; lo
+  apaga el fin del programa), bien y sin reiniciarse: el `uptime` sigue, y nada fuera del wire. Los packs, `ok`, con el
+  mismo `packRamBase`.
+- **Falta, con la WiFi:** la P4 no tiene `/sys/wifi.json` (`S31Radios`: «no hay /sys/wifi.json»), y sin él la WiFi no
+  enciende. Propuesto: ponérselo con el guion de la S31 (sin enseñar los datos), probar y quitarlo.
 
 #### ✅ `#961` — la fachada de la PIO (`pio.c`, del H6) guarda su tabla de programas, 7 296 B, en la RAM interna de todas las imágenes, también en las que no tienen PIO: en la C3 y la C6, RAM que necesita el sistema (abierta el 8-dic, en el H9, al hacer el censo de la RAM interna de la S31 para `MEMORIA.md` · una suelta, decidido cómo por Eduardo · **hecha y CERRADA el mismo día**, tras el H9, `bd225c0` de `runtime`)
 
