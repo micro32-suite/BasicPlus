@@ -2523,6 +2523,22 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **por decidir**, Eduardo)
+
+- **Lo visto** (8-dic, las dos VMs del PC, con la flash en una carpeta aparte): sin la carpeta `sd` en la flash,
+  `writeFile("/sd/x")` falla igual en las dos («error de escritura»). `IO.mkdir("/sd")`, en la VM-Java, bien (crea
+  `<flash>/sd`), y en la VM-C, «no se pudo crear»; y después, `writeFile("/sd/x")`, en la VM-Java, bien, y en la
+  VM-C, el error. La salida de las dos, distinta.
+- **Por qué:** `/sd` es un prefijo reservado (23-ago, el H3 de V7): sin tarjeta montada, una ruta de `/sd` falla en
+  vez de caer en la flash interna. Lo hace la fachada (`fs_facade.c`, `route`), la misma en el PC y en las placas; la
+  VM-Java no lo tiene: su `enFlash` (`#921`) suma la ruta a la raíz, y nada más.
+- **Lo que pesa:** poco: el programa tiene que crear `/sd`. Pero lo que en la placa sin tarjeta falla, en el PC, con la
+  VM-Java, va.
+- **Propuesto:** que la VM-Java reserve `/sd` como la fachada: la ruta tal cual empieza por `/sd` y sigue una `/` o el
+  final (en el PC no hay tarjeta: siempre falla), con los mismos mensajes. `//sd/x`, en el PC, como hoy en las dos: a la
+  carpeta `sd` de la flash (la regla de la barra es de la placa, `#963`).
+- **Hecho cuando:** por decidir (Eduardo); si se hace, `/sd` lo mismo en las dos VMs del PC, con su prueba en la red.
+
 #### 🧊 `#966` — la zona de los packs, con los del sistema delante: un formateo que los deja y otro que lo borra todo (abierta el 8-dic · 🧊 **para V10**, Eduardo: *«Esto también para V10.»* · **decidido el cómo** el mismo día, por Eduardo)
 
 - **La idea** (Eduardo, 8-dic): *«He estado pensando que la zona de packs podría tener una zona reservada para packs del
@@ -2595,7 +2611,7 @@ mantiene sola.»*
   punto de control sigue escribiendo en medio); y las demás operaciones con ficheros, medidas antes de tocar nada.
 - **Hecho cuando:** por decidir (Eduardo), con su análisis; y el banco de `#957` otra vez, en la flash y en la SD.
 
-#### 🔵 `#963` — una ruta con dos barras seguidas (`//sd/x.db`) no va a la SD: cae en la flash interna sin decir nada (abierta el 8-dic, vista en `#957` al lanzar `SqlBench` en la S31 desde Git Bash · decidido cómo por Eduardo el mismo día · **pendiente**)
+#### ✅ `#963` — una ruta con dos barras seguidas (`//sd/x.db`) no va a la SD: cae en la flash interna sin decir nada (abierta el 8-dic, vista en `#957` al lanzar `SqlBench` en la S31 desde Git Bash · decidido cómo por Eduardo el mismo día · **hecha y CERRADA** el mismo día, `57dd98a` de `runtime` y `abb897a` de `toolchain`: vista en el PC, en el micro simulado y en la S31)
 
 - **Lo visto** (8-dic, la S31): con la base en `//sd/x.db`, SQLite da «disk I/O error», y la base no va a la SD.
 - **Por qué:** la fachada de ficheros (`fs_facade.c`, `route`) elige el montaje por el prefijo: `/sd` coincide si la
@@ -2608,8 +2624,46 @@ mantiene sola.»*
   `//servidor/carpeta/x.db`): *«una barra es en las placas»*. En el PC, las dos VMs como hoy, y la paridad no cambia. El
   micro simulado del IDE es una placa: allí también (la fachada es la misma en el PC y en las placas; lo dirá la
   plataforma, como el montaje de `/sd`).
+- **Corregido** (Eduardo, el mismo día): *«Ya hablamos que a la ruta el intérprete le añadia una ruta de PC (relativa
+  en principio)»*. En el PC, la VM suma su raíz a la ruta (`#921`): `//data/x` es `<raíz>//data/x`, no una ruta de la
+  red, y el sistema lee las dos barras como una. Mi pregunta partía de un supuesto equivocado. Y al probarlo, la VM-Java
+  no sumaba bien (`enFlash`, del 7 de `#921`, `26a063c`, sin publicar): quitaba una barra del principio, y `//data/x`
+  quedaba `/data/x`, para Java una ruta absoluta del disco: se salía de la flash y la operación fallaba. La VM-C, bien.
 - **Hecho cuando:** en la placa y en el micro simulado, `//sd/x.db` y `/sd//x.db` son `/sd/x.db`; en el PC, como hoy;
   con su prueba en la red.
+- **Hecho** (8-dic, `57dd98a` de `runtime` y `abb897a` de `toolchain`):
+  - **La fachada** (`fs_facade.c`): cada operación con una ruta, al entrar y antes que nada (el pack en ejecución, el
+    montaje, el motor), si la regla está encendida y la ruta empieza por `/` y lleva dos barras seguidas, la deja con
+    una y vuelve a llamarse. El búfer, aparte: cada operación tiene su gemela `_1b`, que no se mete dentro
+    (`noinline`), y la de siempre no lo lleva. La regla la enciende la flash de la placa (`bpvm_fs_lfs_attach`: las
+    placas, el micro simulado y el oráculo `--fs=lfs:`), y un backend raíz nuevo la apaga: en el PC, apagada.
+  - **La pila**, medida en ARM con las opciones de la Pico (`-fstack-usage`): `stat`, `rename` y `copy`, 8 B más; las
+    otras 49 funciones de la fachada, `builtins.c` y `fs_lfs.c`, igual. Con el búfer en cada operación eran 256 B más,
+    y la pila de un hilo es de 4 KB.
+  - **Un fichero ya abierto** (`#657`, en `builtins.c`): se compara con `bpvm_fs_misma_ruta`, que lee las barras
+    seguidas como una. En la placa, `fopen` guarda la ruta con una y la que llega viene tal cual; en el PC, `/data//x`
+    y `/data/x` son el mismo fichero (la VM-Java ya lo veía así: compara las rutas del disco).
+  - **La VM-Java** (`enFlash`): suma la ruta sin todas las barras del principio.
+  - **Las pruebas:** `test_fs_vfs`, su parte (E) (`test-fsvfs` en la red; 55 comprobaciones en total): un montaje con
+    dos barras, cada operación, `fopen`, la regla apagada como en el PC y `misma_ruta`. `DosBarras`, en el CORPUS de la
+    paridad: cada operación con la ruta escrita de otra manera, en las dos VMs. Y `sd_smoke` (el micro simulado con la
+    SD), su sección 5: un programa y el cable (PUT, GET y LIST_DIR) con `//sd/…` y `/sd//…`, en la tarjeta.
+- **Visto** (8-dic):
+  - en el PC, `DosBarras`, igual en las dos VMs, con MOD9 y con MOD8, a mano y con `bp run` y `bp run --c`;
+  - en el micro simulado con la SD, `sd_smoke`, bien; con la regla apagada en su flash, 8 fallos: la prueba ve el
+    arreglo;
+  - en el micro simulado sin tarjeta (`bp run --sim`), `DosBarras` como en el PC (los mensajes, en inglés: su ENV no
+    lleva `language`);
+  - compilan la Pico, las siete ESP32 y las dos STM32, sin avisos nuevos;
+  - la red (20:59 a 21:23), VERDE: la paridad, 231 (una más, `DosBarras`); MOD8, 222 y los 9 de siempre; las pruebas
+    de C, 118; `sd_smoke`, 52 comprobaciones;
+  - en la S31 (Eduardo: *«OK»*; grabada sólo la app, y sus packs aguantan: la zona en `0x401cc000` y la RAM de los
+    motores en `0x50001000`, como antes): `DosBarras`, como en el PC (el mensaje, en inglés); un programa con `//sd/…`
+    y `/sd//…` en su SD, bien, y por el cable, el GET de `//sd/B963//DOS.TXT`; y `SqlBench` con la base en
+    `//sd/b963.db`, bien, en 22,9 s (en la SD, el 8-dic, 22,4; en la flash, 583), y la base, en la tarjeta. Lo de la
+    prueba se queda en la placa: `/sd/B963`, `/sd/b963.db` y los dos programas en `/app`.
+- **Visto de paso** (no es de `#963`: ya estaba): en el PC, `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C; a
+  `#967`.
 
 #### ✅ `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **hecha y CERRADA** el mismo día, `0776f8e` de `runtime`: vista en la P4 sin la WiFi y con ella)
 
@@ -2670,6 +2724,8 @@ mantiene sola.»*
   S31, la P4 (en su segundo banco, `.dram1`), la C3, la C6 y las dos STM32, con el mismo compilador antes y después (la
   S3 y la C5, lo mismo, con el paso al IDF 6.1.1 por medio). La Pico, como antes: 7 512 B. Sin grabar ninguna: las
   placas, con su próxima imagen.
+- **Y en una placa** (8-dic, la S31, con la imagen de `#963`): tras el reset, el mínimo libre de la RAM del sistema
+  (`rtosHeapMinFreeBytes` del INFO), de 132 468 a 139 972 B: los 7 504 del `.map`.
 
 #### 🔵 `#960` — en la S31, el código nativo (el motor de un pack, como el de SQLite) corre desde la flash por una caché de instrucciones de 16 KB sin L2 detrás: en la SRAM o en la PSRAM, por medir (abierta el 8-dic, al acabar la imagen del H9 · la idea de Eduardo del 4-dic, que sólo estaba en el bloque del H9: *«La otra opción es reservar una memoria en la SRAM. Tendríamos que hacer un censo de RAM pero entiendo que la S31 con PSRAM no debería tener problemas de SRAM.»* · para más adelante, **pendiente**)
 
