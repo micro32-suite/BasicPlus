@@ -2523,6 +2523,51 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🧊 `#966` — la zona de los packs, con los del sistema delante: un formateo que los deja y otro que lo borra todo (abierta el 8-dic · 🧊 **para V10**, Eduardo: *«Esto también para V10.»*)
+
+- **La idea** (Eduardo, 8-dic): *«He estado pensando que la zona de packs podría tener una zona reservada para packs del
+  sistema. La frontera no es fija ni cambia nada de como funciona actualmente excepto dos cosas: uno, los packs de
+  sistema siempre van antes del resto. 2º hay dos formats, el normal no borra los packs del sistema y el 2ª lo borra
+  todo. No cambia mucho pero protege un poco mas a los packs del SO y evita que se borren accidentalmente. Nosotros
+  estamos constantemente modificando los packs del SO pero para los usuarios normales solamente se hace si se
+  actualiza la imagen.»*
+- **Por analizar** (nada decidido): qué hace a un pack del sistema (los de la instalación: el `Stdlib.pack` y los
+  motores, como el Gui y SQLite); dónde va uno del sistema que se graba con packs del usuario detrás (hoy, el que se
+  graba va detrás de los que hay, y uno viejo con su nombre se queda tapado: el `Stdlib.pack` de la P4, el 8-dic); y
+  los dos formateos en el wire (`PACK_FORMAT`), en el IDE, en `bp placa` y en la herramienta de la IA
+  (`packs_formatear`).
+- **Hecho cuando:** por decidir (Eduardo), con su análisis.
+
+#### 🧊 `#965` — una memoria USB en la placa, como la SD: qué placas pueden, y lo que costaría (abierta el 8-dic, de `#957` · 🧊 **para V10**, Eduardo: *«La memoria USB, podemos soportarla? Y cuanto costaría? En cualquier caso para V10»*)
+
+- **Hoy:** ninguna placa la tiene en BasicPlus: no hay driver de almacenamiento USB.
+- **Las placas** (8-dic, de sus hojas de datos, esquemas y guías; sin probar nada en ellas):
+
+  | placa | el micro, de host | el conector, y los 5 V | lo que pide |
+  |---|---|---|---|
+  | P4-Function-EV y P4X | sí, HS y FS | un USB-A, y da 5 V (500 mA) | nada: se enchufa |
+  | S31 | sí, HS | J3, un MX1.25 de 4 pines con 5 V | un cable a USB-A |
+  | P4 de Waveshare | sí, HS | el USB-C OTG, sin 5 V | 5 V de fuera (un hub alimentado o un cable en Y) |
+  | S3 (DevKitC-1) | sí, FS | el micro-USB del log, sin 5 V | 5 V de fuera; y el log, sin puerto |
+  | Nucleo-U575 y DK2 | sí (la DK2, HS) | su USB-C, que sólo recibe | 5 V de fuera |
+  | Metro RP2350 | por la PIO (su USB es el del wire) | pads con 5 V, soldando | una PIO; el reloj, múltiplo de 12 MHz |
+  | Pico 2 | su único USB es el del wire | — | no |
+  | C3, C5 y C6 | no tienen | — | no |
+
+  Por confirmar en la placa: que la S3 y la P4 de Waveshare no dan los 5 V, y que el USB-A de la P4-EV da los 5 V
+  siempre (de los esquemas, no lo dicen sus guías).
+- **Lo nuestro, común:** la capa FAT es de un volumen (`fs_fat.c`, `FF_VOLUMES 1`): pasar a dos, la SD y el USB, con
+  `/usb` como montaje; montar al enchufar y desmontar al sacar ya lo hace con la SD (`bpvm_fs_fat_vigilar`); un backend
+  de bloques más (`bpvm_blk`); los bloques, de 512 B (un disco de 4 KB, con su error); y en el ENV, la línea de la
+  placa que diga que su puerto es para eso.
+- **Por familia:** en las ESP32, los componentes de Espressif (`usb` y `usb_host_msc`, del registro de componentes desde
+  el IDF 6) hacen el USB y el disco, y nuestro backend de bloques va encima; en las STM32, USBX (sin FileX ni RTOS); en
+  la RP2350, Pico-PIO-USB, con lo que pide. La RAM y la flash que gasta, por medir: las guías no lo dicen.
+- **Lo que costaría** (estimado): lo común, poco (lo de la SD, para dos volúmenes); las ESP32, lo que más rinde (la pila
+  es de Espressif, y la P4-EV, la P4X y la S31 dan los 5 V); las STM32, más (una pila nueva en su build, y 5 V de
+  fuera); la RP2350, no compensa. El informe, placa a placa y con sus fuentes, en `notas/V10_memoria_usb.md`.
+- **Hecho cuando:** por decidir (Eduardo), para V10.
+
 #### 🧊 `#964` — las operaciones con ficheros, lentas: la capa de ficheros de los packs (`bpvm_bios_fs.c`, la de SQLite) abre y cierra el fichero en cada lectura y cada escritura, y en la flash interna littlefs, al escribir en medio de un fichero, copia lo que va detrás (abierta el 8-dic, de lo medido en `#957` · 🧊 **para V10**, Eduardo: *«Antes he visto que algunas operaciones con archivos van lentas en nuestro sistema. Añade una entrada como una mejora pendiente para V10»*)
 
 - **Lo medido** (8-dic, `#957`, con su tabla): `SqlBench` en la S31, 583 s con la base en la flash interna y 22 s en
@@ -2547,11 +2592,14 @@ mantiene sola.»*
   `bpvm_fs_resolve` (una ruta, tal cual): el arreglo, en la fachada, en cada operación con una ruta.
 - **Decidido** (Eduardo, 8-dic): *«// es un error de enlazar dos rutas, yo ignoraría la segunda barra y la dejaría
   como una sola y lo admitiría como ruta válida.»*
-- **Por mirar antes de hacerlo:** la VM-Java, por la paridad; y en el PC con Windows, una ruta que empieza por `//` es
-  de la red (`//servidor/carpeta/x.db`): si allí también, una sola barra.
-- **Hecho cuando:** en las dos VMs y en la placa, `//sd/x.db` y `/sd//x.db` son `/sd/x.db`; con su prueba en la red.
+- **Y dónde** (Eduardo, el mismo día, a la pregunta del PC: en Windows, una ruta que empieza por `//` es de la red,
+  `//servidor/carpeta/x.db`): *«una barra es en las placas»*. En el PC, las dos VMs como hoy, y la paridad no cambia. El
+  micro simulado del IDE es una placa: allí también (la fachada es la misma en el PC y en las placas; lo dirá la
+  plataforma, como el montaje de `/sd`).
+- **Hecho cuando:** en la placa y en el micro simulado, `//sd/x.db` y `/sd//x.db` son `/sd/x.db`; en el PC, como hoy;
+  con su prueba en la red.
 
-#### 🔵 `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **hecha** el mismo día, `0776f8e` de `runtime`, y vista en la P4 sin la WiFi; **pendiente**: con la WiFi, que la P4 no tiene configurada)
+#### ✅ `#962` — en la P4, el Bluetooth no enciende si la WiFi no se ha encendido antes desde el arranque: `turnOn` da «the esp_hosted events: ESP_ERR_INVALID_STATE» (abierta el 8-dic, en el H9, al probar `#955` en la P4 con `radio=c6` en su ENV · un fallo de lo publicado, de V8 y de la V8.5 · **hecha y CERRADA** el mismo día, `0776f8e` de `runtime`: vista en la P4 sin la WiFi y con ella)
 
 - **Lo visto** (8-dic, la P4 de Waveshare, COM15, con la imagen de HEAD): con `radio=c6` y sin la WiFi encendida,
   `S31BtApaga` acaba a los 26 ms, en su `turnOn`, con «the esp_hosted events: ESP_ERR_INVALID_STATE». La placa sigue
@@ -2575,8 +2623,14 @@ mantiene sola.»*
   `EXITED OK`), `S31BtEncargos` (tres vueltas de encender, buscar —un aparato— y apagar) y `S31BtFin` (con la GUI; lo
   apaga el fin del programa), bien y sin reiniciarse: el `uptime` sigue, y nada fuera del wire. Los packs, `ok`, con el
   mismo `packRamBase`.
-- **Falta, con la WiFi:** la P4 no tiene `/sys/wifi.json` (`S31Radios`: «no hay /sys/wifi.json»), y sin él la WiFi no
-  enciende. Propuesto: ponérselo con el guion de la S31 (sin enseñar los datos), probar y quitarlo.
+- **Faltaba, con la WiFi:** la P4 no tiene `/sys/wifi.json` (`S31Radios`: «no hay /sys/wifi.json»), y sin él la WiFi
+  no enciende. Propuesto ponérselo con el guion de la S31 (sin enseñar los datos), probar y quitarlo; Eduardo: *«962 si
+  puedes pasar el archivo»*.
+- **Visto con la WiFi** (8-dic, la misma imagen): con la WiFi encendida por el programa, `S31Radios` (dos vueltas de
+  encender la WiFi —unos 6 s hasta la IP— y el Bluetooth, buscar y apagar los dos); y con la WiFi encendida por el
+  arranque (el fichero lleva el encendido al arrancar; tras un reset), `S31BtApaga` y `S31Radios`. Todo `EXITED OK`,
+  sin reiniciarse (el `uptime` sigue). Después, el fichero, borrado (un `DEL`), y un reset: la `Estacion`, en marcha
+  como siempre.
 
 #### ✅ `#961` — la fachada de la PIO (`pio.c`, del H6) guarda su tabla de programas, 7 296 B, en la RAM interna de todas las imágenes, también en las que no tienen PIO: en la C3 y la C6, RAM que necesita el sistema (abierta el 8-dic, en el H9, al hacer el censo de la RAM interna de la S31 para `MEMORIA.md` · una suelta, decidido cómo por Eduardo · **hecha y CERRADA el mismo día**, tras el H9, `bd225c0` de `runtime`)
 
