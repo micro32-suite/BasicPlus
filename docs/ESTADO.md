@@ -58,7 +58,9 @@
 >   P4-EV, la P4X, la S31 y la Metro; las C3, C5 y C6 no tienen host; la RP2350 sólo por la PIO. Las ESP32, lo que más
 >   rinde (la pila es de Espressif). El informe, en `notas/V10_memoria_usb.md` (local).
 > - `#966`, para V10 (Eduardo: *«la zona de packs podría tener una zona reservada para packs del sistema»*): los del
->   sistema, delante; un formateo que los deja y otro que lo borra todo.
+>   sistema, delante; un formateo que los deja y otro que lo borra todo. Y a mis preguntas, el cómo: del sistema, por
+>   una entrada en el proyecto del pack y una marca en su cabecera; uno nuevo, tras un formateo de los del usuario, a
+>   continuación de los del sistema; los dos formateos, *«'Format Packs'»* y *«'Format System Packs'»*.
 > - **Lo siguiente:** `#963` (las dos barras, en las placas), cuando diga Eduardo; las demás sueltas de V9, en FICHAS.
 
 > **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4; el H9, CERRADO)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Lo que gasta la S31, en `MEMORIA.md`. El H9, CERRADO; el Bluetooth de la P4 no enciende sin la WiFi (`#962`), a las sueltas con `#956` a `#961`**

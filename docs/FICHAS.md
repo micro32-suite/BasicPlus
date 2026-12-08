@@ -2523,7 +2523,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🧊 `#966` — la zona de los packs, con los del sistema delante: un formateo que los deja y otro que lo borra todo (abierta el 8-dic · 🧊 **para V10**, Eduardo: *«Esto también para V10.»*)
+#### 🧊 `#966` — la zona de los packs, con los del sistema delante: un formateo que los deja y otro que lo borra todo (abierta el 8-dic · 🧊 **para V10**, Eduardo: *«Esto también para V10.»* · **decidido el cómo** el mismo día, por Eduardo)
 
 - **La idea** (Eduardo, 8-dic): *«He estado pensando que la zona de packs podría tener una zona reservada para packs del
   sistema. La frontera no es fija ni cambia nada de como funciona actualmente excepto dos cosas: uno, los packs de
@@ -2531,12 +2531,24 @@ mantiene sola.»*
   todo. No cambia mucho pero protege un poco mas a los packs del SO y evita que se borren accidentalmente. Nosotros
   estamos constantemente modificando los packs del SO pero para los usuarios normales solamente se hace si se
   actualiza la imagen.»*
-- **Por analizar** (nada decidido): qué hace a un pack del sistema (los de la instalación: el `Stdlib.pack` y los
+- **Las preguntas** (el mismo día): qué hace a un pack del sistema (los de la instalación: el `Stdlib.pack` y los
   motores, como el Gui y SQLite); dónde va uno del sistema que se graba con packs del usuario detrás (hoy, el que se
   graba va detrás de los que hay, y uno viejo con su nombre se queda tapado: el `Stdlib.pack` de la P4, el 8-dic); y
   los dos formateos en el wire (`PACK_FORMAT`), en el IDE, en `bp placa` y en la herramienta de la IA
   (`packs_formatear`).
-- **Hecho cuando:** por decidir (Eduardo), con su análisis.
+- **Decidido** (Eduardo, 8-dic):
+  - lo que hace a un pack del sistema: *«una entrada en el fichero del proyecto del pack que lo indique. En el fichero
+    del pack, algo en la cabecera que lo indique.»*
+  - dónde va uno del sistema con packs del usuario: *«se hace un format normal que borre los packs normales y el nuevo
+    pack del sistema se graba a continuación de los otros.»*
+  - los dos formateos: *«un 'Format Packs' y otro 'Format System Packs'»*: el primero deja los del sistema, y el
+    segundo lo borra todo.
+- **Por mirar, al hacerlo:** la marca en la cabecera del pack (si cabe sin cambiar su formato, y quién la lee: la placa,
+  el IDE y `packtool`); y que al grabar uno del sistema sobre packs del usuario, éstos se borran: hay que volver a
+  grabarlos.
+- **Hecho cuando:** un pack del sistema lo es por su proyecto y su cabecera; se graba a continuación de los del sistema
+  (con un Format Packs antes, si hay packs del usuario); Format Packs deja los del sistema, y Format System Packs lo
+  borra todo; en la placa, en el IDE, en `bp placa` y en la herramienta de la IA.
 
 #### 🧊 `#965` — una memoria USB en la placa, como la SD: qué placas pueden, y lo que costaría (abierta el 8-dic, de `#957` · 🧊 **para V10**, Eduardo: *«La memoria USB, podemos soportarla? Y cuanto costaría? En cualquier caso para V10»*)
 
