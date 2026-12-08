@@ -58,8 +58,9 @@
 >   arregles ahora, apúntalo. Terminemos con H9 primero»*). `radio=c6` se queda en su ENV; la `Estacion`, en marcha.
 > - **El H9, CERRADO** (lo mismo): a las sueltas, `#956` a `#962`. Y lo que acechaba desde el 4-dic, los packs de la
 >   GUI de la C5 sellados para su imagen anterior (su GUI no va), a `#959`, que la graba con el 6.1.1.
-> - **Lo siguiente:** las sueltas, entre ellas `#961` (decidido cómo, por Eduardo) y `#962` (propuesto cómo, una
->   línea); el H10, más adelante.
+> - **Lo siguiente** (Eduardo: *«OK, hacemos una pausa y a la vuelta 961 y 962»*): `#961` (decidido cómo, por
+>   Eduardo) y `#962` (propuesto cómo, una línea; grabar la P4, con su OK); después, las demás sueltas; el H10, más
+>   adelante.
 
 > **7-dic (noche, sueltas: `#941` y `#918`)** — **`#941`, hecha y CERRADA: la VM-C ya no tiene tope de nombres en `listDir` (`8e73299` en `runtime`), y cada sample de la red corre en su carpeta. `#918`: el 124, arreglado (`test-cola`, 600 s en la red); el 127, la (b) hecha (`4c916b1`), y no basta. La red, VERDE entera, la primera sin sus dos rojos de cada día**
 > - Eduardo, a las dos propuestas: *«1) y 2) si»*.
