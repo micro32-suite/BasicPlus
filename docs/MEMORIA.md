@@ -365,6 +365,9 @@ censo del 14-nov:
 - **Lo que ha crecido desde el 14-nov es casi todo la PIO** (la P4 de hoy, 98 097 B): sus tablas, 7 488 B, están en
   todas las imágenes, y sólo el RP2350 la tiene. **Decidido** (Eduardo, 8-dic): en las demás familias, el número de
   PIOs es 0 y no hay tablas (`#961`, tras el H9): 7,3 KB más de RAM interna, también en la C3 y la C6.
+- **Hecho el mismo día** (`#961`, `bd225c0` de `runtime`): las imágenes sin PIO —las siete ESP32 y las dos STM32— ya
+  no llevan sus tablas: 7 504 B menos de `.bss` en la RAM interna (en la P4, en su segundo banco). Las placas lo tendrán
+  con su próxima imagen; lo de esta sección es de la imagen `f6b9177`, con ellas.
 
 ## La WiFi en la C3 y la C6 (6-nov)
 

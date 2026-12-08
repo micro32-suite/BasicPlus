@@ -874,7 +874,8 @@ máquina 1: el pin 2 es del SPI 0»). Los pines de OUT, SET y el side-set se tom
 (`BPVM_GPIO_TIPO_PIO`): un programa que los pida recibe «el pin 6 es de la PIO 0». La fachada, `bpgenvm-c/src/pio.c`
 (las máquinas del programa, cada programa una vez en cada PIO con cuántas lo usan, los pines y el fin de RUN); el
 backend, `pico/pio_bp.c` con la SDK (lo comparte con el NeoPixel de la placa) o, en el PC, `src/pio_host.c` y `PioSim`
-de miVM: las líneas `[pio] …`, con lo leído a 0, iguales en las dos VMs. En otra familia no hay backend: -2. La
+de miVM: las líneas `[pio] …`, con lo leído a 0, iguales en las dos VMs. En otra familia no hay PIO (`BPVM_PIO_N`, el
+número de PIOs, lo dice el build de cada una: sin decirlo, 0, y la fachada sin sus tablas; `#961`): -2. La
 frecuencia, contra el reloj del sistema (en el PC, 150 MHz, el del RP2350): de 2289 Hz a 150 MHz. Un transfer, en
 tramos de 32 palabras (una línea por tramo en el PC); en la placa, con un plazo de 100 ms sin avanzar. La validación de
 los arrays, la de los buses (`pio.add: …`, `pio.start: …`, `pio.transfer: …`). Las pruebas: `samples/PioMaquinas.bp`

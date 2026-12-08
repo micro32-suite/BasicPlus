@@ -2540,7 +2540,7 @@ mantiene sola.»*
 - **Hecho cuando:** en la P4 con `radio=c6` y sin la WiFi, `S31BtApaga`, `S31BtEncargos` y `S31BtFin` (las de `#955`),
   bien y sin reiniciarse; y con la WiFi, como antes.
 
-#### 🔵 `#961` — la fachada de la PIO (`pio.c`, del H6) guarda su tabla de programas, 7 296 B, en la RAM interna de todas las imágenes, también en las que no tienen PIO: en la C3 y la C6, RAM que necesita el sistema (abierta el 8-dic, en el H9, al hacer el censo de la RAM interna de la S31 para `MEMORIA.md` · una suelta, **pendiente**: decidido cómo, se hace tras el H9)
+#### ✅ `#961` — la fachada de la PIO (`pio.c`, del H6) guarda su tabla de programas, 7 296 B, en la RAM interna de todas las imágenes, también en las que no tienen PIO: en la C3 y la C6, RAM que necesita el sistema (abierta el 8-dic, en el H9, al hacer el censo de la RAM interna de la S31 para `MEMORIA.md` · una suelta, decidido cómo por Eduardo · **hecha y CERRADA el mismo día**, tras el H9, `bd225c0` de `runtime`)
 
 - **Lo visto** (8-dic, por el `.map` de cada imagen): `.bss.s_prog` de `pio.c`, 7 296 B (3 PIO, 32 instrucciones cada
   una, 76 B por casilla), en la C3, la C5, la C6, la S3, la P4 y la S31; con las demás tablas de la fachada, unos 7,5
@@ -2556,6 +2556,16 @@ mantiene sola.»*
   puede tener 0 elementos: `pio.c`, sin ellas, dice `BPVM_PIO_SIN_PIO` en todo). Lo que ve un programa, igual: sin
   backend ya dice «no tiene PIO». Se hace tras el H9.
 - **Hecho cuando:** en el `.map` de las imágenes sin PIO no están sus tablas; la red, y las familias compiladas.
+- **Hecho** (`bd225c0` de `runtime`): `BPVM_PIO_N`, fuera del enum de `bpvm_pio.h` y con 0 por defecto; el 3 lo dicen
+  el Makefile del PC y el build de la Pico, por capacidad, como el TLS (`#472`): una familia nueva que no dice nada, sin
+  PIO. Con 0, `pio.c` no declara sus tablas, y cada primitiva dice lo que decía sin backend (`BPVM_PIO_SIN_PIO`, o
+  nada). Y no tiene `bpvm_pio_set_backend`: un backend en una familia que no dice su número no enlaza.
+- **Visto** (8-dic): la red, VERDE (en el PC, las líneas `[pio]` de la paridad, las de antes); las diez imágenes
+  compilan. En el `.map` de las nueve sin PIO —las siete ESP32 y las dos STM32—, `pio.c` sin RAM (antes, 7 498 B en
+  cada una), y de código, de 64 a 121 B (antes, de 2 000 a 3 000); en la RAM interna, 7 504 B menos de `.bss` en la
+  S31, la P4 (en su segundo banco, `.dram1`), la C3, la C6 y las dos STM32, con el mismo compilador antes y después (la
+  S3 y la C5, lo mismo, con el paso al IDF 6.1.1 por medio). La Pico, como antes: 7 512 B. Sin grabar ninguna: las
+  placas, con su próxima imagen.
 
 #### 🔵 `#960` — en la S31, el código nativo (el motor de un pack, como el de SQLite) corre desde la flash por una caché de instrucciones de 16 KB sin L2 detrás: en la SRAM o en la PSRAM, por medir (abierta el 8-dic, al acabar la imagen del H9 · la idea de Eduardo del 4-dic, que sólo estaba en el bloque del H9: *«La otra opción es reservar una memoria en la SRAM. Tendríamos que hacer un censo de RAM pero entiendo que la S31 con PSRAM no debería tener problemas de SRAM.»* · para más adelante, **pendiente**)
 
@@ -2602,7 +2612,7 @@ mantiene sola.»*
 - **Se prueba con el adaptador** (Eduardo, 6-dic: *«necesito un adaptador que ahora mismo no dispongo»*).
 - **Hecho cuando:** decidido en BP (Eduardo), hecho en las ESP32 y probado con el adaptador, en los dos sentidos.
 
-#### 🔵 `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · por analizar, **pendiente**)
+#### 🔵 `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **pendiente**: decirlo en la guía de la base de datos)
 
 - **Lo medido** (8-dic; `SqlBench`, en el scratchpad: crear dos tablas, 10 000 filas en una sentencia, 1 000 desde BP
   en una transacción, 20 con un commit cada una, recorridos, un índice y búsquedas, el cursor, actualizar y borrar).
@@ -2639,6 +2649,11 @@ mantiene sola.»*
 - **Visto de paso:** una ruta con dos barras (`//sd/x.db`) no va a la SD: cae en la flash interna (el montaje de `/sd`
   no la reconoce), y SQLite da «disk I/O error». Pasó al lanzar la prueba desde Git Bash.
 - **Hecho cuando:** por decidir (Eduardo), con su análisis, y el banco otra vez.
+- **Decidido** (Eduardo, 8-dic): *«Las BD es mejor que vayan en disco SD o memoria USB. La flash interna si bien
+  funciona con el uso acabaría estropeándose, para BD la recomendación es que mejor no.»* En la capa de ficheros no se
+  toca nada (ni el fichero abierto ni el diario en WAL). Una memoria USB, hoy ninguna placa la tiene en BasicPlus (no
+  hay driver de almacenamiento USB): en la guía, la SD. **Hecho cuando:** la guía de la base de datos (`basedatos.html`,
+  en los dos idiomas) lo dice donde explica dónde vive la base: en la SD; la flash del micro, para probar.
 
 #### 🔵 `#956` — el ratón por Bluetooth, «un poco lento» en la S31: el retraso (LVGL lee la entrada cada 33 ms, y con la WiFi, huecos de hasta 89 ms) y la ganancia (la flecha se mueve lo mismo que el ratón, sin aceleración) (abierta el 8-dic, en el H9 · Eduardo, 8-dic: *«El ratón funcionaba pero un poco lento»*; *«cierto retraso. También puede ser la relación de desplazamiento»*; y al decidir: *«El ratón, si como un pendiente a parte, tampoco es nada grave.»* · **pendiente**)
 
@@ -3324,7 +3339,7 @@ mantiene sola.»*
   demás placas, en su lote (con el OK de Eduardo). Hasta grabarlas, una placa con la imagen de antes da «builtin 358 no
   soportado» en vez del error, sólo en esos dos caminos (el método privado de un null; una estrecha en una native).
 
-#### ⏳ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`, a falta de verla Eduardo)
+#### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
 - **Lo visto** (Eduardo, con el IDE en inglés y la VM-Java como placa): «[Explorer] VM finished: exit 1 ("ALOAD: index
   out of range 99 (length=3)", ThrowSinAtrapar.bp:26 (Main)) en 2 ms». Ese «en» lo escribe el IDE en el código
@@ -3349,6 +3364,8 @@ mantiene sola.»*
   por letra). Y dos, sin palabras, porque los leen a la vez la persona y la IA, y la IA en inglés: el fin del programa,
   «exit 1 (…), 2 ms», y la placa con su puerto, «esp32p4 (COM15)». Probado: `TextosSmoke` y `VmJavaRunnerSmoke` en los
   dos idiomas, y una prueba del camino del panel con la VM-Java como placa (la del 5 y el 6 de `#921`).
+- **Cerrada** (8-dic; Eduardo, con el IDE en uso desde entonces: *«930 ya están no? ya he abierto el IDE varias veces y
+  he visto el icono»*, el de `#922`).
 
 #### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema)
 
@@ -3608,7 +3625,7 @@ mantiene sola.»*
 - **Por decidir:** que `bp run --placa` haga el mismo paso que el IDE, o, al menos, que diga que las `native` van
   interpretadas (y por qué: sin gcc, sin receta…).
 
-#### ⏳ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`: por ver en Windows con Eduardo)
+#### ✅ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`; vista en Windows por Eduardo y **CERRADA el 8-dic**, sin lanzadores en el ZIP)
 
 - **El icono:** uC32, un chip sobre azul, en `docs/iconos`: el SVG, el `.ico` de Windows (del 16 al 256) y los PNG del 16
   al 512 (el `.zip`, lo mismo junto).
@@ -3619,9 +3636,13 @@ mantiene sola.»*
   de X: del 16 al 128), pero la barra de título la pinta el gestor de ventanas de WSLg (Weston, WSLg 1.0.66), que no lo
   usa (no está en su `_NET_SUPPORTED`) y pone uno suyo. En Windows y en un escritorio Linux, sí. En WSLg, lo que queda es
   un `.desktop` con el icono (WSLg lleva los `.desktop` al menú Inicio de Windows): por probar, con el ZIP de Linux.
-- **Queda:** en los ZIP, el icono del lanzador: en Linux, un `.desktop` con el PNG (con el ZIP de Linux, `#921`); en
+- **Quedaba:** en los ZIP, el icono del lanzador: en Linux, un `.desktop` con el PNG (con el ZIP de Linux, `#921`); en
   Windows, `bpide.bat` no lleva icono (un acceso directo, con el `.ico`). Y la ventana de un programa con GUI en la VM-Java
   sigue con la taza: es la del programa.
+- **Visto y decidido** (Eduardo, 8-dic): *«ya he abierto el IDE varias veces y he visto el icono»*. Y el lanzador, en
+  ninguno de los dos (un `.desktop` y un acceso directo llevan rutas, y el ZIP no sabe dónde se descomprime): *«damos un
+  ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
+  .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
 #### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; quedan el 5 y el 6, y lo que asomó con el 7, por ver con Eduardo)
 
