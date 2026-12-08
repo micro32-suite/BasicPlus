@@ -6,12 +6,12 @@ How to put the VM image on each supported board —and, on the ones with a
 display, their packs—. There are two routes:
 
 - **A — Prebuilt image** (the normal one): **you already have it**. The
-  nine images (eleven boards) ship inside the package, in the `firmware/`
+  ten images (twelve boards) ship inside the package, in the `firmware/`
   folder, and the packs in `packs/`; flash them with each family's tool — no
   toolchain needed. (If you don't have the package, download it from the
   GitHub *release*.)
 - **B — Build it yourself**: for firmware hackers. The prerequisites are in
-  `bpgenvm-c/{pico,esp32,stm32}/README.md`; the ESP32-C3, C5 and C6 ports
+  `bpgenvm-c/{pico,esp32,stm32}/README.md`; the ESP32-C3, C5, C6 and S31 ports
   share the S3's `main` (`bpgenvm-c/esp32/common/`) and what is specific to
   each lives in its `sdkconfig.defaults` and `main/chip_cfg.h`; the P4 has
   its own `main.c` and shares the rest of `esp32/common/`.
@@ -25,6 +25,7 @@ display, their packs—. There are two routes:
 | `bpvm_esp32c6_merged.bin` | ESP32-C6 (and the Waveshare ESP32-C6-LCD-1.3, with its display through packs) |
 | `bpvm_esp32p4_merged.bin` | ESP32-P4-Function-EV · Waveshare ESP32-P4 4.3" (both with the P4 of revision v1.x) |
 | `bpvm_esp32p4x_merged.bin` | ESP32-P4X-Function-EV (the P4 of revision v3.x) — *new in V8* |
+| `bpvm_esp32s31_merged.bin` | Waveshare ESP32-S31-Touch-LCD-4.3C — *new in V9* |
 | `bpvm_stm32_nucleo.bin` | Nucleo-U575ZI-Q |
 | `bpvm_stm32_dk2.bin` | Discovery STM32U5G9J-DK2 |
 
@@ -43,8 +44,8 @@ After flashing, the flow is the same everywhere: IDE → Explorer →
   restarts with its
   filesystem and its pack zone ([IDE guide §9.2](guia-ide.html#particiones)).
   The C5 and the Waveshare P4, with 32 MB of flash, lay themselves out.
-- **A board with a display needs its packs** —the C5, the C6, the P4s and
-  the DK2—: since V7 the GUI is not in the image. See
+- **A board with a display needs its packs** —the C5, the C6, the P4s, the
+  S31 and the DK2—: since V7 the GUI is not in the image. See
   [The board's packs](#packs).
 
 > **Coming from V6?** Flash the V7 image as usual: the filesystem, the
@@ -75,13 +76,14 @@ After flashing, the flow is the same everywhere: IDE → Explorer →
 > **Everything else** → the board's **ENV** (the IDE's **Entorno**
 > (environment) button): the PSRAM (`psram=1` on the Metro), the panel
 > (`display=st7701` on the Waveshare P4; the SPI panel lines on the C5 and
-> the C6), the RAM block for packs (`packRam`, `SQLite`), the card (`sd`)
-> and the cores (`vm.runs`, `vm.cores`). The ENV lives in its own
+> the C6), the RAM block for packs (`packRam`, `SQLite`), the card (`sd`),
+> what the board has soldered on (`led`, `rs485`, `can` and `conector`, on
+> the S31) and the cores (`vm.runs`, `vm.cores`). The ENV lives in its own
 > partition, is read at boot —after changing it, `reset`— and survives a
 > reflash. The keys are in the [IDE guide §9.3](guia-ide.html#entorno).
 
 <a id="nucleos"></a>
-> **Two cores** (since V7). On the Pico 2, the Metro, the S3 and the P4s the
+> **Two cores** (since V7). On the Pico 2, the Metro, the S3, the P4s and the S31 the
 > image uses both cores of the micro and, by default, two *runs*: two threads
 > of your program execute at the same time (on the C3, the C5, the C6 and the
 > STM32s, one). A single-threaded program gains nothing —and on the Pico 2
@@ -467,6 +469,69 @@ What changes compared with the usual P4, with its reason, is in
 
 ---
 
+<a id="esp32-s31"></a>
+## ESP32-S31 (Waveshare ESP32-S31-Touch-LCD-4.3C) — `bpvm_esp32s31_merged.bin`
+
+*New in V9.* Waveshare's board with the **ESP32-S31**: two RISC-V cores at
+320 MHz, with WiFi and Bluetooth, on a module with 16 MB of flash and 16 MB of
+PSRAM; a 4.3" IPS display (800×480) with touch, the SD card slot, sound, an
+RS485, a CAN and a 16-pin header (H4). The wire (the IDE) goes through the port
+of its **USB-UART bridge** (a CH343). It uses both its cores ([two
+cores](#nucleos)); the CPU, fixed at 320 MHz.
+
+**The display comes through a pack**, as on the P4s: `Gui.pack` and a RAM block
+in the Environment (`SQLite=4`) —see [The board's packs](#packs)—. The driver
+for the panel (RGB) and its touch is in the image, and the `display` key is not
+needed: the image only knows its own.
+
+**What it has soldered on is told by six lines of its Environment**
+([reference, appendix A](referencia.html#env)):
+
+| line | what |
+|---|---|
+| `sd=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1` | the SD card, over SDMMC (4 bits) |
+| `audio=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57` | the sound ([reference §14.18](referencia.html#stdlib-sound)) |
+| `led=55` | the board's LED |
+| `rs485=tx:6,rx:7,dir:61` | the RS485: its pins, only for a UART (the RS485 mode, which drives the direction pin, not yet: `#958`) |
+| `can=tx:4,rx:5` | the CAN: with no driver, nobody uses its pins |
+| `conector=48-53` | the six free pins of the H4 header |
+
+They are set once, with the IDE's **Entorno** button, and `reset`; they survive
+a reflash. Without them the board boots, but without the card or the sound, and
+the pins of what it has soldered on are the program's like any other. Its pins,
+one by one, in [The boards and their pins](PLACAS.md).
+
+### A. Prebuilt image (esptool)
+
+The first time, the board comes with Waveshare's demo: keep a copy, in case you
+ever want to go back to it, and erase the whole flash before burning. You need
+an esptool that knows the S31: 5.6, the one of IDF 6.1.1, does.
+
+```sh
+esptool --chip esp32s31 -p <bridge-port> read-flash 0 0x1000000 s31_factory.bin   # the factory copy
+esptool --chip esp32s31 -p <bridge-port> erase-flash
+esptool --chip esp32s31 -p <bridge-port> write-flash 0 bpvm_esp32s31_merged.bin
+```
+
+After the erase, the board boots without partitions: as a new one
+([above](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* in the
+IDE's **Gestión de placa**, and it restarts with its filesystem and its pack
+zone.
+
+### B. Build it (ESP-IDF 6.1.1)
+
+```sh
+cd bpgenvm-c/esp32s31
+idf.py --preview build
+idf.py --preview -p <bridge-port> flash
+```
+
+The S31 is in preview in the IDF: without `--preview`, it does not know it.
+What is specific to the board, with its reason, is in `sdkconfig.defaults` and
+`main/chip_cfg.h`.
+
+---
+
 ## STM32 — two boards, two images
 
 | board | image | display |
@@ -537,10 +602,11 @@ The packs ship in the package's **`packs/`** folder:
 | ESP32-C5 (Waveshare 2.8") | `Stdlib.pack` (recommended), `Gui.pack`, `DriverSpi.pack` | `packRam=512` | the panel lines ([below](#panel-spi)) | `gui-esp32c5` |
 | ESP32-C6 (Waveshare 1.3") | `Stdlib.pack`, `GuiMini.pack`, `DriverSpi.pack` | `packRam=136` | the panel lines ([below](#panel-spi)) | `gui-esp32c6` |
 | ESP32-P4 (EV kit and Waveshare 4.3") | `Stdlib.pack` (recommended), `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-esp32p4-kit`, `gui-esp32p4-waveshare` |
+| ESP32-S31 (Waveshare 4.3") | `Stdlib.pack` (recommended), `Gui.pack` | `SQLite=4` | its six lines ([above](#esp32-s31)) | `gui-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack` (recommended), `Gui.pack` | `packRam=768` | — | `gui-stm32-dk2` |
 
-The P4 and the DK2 take no driver pack: the driver for their display
-(MIPI-DSI and LTDC, with their touch) is in the image.
+The P4, the S31 and the DK2 take no driver pack: the driver for their display
+(MIPI-DSI, RGB and LTDC, with their touch) is in the image.
 
 ### What each board with the database takes
 
@@ -548,6 +614,7 @@ The P4 and the DK2 take no driver pack: the driver for their display
 |---|---|---|---|---|
 | Metro RP2350 (with PSRAM) | `Stdlib.pack`, `SQLite.pack` | `SQLite=2` | `psram=1` | `bd-metro` |
 | ESP32-P4, with the graphical interface | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-bd-esp32p4-kit`, `gui-bd-esp32p4-waveshare` |
+| ESP32-S31, with the graphical interface | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | its six lines ([above](#esp32-s31)) | `gui-bd-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack`, `SQLite.pack` | `packRam=512` | — | `bd-stm32-dk2` |
 
 ### All at once: your board's script
@@ -564,7 +631,8 @@ burns the packs. It is the same as what follows, by hand. Scripts, in the
 1. **The ENV.** The IDE's **Entorno** button → **Añadir / editar…** (add /
    edit), one line at a time (the key, what goes left of the `=`; the value,
    what goes right): the RAM block and, on the C5 and the C6, the panel
-   lines. Then `reset` in the console: the ENV is read at boot.
+   lines (on the S31, the board's six). Then `reset` in the console: the ENV
+   is read at boot.
 2. **The zone.** The **Placa** button (the *Gestión de placa* window, board
    management): on the right, the packs panel. If it says «zona sin
    formatear» (zone not formatted), **Formatear zona…** (format zone; it

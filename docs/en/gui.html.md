@@ -22,7 +22,7 @@ The widget tree (the *model*) is portable and lives in the core; what changes is
 |---|---|---|
 | miVM (Java) | Swing | PC — quick preview from the IDE |
 | VM-C (host) | LVGL + SDL window | PC — identical to the board render |
-| VM-C (device) | LVGL (from the GUI pack) + display | Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4) |
+| VM-C (device) | LVGL (from the GUI pack) + display | Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare), ESP32-S31 (Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4) |
 
 All three execute the **same bytecode** and build the **same widget model**; the only difference is the paint backend. That is why a GUI written and tested on the PC goes to the board without touching the code (only, if anything, the pins or the screen size).
 
@@ -144,7 +144,7 @@ screen [480x320 align=0 +0,0]
 
 `-1x-1` means "automatic size" (the widget fits its content); further down you will see how to set size and position.
 
-**The screen is the size of the panel.** The `480x320` above is the *host* default; on the board `scr.width`/`scr.height` and the dump report the real panel size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2, 1024×600 on the P4 (480×800 on the Waveshare). The same program gives a different dump on each display. To make the PC mimic a given board, the host C VM accepts `--screen=WxH` (§23.2).
+**The screen is the size of the panel.** The `480x320` above is the *host* default; on the board `scr.width`/`scr.height` and the dump report the real panel size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2 and on the S31, 1024×600 on the P4 (480×800 on the Waveshare). The same program gives a different dump on each display. To make the PC mimic a given board, the host C VM accepts `--screen=WxH` (§23.2).
 
 <a id="conceptos-component"></a>
 ### 19.2 Component and Container (common base)
@@ -646,7 +646,7 @@ function event key(s: Gui.Screen, k: integer, c: string)
 end key
 ```
 
-**On the PC**, the keyboard and the mouse are those of the window, and only with the simulated ones of `Air.Bluetooth` connected («Teclado simulado» and «Ratón simulado»), as on a board: with no keyboard connected the window does not type, not even the Swing one. With «Ratón simulado», the PC mouse stops acting as a touch screen and acts as a mouse, with the GUI's arrow in the window of the VM-C and the simulated micro (doing both, every click would count twice); without it, it acts as a touch screen, as always. **On the boards with Bluetooth and a screen** (the P4 and the C5), the same with a paired Bluetooth keyboard and mouse ([reference §14.19](referencia.html.md#stdlib-air-bt)): the mouse's arrow on the screen, the clicks and the wheel, and the keyboard in the controls, with the focus and Tab.
+**On the PC**, the keyboard and the mouse are those of the window, and only with the simulated ones of `Air.Bluetooth` connected («Teclado simulado» and «Ratón simulado»), as on a board: with no keyboard connected the window does not type, not even the Swing one. With «Ratón simulado», the PC mouse stops acting as a touch screen and acts as a mouse, with the GUI's arrow in the window of the VM-C and the simulated micro (doing both, every click would count twice); without it, it acts as a touch screen, as always. **On the boards with Bluetooth and a screen** (the P4, the C5 and the S31), the same with a paired Bluetooth keyboard and mouse ([reference §14.19](referencia.html.md#stdlib-air-bt)): the mouse's arrow on the screen, the clicks and the wheel, and the keyboard in the controls, with the focus and Tab.
 
 <a id="ev-claves"></a>
 ### 22.7 The keys of the `.win`
@@ -729,7 +729,7 @@ When a program ends —normally, with an error or with *Stop*—, the board leav
 <a id="ej-pantalla"></a>
 ### 23.4 The displays, their packs and rotation
 
-Five boards with a display. On all of them the screen is the size of the panel (§19.1):
+Six boards with a display. On all of them the screen is the size of the panel (§19.1):
 
 | Board | Panel | Size | Touch |
 |---|---|---|---|
@@ -737,6 +737,7 @@ Five boards with a display. On all of them the screen is the size of the panel (
 | Waveshare ESP32-C6-LCD-1.3 | ST7789, SPI, 1.3" | 240×240 | no |
 | ESP32-P4-Function-EV | EK79007, MIPI-DSI, 7" | 1024×600 | yes |
 | Waveshare ESP32-P4 Touch-LCD-4.3 | ST7701, MIPI-DSI, 4.3" | 480×800 (portrait) | yes |
+| Waveshare ESP32-S31-Touch-LCD-4.3C | 16-bit RGB, 4.3" | 800×480 | yes |
 | STM32U5G9J-DK2 | LTDC, 5" | 800×480 | yes |
 
 The other boards —the Pico 2, the Metro, the S3, the C3 and the Nucleo— have no GUI: their image does not carry it.
@@ -747,7 +748,7 @@ The other boards —the Pico 2, the Metro, the S3, the C3 and the Nucleo— have
 Since V7 no image carries LVGL: the GUI engine goes in a pack that is burnt into the board's pack area, and whoever uses the board decides whether it has a display, not the image. A board with a display needs three things:
 
 - **the LVGL pack**: `Gui.pack` or, on a small display without PSRAM, `GuiMini.pack` —the same LVGL with room for 256 widgets (§25), fonts up to 24 px (§21.2) and screenshots of up to 40 KB (§23.5)—. One or the other, not both.
-- **the driver of its display**, which publishes itself under the `'PANT'` mark: on the P4 and the DK2 the image carries it (their MIPI-DSI and LTDC); on the C5 and the C6 it is another pack, `DriverSpi.pack`, the generic driver for SPI displays, which reads the board from a few ENV lines (below).
+- **the driver of its display**, which publishes itself under the `'PANT'` mark: on the P4, the S31 and the DK2 the image carries it (their MIPI-DSI, RGB and LTDC); on the C5 and the C6 it is another pack, `DriverSpi.pack`, the generic driver for SPI displays, which reads the board from a few ENV lines (below).
 - **a RAM block for the native engines**: `packRam=<KB>` in the ENV (or `SQLite=<MB>`, the database one, which works the same). Without it no engine loads —neither the GUI nor SQLite—, and the IDE's INFO says so on its «RAM packs» line. The block is shared by every engine: the GUI's asks for about 380 KB (`GuiMini` and `DriverSpi` together, about 130), and if you also use SQLite, add its share.
 
 | Board | Packs | In the ENV |
@@ -755,9 +756,10 @@ Since V7 no image carries LVGL: the GUI engine goes in a pack that is burnt into
 | ESP32-C5 (Waveshare 2.8") | `Gui.pack` + `DriverSpi.pack` | `packRam=512` and the lines of its display (below) |
 | ESP32-C6 (Waveshare 1.3") | `Stdlib.pack` + `GuiMini.pack` + `DriverSpi.pack` | `packRam=136` and the lines of its display (below) |
 | ESP32-P4 (the kit and the Waveshare) | `Gui.pack` | `SQLite=4` (or `packRam=<KB>`); on the Waveshare, also `display=st7701` |
+| ESP32-S31 (Waveshare 4.3") | `Gui.pack` | `SQLite=4` (or `packRam=<KB>`) |
 | STM32U5G9J-DK2 | `Stdlib.pack` (recommended) + `Gui.pack` | `packRam=768` |
 
-The packs come in the `packs/` folder of the BasicPlus package, and the same `Gui.pack` serves the three boards that use it: when burning it, the IDE keeps the engine of the board in front of it. Neither the LVGL pack nor the driver pack carries the standard library (V7): the board takes `Gui.mod` and its companions from the `Stdlib.pack`, if it is burnt —from the flash, without spending RAM—, or from `/lib`, into RAM. On the C6 the `Stdlib.pack` is a must: without it the GUI does not fit.
+The packs come in the `packs/` folder of the BasicPlus package, and the same `Gui.pack` serves the four boards that use it: when burning it, the IDE keeps the engine of the board in front of it. Neither the LVGL pack nor the driver pack carries the standard library (V7): the board takes `Gui.mod` and its companions from the `Stdlib.pack`, if it is burnt —from the flash, without spending RAM—, or from `/lib`, into RAM. On the C6 the `Stdlib.pack` is a must: without it the GUI does not fit.
 
 They are burnt from the IDE —the *Placa* button, «Copiar pack a la placa…» ([IDE guide §10.3](guia-ide.html.md#packs-panel))— **after** setting the ENV (the *Entorno* button, [§9.3](guia-ide.html.md#entorno)) and resetting the board: the ENV is read at boot, and each engine is sealed for the RAM block the board has when it is burnt (if you change `packRam=` later, burn it again). Step by step, and when to burn again, in «[The board's packs](INSTALAR_FIRMWARE.md#packs)» (INSTALAR_FIRMWARE).
 
@@ -795,7 +797,7 @@ The `miso` in `spi2=` belongs to the TF card, which sits on the same bus as the 
 - `touch=` and `exp=`: the touch panel and the pin expander (today, the C5's CST3530 and CH32). Without `touch=`, the display has no touch.
 - the controller's **start-up sequence**, in a `.seq`: the ST7789's travels inside the pack; another one you write yourself —copying the one in the manufacturer's example— and name it with `seq:/sys/mio.seq`.
 
-What every driver provides —`init`, `size`, `flush` and, if it can, `rotate` and `touch`— is the `'PANT'` contract, the same for `DriverSpi` as for the image drivers of the P4 and the DK2: that is why the same LVGL pack serves them all.
+What every driver provides —`init`, `size`, `flush` and, if it can, `rotate` and `touch`— is the `'PANT'` contract, the same for `DriverSpi` as for the image drivers of the P4, the S31 and the DK2: that is why the same LVGL pack serves them all.
 
 <a id="ej-sin-pack"></a>
 #### If something is missing
@@ -1028,9 +1030,9 @@ Up to V6, a GUI cut short —IDE *Stop*, or an error— could leave leftovers of
 
 The compiled Montserrat font has no `ñ` or accents (§21.2): for accented text, generate a `.bin` with the Latin-1 range and load it with `loadFont`.
 
-### The touch panel's I2C bus is shared (P4 and DK2)
+### The touch panel's I2C bus is shared (P4, S31 and DK2)
 
-On the P4 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel —I2C 0 on the P4 (SDA 7, SCL 8), I2C 2 on the DK2 (PF0 and PF1, pins 80 and 81)— **belongs to the board and is shared** (V7), at 100 kHz: a program opens it with those pins (or with `-1`, "whatever it has") and talks to its own devices on it. With other pins or at another speed it gets an error by name —«el I2C 0 es sda 7, scl 8 a 100 kHz (la imagen: el táctil de la pantalla): pides sda 20»—, and it cannot release it. The display's other pins —on the P4, backlight and reset; on the DK2, the backlight and the LTDC ones, among others— are not the program's: «el pin 26 de esp32p4 es de la pantalla: no se puede usar». How a bus is shared, in the [reference, §14.3](referencia.html.md#stdlib-i2c).
+On the P4, the S31 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel —I2C 0 on the P4 (SDA 7, SCL 8) and on the S31 (SDA 0, SCL 1), I2C 2 on the DK2 (PF0 and PF1, pins 80 and 81)— **belongs to the board and is shared** (V7), at 100 kHz: a program opens it with those pins (or with `-1`, "whatever it has") and talks to its own devices on it. With other pins or at another speed it gets an error by name —«el I2C 0 es sda 7, scl 8 a 100 kHz (la imagen: el táctil de la pantalla): pides sda 20»—, and it cannot release it. The display's other pins —on the P4, backlight and reset; on the DK2, the backlight and the LTDC ones, among others— are not the program's: «el pin 26 de esp32p4 es de la pantalla: no se puede usar». How a bus is shared, in the [reference, §14.3](referencia.html.md#stdlib-i2c).
 
 ### The widget table has a limit (board)
 

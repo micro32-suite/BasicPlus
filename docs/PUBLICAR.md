@@ -302,13 +302,15 @@ vez**.
       embebidos de las familias.
       ⚠️ *Trampa*: los blobs de stdlib son **generados**. Se tocan regenerando,
       nunca a mano.
-- [ ] **Las 9 imágenes, del MISMO árbol**, y en una sola tanda:
+- [ ] **Las 10 imágenes, del MISMO árbol**, y en una sola tanda:
   - RP2350: `ninja -C bpgenvm-c/pico/build` → `bpvm_pico.uf2` (Pico 2 y Metro:
     una imagen, la variante se detecta en la placa)
   - ESP32: `idf build` en `bpgenvm-c/esp32` (la S3), `esp32c3`, `esp32c5`,
-    `esp32c6` y `esp32p4`, con el ESP-IDF 6.1, el mismo para todas (desde V8,
-    `#707`; instalado con EIM en `C:\esp\v6.1`). En PowerShell, antes,
-    `. bpgenvm-c\tools\entorno_idf.ps1`, que deja la orden `idf`
+    `esp32c6` y `esp32p4`, con el ESP-IDF del entorno, el mismo para todas (desde V8,
+    `#707`; el 6.1.1 desde el 8-dic, `#959`; instalado con EIM en `C:\esp\v6.1`). En
+    PowerShell, antes, `. bpgenvm-c\tools\entorno_idf.ps1`, que deja la orden `idf`
+  - La S31 (desde V9, el H9), en `bpgenvm-c/esp32s31`: `idf --preview build`. Su
+    target está en vista previa en el IDF: sin `--preview`, no lo conoce
   - La P4X (desde V8, `#846`), en `bpgenvm-c/esp32p4` y en su propia carpeta:
     `idf -B build-p4x -D SDKCONFIG=sdkconfig.p4x -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.p4x" -DBPVM_P4_WIRE=usbjtag build`.
     El mismo código que la P4; lo que cambia, en `sdkconfig.defaults.p4x`. ⚠️ No en
@@ -334,11 +336,12 @@ vez**.
     anterior (en V7, los de al lado eran de agosto).
   - ESP32: en el `build/` de cada una,
     `esptool --chip <chip> merge-bin -o <dist>\bpvm_<x>_merged.bin '@flash_args'`
-    (`esp32s3` → `bpvm_esp32_merged.bin`; `esp32c3`, `esp32c5`, `esp32c6` y
-    `esp32p4`, con su nombre; la P4X, `--chip esp32p4` en `build-p4x/` →
+    (`esp32s3` → `bpvm_esp32_merged.bin`; `esp32c3`, `esp32c5`, `esp32c6`,
+    `esp32p4` y `esp32s31`, con su nombre; la P4X, `--chip esp32p4` en `build-p4x/` →
     `bpvm_esp32p4x_merged.bin`). Los offsets salen de `flash_args`: S3, C3 y C6
-    `0x0/0x8000/0x10000` @80m · C5 `0x2000/0x8000/0x10000` @80m · P4 y P4X
-    `0x2000/0x8000/0x10000` @40m.
+    `0x0/0x8000/0x10000` @80m · C5 y S31 `0x2000/0x8000/0x10000` @80m · P4 y P4X
+    `0x2000/0x8000/0x10000` @40m. La S31 dice `dio` aunque va en QIO: su bootloader
+    pasa a QIO él solo (el H9).
     ⚠️ **`idf.py merge-bin` escribe `build/merged-binary.bin`**, no
     `bpvm_esp32*_merged.bin`, que es el nombre que `INSTALAR_FIRMWARE.md` le da
     al usuario. O sea que el atajo `idf.py merge-bin` deja **intacta la imagen
@@ -346,15 +349,15 @@ vez**.
     nada avise. Medido el 30-ago: al reconstruir el P4, la `*_merged.bin` que
     había al lado era **del 4-ago**. Pásale `-o` el nombre bueno, y comprueba la
     FECHA del fichero, no la salida del comando.
-  - **Contar DIEZ** ficheros en `dist/firmware/` (desde V8: las nueve imágenes, con la
-    de la P4X, y el firmware de la C6 de la P4 de Waveshare,
+  - **Contar ONCE** ficheros en `dist/firmware/` (desde V9: las diez imágenes, con la
+    de la P4X, de V8, y la de la S31, del H9; y el firmware de la C6 de la P4 de Waveshare,
     `p4_c6_esp_hosted_3.0.9_merged.bin`, que no se recompila: es el de `V8_IDEAS`
     §E3), las imágenes con la fecha de HOY:
-    `ls -l dist/firmware/*.uf2 dist/firmware/*.bin | wc -l` → **10**. El
+    `ls -l dist/firmware/*.uf2 dist/firmware/*.bin | wc -l` → **11**. El
     empaquetador copia `*.uf2` y `*.bin` sin contar: si falta una, el ZIP sale con
-    nueve y nadie avisa. Y `dist/firmware/README.md` al día.
+    una menos y nadie avisa. Y `dist/firmware/README.md` al día.
   - Regenerar `dist/firmware/SHA256SUMS.txt` (`sha256sum *.uf2 *.bin`) y
-    comprobarlo: `sha256sum -c SHA256SUMS.txt` → **10 OK**.
+    comprobarlo: `sha256sum -c SHA256SUMS.txt` → **11 OK**.
 - [ ] **Los cinco packs, de su compilación** (`packs/`): el `Stdlib.pack`, igual byte
       a byte a `bpstdlib/*.mod` (`stdlib_pack.sh`); los de la GUI y el de SQLite, de
       sus fuentes y con el compilador de la release. La ABI de sus natives la vigila

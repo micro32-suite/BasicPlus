@@ -2458,11 +2458,11 @@ port.write(tx, <span class="num">4</span>)
           Las funciones <code>sleep*</code> y <code>now()</code> son
           inmunes (timer HW a 1 MHz independiente).
           <strong>En las ESP32 (V8):</strong> los valores de cada chip —la S3 y la C5, 80, 160 y 240; la C3,
-          80 y 160; la C6, 80, 120 y 160; la P4, sólo 360, y la P4X, sólo 400—, con la gestión de energía del IDF. Un valor
-          dentro del rango que el chip no da devuelve <code>false</code> y no cambia nada. Los buses no hay
-          que volver a configurarlos (van con un reloj de 80 MHz que no cambia), y <code>sleep*</code> y
-          <code>now()</code> siguen exactos. La de arranque se pone con <code>cpu.mhz</code> en el ENV
-          (<a href="#env">apéndice A</a>).</td></tr>
+          80 y 160; la C6, 80, 120 y 160; la P4, sólo 360; la P4X, sólo 400, y la S31, sólo 320—, con la gestión
+          de energía del IDF. Un valor dentro del rango que el chip no da devuelve <code>false</code> y no cambia
+          nada. Los buses no hay que volver a configurarlos (van con un reloj de 80 MHz que no cambia), y
+          <code>sleep*</code> y <code>now()</code> siguen exactos. La de arranque se pone con <code>cpu.mhz</code>
+          en el ENV (<a href="#env">apéndice A</a>).</td></tr>
 </table>
 <h4 id="stdlib-machine-caps">Lo que este micro tiene — la tabla de capacidades (V7)</h4>
 <p>
@@ -2507,8 +2507,8 @@ port.write(tx, <span class="num">4</span>)
   <code>ADC_CHANNELS()</code> (= <code>len(analogPins())</code>), <code>PWM_SLICES()</code> (salidas
   simultáneas, en la unidad de <code>pwmUnit()</code>). Y <code>MAX_CPU_MHZ()</code> /
   <code>MIN_CPU_MHZ()</code> son ahora <strong>por micro</strong> (300/18 en RP2350; en una ESP32, desde
-  V8, la más alta de su chip y 80 —en la P4, 360 las dos; en la P4X, 400—) — antes valían los del RP2350 para las
-  cinco familias.
+  V8, la más alta de su chip y 80 —en la P4, 360 las dos; en la P4X, 400; en la S31, 320—) — antes valían los del
+  RP2350 para las cinco familias.
 </p>
 
 <!-- =========================================================== -->
@@ -2736,13 +2736,13 @@ port.write(tx, <span class="num">4</span>)
 <h3 id="stdlib-neopixel">14.13 <code>Neopixel</code></h3>
 <p>
   Tira de LEDs WS2812 ("NeoPixel"). La conduce la PIO en el RP2350 (Pico 2 / Metro) y el RMT en la
-  familia ESP32 (S3, C3, C5, C6, P4; probado con el LED de la S3, en el GPIO48); en el STM32 el
+  familia ESP32 (S3, C3, C5, C6, P4, S31; probado con el LED de la S3, en el GPIO48); en el STM32 el
   constructor lanza <code>RuntimeError</code> («no implementado en esta plataforma»). El pin se valida
   contra la tabla del micro: uno que no existe, que es de un bus, de la flash, del cable del IDE o de la pantalla da
   un <code>RuntimeError</code> con el motivo. A la vez caben tantas tiras como canales tiene el micro
   (4 en el RP2350 —las máquinas de la PIO 0, las mismas que reparte <code>modPio</code>,
-  <a href="#stdlib-pio">§14.5b</a>—, la S3 y el P4; 2 en la C3, la C5 y la C6); con una más, <code>RuntimeError</code>
-  («no se pudo iniciar: …»). Patrón framebuffer: los <code>set*</code> escriben en memoria y
+  <a href="#stdlib-pio">§14.5b</a>—, la S3, el P4 y la S31; 2 en la C3, la C5 y la C6); con una más,
+  <code>RuntimeError</code> («no se pudo iniciar: …»). Patrón framebuffer: los <code>set*</code> escriben en memoria y
   <code>show()</code> vuelca la tira entera.
 </p>
 <pre><code><span class="kw">import</span> Neopixel
@@ -2852,7 +2852,7 @@ tira.show()</code></pre>
 <p>
   <strong>Lo que cambia en V7: la GUI llega en un pack.</strong> LVGL, el motor de la interfaz,
   ya no va dentro de ninguna imagen: se graba en la placa como un pack más —<code>Gui.pack</code>
-  (la C5, las P4 y la DK2) o <code>GuiMini.pack</code>, recortado para pantallas pequeñas (la
+  (la C5, las P4, la S31 y la DK2) o <code>GuiMini.pack</code>, recortado para pantallas pequeñas (la
   C6)— y, en las placas con la pantalla por SPI (la C5 y la C6), también el del driver,
   <code>DriverSpi.pack</code>, que lee el panel de la placa de su ENV. Los motores de los packs
   necesitan su bloque de RAM, <code>packRam=&lt;KB&gt;</code> en el ENV (§15.9). Sin el pack,
@@ -4105,14 +4105,14 @@ bp test --guarda tests/PruebaGui.bp   (escribe tests/PruebaGui.out)</code></pre>
   el comando <code>kill</code> de la consola, sin reiniciar la placa.
 </p>
 <p>
-  Cinco familias, nueve imágenes, once placas. La memoria de la VM la decide cada imagen al
+  Cinco familias, diez imágenes, doce placas. La memoria de la VM la decide cada imagen al
   arrancar y lo dice en el log: casi toda es montón, y la pila de cada hilo BP sale de él al
   arrancarlo (V8), así que la RAM que gastan los hilos es la de los que haya. Fuera del montón
   queda la pila del <code>Main</code>, 16&nbsp;KB; <code>stack=N</code> (KB) en el entorno de la
   placa la cambia.
 </p>
 <p>
-  <strong>Dos núcleos</strong> (V7). En la Pico&nbsp;2, la Metro, la S3 y la P4 la VM ejecuta por
+  <strong>Dos núcleos</strong> (V7). En la Pico&nbsp;2, la Metro, la S3, la P4 y la S31 la VM ejecuta por
   defecto dos hilos BP a la vez, uno por núcleo; en las demás, uno. <code>vm.runs=1</code> y
   <code>vm.cores=1</code> en el entorno vuelven a uno sin regrabar (el detalle, en la
   <a href="guia-ide.html#entorno">guía del IDE §9.3</a>).
@@ -4155,6 +4155,13 @@ bp test --guarda tests/PruebaGui.bp   (escribe tests/PruebaGui.out)</code></pre>
           en el <code>Gui.pack</code>, §14.16);
           tarjeta SD por SDIO. <code>native</code> <strong>acelerada</strong> por AOT
           (RISC-V, desde V4).</td></tr>
+  <tr><td>ESP32-S31 (RISC-V, dos núcleos) <em>— nueva en V9</em></td>
+      <td>~8 MB en PSRAM (de los 16 MB de la placa, con el bloque de 4 MB de la GUI)</td>
+      <td>La Waveshare ESP32-S31-Touch-LCD-4.3C. Wire v1 por UART0 (puerto del bridge
+          USB-UART). Pantalla RGB de 4,3" (800×480) con táctil: su driver va en la imagen, y la
+          GUI, en el <code>Gui.pack</code> (§14.16). Tarjeta SD por SDMMC, sonido, RS485 y CAN,
+          que la placa describe en su entorno (<a href="#env">apéndice A</a>).
+          <code>native</code> <strong>acelerada</strong> por AOT (RISC-V, como la P4).</td></tr>
   <tr><td>STM32U5 (Nucleo-U575ZI-Q · STM32U5G9J-DK2)</td>
       <td>Nucleo 512 KB · Discovery 1792 KB (1 MB con el <code>packRam=768</code> de la GUI)</td>
       <td>Wire v1 por el VCP del ST-LINK; FS y packs en la flash interna que
@@ -4480,24 +4487,24 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   <tr><th>clave</th><th>valores (por defecto)</th><th>qué hace</th><th>placas</th><th>se lee</th></tr>
   <tr><td colspan="5"><strong>La memoria</strong></td></tr>
   <tr><td><code>packRam</code></td><td>KB, en páginas de 4 KB; tiene que dejar 128 KB a la VM. Sin ella, no hay bloque (en la RP2350, uno de 8 KB)</td><td>El bloque de RAM de los motores nativos de los packs —LVGL, SQLite, el driver de pantalla—, reservado antes que la VM: lo que se le da se le quita a la VM. Manda sobre <code>SQLite</code>. Al cambiarlo, lo seguro es regrabar los motores</td><td>todas</td><td>al arrancar</td></tr>
-  <tr><td><code>SQLite</code></td><td>MB, de 2 a 4095</td><td>El mismo bloque, pedido en MB para la base de datos; sólo cuenta sin <code>packRam</code>. Cabe donde quedan 2 MB libres</td><td>la Metro con <code>psram=1</code> · S3 · C5 · P4</td><td>al arrancar</td></tr>
+  <tr><td><code>SQLite</code></td><td>MB, de 2 a 4095</td><td>El mismo bloque, pedido en MB para la base de datos; sólo cuenta sin <code>packRam</code>. Cabe donde quedan 2 MB libres</td><td>la Metro con <code>psram=1</code> · S3 · C5 · P4 · S31</td><td>al arrancar</td></tr>
   <tr><td><code>psram</code></td><td><code>1</code> / <code>0</code> (0)</td><td>Enciende la PSRAM de la Metro (CS fijo, GPIO47, que pasa a ser del sistema) y la VM pasa a ella. En la Pico 2 lo dice y no hace nada; las ESP32 la deciden por su imagen</td><td>RP2350</td><td>al arrancar</td></tr>
   <tr><td><code>vmheap</code></td><td>KB; por defecto, lo que deje el reparto (en la C3 y la C6, 128)</td><td>El bloque de la VM entero, montón y pilas. Por encima del techo, el techo; por debajo del suelo —64 KB; en la P4, 2 MB, también si <code>packRam</code> o <code>SQLite</code> se comen el resto— no hay VM: la placa arranca degradada y dice por qué —en el panel de la placa y al ejecutar—, y desde el IDE se corrige el ENV. Sin PSRAM, lo que no coge el bloque es del sistema (<code>malloc</code>), y allí van las tablas con que se cargan y se enlazan los módulos: en la Pico 2 el bloque deja 64 KB, y un programa de nueve módulos con <code>Gui</code> y <code>Json</code> pide unos 80. No enlaza y lo dice («no hay memoria del sistema (malloc)…»); con <code>vmheap=288</code> el bloque deja 96 KB y enlaza</td><td>todas</td><td>al arrancar</td></tr>
   <tr><td><code>stack</code></td><td>KB; por defecto, 16</td><td>La pila del <code>Main</code>: la parte del bloque de la VM que no es montón (la de cada hilo sale del montón, desde V8). Se acota entre 16 KB y la mitad del bloque, y lo dice</td><td>todas</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>Los hilos y los núcleos</strong></td></tr>
   <tr><td><code>quantum</code></td><td>opcodes (1024)</td><td>Cuántos opcodes corre un hilo antes de ceder el turno</td><td>todas</td><td>al arrancar</td></tr>
-  <tr><td><code>vm.runs</code></td><td><code>1</code> o <code>2</code>; por defecto, uno por núcleo: 2 en la Pico 2, la Metro, la S3 y la P4; 1 en las demás</td><td>Cuántos hilos del programa corren a la vez. En la C3, la C5 y la C6, <code>2</code> pone el segundo en el mismo núcleo</td><td>RP2350 · ESP32</td><td>al arrancar</td></tr>
-  <tr><td><code>vm.cores</code></td><td><code>1</code> (por defecto, los dos)</td><td>Todas las tareas de la VM en el núcleo 0: la vuelta atrás de los dos núcleos, sin regrabar</td><td>RP2350 · S3 · P4</td><td>al arrancar</td></tr>
+  <tr><td><code>vm.runs</code></td><td><code>1</code> o <code>2</code>; por defecto, uno por núcleo: 2 en la Pico 2, la Metro, la S3, la P4 y la S31; 1 en las demás</td><td>Cuántos hilos del programa corren a la vez. En la C3, la C5 y la C6, <code>2</code> pone el segundo en el mismo núcleo</td><td>RP2350 · ESP32</td><td>al arrancar</td></tr>
+  <tr><td><code>vm.cores</code></td><td><code>1</code> (por defecto, los dos)</td><td>Todas las tareas de la VM en el núcleo 0: la vuelta atrás de los dos núcleos, sin regrabar</td><td>RP2350 · S3 · P4 · S31</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>La frecuencia</strong></td></tr>
-  <tr><td><code>cpu.mhz</code></td><td>MHz: la S3 y la C5, <code>80</code>, <code>160</code> o <code>240</code>; la C3, <code>80</code> o <code>160</code>; la C6, <code>80</code>, <code>120</code> o <code>160</code>; la P4, <code>360</code>; la P4X, <code>400</code>. Por defecto, la de la imagen: 160 en la S3, la C3 y la C6; 240 en la C5; 360 en la P4 y 400 en la P4X</td><td>La frecuencia de la CPU al arrancar, la misma que pone <code>Machine.setCpuFreqMHz</code> (<a href="#stdlib-pico">§14.9</a>). Un valor que la placa no da se dice en el log, y se queda la de la imagen</td><td>ESP32</td><td>al arrancar</td></tr>
+  <tr><td><code>cpu.mhz</code></td><td>MHz: la S3 y la C5, <code>80</code>, <code>160</code> o <code>240</code>; la C3, <code>80</code> o <code>160</code>; la C6, <code>80</code>, <code>120</code> o <code>160</code>; la P4, <code>360</code>; la P4X, <code>400</code>; la S31, <code>320</code>. Por defecto, la de la imagen: 160 en la S3, la C3 y la C6; 240 en la C5; 360 en la P4, 400 en la P4X y 320 en la S31</td><td>La frecuencia de la CPU al arrancar, la misma que pone <code>Machine.setCpuFreqMHz</code> (<a href="#stdlib-pico">§14.9</a>). Un valor que la placa no da se dice en el log, y se queda la de la imagen</td><td>ESP32</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>La pantalla</strong></td></tr>
   <tr><td><code>display</code></td><td><code>ek79007</code> (por defecto: la Function-EV, 1024×600) o <code>st7701</code> (la Waveshare de 4,3", 480×800)</td><td>El panel MIPI-DSI de la placa</td><td>P4</td><td>al arrancar la GUI</td></tr>
   <tr><td><code>lcd</code></td><td><code>&lt;controlador&gt;,spi:N,dc:N,cs:N,w:N,h:N</code>; y <code>rst:P</code>, <code>bl:P</code>, <code>mhz:N</code> (20), <code>ram:WxH</code>, <code>off:XxY</code>, <code>seq:CAMINO</code>, <code>inv</code>, <code>bgr</code>, <code>traza</code>. P es un GPIO, o <code>x0</code>…<code>x7</code> del expansor (<code>xpwm</code>, sólo en <code>bl</code>)</td><td>Un panel por SPI —ST7789, ILI9341…— para el driver del pack <code>DriverSpi</code>; exige su línea <code>spiN</code></td><td>C5 · C6</td><td>al arrancar la GUI</td></tr>
   <tr><td><code>exp</code></td><td><code>ch32,i2c:N,addr:N</code></td><td>El expansor de pines por I²C (el CH32V003 de Waveshare); exige su línea <code>i2cN</code></td><td>C5 · C6</td><td>al arrancar la GUI</td></tr>
   <tr><td><code>touch</code></td><td><code>cst3530,addr:N[,i2c:N][,rst:P]</code>; sin <code>i2c</code>, el de <code>exp</code></td><td>El táctil de esa pantalla; sin la línea, no hay táctil</td><td>C5 · C6</td><td>al cargar el pack y al arrancar la GUI</td></tr>
   <tr><td colspan="5"><strong>Los buses y la tarjeta SD</strong></td></tr>
-  <tr><td><code>spiN</code></td><td><code>sck:N,mosi:N[,miso:N][,ms:N]</code>; <code>ms</code> de 1 a 100 (20)</td><td>Declara el bus N de la placa: sus pines quedan reservados y quien lo abra se engancha con ellos; <code>ms</code> es el tope de un turno. Una subclave mal escrita es un error en el log, y el bus se queda sin declarar</td><td>N: RP2350 0–1 · S3 y P4 2–3 · C3, C5 y C6 2 · STM32 1–3</td><td>al arrancar</td></tr>
-  <tr><td><code>i2cN</code></td><td><code>sda:N,scl:N[,khz:N][,ms:N]</code>; <code>khz</code> 100</td><td>Igual, con la velocidad del bus. El I²C del táctil lo declara la imagen (P4: <code>i2c0</code>; DK2: <code>i2c2</code>), y una línea para él se rechaza</td><td>N: RP2350, S3 y P4 0–1 · C3, C5 y C6 0 · Nucleo 1–4 · DK2 1–5</td><td>al arrancar</td></tr>
+  <tr><td><code>spiN</code></td><td><code>sck:N,mosi:N[,miso:N][,ms:N]</code>; <code>ms</code> de 1 a 100 (20)</td><td>Declara el bus N de la placa: sus pines quedan reservados y quien lo abra se engancha con ellos; <code>ms</code> es el tope de un turno. Una subclave mal escrita es un error en el log, y el bus se queda sin declarar</td><td>N: RP2350 0–1 · S3, P4 y S31 2–3 · C3, C5 y C6 2 · STM32 1–3</td><td>al arrancar</td></tr>
+  <tr><td><code>i2cN</code></td><td><code>sda:N,scl:N[,khz:N][,ms:N]</code>; <code>khz</code> 100</td><td>Igual, con la velocidad del bus. El I²C del táctil lo declara la imagen (P4 y S31: <code>i2c0</code>; DK2: <code>i2c2</code>), y una línea para él se rechaza</td><td>N: RP2350, S3, P4 y S31 0–1 · C3, C5 y C6 0 · Nucleo 1–4 · DK2 1–5</td><td>al arrancar</td></tr>
   <tr><td><code>sd</code> (SPI)</td><td><code>cs:N</code>; <code>sck</code>, <code>mosi</code> y <code>miso</code> si el bus no está en <code>spiN</code>; <code>bus:N</code> (0), <code>cd:N</code>, <code>cdalto:1</code>, <code>khz:N</code> (25000)</td><td>El lector de tarjeta por SPI (<a href="#stdlib-sd">§14.17</a>)</td><td>RP2350 · C5 · C6</td><td>al arrancar</td></tr>
   <tr><td><code>sd</code> (SDIO)</td><td><code>clk:N,cmd:N,d0:N</code>, y <code>d1</code>, <code>d2</code> y <code>d3</code> las tres (4 bits) o ninguna (1 bit); <code>pwr:N</code>, <code>pwralto:1</code>, <code>slot:N</code> (0), <code>khz:N</code> (20000), <code>ldo:N</code> (4; 0 = sin LDO), <code>pullup:1</code> (0: los de la placa)</td><td>El lector de tarjeta por SDMMC (<a href="#stdlib-sd">§14.17</a>). Sus pines —las líneas y la alimentación— pasan a ser del sistema</td><td>P4, S31</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>El sonido</strong></td></tr>
@@ -4508,10 +4515,10 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   <tr><td><code>rs485</code></td><td><code>tx:N,rx:N</code>; y <code>dir:N</code>, el de la dirección</td><td>El RS485 de la placa: sus pines, sólo para una UART, y enteros: su tx y su rx, los de la línea (otro par, o el de la dirección, es un error con nombre); un <code>Gpio.Pin</code>, un PWM o un bus no los pueden usar. La UART aún no mueve el de la dirección. La S31: <code>rs485=tx:6,rx:7,dir:61</code></td><td>todas</td><td>al arrancar</td></tr>
   <tr><td><code>can</code></td><td><code>tx:N,rx:N</code></td><td>El CAN de la placa. No tiene driver: sus pines no los puede usar nadie. La S31: <code>can=tx:4,rx:5</code></td><td>todas</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>La WiFi</strong></td></tr>
-  <tr><td><code>wifi</code></td><td><code>1</code> / <code>0</code></td><td>1: se enciende al arrancar, con lo que diga <code>/sys/wifi.json</code>. 0: no se enciende, aunque el fichero diga <code>"autoStart": true</code>. Sin la clave, lo dice el fichero; y sin fichero, apagada</td><td>P4 · S3 · C5</td><td>al arrancar</td></tr>
+  <tr><td><code>wifi</code></td><td><code>1</code> / <code>0</code></td><td>1: se enciende al arrancar, con lo que diga <code>/sys/wifi.json</code>. 0: no se enciende, aunque el fichero diga <code>"autoStart": true</code>. Sin la clave, lo dice el fichero; y sin fichero, apagada</td><td>P4 · S3 · C5 · S31</td><td>al arrancar</td></tr>
   <tr><td><code>radio</code></td><td><code>c6</code></td><td>La placa lleva una ESP32-C6 de radio (no todas las P4). Sin esta línea no tiene WiFi ni Bluetooth y sus pines son de quien los quiera; con ella, los de la SDIO y el reset de la C6 son del sistema</td><td>P4</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>El Bluetooth</strong></td></tr>
-  <tr><td><code>bt</code></td><td><code>1</code> / <code>0</code></td><td>1: se enciende al arrancar y espera a los recordados de <code>/sys/bluetooth.json</code> (<a href="#stdlib-air-bt">§14.19</a>). 0: no se enciende, aunque el fichero diga <code>"autoStart": true</code>. Sin la clave, lo dice el fichero; y sin fichero, apagado</td><td>P4 · S3 · C5</td><td>al arrancar</td></tr>
+  <tr><td><code>bt</code></td><td><code>1</code> / <code>0</code></td><td>1: se enciende al arrancar y espera a los recordados de <code>/sys/bluetooth.json</code> (<a href="#stdlib-air-bt">§14.19</a>). 0: no se enciende, aunque el fichero diga <code>"autoStart": true</code>. Sin la clave, lo dice el fichero; y sin fichero, apagado</td><td>P4 · S3 · C5 · S31</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>El almacenamiento</strong></td></tr>
   <tr><td><code>part.fs.size</code></td><td>bytes, múltiplo del sector (4 KB; en las STM32, 8 KB)</td><td>El tamaño del sistema de archivos; los packs se llevan el resto de la zona. No se edita a mano: lo pone el asistente de particiones del IDE</td><td>todas, salvo la C5 y la P4 de Waveshare (32 MB: el sistema de archivos va arriba)</td><td>al arrancar</td></tr>
   <tr><td colspan="5"><strong>El idioma</strong></td></tr>

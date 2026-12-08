@@ -5,14 +5,14 @@
 Cómo poner la imagen de la VM en cada placa soportada —y, en las que tienen
 pantalla, sus packs—. Hay dos caminos:
 
-- **A — Imagen precompilada** (el normal): **ya la tienes**. Las nueve
-  imágenes (once placas) vienen dentro del paquete, en la carpeta
+- **A — Imagen precompilada** (el normal): **ya la tienes**. Las diez
+  imágenes (doce placas) vienen dentro del paquete, en la carpeta
   `firmware/`, y los packs, en `packs/`; se flashean con la herramienta de
   cada familia y no necesitas ningún toolchain. (Si no tienes el paquete, se
   descarga de la *release* de GitHub.)
 - **B — Compilarla tú**: para quien toca el firmware. Los prerequisitos
-  están en `bpgenvm-c/{pico,esp32,stm32}/README.md`; los ports ESP32-C3, C5
-  y C6 comparten el `main` del S3 (`bpgenvm-c/esp32/common/`) y lo propio de
+  están en `bpgenvm-c/{pico,esp32,stm32}/README.md`; los ports ESP32-C3, C5,
+  C6 y S31 comparten el `main` del S3 (`bpgenvm-c/esp32/common/`) y lo propio de
   cada uno está en su `sdkconfig.defaults` y `main/chip_cfg.h`; el P4 tiene
   su propio `main.c` y comparte el resto de `esp32/common/`.
 
@@ -25,6 +25,7 @@ pantalla, sus packs—. Hay dos caminos:
 | `bpvm_esp32c6_merged.bin` | ESP32-C6 (y la Waveshare ESP32-C6-LCD-1.3, con su pantalla por packs) |
 | `bpvm_esp32p4_merged.bin` | ESP32-P4-Function-EV · Waveshare ESP32-P4 4.3" (las dos, con la P4 de la revisión v1.x) |
 | `bpvm_esp32p4x_merged.bin` | ESP32-P4X-Function-EV (la P4 de la revisión v3.x) — *nueva en V8* |
+| `bpvm_esp32s31_merged.bin` | Waveshare ESP32-S31-Touch-LCD-4.3C — *nueva en V9* |
 | `bpvm_stm32_nucleo.bin` | Nucleo-U575ZI-Q |
 | `bpvm_stm32_dk2.bin` | Discovery STM32U5G9J-DK2 |
 
@@ -42,8 +43,8 @@ al puerto serie → Run on Device / consola / `autorun` (ver
   placa se reinicia con su sistema de archivos y su zona de packs ([guía del
   IDE §9.2](guia-ide.html#particiones)). La C5 y la P4 de Waveshare, con 32 MB
   de flash, se reparten solas.
-- **Una placa con pantalla necesita sus packs** —la C5, la C6, las P4 y la
-  DK2—: desde V7 la GUI no va en la imagen. Ver
+- **Una placa con pantalla necesita sus packs** —la C5, la C6, las P4, la
+  S31 y la DK2—: desde V7 la GUI no va en la imagen. Ver
   [Los packs de la placa](#packs).
 
 > **¿Vienes de V6?** Graba la imagen de V7 como siempre: el sistema de
@@ -73,13 +74,14 @@ al puerto serie → Run on Device / consola / `autorun` (ver
 > **Lo demás** → el **ENV** de la placa (botón **Entorno** del IDE): la
 > PSRAM (`psram=1` en la Metro), el panel (`display=st7701` en la P4 de
 > Waveshare; las líneas del panel SPI en la C5 y la C6), el bloque de RAM de
-> los packs (`packRam`, `SQLite`), la tarjeta (`sd`) y los núcleos
+> los packs (`packRam`, `SQLite`), la tarjeta (`sd`), lo que la placa lleva
+> soldado (`led`, `rs485`, `can` y `conector`, en la S31) y los núcleos
 > (`vm.runs`, `vm.cores`). El ENV vive en su propia partición, se lee al
 > arrancar —tras cambiarlo, `reset`— y sobrevive al reflasheo. Las claves, en
 > la [guía del IDE §9.3](guia-ide.html#entorno).
 
 <a id="nucleos"></a>
-> **Dos núcleos** (desde V7). En la Pico 2, la Metro, la S3 y las P4 la
+> **Dos núcleos** (desde V7). En la Pico 2, la Metro, la S3, las P4 y la S31 la
 > imagen usa los dos núcleos del micro y, por defecto, dos *runs*: dos hilos
 > de tu programa ejecutan a la vez (en la C3, la C5, la C6 y las STM32, uno).
 > Un programa de un solo hilo no gana nada —y en la Pico 2 y la Metro, con
@@ -456,6 +458,69 @@ Lo que cambia frente a la P4 de siempre, con su porqué, está en
 
 ---
 
+<a id="esp32-s31"></a>
+## ESP32-S31 (Waveshare ESP32-S31-Touch-LCD-4.3C) — `bpvm_esp32s31_merged.bin`
+
+*Nueva en V9.* La placa de Waveshare con la **ESP32-S31**: dos núcleos RISC-V
+a 320 MHz, con WiFi y Bluetooth, en un módulo con 16 MB de flash y 16 MB de
+PSRAM; una pantalla IPS de 4,3" (800×480) con táctil, la ranura de la tarjeta
+SD, el sonido, un RS485, un CAN y un conector de 16 pines (H4). El wire (el
+IDE) va por el puerto de su **bridge USB-UART** (un CH343). Usa sus dos
+núcleos ([dos núcleos](#nucleos)); la CPU, fija a 320 MHz.
+
+**La pantalla llega por un pack**, como en las P4: `Gui.pack` y un bloque de
+RAM en el Entorno (`SQLite=4`) —ver [Los packs de la placa](#packs)—. El
+driver del panel (RGB) y de su táctil va en la imagen, y no hace falta la
+clave `display`: la imagen sólo conoce el suyo.
+
+**Lo que lleva soldado lo dicen seis líneas de su Entorno** ([referencia,
+apéndice A](referencia.html#env)):
+
+| línea | qué |
+|---|---|
+| `sd=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1` | la tarjeta SD, por SDMMC (4 bits) |
+| `audio=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57` | el sonido ([referencia §14.18](referencia.html#stdlib-sound)) |
+| `led=55` | el LED de la placa |
+| `rs485=tx:6,rx:7,dir:61` | el RS485: sus pines, sólo para una UART (el modo RS485, que mueve el pin de la dirección, todavía no: `#958`) |
+| `can=tx:4,rx:5` | el CAN: sin driver, sus pines no los usa nadie |
+| `conector=48-53` | los seis pines libres del conector H4 |
+
+Se ponen una vez, con el botón **Entorno** del IDE, y `reset`; sobreviven al
+reflasheo. Sin ellas la placa arranca, pero sin la tarjeta ni el sonido, y
+los pines de lo que lleva soldado son del programa como cualquier otro. Sus
+pines, uno a uno, en [Las placas y sus pines](PLACAS.md).
+
+### A. Imagen precompilada (esptool)
+
+La primera vez, la placa trae la demo de Waveshare: guarda una copia, si
+quieres volver a ella algún día, y borra la flash entera antes de grabar.
+Hace falta un esptool que conozca la S31: el 5.6, el del IDF 6.1.1, la conoce.
+
+```sh
+esptool --chip esp32s31 -p <puerto-del-bridge> read-flash 0 0x1000000 s31_fabrica.bin   # la copia de la de fábrica
+esptool --chip esp32s31 -p <puerto-del-bridge> erase-flash
+esptool --chip esp32s31 -p <puerto-del-bridge> write-flash 0 bpvm_esp32s31_merged.bin
+```
+
+Tras el borrado, la placa arranca sin particiones: como una nueva
+([arriba](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* en la
+**Gestión de placa** del IDE, y se reinicia con su sistema de archivos y su
+zona de packs.
+
+### B. Compilarla (ESP-IDF 6.1.1)
+
+```sh
+cd bpgenvm-c/esp32s31
+idf.py --preview build
+idf.py --preview -p <puerto-del-bridge> flash
+```
+
+La S31 está en vista previa en el IDF: sin `--preview`, no la conoce. Lo
+propio de la placa, con su porqué, está en `sdkconfig.defaults` y
+`main/chip_cfg.h`.
+
+---
+
 ## STM32 — dos placas, dos imágenes
 
 | placa | imagen | pantalla |
@@ -524,10 +589,11 @@ Los packs vienen en la carpeta **`packs/`** del paquete:
 | ESP32-C5 (Waveshare 2,8") | `Stdlib.pack` (recomendado), `Gui.pack`, `DriverSpi.pack` | `packRam=512` | las líneas del panel ([abajo](#panel-spi)) | `gui-esp32c5` |
 | ESP32-C6 (Waveshare 1,3") | `Stdlib.pack`, `GuiMini.pack`, `DriverSpi.pack` | `packRam=136` | las líneas del panel ([abajo](#panel-spi)) | `gui-esp32c6` |
 | ESP32-P4 (kit EV y Waveshare 4,3") | `Stdlib.pack` (recomendado), `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-esp32p4-kit`, `gui-esp32p4-waveshare` |
+| ESP32-S31 (Waveshare 4,3") | `Stdlib.pack` (recomendado), `Gui.pack` | `SQLite=4` | sus seis líneas ([arriba](#esp32-s31)) | `gui-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack` (recomendado), `Gui.pack` | `packRam=768` | — | `gui-stm32-dk2` |
 
-La P4 y la DK2 no llevan pack de driver: el de su pantalla (MIPI-DSI y LTDC,
-con su táctil) va en la imagen.
+La P4, la S31 y la DK2 no llevan pack de driver: el de su pantalla (MIPI-DSI,
+RGB y LTDC, con su táctil) va en la imagen.
 
 ### Qué lleva cada placa con base de datos
 
@@ -535,6 +601,7 @@ con su táctil) va en la imagen.
 |---|---|---|---|---|
 | Metro RP2350 (con PSRAM) | `Stdlib.pack`, `SQLite.pack` | `SQLite=2` | `psram=1` | `bd-metro` |
 | ESP32-P4, con la interfaz gráfica | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-bd-esp32p4-kit`, `gui-bd-esp32p4-waveshare` |
+| ESP32-S31, con la interfaz gráfica | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | sus seis líneas ([arriba](#esp32-s31)) | `gui-bd-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack`, `SQLite.pack` | `packRam=512` | — | `bd-stm32-dk2` |
 
 ### De una vez: el guion de tu placa
@@ -549,7 +616,8 @@ que sigue, a mano. Los guiones, en la [guía del IDE §14](guia-ide.html#guiones
 
 1. **El ENV.** Botón **Entorno** del IDE → **Añadir / editar…**, una línea
    cada vez (la clave, lo que va a la izquierda del `=`; el valor, lo de la
-   derecha): el bloque de RAM y, en la C5 y la C6, las líneas del panel.
+   derecha): el bloque de RAM y, en la C5 y la C6, las líneas del panel (en
+   la S31, las seis de la placa).
    Después, `reset` en la consola: el ENV se lee al arrancar.
 2. **La zona.** Botón **Placa** (la ventana *Gestión de placa*): a la
    derecha, el panel de packs. Si dice «zona sin formatear», **Formatear

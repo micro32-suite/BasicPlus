@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>BasicPlus — Databases</title>
 <!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->
-<meta name="description" content="SQLite and its ORM on microcontrollers with BasicPlus: the same engine, the same .db file and the same code on the PC, the Metro RP2350, the ESP32-P4 and the STM32 Discovery.">
+<meta name="description" content="SQLite and its ORM on microcontrollers with BasicPlus: the same engine, the same .db file and the same code on the PC, the Metro RP2350, the ESP32-P4, the ESP32-S31 and the STM32 Discovery.">
 <link rel="canonical" href="https://micro32-suite.github.io/BasicPlus/en/basedatos.html">
 <link rel="alternate" hreflang="es" href="https://micro32-suite.github.io/BasicPlus/basedatos.html">
 <link rel="alternate" hreflang="en" href="https://micro32-suite.github.io/BasicPlus/en/basedatos.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BasicPlus · Micro32 Suite">
 <meta property="og:title" content="BasicPlus — Databases">
-<meta property="og:description" content="SQLite and its ORM on microcontrollers with BasicPlus: the same engine, the same .db file and the same code on the PC, the Metro RP2350, the ESP32-P4 and the STM32 Discovery.">
+<meta property="og:description" content="SQLite and its ORM on microcontrollers with BasicPlus: the same engine, the same .db file and the same code on the PC, the Metro RP2350, the ESP32-P4, the ESP32-S31 and the STM32 Discovery.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/en/basedatos.html">
 <meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="en_US">
@@ -201,7 +201,7 @@
 
 <p>
   BasicPlus talks to <strong>SQLite</strong>. The same engine, the same <code>.db</code> file
-  and the same code on the PC, on the Metro, on the ESP32-P4 and on the Discovery (STM32). It can be
+  and the same code on the PC, on the Metro, on the ESP32-P4, on the ESP32-S31 and on the Discovery (STM32). It can be
   used two ways, and both are legitimate:
 </p>
 
@@ -212,10 +212,11 @@
 
 <p>
   <strong>Which boards can.</strong> Two things are needed: native code of the engine for that
-  architecture —the pack brings it for ARM (RP2350 and STM32) and for the ESP32-P4's RISC-V— and
-  RAM for its arena (<a href="#pack">§1</a>). The <strong>Metro RP2350</strong> with PSRAM
+  architecture —the pack brings it for ARM (RP2350 and STM32) and for the RISC-V of the ESP32-P4 and
+  the S31— and RAM for its arena (<a href="#pack">§1</a>). The <strong>Metro RP2350</strong> with PSRAM
   (<code>psram=1</code> in the environment; the Pico 2 has none), both <strong>ESP32-P4</strong>
-  boards (kit and Waveshare) and, since V7, the <strong>Discovery</strong> (STM32) meet them; the
+  boards (kit and Waveshare), since V9 the <strong>ESP32-S31</strong> and, since V7, the
+  <strong>Discovery</strong> (STM32) meet them; the
   Discovery runs <code>SqlDemo</code> with the database in flash, but with no external RAM its arena
   is hundreds of KB, not megabytes: for small databases. The <strong>Nucleo</strong> does not: it
   does not have enough memory for a database, and in V7 its pack area carries only the
@@ -680,7 +681,7 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
-  <strong>One core.</strong> On dual-core boards (the Metro, the P4), a program that uses SQLite
+  <strong>One core.</strong> On dual-core boards (the Metro, the P4, the S31), a program that uses SQLite
   runs its threads one at a time, as on a single-core board: the engine is compiled without
   threads. It works the same; it just does not use the second core.
 </p>

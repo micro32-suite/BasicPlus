@@ -1,0 +1,20 @@
+// La interfaz gráfica, en la Waveshare ESP32-S31-Touch-LCD-4.3C
+placa_comprobar micro=esp32s31
+
+// La zona de packs, desde cero: lo pregunta antes (con un no, no se ha tocado nada)
+packs_formatear
+
+// Lo que lleva soldado y la memoria de los motores, 4 MB: se leen al arrancar
+entorno_poner rw clave=sd valor=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1
+entorno_poner rw clave=audio valor=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57
+entorno_poner rw clave=led valor=55
+entorno_poner rw clave=rs485 valor=tx:6,rx:7,dir:61
+entorno_poner rw clave=can valor=tx:4,rx:5
+entorno_poner rw clave=conector valor=48-53
+entorno_borrar clave=packRam
+entorno_poner rw clave=SQLite valor=4
+placa_reiniciar reconectar
+
+// Los packs
+pack_grabar pack=Stdlib
+pack_grabar pack=Gui

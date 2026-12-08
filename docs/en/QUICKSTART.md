@@ -9,7 +9,7 @@ each port: the READMEs in `bpgenvm-c/pico`, `bpgenvm-c/esp32` and
 `bpgenvm-c/stm32`, and the `sdkconfig.defaults` of `bpgenvm-c/esp32p4`,
 `esp32c3`, `esp32c5` and `esp32c6`.
 
-> **The display boards** (the C5, the C6, the P4s and the Discovery) need,
+> **The display boards** (the C5, the C6, the P4s, the S31 and the Discovery) need,
 > besides the image, **their packs**: since V7 the GUI is not in the
 > firmware. What to burn and how: [The board's
 > packs](INSTALAR_FIRMWARE.md#packs).
@@ -218,7 +218,7 @@ since V7); `Wdt` has no backend: it throws `RuntimeError`.
 - **[Language manual](manual.html)** and **[Reference](referencia.html)**
   (stdlib, CLI, on-disk artifacts) — the full documentation.
 - **[Graphical interface](gui.html)** — the GUI on display boards
-  (ESP32-P4, STM32-DK2, ESP32-C5, ESP32-C6): widgets, color and fonts,
+  (ESP32-P4, ESP32-S31, STM32-DK2, ESP32-C5, ESP32-C6): widgets, color and fonts,
   `.win` forms.
 - `samples/` — examples: OO GPIO, I²C/SPI/UART, threads, exceptions,
   tuples, `native` AOT, TCP…

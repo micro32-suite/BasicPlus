@@ -231,7 +231,7 @@ rm -f "$OUT/../imagenes.txt"
 # El README de dist/firmware es la nota INTERNA (habla de H13, PUBLICAR.md, «ayer»):
 # al usuario le vale INSTALAR_FIRMWARE.md, que viaja en docs/. Un LEEME corto apunta.
 cat > "$OUT/firmware/LEEME.md" <<'LEEME'
-# firmware/ — las nueve imágenes de BasicPlus
+# firmware/ — las diez imágenes de BasicPlus
 
 | fichero | placas |
 |---|---|
@@ -242,6 +242,7 @@ cat > "$OUT/firmware/LEEME.md" <<'LEEME'
 | `bpvm_esp32c6_merged.bin` | ESP32-C6 (y la Waveshare ESP32-C6-LCD-1.3, con su pantalla por packs) |
 | `bpvm_esp32p4_merged.bin` | ESP32-P4-Function-EV · Waveshare ESP32-P4 4.3" (la P4 de la revisión v1.x) |
 | `bpvm_esp32p4x_merged.bin` | ESP32-P4X-Function-EV (la P4 de la revisión v3.x) |
+| `bpvm_esp32s31_merged.bin` | Waveshare ESP32-S31-Touch-LCD-4.3C |
 | `bpvm_stm32_nucleo.bin` | Nucleo-U575ZI-Q |
 | `bpvm_stm32_dk2.bin` | Discovery STM32U5G9J-DK2 |
 
@@ -251,10 +252,10 @@ ESP-Hosted, con licencia Apache 2.0).
 
 Cómo se graba cada uno: `docs/INSTALAR_FIRMWARE.md` (`docs/en/INSTALAR_FIRMWARE.md`).
 Los `_merged.bin` van al **offset 0** (bootloader + particiones + aplicación en un
-solo fichero). `SHA256SUMS.txt` sella los diez: `sha256sum -c SHA256SUMS.txt`.
+solo fichero). `SHA256SUMS.txt` sella los once: `sha256sum -c SHA256SUMS.txt`.
 
 **La pantalla no va en las imágenes**: en las placas con pantalla (la C5, la C6, las
-P4 y la DK2) hay que grabar además el pack de la GUI, que está en `packs/` junto con
+P4, la S31 y la DK2) hay que grabar además el pack de la GUI, que está en `packs/` junto con
 los demás (Stdlib, SQLite, Gui, GuiMini y DriverSpi). Qué pack lleva cada placa y cómo
 se graba desde el IDE: `docs/INSTALAR_FIRMWARE.md`, «Los packs de la placa».
 `boards/` trae las plantillas de `/sys/board.json` del RP2350 (la Metro lo necesita

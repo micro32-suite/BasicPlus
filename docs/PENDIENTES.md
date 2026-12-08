@@ -82,7 +82,7 @@
   | **RP2350 (Pico 2 / Metro)** | reset por software (el `reset` del IDE) y, con la imagen de dos núcleos (la de V7), un fallo fatal: la reinicia el perro guardián (ver «Para V9») | **el botón de reset de la Metro** (el pin de RUN: medido el 3-oct, arranque en frío) y desenchufar |
   | **STM32** | el botón NRST (medido en la Nucleo el 24-sep: «pin (NRST)» y las líneas de antes) y, desde V8, un fallo fatal: la reinicia el IWDG (`#839`; visto en la DK2: «RAM SUPERVIVIENTE») | desenchufar |
 
-  La C3, la C5 y la C6 no están en la tabla porque no se ha medido: llevan el mismo log que la
+  La C3, la C5, la C6 y la S31 no están en la tabla porque no se ha medido: llevan el mismo log que la
   S3 y la P4 —el mismo código, la misma región que el arranque no borra—, y lo esperable es
   que se porten igual, pero nadie lo ha visto.
 
@@ -204,7 +204,7 @@ end L16
   solo `print` (manual §14.5). El límite: una línea de más de 1 KB —lo que cabe de una vez
   en la cola de salida de la Pico— puede salir en trozos.
 - **Con dos runs (`vm.runs=2`, lo de por defecto en las placas de dos núcleos —la Pico 2, la
-  Metro, la S3 y la P4— desde el 6-oct), un programa que se DEPURA va con uno: el primero** (decidido por
+  Metro, la S3, la P4 y la S31— desde el 6-oct), un programa que se DEPURA va con uno: el primero** (decidido por
   Eduardo el 5-oct, V7/H12). El depurador para el programa entero y sigue a un hilo; con dos
   runs ejecutando a la vez sería muy difícil de seguir (*«Alguna vez he tenido que depurar en Java
   con varios hilos y es muy difícil de seguir»*). Los hilos BP siguen siendo varios —se turnan en
@@ -236,7 +236,7 @@ end L16
     menos que el código entero. En el PC —VM Java y micro simulado— todo es interpretado,
     y así se comparan los tiempos.
 - **La GUI, sólo en las placas con pantalla, y por packs** (V7/H6). La llevan las imágenes de
-  la C5, la C6, las P4 y la DK2; las de la Pico 2 y la Metro, la S3, la C3 y la Nucleo, no:
+  la C5, la C6, las P4, la S31 y la DK2; las de la Pico 2 y la Metro, la S3, la C3 y la Nucleo, no:
   allí `Gui.Screen()` lanza `builtin 135 no soportado en esta VM (subconjunto C)`. Y donde
   la hay, LVGL ya no va dentro de la imagen: llega en el pack de la GUI (`Gui.pack`, o
   `GuiMini.pack` en la C6) y, en la C5 y la C6, con el del driver de pantalla

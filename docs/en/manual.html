@@ -2818,7 +2818,7 @@ sb.appendStr(<span class="str">"Humidity: "</span> + h)
 
 <h3 id="conc-nucleos">14.6 Two cores: what is shared, and a fatal failure</h3>
 <p>
-  On a dual-core board (the Pico&nbsp;2, the Metro, the S3 and the P4), two threads of the
+  On a dual-core board (the Pico&nbsp;2, the Metro, the S3, the P4 and the S31), two threads of the
   program run <strong>at the same time</strong>, each on its own core. Nothing changes that was
   not already true with one —the thread switch can also fall between two reads—, but now it
   really happens, and more often. The rule is this: <strong>memory shared by two threads is the

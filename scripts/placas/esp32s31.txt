@@ -1,0 +1,12 @@
+micro: esp32s31
+paquete:
+fabricante: Espressif
+pines: 0-1, 4-7, 48-53, 55, 61
+analógicos: 48-53, 55
+pwm: 0-1, 48-53, 55
+pulsos: 0-1, 48-53, 55
+colector abierto: 0-1, 48-53, 55
+sólo entrada: ninguno
+uart: 1, 2
+i2c: 0, 1
+spi: 2, 3

@@ -522,6 +522,7 @@ In `guiones/`, the ones that leave a board with what is its own, from scratch: t
 | `gui-esp32c6` | the graphical interface, on the Waveshare ESP32-C6-LCD-1.3 |
 | `gui-esp32p4-kit` · `gui-bd-esp32p4-kit` | the graphical interface (and the database), on the ESP32-P4-Function-EV-Board kit |
 | `gui-esp32p4-waveshare` · `gui-bd-esp32p4-waveshare` | the same, on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 |
+| `gui-esp32s31` · `gui-bd-esp32s31` | the same, on the Waveshare ESP32-S31-Touch-LCD-4.3C, with the six lines of what it has soldered on |
 | `gui-stm32-dk2` | the graphical interface, on the Discovery STM32U5G9J-DK2 |
 | `bd-stm32-dk2` | the database, on the Discovery STM32U5G9J-DK2 |
 | `bd-metro` | the database, on the Adafruit Metro RP2350 with PSRAM |

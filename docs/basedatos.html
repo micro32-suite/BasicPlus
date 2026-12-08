@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>BasicPlus — Bases de datos</title>
 <!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->
-<meta name="description" content="SQLite y su ORM en microcontroladores con BasicPlus: el mismo motor, el mismo fichero .db y el mismo código en el PC, la Metro RP2350, la ESP32-P4 y la STM32 Discovery.">
+<meta name="description" content="SQLite y su ORM en microcontroladores con BasicPlus: el mismo motor, el mismo fichero .db y el mismo código en el PC, la Metro RP2350, la ESP32-P4, la ESP32-S31 y la STM32 Discovery.">
 <link rel="canonical" href="https://micro32-suite.github.io/BasicPlus/basedatos.html">
 <link rel="alternate" hreflang="es" href="https://micro32-suite.github.io/BasicPlus/basedatos.html">
 <link rel="alternate" hreflang="en" href="https://micro32-suite.github.io/BasicPlus/en/basedatos.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BasicPlus · Micro32 Suite">
 <meta property="og:title" content="BasicPlus — Bases de datos">
-<meta property="og:description" content="SQLite y su ORM en microcontroladores con BasicPlus: el mismo motor, el mismo fichero .db y el mismo código en el PC, la Metro RP2350, la ESP32-P4 y la STM32 Discovery.">
+<meta property="og:description" content="SQLite y su ORM en microcontroladores con BasicPlus: el mismo motor, el mismo fichero .db y el mismo código en el PC, la Metro RP2350, la ESP32-P4, la ESP32-S31 y la STM32 Discovery.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/basedatos.html">
 <meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="es_ES">
@@ -201,8 +201,8 @@
 
 <p>
   BasicPlus habla con <strong>SQLite</strong>. El mismo motor, el mismo fichero
-  <code>.db</code> y el mismo código en el PC, en la Metro, en el ESP32-P4 y en la Discovery (STM32). Se
-  puede usar de dos maneras, y las dos son legítimas:
+  <code>.db</code> y el mismo código en el PC, en la Metro, en el ESP32-P4, en la ESP32-S31 y en la
+  Discovery (STM32). Se puede usar de dos maneras, y las dos son legítimas:
 </p>
 
 <ul>
@@ -212,11 +212,11 @@
 
 <p>
   <strong>Qué placas pueden.</strong> Hacen falta dos cosas: código nativo del motor para esa
-  arquitectura —el pack lo trae para ARM (RP2350 y STM32) y para el RISC-V del ESP32-P4— y RAM
+  arquitectura —el pack lo trae para ARM (RP2350 y STM32) y para el RISC-V del ESP32-P4 y de la S31— y RAM
   para su arena (<a href="#pack">§1</a>). Las cumplen la <strong>Metro RP2350</strong> con PSRAM
   (<code>psram=1</code> en el entorno; la Pico 2 no la tiene), los dos <strong>ESP32-P4</strong>
-  (kit y Waveshare) y, desde V7, la <strong>Discovery</strong> (STM32), que corre
-  <code>SqlDemo</code> con la base en la flash; sin RAM externa, su arena es de cientos de KB y no
+  (kit y Waveshare), desde V9 la <strong>ESP32-S31</strong> y, desde V7, la <strong>Discovery</strong>
+  (STM32), que corre <code>SqlDemo</code> con la base en la flash; sin RAM externa, su arena es de cientos de KB y no
   de megas: para bases pequeñas. La <strong>Nucleo</strong>, no: no tiene memoria suficiente para
   una base de datos, y en V7 su zona de packs lleva sólo el <code>Stdlib.pack</code>. El <strong>ESP32-S3</strong> tiene zona de packs pero no
   hay binario para Xtensa, y tampoco lo hay para el RISC-V sin FPU del <strong>C3</strong>, el
@@ -686,7 +686,7 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
-  <strong>Un núcleo.</strong> En las placas de dos núcleos (la Metro, el P4), un programa que
+  <strong>Un núcleo.</strong> En las placas de dos núcleos (la Metro, el P4, la S31), un programa que
   usa SQLite ejecuta sus hilos de uno en uno, como en una placa de un núcleo: el motor está
   compilado sin hilos. Funciona igual; sólo que no aprovecha el segundo núcleo.
 </p>

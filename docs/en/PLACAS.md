@@ -251,6 +251,33 @@ Its documentation:
 - [The P4's GPIOs: which ones have conditions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32p4/api-reference/peripherals/gpio.html)
 - [The P4 datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-p4_datasheet_en.pdf)
 
+## Waveshare ESP32-S31-Touch-LCD-4.3C
+
+Image: `bpvm_esp32s31_merged.bin`.
+
+| | |
+|---|---|
+| Microcontroller | `esp32s31` |
+| The program's | 0-1, 4-7, 48-53, 55, 61 |
+| Analog | 48-53, 55 |
+| PWM | 0-1, 48-53, 55 |
+| Pulse counter | 0-1, 48-53, 55 |
+| Open drain | 0-1, 48-53, 55 |
+| I2C | 0, 1: any of the program's |
+| SPI | 2, 3: any of the program's |
+| UART | 1, 2: any of the program's |
+
+I2C 0 is the board's (the touch, the sound, the clock, the IMU and the battery gauge), on 0 (SDA) and 1 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 0, 1, 100000)` uses it along with the board (its addresses are taken); it also reaches pins 5 and 6 of the H4 header, through a level shifter. For a sensor of yours, better I2C 1, on two of the header's six free ones (its pins 11 to 16: GPIOs 48 to 53): `I2c.HardI2C(1, 49, 48, 100000)`. Power the sensor from pin 3 (3.3 V, as shipped); pin 1 is the board's INPUT (5 to 40 V): never to a sensor.
+
+Its documentation:
+
+- [The board, its peripherals and their pins](https://docs.waveshare.com/ESP32-S31-Touch-LCD-4.3C)
+- [The schematic, with its GPIO table (PDF)](https://raw.githubusercontent.com/waveshareteam/ESP32-S31-Touch-LCD-4.3C/main/hardware/schematic/ESP32-S31-Touch-LCD-4.3C-Schematics.pdf)
+- [Its buses and their pins (text)](https://raw.githubusercontent.com/waveshareteam/waveshare_boards/main/boards/esp32_s31_touch_lcd_4_3c/board_peripherals.yaml)
+- [What the board carries and on which pins (text)](https://raw.githubusercontent.com/waveshareteam/waveshare_boards/main/boards/esp32_s31_touch_lcd_4_3c/board_devices.yaml)
+- [The S31's GPIOs: which ones have conditions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s31/api-reference/peripherals/gpio.html)
+- [The S31 datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-s31_datasheet_en.pdf)
+
 ## Nucleo-U575ZI-Q
 
 Image: `bpvm_stm32_nucleo.bin`.

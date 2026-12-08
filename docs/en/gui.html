@@ -283,7 +283,7 @@
   <tr><th>VM</th><th>Render</th><th>Where</th></tr>
   <tr><td>miVM (Java)</td><td>Swing</td><td>PC — quick preview from the IDE</td></tr>
   <tr><td>VM-C (host)</td><td>LVGL + SDL window</td><td>PC — identical to the board render</td></tr>
-  <tr><td>VM-C (device)</td><td>LVGL (from the GUI pack) + display</td><td>Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4)</td></tr>
+  <tr><td>VM-C (device)</td><td>LVGL (from the GUI pack) + display</td><td>Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare), ESP32-S31 (Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4)</td></tr>
 </table>
 <p>
   All three execute the <strong>same bytecode</strong> and build the <strong>same widget model</strong>;
@@ -439,8 +439,8 @@
 <p>
   <strong>The screen is the size of the panel.</strong> The <code>480x320</code> above is the <em>host</em>
   default; on the board <code>scr.width</code>/<code>scr.height</code> and the dump report the real panel
-  size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2, 1024×600 on the P4 (480×800 on the
-  Waveshare). The same
+  size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2 and on the S31, 1024×600 on the P4 (480×800 on
+  the Waveshare). The same
   program gives a different dump on each display. To make the PC mimic a given board, the host C VM accepts
   <code>--screen=WxH</code> (§23.2).
 </p>
@@ -958,7 +958,7 @@ scr.onKey := screen::key
   the window does not type, not even the Swing one. With «Ratón simulado», the PC mouse stops acting as a touch screen and
   acts as a mouse, with the GUI's arrow in the window of the VM-C and the simulated micro (doing both, every click would
   count twice); without it, it acts as a touch screen, as always. <strong>On the boards with Bluetooth and a
-  screen</strong> (the P4 and the C5), the same with a paired Bluetooth keyboard and mouse
+  screen</strong> (the P4, the C5 and the S31), the same with a paired Bluetooth keyboard and mouse
   (<a href="referencia.html#stdlib-air-bt">reference §14.19</a>): the mouse's arrow on the screen, the clicks and the
   wheel, and the keyboard in the controls, with the focus and Tab.
 </p>
@@ -1060,7 +1060,7 @@ scr.onKey := screen::key
 
 <h3 id="ej-pantalla">23.4 The displays, their packs and rotation</h3>
 <p>
-  Five boards with a display. On all of them the screen is the size of the panel (§19.1):
+  Six boards with a display. On all of them the screen is the size of the panel (§19.1):
 </p>
 <table>
   <tr><th>Board</th><th>Panel</th><th>Size</th><th>Touch</th></tr>
@@ -1068,6 +1068,7 @@ scr.onKey := screen::key
   <tr><td>Waveshare ESP32-C6-LCD-1.3</td><td>ST7789, SPI, 1.3"</td><td>240×240</td><td>no</td></tr>
   <tr><td>ESP32-P4-Function-EV</td><td>EK79007, MIPI-DSI, 7"</td><td>1024×600</td><td>yes</td></tr>
   <tr><td>Waveshare ESP32-P4 Touch-LCD-4.3</td><td>ST7701, MIPI-DSI, 4.3"</td><td>480×800 (portrait)</td><td>yes</td></tr>
+  <tr><td>Waveshare ESP32-S31-Touch-LCD-4.3C</td><td>16-bit RGB, 4.3"</td><td>800×480</td><td>yes</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td>LTDC, 5"</td><td>800×480</td><td>yes</td></tr>
 </table>
 <p>
@@ -1086,8 +1087,8 @@ scr.onKey := screen::key
       <code>GuiMini.pack</code> —the same LVGL with room for 256 widgets (§25), fonts up to 24&nbsp;px (§21.2) and
       screenshots of up to 40&nbsp;KB (§23.5)—. One or the other, not both.</li>
   <li><strong>the driver of its display</strong>, which publishes itself under the <code>'PANT'</code> mark: on the
-      P4 and the DK2 the image carries it (their MIPI-DSI and LTDC); on the C5 and the C6 it is another pack,
-      <code>DriverSpi.pack</code>, the generic driver for SPI displays, which reads the board from a few ENV lines
+      P4, the S31 and the DK2 the image carries it (their MIPI-DSI, RGB and LTDC); on the C5 and the C6 it is another
+      pack, <code>DriverSpi.pack</code>, the generic driver for SPI displays, which reads the board from a few ENV lines
       (below).</li>
   <li><strong>a RAM block for the native engines</strong>: <code>packRam=&lt;KB&gt;</code> in the ENV (or
       <code>SQLite=&lt;MB&gt;</code>, the database one, which works the same). Without it no engine loads —neither
@@ -1100,11 +1101,12 @@ scr.onKey := screen::key
   <tr><td>ESP32-C5 (Waveshare 2.8")</td><td><code>Gui.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=512</code> and the lines of its display (below)</td></tr>
   <tr><td>ESP32-C6 (Waveshare 1.3")</td><td><code>Stdlib.pack</code> + <code>GuiMini.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=136</code> and the lines of its display (below)</td></tr>
   <tr><td>ESP32-P4 (the kit and the Waveshare)</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (or <code>packRam=&lt;KB&gt;</code>); on the Waveshare, also <code>display=st7701</code></td></tr>
+  <tr><td>ESP32-S31 (Waveshare 4.3")</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (or <code>packRam=&lt;KB&gt;</code>)</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td><code>Stdlib.pack</code> (recommended) + <code>Gui.pack</code></td><td><code>packRam=768</code></td></tr>
 </table>
 <p>
   The packs come in the <code>packs/</code> folder of the BasicPlus package, and the same <code>Gui.pack</code>
-  serves the three boards that use it: when burning it, the IDE keeps the engine of the board in front of it.
+  serves the four boards that use it: when burning it, the IDE keeps the engine of the board in front of it.
   Neither the LVGL pack nor the driver pack carries the standard library (V7): the board takes <code>Gui.mod</code>
   and its companions from the <code>Stdlib.pack</code>, if it is burnt —from the flash, without spending RAM—, or
   from <code>/lib</code>, into RAM. On the C6 the <code>Stdlib.pack</code> is a must: without it the GUI does not
@@ -1164,7 +1166,7 @@ packRam=136</code></pre>
 <p>
   What every driver provides —<code>init</code>, <code>size</code>, <code>flush</code> and, if it can,
   <code>rotate</code> and <code>touch</code>— is the <code>'PANT'</code> contract, the same for
-  <code>DriverSpi</code> as for the image drivers of the P4 and the DK2: that is why the same LVGL pack serves
+  <code>DriverSpi</code> as for the image drivers of the P4, the S31 and the DK2: that is why the same LVGL pack serves
   them all.
 </p>
 
@@ -1468,12 +1470,13 @@ end PruebaGui</code></pre>
   <code>.bin</code> with the Latin-1 range and load it with <code>loadFont</code>.
 </p>
 
-<h3>The touch panel's I2C bus is shared (P4 and DK2)</h3>
+<h3>The touch panel's I2C bus is shared (P4, S31 and DK2)</h3>
 <p>
-  On the P4 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel —I2C&nbsp;0 on
-  the P4 (SDA 7, SCL 8), I2C&nbsp;2 on the DK2 (PF0 and PF1, pins 80 and 81)— <strong>belongs to the board and is
-  shared</strong> (V7), at 100&nbsp;kHz: a program opens it with those pins (or with <code>-1</code>, "whatever it
-  has") and talks to its own devices on it. With other pins or at another speed it gets an error by name —«el I2C
+  On the P4, the S31 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel
+  —I2C&nbsp;0 on the P4 (SDA 7, SCL 8) and on the S31 (SDA 0, SCL 1), I2C&nbsp;2 on the DK2 (PF0 and PF1, pins 80
+  and 81)— <strong>belongs to the board and is shared</strong> (V7), at 100&nbsp;kHz: a program opens it with those
+  pins (or with <code>-1</code>, "whatever it has") and talks to its own devices on it. With other pins or at
+  another speed it gets an error by name —«el I2C
   0 es sda 7, scl 8 a 100 kHz (la imagen: el táctil de la pantalla): pides sda 20»—, and it cannot release it. The
   display's other pins —on the P4, backlight and reset; on the DK2, the backlight and the LTDC ones, among
   others— are not the program's: «el pin 26 de esp32p4 es de la pantalla: no se puede usar». How a bus is shared,

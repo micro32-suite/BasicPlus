@@ -2,12 +2,12 @@
 
 # Databases
 
-BasicPlus talks to **SQLite**. The same engine, the same `.db` file and the same code on the PC, on the Metro, on the ESP32-P4 and on the Discovery (STM32). It can be used two ways, and both are legitimate:
+BasicPlus talks to **SQLite**. The same engine, the same `.db` file and the same code on the PC, on the Metro, on the ESP32-P4, on the ESP32-S31 and on the Discovery (STM32). It can be used two ways, and both are legitimate:
 
 - **with SQL**, writing the statements yourself — direct and no surprises;
 - **with the ORM**, which writes them for you from your classes.
 
-**Which boards can.** Two things are needed: native code of the engine for that architecture —the pack brings it for ARM (RP2350 and STM32) and for the ESP32-P4's RISC-V— and RAM for its arena ([§1](#pack)). The **Metro RP2350** with PSRAM (`psram=1` in the environment; the Pico 2 has none), both **ESP32-P4** boards (kit and Waveshare) and, since V7, the **Discovery** (STM32) meet them; the Discovery runs `SqlDemo` with the database in flash, but with no external RAM its arena is hundreds of KB, not megabytes: for small databases. The **Nucleo** does not: it does not have enough memory for a database, and in V7 its pack area carries only the `Stdlib.pack`. The **ESP32-S3** has a pack area but there is no Xtensa binary, and there is none either for the FPU-less RISC-V of the **C3**, the **C5** and the **C6**.
+**Which boards can.** Two things are needed: native code of the engine for that architecture —the pack brings it for ARM (RP2350 and STM32) and for the RISC-V of the ESP32-P4 and the S31— and RAM for its arena ([§1](#pack)). The **Metro RP2350** with PSRAM (`psram=1` in the environment; the Pico 2 has none), both **ESP32-P4** boards (kit and Waveshare), since V9 the **ESP32-S31** and, since V7, the **Discovery** (STM32) meet them; the Discovery runs `SqlDemo` with the database in flash, but with no external RAM its arena is hundreds of KB, not megabytes: for small databases. The **Nucleo** does not: it does not have enough memory for a database, and in V7 its pack area carries only the `Stdlib.pack`. The **ESP32-S3** has a pack area but there is no Xtensa binary, and there is none either for the FPU-less RISC-V of the **C3**, the **C5** and the **C6**.
 
 <a id="pack"></a>
 ## 1. The pack: install it first
@@ -329,7 +329,7 @@ end Main
 
 In the IDE's micro console, `run SqlDemo` uses the default and `run SqlDemo /sd/other.db` whatever you say; both PC CLIs take it as a second argument after the `.mod`. **Autorun** passes no argument: it starts with the source's default.
 
-**One core.** On dual-core boards (the Metro, the P4), a program that uses SQLite runs its threads one at a time, as on a single-core board: the engine is compiled without threads. It works the same; it just does not use the second core.
+**One core.** On dual-core boards (the Metro, the P4, the S31), a program that uses SQLite runs its threads one at a time, as on a single-core board: the engine is compiled without threads. It works the same; it just does not use the second core.
 
 <a id="seguir"></a>
 ## Where to go next

@@ -9,7 +9,7 @@ los README de `bpgenvm-c/pico`, `bpgenvm-c/esp32` y `bpgenvm-c/stm32`, y el
 `sdkconfig.defaults` de `bpgenvm-c/esp32p4`, `esp32c3`, `esp32c5` y
 `esp32c6`.
 
-> **Las placas con pantalla** (la C5, la C6, las P4 y la Discovery)
+> **Las placas con pantalla** (la C5, la C6, las P4, la S31 y la Discovery)
 > necesitan, además de la imagen, **sus packs**: desde V7 la GUI no va en el
 > firmware. Qué grabar y cómo: [Los packs de la
 > placa](INSTALAR_FIRMWARE.md#packs).
@@ -217,7 +217,7 @@ ADC1, desde V7); el `Wdt` no tiene backend: lanza `RuntimeError`.
 - **[Manual del lenguaje](manual.html)** y **[Referencia](referencia.html)**
   (stdlib, CLI, artefactos) — la documentación completa.
 - **[Interfaz gráfica](gui.html)** — la GUI en placas con pantalla
-  (ESP32-P4, STM32-DK2, ESP32-C5, ESP32-C6): widgets, color y fuentes,
+  (ESP32-P4, ESP32-S31, STM32-DK2, ESP32-C5, ESP32-C6): widgets, color y fuentes,
   formularios `.win`.
 - `samples/` — ejemplos: GPIO OO, I²C/SPI/UART, threads, excepciones,
   tuplas, `native` AOT, TCP…
