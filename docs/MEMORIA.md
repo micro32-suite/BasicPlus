@@ -346,8 +346,8 @@ Lo que gasta un programa, por su línea `mem:` como en la C6 (§3); entre parén
   la GUI, nunca bajó de 113 KB libres.
 - **Con la WiFi, el Bluetooth y la GUI a la vez** (`S31Todo`, en el bloque del H9 de FICHAS): el mínimo, 66,7 KB; con
   la imagen normal (sin QIO ni la IRAM), 77: el código del asignador, el GC y los handles en la IRAM cuesta esos 10 KB.
-- **Sin medir, las series `neopixel` y `pwm_contador`:** sus programas usan los GPIO 1, 2 y 3, y en la S31 el 1 y el 2
-  son del táctil (el SCL de su I2C y su interrupción).
+- **Sin medir, las series `neopixel` y `pwm_contador`:** sus programas usan los GPIO 1, 2 y 3, y en la S31 son el SCL
+  del I2C de la placa, la interrupción del táctil y la del reloj.
 
 **Lo nuestro fijo en la RAM interna** (`libmain.a`, en `.dram0.data`, `.noinit` y `.dram0.bss`), con las filas del
 censo del 14-nov:
