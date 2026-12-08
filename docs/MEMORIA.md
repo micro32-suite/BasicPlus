@@ -313,6 +313,59 @@ línea `mem:` del log.
   (`SPIRAM_MALLOC_ALWAYSINTERNAL=2048`), y el IDF guarda 32 KB internos para el DMA (`SPIRAM_MALLOC_RESERVE_INTERNAL`,
   el candidato de `#710`).
 
+## La S31 (8-dic, el H9)
+
+> Para cerrar el H9. Con la imagen definitiva (`f6b9177`, CRC `11e8aa2e`: el IDF 6.1.1, QIO y lo caliente de la VM en
+> la IRAM), `tools/medir_consumo.py` —las series `modulos_fichero`, `destructor`, `gui` y `natives`— y `log=1` en su
+> ENV, quitado después (con el OK de Eduardo); la imagen, por su `.map`, como el censo del 14-nov. **La WiFi, conectada
+> en todas las medidas**: la enciende el arranque (`autoStart`) y se conecta a los 0,6 s. Lo que gasta un programa, en
+> KB de 1000 B, como el de la C6; lo fijo, en KB de 1024, como el 14-nov.
+
+| | |
+|---|---|
+| SRAM | 512 KB, y 16 MB de PSRAM octal |
+| la imagen, en la RAM interna | 273 264 B: el código de la IRAM, 123 360 (10 268, nuestro: el asignador, el GC y los handles); los datos, 21 544; el log, 8 272 (`.noinit`); y el `.bss`, 120 088 |
+| en la PSRAM | el bloque de los packs, 4 MB (`SQLite=4` en el ENV), y el de la VM, 8 189 KB: 8 173 de heap de BP y 16 de pilas |
+| tras repartir la VM (el log del arranque, a los 53 ms) | 245 315 B libres; bloque mayor, 163 840 |
+| **en reposo, tras un programa vacío**, con la WiFi conectada, la SD montada y el sonido | **164 251 B libres; bloque mayor, 98 304** |
+| el mínimo desde el arranque, tras ese programa vacío | 128 472 B: 36 KB por debajo del reposo (el arranque, con la WiFi conectándose) |
+
+Lo que gasta un programa, por su línea `mem:` como en la C6 (§3); entre paréntesis, la C6 del 8-oct:
+
+| programa | en uso al acabar | el mínimo desde el arranque, si lo bajó | al acabar el RUN |
+|---|---|---|---|
+| `Importa5`: cinco módulos más de la stdlib | 7,7 KB (21,5) | 122,2 KB | vuelve |
+| `Limpia`: importa `IO` | 0,9 KB (3,0) | 127,4 KB | vuelve |
+| `FicheroAbierto` / `FicheroCerrado`: `IO` y un fichero | 3,0 / 3,0 KB: unos 2 más que `Limpia`, la destrucción del final, como en la C6 | — / 126,9 KB | vuelve |
+| `ConDestructor`: un objeto con destructor vivo al acabar | 2,1 KB (2,1) | 127,8 KB | vuelve |
+| `NatV7` / `FloatNat`: natives | 10,6 / 0,1 KB (12,5 / 2,2) | 119,3 KB (`NatV7`) | vuelve |
+| `GuiWinJson` / `GuiArbolG2`: GUI | 13,7 / 15,8 KB (38,3 / 40,5) | 115,5 / 113,4 KB | vuelve menos 5,6 KB, la primera vez; el segundo no los aumenta |
+
+- **Mucho menos que en la C6, que no tiene PSRAM:** lo que se pide de más de 2 KB va a la PSRAM
+  (`SPIRAM_MALLOC_ALWAYSINTERNAL=2048`, como en la P4), y en la RAM interna queda lo pequeño. Con la WiFi conectada y
+  la GUI, nunca bajó de 113 KB libres.
+- **Con la WiFi, el Bluetooth y la GUI a la vez** (`S31Todo`, en el bloque del H9 de FICHAS): el mínimo, 66,7 KB; con
+  la imagen normal (sin QIO ni la IRAM), 77: el código del asignador, el GC y los handles en la IRAM cuesta esos 10 KB.
+- **Sin medir, las series `neopixel` y `pwm_contador`:** sus programas usan los GPIO 1, 2 y 3, y en la S31 el 1 y el 2
+  son del táctil (el SCL de su I2C y su interrupción).
+
+**Lo nuestro fijo en la RAM interna** (`libmain.a`, en `.dram0.data`, `.noinit` y `.dram0.bss`), con las filas del
+censo del 14-nov:
+
+| | S31 (8-dic) | P4 (14-nov) |
+|---|---|---|
+| **lo nuestro fijo en la RAM interna** | **97 934 B** | **90 381 B** |
+| la pila de C de la tarea `run` | 16 | 16 |
+| el log que sobrevive a un reinicio, en `.noinit` | 8 | 8 |
+| el búfer del PUT, el espejo del ENV y la zona de rascar (`g_scratch`) | 24 | 24 |
+| el búfer de ficheros y las tres líneas del wire | 10 | 10 |
+| las tablas de la fachada de la PIO (`pio.c`, del H6), aunque la placa no tenga PIO (`#961`) | 7,3 | — |
+| el resto | 30,3 | 30,3 |
+
+- **Lo que ha crecido desde el 14-nov es casi todo la PIO** (la P4 de hoy, 98 097 B): sus tablas, 7 488 B, están en
+  todas las imágenes, y sólo el RP2350 la tiene. **Decidido** (Eduardo, 8-dic): en las demás familias, el número de
+  PIOs es 0 y no hay tablas (`#961`, tras el H9): 7,3 KB más de RAM interna, también en la C3 y la C6.
+
 ## La WiFi en la C3 y la C6 (6-nov)
 
 Sus imágenes no la llevan, y no la llevarán (Eduardo: *«C3 y C6 sin wifi»*). Enlazarla costaría, aunque no se encendiera nunca, +54 KB de RAM fija en la C3 y +88 KB en la C6; con todas las opciones de ahorro, +33 y +60 KB. La S3 pone sus búferes en la PSRAM, y estas dos no tienen. Las

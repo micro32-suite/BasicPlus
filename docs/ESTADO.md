@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Para cerrar el H9 quedan dos cosas que piden el OK de Eduardo: `log=1` en la S31, para `MEMORIA.md`, y `radio=c6` en la P4, para el Bluetooth de `#955`**
+> **8-dic (el H9: la S31, retomada; su imagen, terminada; su instalación y el lote de la P4)** — **La S31 queda con su imagen definitiva (el IDF 6.1.1, la flash en QIO y el asignador y el GC en la IRAM), probada con las tandas, y en todo lo que se publica; la P4, con la imagen de HEAD y el `Stdlib.pack` de hoy. Lo que gasta la S31, en `MEMORIA.md`. Para cerrar el H9 queda `radio=c6` en la P4, para el Bluetooth de `#955` (con el OK de Eduardo)**
 > - Eduardo: *«Continuamos, H9»*; a lo que quedaba, *«1) OK 2) adelante con la prueba 3) OK 4) OK y 5) OK»*; y por
 >   la tarde, *«Entonces centremonos en terminar H9. El resto abre pendientes si es necesario»*.
 > - **Los packs, reescritos en el mismo sitio** (`c162e3c3`, sin tocar el código): borrar, formatear y regrabar en la
@@ -48,8 +48,12 @@
 > - **Riesgos:** con el 6.1.1, la vista de la zona de packs de las demás ESP32 puede moverse: al grabarlas, el `nm`
 >   antes (`#959`). El `Stdlib.pack` viejo de la P4 sigue en su zona, tapado y sin RAM, hasta formatear. `PinesPlaca`
 >   pierde los pines del sistema en una placa que habla inglés (`#929`, con el paso 2 de `#931`).
-> - **Lo siguiente:** con el OK de Eduardo, `log=1` en la S31 y `radio=c6` en la P4; y cerrar el H9. Después, las
->   sueltas.
+> - **Lo que gasta la S31** (`MEMORIA.md`, «La S31»; Eduardo: *«1) si»*): `log=1` en su ENV mientras se medía, y
+>   quitado después. Con la WiFi conectada, 164 KB libres en reposo, y el mínimo con la GUI, 113. De lo nuestro fijo,
+>   7,5 KB son las tablas de la PIO, en todas las imágenes: `#961` (Eduardo: *«En las otras familias con decir que el
+>   número de PIOs es =0 es suficiente»*), tras el H9.
+> - **Lo siguiente:** `radio=c6` en la P4 (Eduardo: *«2) si»*) y encender y apagar su Bluetooth; y cerrar el H9.
+>   Después, `#961` y las sueltas.
 
 > **7-dic (noche, sueltas: `#941` y `#918`)** — **`#941`, hecha y CERRADA: la VM-C ya no tiene tope de nombres en `listDir` (`8e73299` en `runtime`), y cada sample de la red corre en su carpeta. `#918`: el 124, arreglado (`test-cola`, 600 s en la red); el 127, la (b) hecha (`4c916b1`), y no basta. La red, VERDE entera, la primera sin sus dos rojos de cada día**
 > - Eduardo, a las dos propuestas: *«1) y 2) si»*.
