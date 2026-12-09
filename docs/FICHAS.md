@@ -1896,7 +1896,7 @@ El análisis, el del 23-nov (`notas/V9_H1_ia.md`, «H1.8»):
   - **(e)** Dicho en la §23.5: una ruta relativa, desde la raíz; para dejarlo en otro sitio, la ruta entera.
 - **CERRADA el 27-nov:** vista por Eduardo con el ZIP de prueba de la V8.5 (*«Las pruebas OK»*).
 
-#### 🧬 `#879` — los comentarios de documentación (`/** … */`, como Javadoc): la documentación de la API, sacada del código, que se mantiene sola (abierta el 23-nov · idea de Eduardo, al hablar del H1.7 · por analizar, al acabar (a) y (b) de `#858`)
+#### 🧊 `#879` — los comentarios de documentación (`/** … */`, como Javadoc): la documentación de la API, sacada del código, que se mantiene sola (abierta el 23-nov · idea de Eduardo, al hablar del H1.7 · por analizar, al acabar (a) y (b) de `#858` · 🧊 **para V10**, Eduardo, 9-dic: *«#879 pasa a V10»*)
 
 Eduardo, 23-nov, a la propuesta de la chuleta de JC, `llms.txt` y los ejemplos en JC (`#858`): *«En Java con /*** se
 puede comentar una función y con la herramienta adecuado se puede generar documentación de forma automática, que se
@@ -1915,6 +1915,8 @@ mantiene sola.»*
 - **Por decidir (Eduardo):** el idioma (los comentarios de la stdlib, en español; la documentación, en los dos; la
   guía para IA, en inglés); y si entra en V9.
 - **Hecho cuando:** por decidir, con su análisis.
+- **A V10** (Eduardo, 9-dic, al repasar las sueltas que esperaban su decisión: *«#879 pasa a V10»*). Lo de arriba
+  sigue valiendo; el idioma, por decidir.
 
 #### ✅ `#878` — lo que el IDE dice que es el dispositivo al conectarse: «bpvm-java v1» para el micro simulado, y «bpvm-pico wire-v1» para cualquier placa por serie, también una ESP32 (abierta el 23-nov · vista al probar el H1 con Eduardo · pendiente)
 
@@ -2527,7 +2529,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#973` — la placa guarda 32 puntos de parada: si se llenan, el IDE no pone los demás y no lo dice (abierta el 9-dic, vista al hacer `#970`; ya era así)
+#### ✅ `#973` — la placa guarda 32 puntos de parada: si se llenan, el IDE no pone los demás y no lo dice (abierta el 9-dic, vista al hacer `#970`; ya era así · decidida el mismo día, Eduardo: *«Pones el límite en 32 breakpoints»*, y el IDE avisa · **hecha y CERRADA** el mismo día, `158f53e` de `toolchain`)
 
 - **Lo visto** (9-dic, en el código): la tabla de la VM-C tiene 32 sitios (`BPVM_MAX_BREAKPOINTS`, 8 bytes cada uno);
   llena, `SET_BP` contesta `-1`, y el IDE (`applyDeviceBreakpoints`, `alineaLosPuntosDeLaPlaca`) se lo calla: ese
@@ -2537,6 +2539,20 @@ mantiene sola.»*
 - **Lo que le propongo a Eduardo:** que el IDE lo diga, en la consola y a la IA: que la placa no admite más puntos
   (32) y cuál no se ha puesto. Subir el número cuesta RAM en todas las placas (8 bytes por punto), y la C3 y la C6
   van justas.
+- **Decidido** (Eduardo, 9-dic: *«Pones el límite en 32 breakpoints, si se quiere añadir uno el IDE avisa que se ha
+  llegado al límite. En toda mi vida nunca he tenido 32 breakpoints en una sesión, es un límite mas que
+  razonable»*): 32, los de la tabla de la placa, y el aviso al poner uno de más.
+- **Hecha:** el IDE admite 32 puntos de parada entre todos los ficheros (`DebugSession.MAX_PUNTOS`, el
+  `BPVM_MAX_BREAKPOINTS` de la placa), en el PC y en la placa: con 32 puestos, uno más no se pone, y lo dice, en la
+  ventana y a la IA («Se ha llegado al límite de 32 puntos de parada: para poner éste, quita otro»), como el de una
+  línea sin código (`#969`). Y como una línea puede ocupar más de un sitio en la placa, si aun así no le caben, la
+  consola dice en qué línea no parará, una vez por línea y sesión; antes, nada. En el PC no sale: la VM-Java no tiene
+  ese límite. La guía del IDE (§11), en los dos idiomas. Sólo el IDE.
+- **Visto:** en la prueba de los pasos, dos guiones más, con 17 `for` de una vuelta (34 sitios en la placa): AG, el
+  IDE admite 32 puntos, el 33 no y lo dice, y quitado uno, sí; AH, el PC para en los 17 y la placa en los 16 primeros,
+  y su consola dice que el de la 55 no tiene sitio (en el PC, nada). 76 de 76. Con el IDE de antes, AG falla (pone
+  el 33) y AH también (la consola no dice nada): 74. Los textos (`TextosSmoke`, con las fuentes), bien. La red no
+  corre nada del IDE, y el cambio no toca el compilador ni las VMs. Cerrada.
 
 #### 🔵 `#972` — en el PC, un punto para en una línea que no se ejecuta: el `then` de un `if` que es lo último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos, antes de ejecutarlo; el paso para ahí, en el PC y en la placa (abierta el 9-dic, vista con una sonda al hacer `#970`; ya era así)
 

@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **9-dic (tarde, `#973` hecha y cerrada, y `#879` a V10; Eduardo, en remoto)** — **El IDE admite 32 puntos de parada y avisa al poner uno de más; si a la placa no le cabe uno, la consola lo dice.**
+> - Eduardo preguntó cuántas quedaban, y luego: *«Llevamos todo el día y faltan casi las mismas que al empezar el
+>   día?»*. Contado: al empezar el día, 21 sueltas; tras `#970`, 18. Se cerraron 9 y se abrieron 6 (4 de ellas,
+>   cerradas también hoy), todas del depurador: cada arreglo destapó otro caso de la misma causa (las líneas que el
+>   compilador da al código), y las dos últimas (`#972` y `#973`) las busqué yo, más allá de lo que pedía `#970`.
+>   Propuesto: no abrir más frentes en el depurador; una ronda con las que esperan su decisión; y las de placa, en
+>   una tanda. Y corregido lo que le dije antes: `#931` (paso 2) y `#929` se hacen en el PC, pero se cierran con las
+>   placas.
+> - Sus decisiones: `#973`, *«Pones el límite en 32 breakpoints, si se quiere añadir uno el IDE avisa que se ha
+>   llegado al límite»*; y *«#879 pasa a V10»*.
+> - `#973` (`158f53e` en `toolchain`): `DebugSession.MAX_PUNTOS`, 32, los de la tabla de la placa; con 32
+>   puestos, `punto_parada` (F9, el menú y la IA) no pone otro, y lo dice. Y si en la placa no cabe una dirección
+>   (una línea puede ocupar varias), la consola dice en qué línea no parará; antes, nada. La guía del IDE (§11), en
+>   los dos idiomas. Probado en la de los pasos: AG y AH, 76 de 76; con el IDE de antes, AG y AH fallan. Los textos,
+>   bien. Sólo el IDE: la red no lo prueba.
+> - **Lo siguiente:** quedan 16 sueltas. Por decidir, `#972`, `#923`, `#918` (a) y `#956`. Con placas, `#942`,
+>   `#953`, `#954`, `#958`, `#959` y `#960`; y `#931` (paso 2) con `#929`, el código en el PC y el cierre con las
+>   placas. En el PC, `#921` (Linux), y `#952` y `#926` («más adelante»). `#934`, por si vuelve.
+
 > **9-dic (tarde, la suelta del `finally` en la placa: `#970`, hecha y cerrada; Eduardo, en remoto)** — **En la placa, un punto en un `finally` de una línea para en cada copia del bloque, como en el PC: el `.dbg` dice dónde empieza cada una.**
 > - Lo decidido por Eduardo: *«Como el PC, sin más»*: el `.dbg` dice dónde empieza cada copia, el IDE pone allí
 >   también el punto de la placa, y los pasos, como estaban.

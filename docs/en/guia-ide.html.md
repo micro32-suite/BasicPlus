@@ -424,18 +424,19 @@ To update a pack, the order is **burn the new one, then retire the old**: if two
 
 The debugger works the same against the local VM and *inside the micro* (Debug on Device), with a `.bp` or with a `.jc` (§4.1):
 
-- **F9** — toggle a breakpoint on the line. Only on a line with code: on one without it (blank, a comment, the `do` of a loop, a `case`, a declaration without a value…), it isn't set, and the IDE says why. If the file hasn't been compiled since its last change, the IDE doesn't know yet: it sets it, and when debugging, which compiles first, it removes those on lines without code and says so in the Console.
+- **F9** — toggle a breakpoint on the line. Only on a line with code: on one without it (blank, a comment, the `do` of a loop, a `case`, a declaration without a value…), it isn't set, and the IDE says why. If the file hasn't been compiled since its last change, the IDE doesn't know yet: it sets it, and when debugging, which compiles first, it removes those on lines without code and says so in the Console. Up to 32 in all, the ones a board holds: with 32 set, to set another you have to remove one, and the IDE says so.
 - **Debug → Debug** (Shift+F5) / **Debug on Device** — start in debug mode: up to the first breakpoint; with none, it stops at the first line it runs.
 - **F5** continue · **F10** step over · **F11** step into · **Shift+F11** step out · **Ctrl+F5** stop.
 - While paused: *Variables* (locals by name), *Globals* (the variables and properties of the program's modules, and the static ones of their classes; on a board, those of the module being debugged), *Call Stack* and the *Breakpoints* list.
 
 ![Debugger paused at a breakpoint, Variables tab open](../img/ide-debug.png)
 
-In the screenshot, execution is paused: the breakpoint line is marked, the current line highlighted, and the *Variables* tab shows the locals by name with their type and value at that instant (here `led` and `i` inside the loop). The workflow is identical whether you debug on the local VM or on the micro itself, with three differences on the board:
+In the screenshot, execution is paused: the breakpoint line is marked, the current line highlighted, and the *Variables* tab shows the locals by name with their type and value at that instant (here `led` and `i` inside the loop). The workflow is identical whether you debug on the local VM or on the micro itself, with four differences on the board:
 
 - A compiled `native` function runs as machine code, and the debugger **does not stop inside it** (on the PC it does: there it runs interpreted). When you set a breakpoint in one, the IDE warns in the Console; to step through it, remove its `native`.
 - A program being debugged runs with a single run, even if the board has two (§9.3).
 - The board takes breakpoints while stopped: one set or removed while the program runs reaches it at the next stop (the IDE says so in the Console). With the program stopped, at once, as on the PC.
+- The board holds 32 addresses, and a line can take more than one: a `for` line, two (at the start and on each turn); a one-line `finally`, one per copy. If with many breakpoints they don't fit, the IDE says in the Console which one won't stop.
 
 <a id="autorun"></a>
 ## 12. Standalone device

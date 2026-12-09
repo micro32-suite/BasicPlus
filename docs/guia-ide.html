@@ -1265,7 +1265,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       <code>case</code>, una declaración sin valor…), no se pone, y el IDE dice por qué.
       Si el fichero no se ha compilado desde su último cambio, aún no lo sabe: lo pone, y
       al depurar, que compila antes, quita los que estén en líneas sin código y lo dice
-      en la Consola.</li>
+      en la Consola. Hasta 32 en total, los que guarda la placa: con 32 puestos, para
+      poner otro hay que quitar alguno, y el IDE lo dice.</li>
   <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on
       Device</strong> — arranca en modo depuración: hasta el primer
       breakpoint; sin ninguno, para en la primera línea que ejecuta.</li>
@@ -1284,7 +1285,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <em>Variables</em> muestra los locales por nombre con su tipo y valor
   en ese instante (aquí <code>led</code> y <code>i</code> dentro del
   bucle). El recorrido es idéntico depurando en la VM local o sobre el
-  propio micro, con tres diferencias en la placa:
+  propio micro, con cuatro diferencias en la placa:
 </p>
 <ul>
   <li>Una función <code>native</code> compilada corre como código máquina, y el
@@ -1296,6 +1297,10 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <li>La placa recibe los breakpoints parada: uno que se pone o se quita con el
       programa en marcha le llega en la próxima parada (el IDE lo avisa en la
       Consola). Con el programa parado, al momento, como en el PC.</li>
+  <li>La placa guarda 32 direcciones, y una línea puede ocupar más de una: la de un
+      <code>for</code>, dos (al empezar y en cada vuelta); la de un <code>finally</code>
+      de una línea, una por cada copia. Si con muchos breakpoints no caben, el IDE dice
+      en la Consola en cuál no parará.</li>
 </ul>
 
 <h2 id="autorun">12. Dispositivo autónomo</h2>

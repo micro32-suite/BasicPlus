@@ -1272,7 +1272,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       <code>case</code>, a declaration without a value…), it isn't set, and the IDE says
       why. If the file hasn't been compiled since its last change, the IDE doesn't know
       yet: it sets it, and when debugging, which compiles first, it removes those on
-      lines without code and says so in the Console.</li>
+      lines without code and says so in the Console. Up to 32 in all, the ones a board
+      holds: with 32 set, to set another you have to remove one, and the IDE says so.</li>
   <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on Device</strong> —
       start in debug mode: up to the first breakpoint; with none, it stops at the
       first line it runs.</li>
@@ -1290,7 +1291,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   the current line highlighted, and the <em>Variables</em> tab shows the
   locals by name with their type and value at that instant (here
   <code>led</code> and <code>i</code> inside the loop). The workflow is
-  identical whether you debug on the local VM or on the micro itself, with three
+  identical whether you debug on the local VM or on the micro itself, with four
   differences on the board:
 </p>
 <ul>
@@ -1303,6 +1304,10 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <li>The board takes breakpoints while stopped: one set or removed while the
       program runs reaches it at the next stop (the IDE says so in the Console).
       With the program stopped, at once, as on the PC.</li>
+  <li>The board holds 32 addresses, and a line can take more than one: a
+      <code>for</code> line, two (at the start and on each turn); a one-line
+      <code>finally</code>, one per copy. If with many breakpoints they don't fit, the
+      IDE says in the Console which one won't stop.</li>
 </ul>
 
 <h2 id="autorun">12. Standalone device</h2>
