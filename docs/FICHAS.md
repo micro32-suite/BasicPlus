@@ -2527,7 +2527,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta · decidida el mismo día, Eduardo: *«Como Java»* · **pendiente**)
+#### ✅ `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta · decidida el mismo día, Eduardo: *«Como Java»* · **hecha y CERRADA** el mismo día, `25c3acb` de `toolchain`)
 
 - **Lo visto** (9-dic, con una sonda en el PC y en el micro simulado, el `.dbg` del compilador de `#969`): el
   compilador da una entrada en la tabla de líneas a cada sentencia, y lo que pone él antes de una rama (la condición de
@@ -2553,6 +2553,23 @@ mantiene sola.»*
   ejecuta. Sólo el `.dbg`; el `.mod`, no. `#970` es de la misma familia: lo que guarda el error antes de la copia del
   `finally` tampoco tiene línea.
 - **Decidido** (9-dic, Eduardo, a la pregunta, en remoto): *«Como Java»*, lo propuesto. Después, `#970`.
+- **Hecha:** en el compilador, `lineaDeRama` (`MivmEmitter`): la condición de un `elseif` y la de un `loop`, y la
+  entrada de cada `catch`, con su línea; las comparaciones de cada `case` desde el segundo, con la 0 (las del primero
+  van con el sujeto, en la línea del `switch`). La línea del `loop` es nueva en el árbol (`DoLoopStmt.lineaDelLoop`):
+  la ponen los dos parsers (en JC, la del `while` de `do … while`), y la ida y vuelta de los escritores
+  (`ComparaAst`) no la mira, como las demás posiciones. Un `loop` sin condición es sólo el salto atrás, como un
+  `endwh`: sin línea, como antes. El `.dbg` sigue en la 4 (la de `#969` no salió de aquí); el `.mod`, igual. Con
+  eso, el IDE deja poner un punto en un `elseif`, un `catch` y un `loop`, y no en un `case`, como NetBeans. La
+  referencia (§17.3) y la guía del IDE (F9: un `case`, entre las líneas sin código), en los dos idiomas; el texto
+  del comando para la IA.
+- **Visto:** una prueba nueva del compilador (`LineasDeRamasTest`: la tabla de líneas, en su orden, de un programa
+  con un `elseif`, un `switch`, un `try` y un `do`, en BP y en JC; antes, sin el `elseif`, el `case`, el `catch` ni
+  el `loop`) y la de `#969`, con sus dos `loop`: 475 de 475. Los 800 `.mod`, iguales, byte a byte. En la prueba de
+  los pasos, en el PC y en el micro simulado: Z, con los `loop`, y cuatro guiones más: puntos en un `elseif`, un
+  `catch` y un `loop` (AA), uno en la última línea del cuerpo de un `do` con un `continue`, que para dos veces
+  (AB), en líneas que no se ejecutan, que no paran (AC), y el paso por todas las ramas (AD): 65 de 65; con los jars
+  de `#969`, los cinco fallan (siete fallos: en AB y AC, además, el PC y la placa paran distinto). La red (11:58 a
+  12:24), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
 
 #### 🔵 `#970` — en la placa, un punto en una línea de un `finally` no para cuando se sale del `try` por un error: el bloque se copia en cada salida, y la copia del error va justo detrás de la del camino normal (abierta el 9-dic, vista al hacer `#948`; ya era así)
 

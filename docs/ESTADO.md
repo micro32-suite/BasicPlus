@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **9-dic (mediodía, las sueltas del depurador: `#969`, hecha y cerrada; `#971`, abierta; Eduardo, en remoto)** — **Una línea sin código no tiene punto de parada: el IDE no lo deja poner, y dice por qué, como NetBeans; y el compilador ya no da a una sentencia sin código la línea de la siguiente.**
+> **9-dic (mediodía, las sueltas del depurador: `#969` y `#971`, hechas y cerradas; Eduardo, en remoto)** — **Una línea sin código no tiene punto de parada: el IDE no lo deja poner, y dice por qué, como NetBeans; el compilador ya no da a una sentencia sin código la línea de la siguiente, y el código al que se salta tiene la línea de Java.**
 > - Eduardo, a mi propuesta de pasar el punto a la línea siguiente: *«Mira si es mas sencillo si un usuario intenta
 >   poner un breakpoint en una línea sin código, el IDE no le deja [...] A mi el Netbeans ya me lo hace cuando lo
 >   intento en un programa de Java.»* Lo es; y él: *«En los casos que no puede añadir un aviso explicando la causa»*.
@@ -51,7 +51,14 @@
 > - Eduardo, a tres preguntas: `#971`, *«Como Java»*; `#968`, *«La del origen»* (también con un `throw e`); y el
 >   fichero perdido de la S31, *«Sí, bórralo»*. Borrado con el wire (COM23): el `DEL` del fichero y el `RMDIR` de sus
 >   cuatro carpetas, ya vacías (de `/C:/Program Files/Git/app` a `/C:`); en `/app`, los 50 de antes.
-> - **Lo siguiente:** `#971`, como Java (y después `#970`), y `#968`. Las sueltas: 19 (sin el H10 ni las de V10).
+> - `#971` (`25c3acb` en `toolchain`): en el compilador, la condición de un `elseif` y la de un `loop`, y
+>   la entrada de cada `catch`, con su línea; las comparaciones de cada `case` desde el segundo, con la 0. La línea del
+>   `loop`, nueva en el árbol, de los dos parsers (en JC, el `while` de `do … while`). El `.dbg` sigue en la 4; el
+>   `.mod`, igual. El IDE ya deja poner un punto en un `elseif`, un `catch` y un `loop`, y no en un `case`.
+> - Probado: una prueba nueva del compilador, en BP y en JC; las 475, bien; los 800 `.mod`, iguales. La de los
+>   pasos, Z con los `loop` y cuatro guiones más (AA a AD): 65 de 65; con los jars de `#969`, los cinco fallan. La red
+>   (11:58 a 12:24), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
+> - **Lo siguiente:** `#968` (la traza del origen) y `#970` (el `finally`). Las sueltas: 18 (sin el H10 ni las de V10).
 
 > **9-dic (mañana, las sueltas del depurador: `#946`, `#947` y `#948`, hechas y cerradas; `#949`, cerrada sin cambios; `#968` a `#970`, abiertas; Eduardo, en remoto)** — **En la placa, el depurador para donde para en el PC: los puntos que se ponen a mitad de la sesión, el final de una función sin línea y el punto de un `for`, en cada vuelta.**
 > - Eduardo decidió las cuatro del depurador de una vez: *«Sí, así»* (`#946`), *«Sí, la línea 0»* (`#947`), *«Hazlo como

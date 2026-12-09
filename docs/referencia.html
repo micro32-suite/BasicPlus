@@ -4404,7 +4404,10 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   código no tiene entrada (antes, una sentencia que no deja código, como el
   <code>do</code> de un bucle o una declaración sin valor, se quedaba con la entrada
   de la siguiente): el IDE no deja poner un breakpoint en una línea sin entrada, si
-  el <code>.dbg</code> es de la v4 y está al día.
+  el <code>.dbg</code> es de la v4 y está al día. Y el código al que se salta sin una
+  sentencia delante tiene la línea que le toca, como en Java: la condición de un
+  <code>elseif</code> y la de un <code>loop</code>, y la entrada de un
+  <code>catch</code>, la suya; las comparaciones de un <code>case</code>, la 0.
 </p>
 
 <h3 id="mdn">17.4 El código nativo: sección <code>native</code> y <code>.mdn</code></h3>

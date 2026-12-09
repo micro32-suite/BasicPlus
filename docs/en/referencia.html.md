@@ -2344,7 +2344,7 @@ vars ...         // variable name → frame slot (per function)
 
 Generated alongside the `.mod`. It is consumed by the IDE's debugger for line breakpoints and to show locals by name — both against the local VM and against the device (same format).
 
-In `lines`, each entry is where a line's code starts; line 0 is code the compiler adds, with no line. Since v4 (V9), a line without code has no entry (before, a statement that leaves no code, like the `do` of a loop or a declaration without a value, took the next one's entry): the IDE doesn't let a breakpoint be set on a line without an entry, if the `.dbg` is v4 and up to date.
+In `lines`, each entry is where a line's code starts; line 0 is code the compiler adds, with no line. Since v4 (V9), a line without code has no entry (before, a statement that leaves no code, like the `do` of a loop or a declaration without a value, took the next one's entry): the IDE doesn't let a breakpoint be set on a line without an entry, if the `.dbg` is v4 and up to date. And code that is jumped to with no statement before it has the line it belongs to, as in Java: the condition of an `elseif` or a `loop`, and the entry of a `catch`, their own; the comparisons of a `case`, line 0.
 
 <a id="mdn"></a>
 ### 17.4 Native code: the `native` section and `.mdn`

@@ -1268,11 +1268,11 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 </p>
 <ul>
   <li><strong>F9</strong> — toggle a breakpoint on the line. Only on a line with code:
-      on one without it (blank, a comment, the <code>do</code> of a loop, a declaration
-      without a value…), it isn't set, and the IDE says why. If the file hasn't been
-      compiled since its last change, the IDE doesn't know yet: it sets it, and when
-      debugging, which compiles first, it removes those on lines without code and says
-      so in the Console.</li>
+      on one without it (blank, a comment, the <code>do</code> of a loop, a
+      <code>case</code>, a declaration without a value…), it isn't set, and the IDE says
+      why. If the file hasn't been compiled since its last change, the IDE doesn't know
+      yet: it sets it, and when debugging, which compiles first, it removes those on
+      lines without code and says so in the Console.</li>
   <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on Device</strong> —
       start in debug mode: up to the first breakpoint; with none, it stops at the
       first line it runs.</li>

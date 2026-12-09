@@ -4405,7 +4405,10 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   (before, a statement that leaves no code, like the <code>do</code> of a loop or a
   declaration without a value, took the next one's entry): the IDE doesn't let a
   breakpoint be set on a line without an entry, if the <code>.dbg</code> is v4 and up
-  to date.
+  to date. And code that is jumped to with no statement before it has the line it
+  belongs to, as in Java: the condition of an <code>elseif</code> or a
+  <code>loop</code>, and the entry of a <code>catch</code>, their own; the comparisons
+  of a <code>case</code>, line 0.
 </p>
 
 <h3 id="mdn">17.4 Native code: the <code>native</code> section and <code>.mdn</code></h3>
