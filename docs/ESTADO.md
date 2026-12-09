@@ -27,6 +27,29 @@
 
 ## Última sesión
 
+> **9-dic (tarde, la suelta del `finally` en la placa: `#970`, hecha y cerrada; Eduardo, en remoto)** — **En la placa, un punto en un `finally` de una línea para en cada copia del bloque, como en el PC: el `.dbg` dice dónde empieza cada una.**
+> - Lo decidido por Eduardo: *«Como el PC, sin más»*: el `.dbg` dice dónde empieza cada copia, el IDE pone allí
+>   también el punto de la placa, y los pasos, como estaban.
+> - `#970` (`9b53e8e` en `toolchain`, `9c89c81` en `runtime`): el compilador apunta dónde empieza cada copia del
+>   `finally` a la que se llega sin pasar por la sentencia de delante (al acabar el cuerpo o un `catch`, y con un
+>   error); las que la tabla de líneas no enseña van a una sección nueva del `.dbg`, `starts`, que pasa a la versión 5.
+>   El IDE pone el punto de la placa también en ellas; la VM-Java y `traza_dbg.py` la saltan, y los lectores de la 4,
+>   también (el IDE de la 8.5 lee un `.dbg` de la 5, sin el arreglo). El `.mod`, igual. La referencia (§17.3), en los
+>   dos idiomas. En `runtime`, además, el `Hello.dbg` de sus samples, que regenera la red.
+> - Probado: una prueba nueva del compilador (en BP y en JC) y una de la VM-Java: las 477 y las 95, bien; los 800
+>   `.mod`, iguales. En la de los pasos, dos guiones más (AE, un punto en un `finally` de una línea en las seis
+>   salidas de un programa; AF, el paso por ellas): 69 de 69; con los jars de antes, AE falla (la placa para en tres
+>   de las seis). La red (13:26 a 13:53), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C,
+>   118. Cerrada. Tras la red, sólo anchos de línea en dos ficheros, recompilado y la de los pasos otra vez, 69 de 69.
+> - Visto al hacerlo, con una sonda en el PC y en el micro simulado (`Sonda970`, en el scratchpad), dos fichas
+>   nuevas, abiertas: `#972`, en el PC un punto para en una línea que no se ejecuta (el `then` de un `if` que es lo
+>   último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos,
+>   antes de ejecutarlo), y el paso para ahí en el PC y en la placa: lo que pone el compilador al final de una sentencia
+>   compuesta no tiene línea y cuenta como de la última de delante; y `#973`, la placa guarda 32 puntos de parada, y si
+>   se llenan, el IDE no pone los demás y no lo dice. Las dos, con su propuesta, a Eduardo.
+> - **Lo siguiente:** lo que diga Eduardo de `#972` y `#973`. Las sueltas: 18 (sin el H10 ni las de V10 o
+>   aplazadas).
+
 > **9-dic (tarde, la suelta de la traza: `#968`, hecha y cerrada; Eduardo, en remoto)** — **La traza de un error es la de donde nació, como en Java: si lo relanzan un `finally`, el final de una función con `owner` o un `throw e`, sigue siendo la de la primera vez que se lanzó.**
 > - Lo decidido por Eduardo por la mañana: *«La del origen»*, también con un `throw e` escrito a mano.
 > - `#968` (`536ea45` en `toolchain`, `e9ee7a8` en `runtime`): en las dos VMs, cada hilo guarda el origen de la

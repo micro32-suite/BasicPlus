@@ -2330,21 +2330,25 @@ end class
 The interface exports functions (with defaults), consts (inlined in the importer), enums, arrays of primitives, tuples in signatures, and **full classes** (constructors, methods, properties, inheritance — even cross-module). All the language's primitive types (incl. `long`/`double`/ narrow ones) are valid in signatures. **Since `bpi 9` (V7) it carries no numbers**: no `layout` (how many fields, the vtable size), no slots, no offsets —a class's shape is decided by the loader when binding (§17.1)—, and a type from another module is qualified (`Core.Object`). Living inside the `.mod`, it cannot go stale with respect to the code it describes: they are emitted together or not at all.
 
 <a id="dbg"></a>
-### 17.3 `.dbg` (debug information, v4)
+### 17.3 `.dbg` (debug information, v5)
 
 ```
-dbg 4
+dbg 5
 module Str
 source C:\...\Str.bp
 lines
 1474 34          // bytecode offset → source line
 ...
+starts           // only if needed (v5): where a line also starts
+1520
 vars ...         // variable name → frame slot (per function)
 ```
 
 Generated alongside the `.mod`. It is consumed by the IDE's debugger for line breakpoints and to show locals by name — both against the local VM and against the device (same format).
 
-In `lines`, each entry is where a line's code starts; line 0 is code the compiler adds, with no line. Since v4 (V9), a line without code has no entry (before, a statement that leaves no code, like the `do` of a loop or a declaration without a value, took the next one's entry): the IDE doesn't let a breakpoint be set on a line without an entry, if the `.dbg` is v4 and up to date. And code that is jumped to with no statement before it has the line it belongs to, as in Java: the condition of an `elseif` or a `loop`, and the entry of a `catch`, their own; the comparisons of a `case`, line 0.
+In `lines`, each entry is where a line's code starts; line 0 is code the compiler adds, with no line. Since v4 (V9), a line without code has no entry (before, a statement that leaves no code, like the `do` of a loop or a declaration without a value, took the next one's entry): the IDE doesn't let a breakpoint be set on a line without an entry, if the `.dbg` is v4 or later and up to date. And code that is jumped to with no statement before it has the line it belongs to, as in Java: the condition of an `elseif` or a `loop`, and the entry of a `catch`, their own; the comparisons of a `case`, line 0.
+
+On the device, a line's breakpoint goes where the line starts: at each of its entries that follows one of another line (not counting those of line 0). Since v5 (V9), also at the offsets of the `starts` section, which only appears when needed: the compiler copies the `finally` at each exit of the `try`, and with a one-line `finally`, the entry of one copy can come right after that of another, of the same line (the error one, or the normal one after a `break` or a `return` inside an `if`); `starts` says where each one starts. A v4 reader skips it.
 
 <a id="mdn"></a>
 ### 17.4 Native code: the `native` section and `.mdn`

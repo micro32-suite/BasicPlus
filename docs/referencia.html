@@ -4385,13 +4385,15 @@ end class</pre>
   juntos o no se emiten.
 </p>
 
-<h3 id="dbg">17.3 <code>.dbg</code> (info de depuración, v4)</h3>
-<pre>dbg 4
+<h3 id="dbg">17.3 <code>.dbg</code> (info de depuración, v5)</h3>
+<pre>dbg 5
 module Str
 source C:\...\Str.bp
 lines
 1474 34          <span class="comment">// offset de bytecode → línea de fuente</span>
 ...
+starts           <span class="comment">// si hace falta (v5): dónde empieza también una línea</span>
+1520
 vars ...         <span class="comment">// nombre de variable → slot del frame (por función)</span></pre>
 <p>
   Generado junto al <code>.mod</code>. Lo consume el debugger del IDE para
@@ -4404,10 +4406,20 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   código no tiene entrada (antes, una sentencia que no deja código, como el
   <code>do</code> de un bucle o una declaración sin valor, se quedaba con la entrada
   de la siguiente): el IDE no deja poner un breakpoint en una línea sin entrada, si
-  el <code>.dbg</code> es de la v4 y está al día. Y el código al que se salta sin una
+  el <code>.dbg</code> es de la v4 o posterior y está al día. Y el código al que se salta sin una
   sentencia delante tiene la línea que le toca, como en Java: la condición de un
   <code>elseif</code> y la de un <code>loop</code>, y la entrada de un
   <code>catch</code>, la suya; las comparaciones de un <code>case</code>, la 0.
+</p>
+<p>
+  En el device, el breakpoint de una línea va donde empieza: en cada entrada suya que
+  sigue a una de otra línea (sin contar las de la 0). Desde la v5 (V9), también en los
+  offsets de la sección <code>starts</code>, que sólo sale si hace falta: el compilador
+  copia el <code>finally</code> en cada salida del <code>try</code>, y con un
+  <code>finally</code> de una línea, la entrada de una copia puede ir justo detrás de
+  la de otra, de su misma línea (la del error, o la normal tras un <code>break</code> o
+  un <code>return</code> dentro de un <code>if</code>); <code>starts</code> dice dónde
+  empieza cada una. Un lector de la v4 la salta.
 </p>
 
 <h3 id="mdn">17.4 El código nativo: sección <code>native</code> y <code>.mdn</code></h3>

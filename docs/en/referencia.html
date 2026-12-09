@@ -4386,13 +4386,15 @@ end class</pre>
   cannot go stale with respect to the code it describes: they are emitted together or not at all.
 </p>
 
-<h3 id="dbg">17.3 <code>.dbg</code> (debug information, v4)</h3>
-<pre>dbg 4
+<h3 id="dbg">17.3 <code>.dbg</code> (debug information, v5)</h3>
+<pre>dbg 5
 module Str
 source C:\...\Str.bp
 lines
 1474 34          <span class="comment">// bytecode offset → source line</span>
 ...
+starts           <span class="comment">// only if needed (v5): where a line also starts</span>
+1520
 vars ...         <span class="comment">// variable name → frame slot (per function)</span></pre>
 <p>
   Generated alongside the <code>.mod</code>. It is consumed by the IDE's debugger for
@@ -4404,11 +4406,21 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   compiler adds, with no line. Since v4 (V9), a line without code has no entry
   (before, a statement that leaves no code, like the <code>do</code> of a loop or a
   declaration without a value, took the next one's entry): the IDE doesn't let a
-  breakpoint be set on a line without an entry, if the <code>.dbg</code> is v4 and up
+  breakpoint be set on a line without an entry, if the <code>.dbg</code> is v4 or later and up
   to date. And code that is jumped to with no statement before it has the line it
   belongs to, as in Java: the condition of an <code>elseif</code> or a
   <code>loop</code>, and the entry of a <code>catch</code>, their own; the comparisons
   of a <code>case</code>, line 0.
+</p>
+<p>
+  On the device, a line's breakpoint goes where the line starts: at each of its entries
+  that follows one of another line (not counting those of line 0). Since v5 (V9), also at
+  the offsets of the <code>starts</code> section, which only appears when needed: the
+  compiler copies the <code>finally</code> at each exit of the <code>try</code>, and with
+  a one-line <code>finally</code>, the entry of one copy can come right after that of
+  another, of the same line (the error one, or the normal one after a <code>break</code>
+  or a <code>return</code> inside an <code>if</code>); <code>starts</code> says where each
+  one starts. A v4 reader skips it.
 </p>
 
 <h3 id="mdn">17.4 Native code: the <code>native</code> section and <code>.mdn</code></h3>
