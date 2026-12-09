@@ -2623,7 +2623,7 @@ mantiene sola.»*
 - **La línea `loop <condición>`** (lo que estaba por decidir), con las demás de su familia, en `#971`: su condición es
   código, pero no tiene entrada, y el IDE no deja poner un punto en ella.
 
-#### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta · decidida el mismo día, Eduardo: *«La del origen»*, también con un `throw e` · **pendiente**)
+#### ✅ `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta · decidida el mismo día, Eduardo: *«La del origen»*, también con un `throw e` · **hecha y CERRADA** el mismo día, `536ea45` de `toolchain` y `e9ee7a8` de `runtime`)
 
 - **Lo visto** (9-dic, en la VM-Java; en la VM-C y en el micro simulado, la misma traza, `traza_smoke`): un error en
   `divide` (una división por cero), llamada desde una función `f`, llamada desde `Main`:
@@ -2641,6 +2641,29 @@ mantiene sola.»*
   decidir también el `throw e` de quien programa: en Java, la de donde nació.
 - **Decidido** (9-dic, Eduardo, a la pregunta, en remoto): *«La del origen»*, lo propuesto, también con un `throw e`
   escrito a mano (la otra opción: que con él empezara de nuevo).
+- **Hecha** (9-dic, `536ea45` de `toolchain` y `e9ee7a8` de `runtime`): en las dos VMs, cada hilo guarda el origen de
+  la última excepción que lanzó: su handle y los marcos de su cadena de llamadas (el pc y el bp de cada uno, hasta 8),
+  tomados al lanzarla (`anotaOrigen` en la VM-Java, `anota_origen` en la VM-C). Un error de la VM, de un builtin o de
+  una native lo toma siempre (la excepción del OOM es una prefabricada, siempre la misma: dos OOM no son una
+  relanzada); un `THROW` del bytecode, sólo si lanza otra que la última: el que pone el compilador al final de un
+  `finally` o de una función con `owner`, y un `throw e` de quien programa, conservan el origen. De ahí salen la traza
+  de un error sin atrapar (la del `EXITED` y la de `=== traza: … ===`), la del que sale de un programa cargado
+  (`Overlay.getTrace`) y el stack trace de la VM-Java (los marcos del origen, hasta 8; antes, los de donde se
+  relanzaba, hasta 256: con un `finally`, los dos decían cosas distintas). Al empezar un RUN, el del main se olvida
+  (en modo servidor, el hilo es el mismo). El formato de la traza no cambia: el IDE y `traza_dbg.py`, igual. En la
+  VM-C, 80 bytes más por hilo (en el PC, de 240 a 320, medido). El manual (los errores sin atrapar, en los dos
+  idiomas) y el protocolo del cable (`stackTrace`).
+- **El límite** (el de lo decidido): el hilo recuerda una, la última. Si entre que se lanza y se relanza el hilo lanza
+  otra (un `finally` que llama a algo que lanza y atrapa la suya), el relanzamiento ya no es «la misma», y la traza es
+  la de donde se relanza, como antes. En una `native`, como antes: desde quien la llamó.
+- **Visto:** `traza_smoke`, tres casos más y uno cambiado: el `owner` (el 9: antes, el final de la función, sin línea),
+  un `finally` (el 10), un `throw e` (el 11) —los tres, desde la línea donde nació, en las dos VMs y en el micro
+  simulado— y una excepción nueva en un `catch` (el 12: la suya); con los binarios de antes, el 9, el 10 y el 11
+  fallan; con los nuevos, 44 de 44, y los demás programas (los de antes, salvo el del 9, y el del 12), la misma traza
+  que antes, byte a byte. `overlay_smoke`, un programa cargado que falla dentro de un `finally` (12c y 12d): con los
+  de antes, el 12d falla (la línea del `finally`); con los nuevos, 73 de 73. Las pruebas de la VM-Java, 94, y las del
+  compilador, 475. La red (12:31 a 12:58), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C,
+  118; y en el grupo del micro simulado, `traza_smoke` con 44 y `overlay_smoke` con 73. Cerrada.
 
 #### ✅ `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **decidida** el mismo día por Eduardo, *«OK»* a lo propuesto · **hecha y CERRADA** el mismo día, `480bea0` de `toolchain` y `f5da3a6` de `runtime`)
 

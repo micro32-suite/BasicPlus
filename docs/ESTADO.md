@@ -27,6 +27,27 @@
 
 ## Última sesión
 
+> **9-dic (tarde, la suelta de la traza: `#968`, hecha y cerrada; Eduardo, en remoto)** — **La traza de un error es la de donde nació, como en Java: si lo relanzan un `finally`, el final de una función con `owner` o un `throw e`, sigue siendo la de la primera vez que se lanzó.**
+> - Lo decidido por Eduardo por la mañana: *«La del origen»*, también con un `throw e` escrito a mano.
+> - `#968` (`536ea45` en `toolchain`, `e9ee7a8` en `runtime`): en las dos VMs, cada hilo guarda el origen de la
+>   última excepción que lanzó —su handle y los marcos de su cadena de llamadas, hasta 8—, tomado al lanzarla. Un
+>   error de la VM, de un builtin o de una native lo toma siempre; un `THROW` del bytecode, sólo si lanza otra: el del
+>   final de un `finally` o de una función con `owner`, y un `throw e`, lo conservan. De ahí salen la traza del
+>   `EXITED` y la de `=== traza: … ===`, la de `Overlay.getTrace` y el stack trace de la VM-Java (los marcos del
+>   origen; antes, los de donde se relanzaba). El formato no cambia: el IDE y `traza_dbg.py`, igual. En la VM-C, 80
+>   bytes más por hilo (en el PC, de 240 a 320, medido). El manual (los errores sin atrapar), en los dos idiomas, y el
+>   protocolo del cable (`stackTrace`).
+> - El límite, el de lo decidido: el hilo recuerda la última. Si entre que se lanza y se relanza lanza otra (un
+>   `finally` que llama a algo que lanza y atrapa la suya), la traza es la de donde se relanza, como antes.
+> - Probado: `traza_smoke`, el caso del `owner` cambiado y tres nuevos (un `finally`, un `throw e` y una excepción
+>   nueva en un `catch`); con los binarios de antes, el 9, el 10 y el 11 fallan; con los nuevos, 44 de 44, y los
+>   demás programas, la misma traza que antes, byte a byte. `overlay_smoke`, un programa cargado que falla dentro de
+>   un `finally`: con los de antes, el 12d falla; con los nuevos, 73 de 73. Las pruebas de la VM-Java, 94, y las del
+>   compilador, 475. La red (12:31 a 12:58), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C,
+>   118. Cerrada.
+> - **Lo siguiente:** `#970` (el `finally` en la placa), analizado mientras corría la red; cómo arreglarlo, a
+>   Eduardo. Las sueltas: 17 (sin el H10 ni las de V10 o aplazadas).
+
 > **9-dic (mediodía, las sueltas del depurador: `#969` y `#971`, hechas y cerradas; Eduardo, en remoto)** — **Una línea sin código no tiene punto de parada: el IDE no lo deja poner, y dice por qué, como NetBeans; el compilador ya no da a una sentencia sin código la línea de la siguiente, y el código al que se salta tiene la línea de Java.**
 > - Eduardo, a mi propuesta de pasar el punto a la línea siguiente: *«Mira si es mas sencillo si un usuario intenta
 >   poner un breakpoint en una línea sin código, el IDE no le deja [...] A mi el Netbeans ya me lo hace cuando lo

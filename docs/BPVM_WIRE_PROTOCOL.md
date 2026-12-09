@@ -747,7 +747,9 @@ usó el código compilado. Sin receta AOT (el micro simulado, la S3) sale 0. Una
 imagen de antes no lo manda; un cliente que no lo conozca lo ignora.
 
 **`stackTrace`** (V8 `#582`, 4-nov): DÓNDE falló un programa, sólo en `RUNTIME_ERROR` y sólo si un error se quedó sin
-atrapar. La cadena de llamadas de ese error, de dentro afuera, con 8 marcos como mucho:
+atrapar. La cadena de llamadas de ese error, de dentro afuera, con 8 marcos como mucho; desde V9 (`#968`), la de donde
+nació: si lo relanza un `finally`, el final de una función con `owner` o un `throw e`, la de la primera vez que se lanzó
+(cada hilo la toma al lanzar una excepción, y un `THROW` de la misma la conserva):
 
 ```json
 {"type":"EXITED","session":3,"status":"RUNTIME_ERROR","exitCode":1,"elapsedMs":12,"nativos":0,
