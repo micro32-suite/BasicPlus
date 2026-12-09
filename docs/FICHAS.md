@@ -4314,7 +4314,7 @@ su `bin/` (sin ventana).
 - **Decidido** (Eduardo, 1-dic, la regla «por quién la da»: *«B»*): las rutas que da el PC son del PC; las de un
   programa BP, de la placa. **Hecho** con `#921` (su punto 3; y lo de compilar, su punto 4).
 
-#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127 · el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s— · **el 124, hecho el 7-dic: su tope en la red, 600 s** · **el 127: la (b), hecha el 7-dic, `4c916b1` de `runtime`, y no basta —con una sola pasada, 1 de 540 muere igual—; la (a), decidida el 9-dic, Eduardo: «Sí, la (a)»**)
+#### ✅ `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127 · el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s— · **el 124, hecho el 7-dic: su tope en la red, 600 s** · **el 127: la (b), hecha el 7-dic, `4c916b1` de `runtime`, y no basta —con una sola pasada, 1 de 540 muere igual—; la (a), decidida el 9-dic, Eduardo: «Sí, la (a)»** · **hecha y CERRADA** el 9-dic, `c913bd5` de `runtime`)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
   --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
@@ -4386,6 +4386,14 @@ su `bin/` (sin ventana).
   líneas de la VM).
 - **Decidido** (Eduardo, 9-dic: *«Sí, la (a)»*): la receta da el sabotaje de la GUI por cazado si el programa corrió
   (su stderr tiene líneas de la VM) y murió sin veredicto; si no llegó a correr, sigue siendo un fallo.
+- **Hecha la (a)** (9-dic, `c913bd5` de `runtime`, el `Makefile`): el sabotaje de la GUI, cazado también si su stderr
+  dice que se enlazó («[bpvm] enlace:», que la VM escribe al empezar) y salió con 127, o con 128 o más. Sin esa línea
+  (no llegó a correr), con salida 1 sin veredicto, con el plazo (124) o con 0, sigue siendo un fallo.
+- **Visto:** la regla, con su texto del `Makefile` (sacado con `awk`, con sus `$$`) y un `test_cola` falso, en siete
+  casos, bien; con el `Makefile` de antes, las dos muertes tras enlazarse salían FAIL, y los demás casos, igual. Las dos
+  muertes de verdad (la del 5-dic y la del 7-dic, con 0xC0000374 y el `.out` vacío) tienen esa línea en su stderr, la
+  8: las habría dado por cazadas. `make test-cola`, entera: PASS, con sus veintiún sabotajes rojos (esta vez, el de la
+  GUI con su veredicto).
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 
