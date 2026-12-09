@@ -2527,24 +2527,46 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#969` — un punto de parada en una línea sin código (el `do` de un bucle, el `next` de un `for`, una línea en blanco) no para nunca: en el PC se queda en su línea y en la placa no se pone, sin decirlo (abierta el 9-dic, al hacer `#948` · decidida el mismo día, Eduardo: *«se pone en la línea siguiente»* · **pendiente**, tras `#948`)
+#### 🔵 `#970` — en la placa, un punto en una línea de un `finally` no para cuando se sale del `try` por un error: el bloque se copia en cada salida, y la copia del error va justo detrás de la del camino normal (abierta el 9-dic, vista al hacer `#948`; ya era así)
+
+- **Lo visto** (9-dic, en el `.dbg` de un programa de prueba: `r := a / b` en la 7, dentro de un `try`, y
+  `print "suelta"` en la 9, en su `finally`): el compilador copia el bloque del `finally` en cada salida. Tras el
+  cuerpo, la del camino normal (en 63), y un salto sobre el manejador; el manejador guarda el error, ejecuta la otra
+  copia (en 74) y lo relanza. Las dos entradas de la 9 van seguidas en la tabla de líneas, y lo que guarda el error no
+  tiene entrada: cuenta como de la 9. La VM-Java para en la 9 en los dos caminos (con el error, al entrar en el
+  manejador: cambia de la 7 a la 9); el IDE pone el punto de la placa donde empieza la línea (`relPcsForLine`), y con
+  las dos entradas seguidas ve un solo comienzo, el 63: con el error, la placa no para. Antes de `#948`, igual (el
+  primero). En el micro simulado, por ver.
+- **Por analizar:** cómo dice el `.dbg` dónde empieza cada copia (la entrada del manejador), sin confundirlo con dos
+  sentencias de una misma línea (`if c then x := 1`, en una línea: el PC para una vez); y las demás copias (un `return`
+  o un `break` dentro del `try`; el `catch` con `finally`).
+
+#### 🔵 `#969` — un punto de parada en una línea sin código (el `do` de un bucle, el `next` de un `for`, una línea en blanco) no para nunca: en el PC se queda en su línea y en la placa no se pone, sin decirlo (abierta el 9-dic, al hacer `#948` · decidida el mismo día, Eduardo: *«el IDE no le deja»*, con un aviso que diga la causa · **pendiente**, tras `#948`)
 
 - **Lo visto** (9-dic): la VM-Java para en un punto cuando empieza una instrucción de su línea (la del `.dbg`, en
   `DebugController.checkAndCountBreakpointAt`), y una línea sin código no tiene ninguna; la placa para por dirección,
   y el IDE no le encuentra ninguna (`direccionesDeLosPuntos`): no lo pone. En los dos, la marca se queda en el editor
   y el punto no para nunca, sin un aviso.
+- **Y una sentencia sin código se queda con la línea de la siguiente** (9-dic, con dos programas de prueba): cuando
+  dos sentencias empiezan en la misma dirección, el compilador se queda con la primera (`emitStmt`: «conservamos sólo
+  la primera»). Un `do` no tiene código propio, y su entrada es la de la primera sentencia de su cuerpo: un punto en
+  ésta no para nunca, en el PC ni en la placa, y el paso enseña el `do` mientras la ejecuta. Igual una declaración sin
+  valor (`var x: integer`) con la sentencia que la sigue, y un `do` dentro de otro. Para que la regla de Eduardo valga
+  (la línea sin código no tiene punto), el compilador tiene que quedarse con la última: la que tiene el código.
 - **Decidido** (9-dic, Eduardo, en remoto): *«Las líneas que no tienen código asociado ( el 'do' de un 'do ... while' )
-  no pueden tener breakpoint, se pone en la línea siguiente.»*
-- **Cómo** (lo que le dije): el IDE, al empezar a depurar y al poner uno con la sesión en marcha, lo pasa a la
-  siguiente línea con código del `.dbg`, en el PC y en la placa; la marca del editor, también, y la consola lo dice
-  («el punto de la línea N, a la M: la N no tiene código»). Sin código más abajo en el fichero, no se pone, y también
-  se dice. Con la regla, el de un `do`, a la primera línea de su cuerpo; el de un `next`, a la de después del bucle
-  (con `#948`, el paso del `for` va sin línea, y el paso del PC sigue sin parar en el `next`).
+  no pueden tener breakpoint, se pone en la línea siguiente.»* Le propuse cómo: el IDE lo pasaría a la siguiente línea
+  con código del `.dbg` (como Visual Studio). Y después, más sencillo, lo suyo: *«Mira si es mas sencillo si un
+  usuario intenta poner un breakpoint en una línea sin código, el IDE no le deja y así no hay que hacer nada especial.
+  A mi el Netbeans ya me lo hace cuando lo intento en un programa de Java.»* Visto que sí, y con el aviso: *«En los
+  casos que no puede añadir un aviso explicando la causa: ' Missing code' o algo similar.»*
+- **Cómo:** el compilador se queda con la última de las sentencias que empiezan en la misma dirección (la que tiene el
+  código), y el IDE no pone un punto en una línea sin código según el `.dbg`; lo dice en la consola, con la causa. Si
+  el fichero no se ha compilado desde su último cambio, el IDE no lo sabe aún: lo deja poner, y al depurar (que
+  compila antes) quita los que estén en líneas sin código, diciendo cuáles; también los que quedaron así al editar.
 - **Por decidir** (Eduardo): la línea `loop <condición>` de un `do`. Su condición es código, pero cuenta como de la
-  última línea del cuerpo (`emitDoLoop` no le da entrada en la tabla de líneas): con la regla, un punto en ella iría a
-  la de después del bucle, y pararía una sola vez, al salir. Lo que le propuse: darle su línea, como la tiene la del
-  `while`; el paso pararía en ella en cada vuelta, y un punto, antes de mirar la condición, en el PC y en la placa.
-  Sólo el `.dbg`; el `.mod`, no. O dejarla sin código.
+  última línea del cuerpo (`emitDoLoop` no le da entrada en la tabla de líneas): sin código, no se le podrá poner un
+  punto. Lo que le propuse: darle su línea, como la tiene la del `while`; el paso pararía en ella en cada vuelta, y un
+  punto, antes de mirar la condición, en el PC y en la placa. Sólo el `.dbg`; el `.mod`, no.
 
 #### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta, **pendiente**)
 
@@ -3034,7 +3056,7 @@ mantiene sola.»*
   ejecución es un lio. Me da igual lo que haga, si se quiere depurar es mejor desactivar los hilos temporalmente, o
   hacerlo fuera del hilo.»* No se toca: la marca del paso se queda como está. Cerrada sin cambios.
 
-#### 🔵 `#948` — un punto de parada en la línea de un `for` para en cada vuelta en el PC, y una sola vez en la placa (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente**)
+#### ✅ `#948` — un punto de parada en la línea de un `for` para en cada vuelta en el PC, y una sola vez en la placa (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · decidida el 9-dic, Eduardo: *«Hazlo como el PC»* · **hecha y CERRADA** el mismo día, `0893bac` de `toolchain`)
 
 - **Lo visto** (7-dic, en el micro simulado; en `Bucles.bp`, un punto en `for i := 1 to 3 do` y «continuar»): en el
   PC, cuatro paradas (al empezar, y con `i` = 2, 3 y 4: la comprobación de cada vuelta); en la placa, una. La VM-Java
@@ -3044,6 +3066,33 @@ mantiene sola.»*
 - **Por decidir** (Eduardo): el de los depuradores de siempre es el del PC. En la placa, el punto tendría que estar
   también en la comprobación, que hoy no tiene entrada propia: se la tendría que dar el compilador, de la misma línea
   (en el PC no cambiaría nada). Por analizar.
+- **Decidido** (9-dic, Eduardo, en remoto): *«Hazlo como el PC»*: la placa, en cada vuelta.
+- **Hecha** (9-dic): en el `.dbg`, el salto atrás de cada vuelta lleva la línea del `for`, y el paso del bucle (lo que
+  avanza la variable, adonde salta un `continue`), la 0, como lo demás que pone el compilador
+  (`MivmEmitter.pasoDelForSinLinea` y `lineaDeLaVueltaDelFor`, en los tres `for`: el de números, el de un array y el de
+  una lista). La línea del `for` empieza así en dos sitios, y el IDE pone el punto de la placa en cada sitio donde
+  empieza su línea (`DbgFile.relPcsForLine`; `relPcForLine` daba sólo el primero): la placa para en cada vuelta, como
+  el PC. El PC para en el salto atrás, y no en la comprobación que va justo detrás: la misma línea, con las mismas
+  variables. Con el paso sin línea, un `continue` ya no para en el PC en la última línea del cuerpo sin ejecutarla (la
+  placa no paraba), y el paso va del `continue` a la línea del `for`. Si el cuerpo no tiene código en otra línea, nada:
+  el PC tampoco para en cada vuelta. El `.mod` no cambia: los 800 de los samples, la stdlib y JC, iguales byte a byte
+  con el compilador de antes.
+- **Sus lectores:** la tabla de líneas la leen el gancho de la VM-Java (por línea, y `esInicioDeLinea`, que distingue
+  la vuelta de una llamada a mitad de una línea), el IDE (la línea de una pausa de la placa, su pila y el paso en la
+  placa) y la traza de un error (la de la llamada). Todos buscan la línea por la entrada de antes, y ni el salto atrás
+  ni el paso son nunca la vuelta de una llamada: una llamada como sentencia acaba guardando lo que devuelve en
+  `__discard` (la vuelta cae a mitad de su línea), y una que da un valor, en lo que lo usa. Nada que tocar.
+- **Visto** (9-dic): `PasosDelDepuradorSmoke`, con un programa nuevo (`Recorridos`) y seis guiones: R, S y T, un punto
+  en el `for` de números, en el de un array y en el de una lista (cuatro paradas en los dos, la última en la
+  comprobación que sale); U, un punto en la última línea del cuerpo con un `continue` (tres, sin la de `i` = 2); V, el
+  paso sobre el `continue`; W, el «paso fuera» de una función llamada al final del cuerpo (a la línea de la llamada,
+  como antes). Con los jars de antes, R, S y T fallan en el micro simulado; U, en el PC (paraba también con `i` = 2);
+  y V, en los dos (el paso paraba en la 22); con los nuevos, 47 de 47. `LineasDelDbgTest` (nueva, en la VM-Java), las
+  93 de la VM-Java y las 472 del compilador, bien. La red (09:48 a 10:12), VERDE: la paridad, 232; MOD8, 223 y los 9
+  de siempre; las pruebas de C, 118.
+- **Visto de paso:** el bloque de un `finally` se copia en cada salida, y las dos copias del final de un `try` (la del
+  camino normal y la del error, que se relanza) van seguidas en la tabla de líneas: la placa no para en la segunda.
+  Ficha nueva, `#970`.
 
 #### ✅ `#947` — la vuelta común de una función no tiene línea propia: cuenta como de su última línea, y en el PC un punto en ella para también en un `return` temprano, cuando no se ejecuta (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · decidida el 9-dic, Eduardo: *«Sí, la línea 0»* · **hecha y CERRADA** el mismo día, `691c298` de `toolchain` y `63d6b7a` de `runtime`)
 

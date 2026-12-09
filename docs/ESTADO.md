@@ -27,6 +27,33 @@
 
 ## Última sesión
 
+> **9-dic (mañana, las sueltas del depurador: `#946`, `#947` y `#948`, hechas y cerradas; `#949`, cerrada sin cambios; `#968` a `#970`, abiertas; Eduardo, en remoto)** — **En la placa, el depurador para donde para en el PC: los puntos que se ponen a mitad de la sesión, el final de una función sin línea y el punto de un `for`, en cada vuelta.**
+> - Eduardo decidió las cuatro del depurador de una vez: *«Sí, así»* (`#946`), *«Sí, la línea 0»* (`#947`), *«Hazlo como
+>   el PC»* (`#948`) y, de los hilos (`#949`), *«si se quiere depurar es mejor desactivar los hilos temporalmente, o
+>   hacerlo fuera del hilo»*: cerrada sin cambios.
+> - `#946` (`3ae618e` en `toolchain`): antes de seguir o de dar un paso, el IDE deja en la placa los puntos como estén
+>   en el editor; con el programa en marcha, le llegan en la próxima parada, y la consola lo dice. La guía del IDE, en
+>   los dos idiomas.
+> - `#947` (`691c298` en `toolchain`, `63d6b7a` en `runtime`): el final común de cada función, sin línea (la 0): ni el
+>   punto ni el paso paran allí sin ejecutar la última línea. Por sus lectores: la traza de un error que sale por un
+>   `owner` perdía el marco de su función, y ahora sale con la función y sin línea (la VM-Java y el espejo de Python de
+>   la tanda). El manual (§11), una frase.
+> - `#948` (`0893bac` en `toolchain`): en cada `for`, el salto atrás con la línea del `for` y el paso sin
+>   línea; el IDE pone el punto de la placa en cada sitio donde empieza su línea. La placa para en cada vuelta, como el
+>   PC, y un `continue` ya no para en el PC en la última línea del cuerpo sin ejecutarla.
+> - En los tres, el `.mod` no cambia: los 800, byte a byte. La prueba de los pasos, diez guiones más (de la N a la W),
+>   en el PC y en el micro simulado; con los jars de antes, los nuevos fallan. Las dos redes (09:10 y 09:48), VERDES:
+>   la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118.
+> - Vistas de paso: `#968`, la traza de un error que se relanza empieza donde se relanza (la propuesta: la del primer
+>   lanzamiento, como en Java); y `#970`, en la placa, un punto en un `finally` no para cuando se sale por un error.
+> - `#969`, decidida (Eduardo: *«Las líneas que no tienen código asociado ( el 'do' de un 'do ... while' ) no pueden
+>   tener breakpoint, se pone en la línea siguiente.»*). Visto: hoy el `do` y una declaración sin valor se quedan con la
+>   línea de la sentencia siguiente, y un punto en ésta no para nunca; el compilador tiene que quedarse con la última.
+>   Y en vez de moverlo, más sencillo, lo de Eduardo: *«el IDE no le deja [...] A mi el Netbeans ya me lo hace»*, con
+>   un aviso que diga la causa. Le pregunté por la línea `loop <condición>` de un `do` (hoy, sin línea propia).
+> - **Lo siguiente:** `#969`, y lo que diga Eduardo de `#968` y del `loop`. Las sueltas: 19 (sin el H10 ni las
+>   de V10). En la S31 sigue el `/C:/Program Files/Git/app/SqlDemo.mod` de la flash, sin borrar (hace falta su OK).
+
 > **9-dic (mañana, sueltas: `#865`, hecha y cerrada; Eduardo, en remoto)** — **La VM-Java del panel ya es una placa completa: un programa tras otro sin reiniciarla, su `LIST` como el de la placa y el KILL sin programa como en la placa.**
 > - Eduardo: *«continuamos por los pendientes que creas mas convenientes, yo estaré en sesion remota.»* Elegí `#865`:
 >   sólo del PC, y decidida (*«Placa completa, 1 a 5»*, 22-nov); le faltaban las piezas 3, 4 y 5.
