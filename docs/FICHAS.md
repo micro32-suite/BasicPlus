@@ -2527,6 +2527,42 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#969` — un punto de parada en una línea sin código (el `do` de un bucle, el `next` de un `for`, una línea en blanco) no para nunca: en el PC se queda en su línea y en la placa no se pone, sin decirlo (abierta el 9-dic, al hacer `#948` · decidida el mismo día, Eduardo: *«se pone en la línea siguiente»* · **pendiente**, tras `#948`)
+
+- **Lo visto** (9-dic): la VM-Java para en un punto cuando empieza una instrucción de su línea (la del `.dbg`, en
+  `DebugController.checkAndCountBreakpointAt`), y una línea sin código no tiene ninguna; la placa para por dirección,
+  y el IDE no le encuentra ninguna (`direccionesDeLosPuntos`): no lo pone. En los dos, la marca se queda en el editor
+  y el punto no para nunca, sin un aviso.
+- **Decidido** (9-dic, Eduardo, en remoto): *«Las líneas que no tienen código asociado ( el 'do' de un 'do ... while' )
+  no pueden tener breakpoint, se pone en la línea siguiente.»*
+- **Cómo** (lo que le dije): el IDE, al empezar a depurar y al poner uno con la sesión en marcha, lo pasa a la
+  siguiente línea con código del `.dbg`, en el PC y en la placa; la marca del editor, también, y la consola lo dice
+  («el punto de la línea N, a la M: la N no tiene código»). Sin código más abajo en el fichero, no se pone, y también
+  se dice. Con la regla, el de un `do`, a la primera línea de su cuerpo; el de un `next`, a la de después del bucle
+  (con `#948`, el paso del `for` va sin línea, y el paso del PC sigue sin parar en el `next`).
+- **Por decidir** (Eduardo): la línea `loop <condición>` de un `do`. Su condición es código, pero cuenta como de la
+  última línea del cuerpo (`emitDoLoop` no le da entrada en la tabla de líneas): con la regla, un punto en ella iría a
+  la de después del bucle, y pararía una sola vez, al salir. Lo que le propuse: darle su línea, como la tiene la del
+  `while`; el paso pararía en ella en cada vuelta, y un punto, antes de mirar la condición, en el PC y en la placa.
+  Sólo el `.dbg`; el `.mod`, no. O dejarla sin código.
+
+#### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta, **pendiente**)
+
+- **Lo visto** (9-dic, en la VM-Java; en la VM-C y en el micro simulado, la misma traza, `traza_smoke`): un error en
+  `divide` (una división por cero), llamada desde una función `f`, llamada desde `Main`:
+  - con un `try … finally … endtry` en `f`: `en TrazaFinally.bp:13 (conFinally)`, la última línea del `finally`, donde
+    se relanza; ni `divide` ni la línea de `f` que la llamó salen;
+  - con un `var owner` en `f`: lo relanza su final, que suelta el owner: `en TrazaFin.bp (conOwner)`, sin línea desde
+    `#947` (antes, con la de su última sentencia, que no tenía que ver);
+  - con `catch e: Exception … throw e`: `en TrazaCatch.bp:14 (conCatch)`, la del `throw e`.
+
+  Las dos VMs toman la traza cuando ya nadie atrapa el error (`anotaTraza` en la VM-Java; `exceptions.c`, «sin
+  handler», en la VM-C), y es la de ese momento: la del último relanzamiento. Lo de dentro ya se ha deshecho.
+- **La propuesta** (por decidir, Eduardo): la traza, la de donde se lanzó la primera vez, y la excepción la conserva al
+  relanzarse (como en Java, que la toma al crearla). En las dos VMs, igual: cada hilo recuerda la última excepción que
+  lanzó y su traza, y si se relanza la misma, se queda con la que tenía. Ni el objeto ni el `.mod` cambian. Por
+  decidir también el `throw e` de quien programa: en Java, la de donde nació.
+
 #### ✅ `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **decidida** el mismo día por Eduardo, *«OK»* a lo propuesto · **hecha y CERRADA** el mismo día, `480bea0` de `toolchain` y `f5da3a6` de `runtime`)
 
 - **Lo visto** (8-dic, las dos VMs del PC, con la flash en una carpeta aparte): sin la carpeta `sd` en la flash,
@@ -3009,7 +3045,7 @@ mantiene sola.»*
   también en la comprobación, que hoy no tiene entrada propia: se la tendría que dar el compilador, de la misma línea
   (en el PC no cambiaría nada). Por analizar.
 
-#### 🔵 `#947` — la vuelta común de una función no tiene línea propia: cuenta como de su última línea, y en el PC un punto en ella para también en un `return` temprano, cuando no se ejecuta (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente**)
+#### ✅ `#947` — la vuelta común de una función no tiene línea propia: cuenta como de su última línea, y en el PC un punto en ella para también en un `return` temprano, cuando no se ejecuta (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · decidida el 9-dic, Eduardo: *«Sí, la línea 0»* · **hecha y CERRADA** el mismo día, `691c298` de `toolchain` y `63d6b7a` de `runtime`)
 
 - **Lo visto** (7-dic, en `Recursion.bp`): `cuenta` vuelve por el `return 0` de la 26 o por el
   `return 1 + cuenta(n - 1)` de la 28, la última. El compilador junta las vueltas en un final común, al que salta cada
@@ -3020,6 +3056,32 @@ mantiene sola.»*
 - **La propuesta** (por decidir, Eduardo): que el compilador dé al final común la línea 0, como a lo que pone él: el
   paso no pararía allí, sino justo tras la vuelta, en la línea que llamó; y el punto de la última línea, sólo cuando se
   ejecuta, en el PC como en la placa. Sólo cambia el `.dbg`; el `.mod`, no.
+- **Decidido** (9-dic, Eduardo, en remoto): *«Sí, la línea 0»*, la propuesta.
+- **Hecha** (9-dic): el compilador da la línea 0 al final común de cada función (`MivmEmitter.lineaCeroAlFinal`, al
+  principio de `emitFunctionEnd`): soltar sus owners, el manejador que los suelta y relanza una excepción, la vuelta a
+  la que saltan los `return` y el RET. Ni el punto ni el paso paran ahí: el paso tras un `return`, justo tras la
+  vuelta, en la línea que llamó; el punto de la última línea, sólo cuando se ejecuta, en el PC como en la placa; y el
+  paso al acabar un bucle que cierra la función, igual (antes paraba en la última línea del bucle, sin ejecutarla).
+  El `.mod` no cambia: los 800 de los samples, la stdlib y JC, iguales byte a byte con el compilador de antes (y lo
+  que dice el compilador de los 55 que no compilan, igual).
+- **Sus lectores** (un formato se cambia con sus lectores): la línea 0 era sólo lo que pone el compilador fuera de las
+  funciones del programa (el `__init` del módulo; las suyas, `#591`), y la traza de un error se saltaba esos marcos.
+  Ahora también es el final de una función del programa, y un error que sale por el `owner` de una función lo relanza
+  ese final: su marco desaparecía de la traza (visto: sólo `en TrazaFin.bp:27 (Main)`, sin `conOwner`). La traza
+  (`Traza.marcos`: la VM-Java, `bp` y el IDE) y su espejo en Python (`traza_dbg.py`, el de la tanda) lo sacan con su
+  función y sin línea: `en TrazaFin.bp (conOwner)`. Antes, con la de su última sentencia, la 22, que no tenía que ver
+  con el error. Las líneas crudas de la VM-Java (`at …`) ya decían `:0` del `__init`, y la pila de llamadas del IDE da
+  direcciones: nada que tocar. Y el manual (§11, en las dos lenguas, y su copia en el IDE), una frase.
+- **Visto** (9-dic): `PasosDelDepuradorSmoke`, 35 de 35: H y J, una parada menos (la de la 28 con `n` = 0), y dos
+  guiones nuevos: P, un punto en la última línea con un `return` de antes (tres paradas, en el PC como en el micro
+  simulado), y Q, el paso al acabar un bucle que cierra la función (tras su última comprobación, en la línea que llamó).
+  Con el jar de antes, los cuatro fallan como dice arriba: en P, el PC para una cuarta vez, en la 28 con `n` = 0,
+  donde el micro simulado ya acaba. `TrazaTest` (nueva, en la VM-Java); `traza_smoke`, con el caso 9 (un error que
+  sale por un owner: su marco, sin línea; las dos VMs y el micro simulado, la misma traza). Las 92 de la VM-Java y las
+  472 del compilador, bien. La red (09:10 a 09:33), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las
+  pruebas de C, 118.
+- **Visto de paso:** la traza de un error que se relanza (un `finally`, los owners de una función, un `throw e`)
+  empieza donde se relanza, no donde nació. Ya era así: ficha nueva, `#968`.
 
 #### ✅ `#946` — en la placa, un punto de parada que se pone con la sesión en marcha no le llega, y uno que se quita no se quita (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · decidida el 9-dic, Eduardo: *«Sí, así»* · **hecha y CERRADA** el mismo día, `3ae618e` de `toolchain`)
 

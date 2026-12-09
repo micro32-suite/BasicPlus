@@ -2568,7 +2568,9 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       IDE, con la placa y con la VM local. Un marco sin su <code>.dbg</code> se queda en
       posiciones (<code>Collections+1815</code>: la biblioteca estándar del ZIP no lleva los
       suyos): la línea que sirve es la de tu código, que sí sale. Si el error nace dentro de una
-      función <code>native</code>, la línea es la de quien la llamó.</li>
+      función <code>native</code>, la línea es la de quien la llamó. Un marco en el final de una
+      función —lo que pone ahí el compilador: soltar sus <code>owner</code> y volver— no tiene
+      línea: sale con su función, sin ella (<code>en Prueba.bp (calcula)</code>).</li>
 </ul>
 
 <!-- =========================================================== -->
