@@ -1279,7 +1279,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <em>Variables</em> muestra los locales por nombre con su tipo y valor
   en ese instante (aquí <code>led</code> y <code>i</code> dentro del
   bucle). El recorrido es idéntico depurando en la VM local o sobre el
-  propio micro, con dos diferencias en la placa:
+  propio micro, con tres diferencias en la placa:
 </p>
 <ul>
   <li>Una función <code>native</code> compilada corre como código máquina, y el
@@ -1288,6 +1288,9 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       para seguirla paso a paso, quítale <code>native</code>.</li>
   <li>Un programa que se depura va con un solo run, aunque la placa tenga dos
       (§9.3).</li>
+  <li>La placa recibe los breakpoints parada: uno que se pone o se quita con el
+      programa en marcha le llega en la próxima parada (el IDE lo avisa en la
+      Consola). Con el programa parado, al momento, como en el PC.</li>
 </ul>
 
 <h2 id="autorun">12. Dispositivo autónomo</h2>

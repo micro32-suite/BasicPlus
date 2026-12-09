@@ -431,10 +431,11 @@ The debugger works the same against the local VM and *inside the micro* (Debug o
 
 ![Debugger paused at a breakpoint, Variables tab open](../img/ide-debug.png)
 
-In the screenshot, execution is paused: the breakpoint line is marked, the current line highlighted, and the *Variables* tab shows the locals by name with their type and value at that instant (here `led` and `i` inside the loop). The workflow is identical whether you debug on the local VM or on the micro itself, with two differences on the board:
+In the screenshot, execution is paused: the breakpoint line is marked, the current line highlighted, and the *Variables* tab shows the locals by name with their type and value at that instant (here `led` and `i` inside the loop). The workflow is identical whether you debug on the local VM or on the micro itself, with three differences on the board:
 
 - A compiled `native` function runs as machine code, and the debugger **does not stop inside it** (on the PC it does: there it runs interpreted). When you set a breakpoint in one, the IDE warns in the Console; to step through it, remove its `native`.
 - A program being debugged runs with a single run, even if the board has two (§9.3).
+- The board takes breakpoints while stopped: one set or removed while the program runs reaches it at the next stop (the IDE says so in the Console). With the program stopped, at once, as on the PC.
 
 <a id="autorun"></a>
 ## 12. Standalone device

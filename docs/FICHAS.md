@@ -2985,7 +2985,7 @@ mantiene sola.»*
   `K` acababa el programa en el micro simulado; con él, las mismas paradas que en el PC. Y en la Pico 2 (`COM11`,
   imagen 8.5), los trece guiones, con las mismas paradas que en el PC.
 
-#### 🔵 `#949` — en la placa, un punto de parada de otro hilo durante un paso deja el paso a medias: al «continuar», el hilo del paso para donde no hay punto (abierta el 7-dic, al cerrar `#944`; visto en el código, sin reproducir · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente**)
+#### ✅ `#949` — en la placa, un punto de parada de otro hilo durante un paso deja el paso a medias: al «continuar», el hilo del paso para donde no hay punto (abierta el 7-dic, al cerrar `#944`; visto en el código, sin reproducir · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · **CERRADA sin cambios** el 9-dic, Eduardo: *«Depurar con varios hilos de ejecución es un lio»*)
 
 - **Lo visto** (7-dic, leyendo `interp.c`): la placa marca el paso en el hilo (`tc->dbg_step`) y sólo lo borra cuando
   ese hilo vuelve a parar. Si, con el paso de un hilo en marcha, otro para en un punto de parada, el paso acaba allí,
@@ -2994,6 +2994,9 @@ mantiene sola.»*
   (`#944`), un paso son muchas instrucciones, y la ventana para que pase, mayor que antes.
 - **La propuesta, en el IDE** (sin tocar el firmware): una parada de un hilo que no está dando un paso, fuera de un
   punto de parada, es la de esa marca: el IDE la deja seguir sin enseñarla. Por decidir (Eduardo).
+- **Decidido** (9-dic, Eduardo, en remoto, al preguntarle por `#946` a `#949`): *«Depurar con varios hilos de
+  ejecución es un lio. Me da igual lo que haga, si se quiere depurar es mejor desactivar los hilos temporalmente, o
+  hacerlo fuera del hilo.»* No se toca: la marca del paso se queda como está. Cerrada sin cambios.
 
 #### 🔵 `#948` — un punto de parada en la línea de un `for` para en cada vuelta en el PC, y una sola vez en la placa (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente**)
 
@@ -3018,7 +3021,7 @@ mantiene sola.»*
   paso no pararía allí, sino justo tras la vuelta, en la línea que llamó; y el punto de la última línea, sólo cuando se
   ejecuta, en el PC como en la placa. Sólo cambia el `.dbg`; el `.mod`, no.
 
-#### 🔵 `#946` — en la placa, un punto de parada que se pone con la sesión en marcha no le llega, y uno que se quita no se quita (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente**)
+#### ✅ `#946` — en la placa, un punto de parada que se pone con la sesión en marcha no le llega, y uno que se quita no se quita (abierta el 7-dic, al cerrar `#944` · fuera del H2, al cerrarlo: Eduardo, *«#946 a #949 también fuera de H2, lo resolvemos como pendientes»*; una suelta, **pendiente** · decidida el 9-dic, Eduardo: *«Sí, así»* · **hecha y CERRADA** el mismo día, `3ae618e` de `toolchain`)
 
 - **Lo visto** (7-dic, en el micro simulado; en `Notas.bp`, parado en la 49, un punto nuevo en la 24 y «continuar»):
   el PC para en la 24, en cada vuelta; en la placa, el programa acaba. Los puntos le llegan a la placa al empezar la
@@ -3027,6 +3030,20 @@ mantiene sola.»*
   oro del H6). Por lo mismo, quitar uno no lo quita en la placa (visto en el código). Ya era así antes del H2.4.
 - **La propuesta, en el IDE:** con la sesión en la placa, el punto, por dirección, con el `.dbg` (como al empezar); y
   al quitarlo, por su número. Por decidir (Eduardo).
+- **Decidido** (9-dic, Eduardo, en remoto): *«Sí, así»*, la propuesta.
+- **Hecha** (9-dic, `3ae618e` de `toolchain`): antes de seguir o de dar un paso en la placa (`ordenALaPlaca`), el IDE
+  le deja los puntos como están en el editor (`alineaLosPuntosDeLaPlaca`): los que faltan, `SET_BP` por su dirección
+  (del `.dbg`); los que sobran, `CLR_BP` por el número que dio ella al ponerlos (`puntosEnLaPlaca` guarda ahora la
+  dirección y el número). Los del fichero que se depura (el `source` del `.dbg`), no los del que esté abierto. Con el
+  programa en marcha, la placa no atiende al depurador: lo que le llega espera en su cola de control, que sólo se vacía
+  con ella parada (`bpvm_dbg_wire.c`). Así que el cambio le llega en la próxima parada, y la consola lo dice («En la
+  placa, los puntos de parada cambian con el programa parado: el de la línea N, en la próxima parada»). En el PC, como
+  antes: la VM-Java los recibe al momento.
+- **Visto** (9-dic): `PasosDelDepuradorSmoke`, con dos guiones nuevos: un punto puesto y luego quitado a mitad de la
+  sesión, y el del principio quitado a mitad (las órdenes `+N` y `-N`). Con el jar de antes, en el micro simulado los
+  dos fallan como dice arriba (el programa acaba sin parar en la 24; el quitado vuelve a parar). Con el nuevo, las
+  mismas paradas que en el PC, y los 13 guiones de antes igual: 31 de 31. Y el aviso, con un programa que no acaba:
+  con él en marcha, sale; parado, no. Cerrada.
 
 #### ✅ `#945` — el primer «paso sobre» en una línea con una llamada dentro de un bucle se queda en la misma línea: hace falta otro para pasar a la siguiente, en las dos VMs (abierta el 7-dic, en la prueba del H2.4 · **hecha y CERRADA el mismo día**, `3dfbff4` de `toolchain`)
 
