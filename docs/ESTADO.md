@@ -48,8 +48,10 @@
 >   paran en una línea que no se ejecuta, y en la placa un punto no. Ya era así. Le propongo que nunca herede la línea
 >   de lo anterior, y lo de Java (visto con `javap`): la condición de un `elseif` y la de un `loop`, y la entrada de un
 >   `catch`, con su línea; las comparaciones de un `case`, con la 0. `#970` (el `finally`) es de la misma familia.
-> - **Lo siguiente:** lo que diga Eduardo de `#971` (con ella, `#970`) y de `#968`. Las sueltas: 19 (sin el H10 ni
->   las de V10). En la S31 sigue el `/C:/Program Files/Git/app/SqlDemo.mod` de la flash, sin borrar (hace falta su OK).
+> - Eduardo, a tres preguntas: `#971`, *«Como Java»*; `#968`, *«La del origen»* (también con un `throw e`); y el
+>   fichero perdido de la S31, *«Sí, bórralo»*. Borrado con el wire (COM23): el `DEL` del fichero y el `RMDIR` de sus
+>   cuatro carpetas, ya vacías (de `/C:/Program Files/Git/app` a `/C:`); en `/app`, los 50 de antes.
+> - **Lo siguiente:** `#971`, como Java (y después `#970`), y `#968`. Las sueltas: 19 (sin el H10 ni las de V10).
 
 > **9-dic (mañana, las sueltas del depurador: `#946`, `#947` y `#948`, hechas y cerradas; `#949`, cerrada sin cambios; `#968` a `#970`, abiertas; Eduardo, en remoto)** — **En la placa, el depurador para donde para en el PC: los puntos que se ponen a mitad de la sesión, el final de una función sin línea y el punto de un `for`, en cada vuelta.**
 > - Eduardo decidió las cuatro del depurador de una vez: *«Sí, así»* (`#946`), *«Sí, la línea 0»* (`#947`), *«Hazlo como

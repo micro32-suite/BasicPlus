@@ -2527,7 +2527,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta, **por decidir**)
+#### 🔵 `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta · decidida el mismo día, Eduardo: *«Como Java»* · **pendiente**)
 
 - **Lo visto** (9-dic, con una sonda en el PC y en el micro simulado, el `.dbg` del compilador de `#969`): el
   compilador da una entrada en la tabla de líneas a cada sentencia, y lo que pone él antes de una rama (la condición de
@@ -2552,6 +2552,7 @@ mantiene sola.»*
   un `case` no tiene código: el `switch` es una instrucción, en su línea): el paso va derecho al cuerpo que se
   ejecuta. Sólo el `.dbg`; el `.mod`, no. `#970` es de la misma familia: lo que guarda el error antes de la copia del
   `finally` tampoco tiene línea.
+- **Decidido** (9-dic, Eduardo, a la pregunta, en remoto): *«Como Java»*, lo propuesto. Después, `#970`.
 
 #### 🔵 `#970` — en la placa, un punto en una línea de un `finally` no para cuando se sale del `try` por un error: el bloque se copia en cada salida, y la copia del error va justo detrás de la del camino normal (abierta el 9-dic, vista al hacer `#948`; ya era así)
 
@@ -2605,7 +2606,7 @@ mantiene sola.»*
 - **La línea `loop <condición>`** (lo que estaba por decidir), con las demás de su familia, en `#971`: su condición es
   código, pero no tiene entrada, y el IDE no deja poner un punto en ella.
 
-#### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta, **pendiente**)
+#### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta · decidida el mismo día, Eduardo: *«La del origen»*, también con un `throw e` · **pendiente**)
 
 - **Lo visto** (9-dic, en la VM-Java; en la VM-C y en el micro simulado, la misma traza, `traza_smoke`): un error en
   `divide` (una división por cero), llamada desde una función `f`, llamada desde `Main`:
@@ -2621,6 +2622,8 @@ mantiene sola.»*
   relanzarse (como en Java, que la toma al crearla). En las dos VMs, igual: cada hilo recuerda la última excepción que
   lanzó y su traza, y si se relanza la misma, se queda con la que tenía. Ni el objeto ni el `.mod` cambian. Por
   decidir también el `throw e` de quien programa: en Java, la de donde nació.
+- **Decidido** (9-dic, Eduardo, a la pregunta, en remoto): *«La del origen»*, lo propuesto, también con un `throw e`
+  escrito a mano (la otra opción: que con él empezara de nuevo).
 
 #### ✅ `#967` — en el PC, `/sd` sin tarjeta: la VM-C lo reserva, como la placa, y la VM-Java no; `IO.mkdir("/sd")` va en la VM-Java y falla en la VM-C, y lo que se escribe después en `/sd`, igual (abierta el 8-dic, vista de paso al hacer `#963` · un fallo de la paridad · **decidida** el mismo día por Eduardo, *«OK»* a lo propuesto · **hecha y CERRADA** el mismo día, `480bea0` de `toolchain` y `f5da3a6` de `runtime`)
 
