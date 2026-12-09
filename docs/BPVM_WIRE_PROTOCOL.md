@@ -129,7 +129,7 @@ Tres categorías de mensaje:
 Lleva `id`. Espera una **reply síncrona** con el mismo `id`.
 
 ```json
-{"type":"LIST","id":7,"path":"/lib/"}
+{"type":"LIST","id":7,"path":""}
 ```
 
 ### 4.2 Reply (server → client)
@@ -138,9 +138,9 @@ Lleva el `id` correlacionado del request. Devuelve datos o error.
 
 ```json
 {"type":"LIST_REPLY","id":7,"entries":[
-  {"name":"Math.mod","size":2103,"isDir":false},
-  {"name":"Gpio.mod","size":1844,"isDir":false}
-]}
+  {"name":"/lib/Math.mod","size":2103,"crc":-1,"isDir":false,"mtime":0},
+  {"name":"/lib/Gpio.mod","size":1844,"crc":-1,"isDir":false,"mtime":0}
+],"omitted":0}
 ```
 
 Para errores en respuesta a un request:
@@ -368,20 +368,25 @@ Reply: `{"type":"BOOTSEL_REPLY","id":N}` + conexión cerrada.
 
 #### `LIST` (request)
 
-Lista contenido de un directorio. En FS plano con `/`, lista todas
-las entradas cuyo path empieza por el prefijo.
+Lista el FS ENTERO, desde la raíz y a lo ancho: sólo los ficheros (las carpetas no salen, y una vacía no se ve), cada
+uno con su ruta: los de la raíz, a secas (`Hola.txt`); los demás, completa (`/lib/Core.mod`). El árbol del IDE usa ese
+nombre tal cual en el `GET` y el `DEL`. El `path` no se mira (el árbol manda `""`); lo de una carpeta es `LIST_DIR`.
+Así contestan las placas, el micro simulado y, desde V9 `#865`, la VM-Java (antes, ésta daba los hijos de una carpeta,
+con su nombre a secas y las carpetas también: el árbol del panel enseñaba `app`, `data`, `lib` y `sys`, y nada más).
 
-Request: `{"type":"LIST","id":N,"path":"/lib/"}`
+Request: `{"type":"LIST","id":N,"path":""}`
 
 Reply:
 ```json
 {"type":"LIST_REPLY","id":N,"entries":[
-  {"name":"Math.mod","size":2103,"isDir":false,"mtime":1779617006},
-  {"name":"Gpio.mod","size":1844,"isDir":false,"mtime":1779617006}
-]}
+  {"name":"Hola.txt","size":12,"crc":-1,"isDir":false,"mtime":0},
+  {"name":"/lib/Core.mod","size":20711,"crc":-1,"isDir":false,"mtime":0}
+],"omitted":0}
 ```
 
-`mtime` puede ser 0 si el FS no lo soporta (Pico actual no).
+`crc` es -1: el listado no lo calcula (`#398`); el de un fichero, con `STAT` y `"crc":true`. `mtime` es 0 (el FS de
+las placas no lo guarda). `omitted`, lo que no salió (`#425`): una carpeta de más, que no se recorre, o un nombre que
+no cabe; también lo dice el log.
 
 `mal` (V7/H8 `E1`, 1-oct; sólo si hay problema): por qué la VM NO cargaría el fichero —un `.mod`, `.mdn` o `.pack`
 dañado o de un formato que no carga—, en prosa: lo que el IDE enseña, en rojo. Lo examina la VM con la regla de su
@@ -641,7 +646,8 @@ Request: `{"type":"KILL","id":N}` (un `session` que mande el cliente no se mira:
 
 Con un programa en marcha —también parado en un breakpoint (`#634`)—: `{"type":"KILL_REPLY","id":N}` y, **después**,
 el `EXITED` (`KILLED`, «terminado por KILL»). Sin programa: `ERROR` `NO_SESSION` «no hay programa en ejecución», en las
-cuatro familias y en el simulado (que contestaba `KILL_REPLY` hasta el 3-oct). Un `KILL` que llega mientras el programa
+cuatro familias, en el simulado (que contestaba `KILL_REPLY` hasta el 3-oct) y en la VM-Java (hasta V9 `#865`, también
+`KILL_REPLY`, y dejaba la VM marcada: el programa siguiente moría al empezar). Un `KILL` que llega mientras el programa
 arranca no se pierde: el poll se queda con él hasta que el programa para.
 
 #### Durante un RUN
@@ -923,8 +929,8 @@ S → C: INFO_REPLY id=3 boardName="pico2" cpuFreqHz=150000000 ...
 ### 7.2 Upload + Run
 
 ```
-C → S: LIST id=10 path="/app/"
-S → C: LIST_REPLY id=10 entries=[{"name":"Hello.mod","size":3519,...}]
+C → S: LIST id=10 path=""
+S → C: LIST_REPLY id=10 entries=[{"name":"/app/Hello.mod","size":3519,...}] omitted=0
        ← detecta que size coincide; salta el PUT
 C → S: RUN id=11 path="/app/Hello.mod" arg="opcional"
 S → C: RUN_REPLY id=11 session=3

@@ -27,6 +27,20 @@
 
 ## Última sesión
 
+> **9-dic (mañana, sueltas: `#865`, hecha y cerrada; Eduardo, en remoto)** — **La VM-Java del panel ya es una placa completa: un programa tras otro sin reiniciarla, su `LIST` como el de la placa y el KILL sin programa como en la placa.**
+> - Eduardo: *«continuamos por los pendientes que creas mas convenientes, yo estaré en sesion remota.»* Elegí `#865`:
+>   sólo del PC, y decidida (*«Placa completa, 1 a 5»*, 22-nov); le faltaban las piezas 3, 4 y 5.
+> - `#865`, hecha (`ee5d714` en `toolchain`): `--placa`, que sólo pone el «Arrancar» del panel: una VM nueva por
+>   programa, que `Main` da al servidor antes del EXITED del anterior; el `LIST`, el de `repl_list`; el 3 ya estaba, y
+>   se vio a mano. De paso: el KILL sin programa, `NO_SESSION` (antes marcaba la VM, y el programa siguiente moría al
+>   empezar); la sesión acaba aunque el cliente se haya ido; y al acabar un programa, sus conexiones de red se cierran,
+>   como en la placa. El protocolo del wire (§6.2, el `LIST`), al día.
+> - Probado: tres pruebas nuevas y las 91 de la VM-Java; `bp run --placa`, tres programas seguidos con la salida de las
+>   dos VMs directas; `bp placa stop` y `ls`; el humo del panel. La red (07:21 a 07:44), VERDE: la paridad, 232; MOD8,
+>   223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
+> - **Lo siguiente:** las sueltas de V9, en FICHAS («ABIERTAS»): 20, sin el H10 ni las de V10. En la S31 sigue el
+>   `/C:/Program Files/Git/app/SqlDemo.mod` de la flash, sin borrar (hace falta su OK).
+
 > **8-dic (noche, sueltas: `#961`; `#930` y `#922`, vistas; `#957`, decidida y cerrada; `#962`, `#963` y `#967`, hechas y cerradas; `#964` a `#966`, abiertas, para V10)** — **`#961`, hecha y CERRADA: el número de PIOs es de la familia, y las imágenes sin PIO ya no llevan sus tablas, 7,3 KB más de RAM interna (`bd225c0` en `runtime`). `#930` y `#922`, cerradas: Eduardo las ha visto. `#957`, decidida y CERRADA: las bases, en la SD, y lo dice la guía. `#962`, hecha y CERRADA: el Bluetooth de la P4, sin la WiFi y con ella (`0776f8e`). `#963`, hecha y CERRADA: en la placa, dos barras seguidas son una (`57dd98a` en `runtime` y `abb897a` en `toolchain`), vista en el PC, en el micro simulado y en la S31. `#967`, hecha y CERRADA: en el PC, `/sd` lo mismo en las dos VMs, reservado (`480bea0` en `toolchain` y `f5da3a6` en `runtime`). Abiertas, para V10, `#964` (los ficheros, lentos), `#965` (la memoria USB) y `#966` (los packs del sistema)**
 > - Eduardo, a la vuelta de la pausa: *«continuamos»*.
 > - `#961`: `BPVM_PIO_N`, con 0 por defecto; el 3, del Makefile del PC y del build de la Pico, por capacidad como el

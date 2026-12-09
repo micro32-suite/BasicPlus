@@ -3968,10 +3968,11 @@ su `bin/` (sin ventana).
   **De lo que asomó, el 5 y el 6, hechos** el mismo día, con `#930` (`e3e91bf` de `toolchain`): la traza, una vez por
   Run, como en el Run local; y las líneas de `VmJavaRunner`, sin su «\n». Probado por el camino del panel (la VM-Java
   como placa, `ThrowSinAtrapar`): la traza una vez y ninguna línea en blanco; con el jar de antes, la misma prueba
-  falla. El 7 de lo que asomó, por decidir.
+  falla. El 7 de lo que asomó, por decidir. **El 1 y el 2, hechos** el 9-dic con `#865` (sus piezas 5 y 4,
+  `ee5d714` de `toolchain`): la VM-Java como placa sigue tras el programa, y su `LIST` es el de la placa.
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS. El 4-dic, con el 7: VERDE.
 - **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
-  Eduardo; y lo que asomó con el 7, que lo decida él.
+  Eduardo; y de lo que asomó con el 7, el 3, el 4 y el 7, que lo decida él.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
@@ -4203,7 +4204,7 @@ su `bin/` (sin ventana).
   cambios pregunta, y salir (Exit y cerrar la ventana) también; probado por Eduardo en el IDE. El comando de cerrar
   pestaña, sin hacer: no lo pide nadie aún (si llega, con cambios sin guardar no cierra y lo dice).
 
-#### 🧬 `#865` — Run on Device contra la VM Java del panel no funciona: «PUT: path escapa del workdir: /lib/Machine.mod» (abierta el 22-nov, en el H2.2 · Eduardo, con su captura: *«Hay algún problema con VM-Java (quizás no hay partición?)»* · **fuera del H2** el 7-dic, al cerrarlo: *«#865 fuera de H2, no tiene que ver nada con la IA»*; una suelta, **pendiente** · **en parte, hecha** el 4-dic con el 7 de `#921`)
+#### ✅ `#865` — Run on Device contra la VM Java del panel no funciona: «PUT: path escapa del workdir: /lib/Machine.mod» (abierta el 22-nov, en el H2.2 · Eduardo, con su captura: *«Hay algún problema con VM-Java (quizás no hay partición?)»* · **fuera del H2** el 7-dic, al cerrarlo: *«#865 fuera de H2, no tiene que ver nada con la IA»*; una suelta, **pendiente** · **en parte, hecha** el 4-dic con el 7 de `#921` · **hecha y CERRADA** el 9-dic, `ee5d714` de `toolchain`)
 
 - **Lo visto:** con «VM Java (TCP v1)» conectada desde el panel (su «Arrancar», `#848`), el Run on Device de `Bench`
   acaba en «VM error [INTERNAL_ERROR]: PUT: path escapa del workdir: /lib/Machine.mod». **Reproducido** con la ventana sin
@@ -4242,4 +4243,28 @@ su `bin/` (sin ventana).
   encima, el STAT por nombre y el RUN de una ruta de la placa»): las piezas 1 y 2, y el RUN de `/app/…`. Por ver, las
   otras: el 3 (`/lib` delante de su stdlib), el 4 (el LIST de la placa) y el 5 (varios programas seguidos: hoy, la
   VM-Java del panel acaba con el programa). Anotado el 8-dic, al contar los pendientes: la ficha no lo decía.
+- **Hecha** (9-dic, `ee5d714` de `toolchain`; la elegí yo, con Eduardo en remoto: *«continuamos por los pendientes que
+  creas mas convenientes»*), las tres que faltaban:
+  - **El 3** ya estaba con el 7 de `#921` (el `/lib` de la raíz, delante de la stdlib, al ejecutar una ruta de la
+    placa). Faltaba verlo: con un `Saludo` en `/lib` y otro distinto en la stdlib, gana el de `/lib`; sin él, el de la
+    stdlib.
+  - **El 4**, el LIST de la placa (`repl_list`): el FS entero desde la raíz, a lo ancho, sólo los ficheros, con su ruta
+    de la placa (los de la raíz, a secas), sin la carpeta `sd` (`#967`); el `path`, sin mirar; troceado, una parte por
+    carpeta con ficheros. El protocolo (§6.2 y sus ejemplos), al día.
+  - **El 5**, `--placa`, que sólo pone el «Arrancar» del panel (`VmJavaRunner`): un programa tras otro, cada uno en una
+    VM nueva —la misma configuración, carpeta y flash— que `Main` da al servidor al acabar el anterior, antes de su
+    EXITED (`DebugServer.siguientePrograma`). La salida va al mismo cliente; el reloj es el de la anterior
+    (`VirtualMachine.sigueDe`); el RUN se rearma; los puntos de parada siguen. Un fallo de Java en un programa no tumba
+    la VM. Sin `--placa`, como siempre: el Run del IDE, una VM por Run; la red, sin servidor.
+  - **Lo que el bucle sacó:** el KILL sin programa contesta `NO_SESSION` «no hay programa en ejecución», como las
+    placas (antes, `KILL_REPLY`, y la VM quedaba marcada: el programa siguiente moría al empezar); la sesión acaba con
+    el EXITED aunque el cliente se haya ido (si no, la VM se quedaba ocupada), y antes de mandarlo; y al acabar cada
+    programa, sus conexiones de red, cerradas, como la placa (`n_fin_de_run`): hasta hoy, las cerraba el fin del
+    proceso.
+- **Visto** (9-dic): tres pruebas nuevas en `DebugServerTest` (el LIST, otro programa detrás y la sesión sin cliente);
+  las 91 de la VM-Java y las 472 del compilador, bien. A mano, `bp run --placa` contra la VM-Java con `--placa`:
+  `CoreRefs` (Core, de su stdlib), `ThreadPrint` y `ArgDemo`, uno tras otro sin reiniciarla, con la misma salida que la
+  VM-Java y la VM-C directas; `bp placa … stop` sin programa, `NO_SESSION`; `bp placa … ls`, `/app/CoreRefs.mod` y
+  `/app/ThreadPrint.mod`; el humo del panel (`VmJavaRunnerSmoke`), bien. La red (07:21 a 07:44), VERDE: la paridad,
+  232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
 
