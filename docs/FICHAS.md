@@ -2554,7 +2554,7 @@ mantiene sola.»*
   el 33) y AH también (la consola no dice nada): 74. Los textos (`TextosSmoke`, con las fuentes), bien. La red no
   corre nada del IDE, y el cambio no toca el compilador ni las VMs. Cerrada.
 
-#### 🔵 `#972` — en el PC, un punto para en una línea que no se ejecuta: el `then` de un `if` que es lo último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos, antes de ejecutarlo; el paso para ahí, en el PC y en la placa (abierta el 9-dic, vista con una sonda al hacer `#970`; ya era así)
+#### 🔵 `#972` — en el PC, un punto para en una línea que no se ejecuta: el `then` de un `if` que es lo último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos, antes de ejecutarlo; el paso para ahí, en el PC y en la placa (abierta el 9-dic, vista con una sonda al hacer `#970`; ya era así · decidida el mismo día, Eduardo: *«La 0, como #947»*)
 
 - **Lo visto** (9-dic, con una sonda en el PC y en el micro simulado, con los jars de `#970`): lo que pone el
   compilador al final de una sentencia compuesta no tiene entrada en la tabla de líneas, y cuenta como de la última
@@ -2580,6 +2580,8 @@ mantiene sola.»*
   (`#947`): la VM-Java no cambia de línea en ellos, y el punto y el paso paran en la siguiente línea que se ejecuta
   (la condición del `while`, el `finally`, la sentencia de después). Sólo el `.dbg`; el `.mod`, no. En la placa, los
   puntos ya van así. Lo de Java, saltar directo, cambia el código, el `.mod`.
+- **Decidido** (Eduardo, 9-dic, entre ésa y darles línea como `javac`: *«La 0, como #947»*). Es un fallo: no se
+  publica con él.
 
 #### ✅ `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta · decidida el mismo día, Eduardo: *«Como Java»* · **hecha y CERRADA** el mismo día, `25c3acb` de `toolchain`)
 
@@ -3075,7 +3077,7 @@ mantiene sola.»*
   base»: en la SD; la flash del micro, para probar —y la del micro simulado, sin tarjeta—, no para una base que se usa
   de verdad: cada commit la reescribe entera, va mucho más lenta y, con el uso, la flash acabaría estropeándose.
 
-#### 🔵 `#956` — el ratón por Bluetooth, «un poco lento» en la S31: el retraso (LVGL lee la entrada cada 33 ms, y con la WiFi, huecos de hasta 89 ms) y la ganancia (la flecha se mueve lo mismo que el ratón, sin aceleración) (abierta el 8-dic, en el H9 · Eduardo, 8-dic: *«El ratón funcionaba pero un poco lento»*; *«cierto retraso. También puede ser la relación de desplazamiento»*; y al decidir: *«El ratón, si como un pendiente a parte, tampoco es nada grave.»* · **pendiente**)
+#### 🧊 `#956` — el ratón por Bluetooth, «un poco lento» en la S31: el retraso (LVGL lee la entrada cada 33 ms, y con la WiFi, huecos de hasta 89 ms) y la ganancia (la flecha se mueve lo mismo que el ratón, sin aceleración) (abierta el 8-dic, en el H9 · Eduardo, 8-dic: *«El ratón funcionaba pero un poco lento»*; *«cierto retraso. También puede ser la relación de desplazamiento»*; y al decidir: *«El ratón, si como un pendiente a parte, tampoco es nada grave.»* · 🧊 **para V10**, Eduardo, 9-dic: *«Pasarla a V10»*)
 
 - **Lo medido** (8-dic, `S31RatonRitmo`, 5 s moviendo el ratón): con la WiFi, 73 y 83 posiciones por segundo y huecos
   de hasta 89 y 46 ms; sin ella, 86 y huecos de 21 ms.
@@ -3085,6 +3087,8 @@ mantiene sola.»*
   imagen, en `Mice`, en la GUI); y los huecos con la WiFi, que comparten la radio. Si en la P4 pasa lo mismo, con su
   lote.
 - **Hecho cuando:** decidido por Eduardo y medido otra vez.
+- **A V10** (Eduardo, 9-dic, a la propuesta de leer la entrada cada 10 ms, con una aceleración o sin ella: *«Pasarla a
+  V10»*): es una mejora, no un fallo. Lo de arriba sigue valiendo.
 
 #### ✅ `#955` — en la S31, apagar el Bluetooth reinicia la placa (un pánico): nuestros eventos de NimBLE no vuelven a su depósito, y el controlador de la S31 lo comprueba al cerrarse (abierta el 8-dic, en el H9 · Eduardo, al acabar los programas: *«Cuando termina el programa aparece en la pantalla unas líneas verticales y parte de la pantalla desplazado un poco.»*; al arreglo: *«OK, adelante.»* · **hecha y CERRADA el mismo día**, `e29d3ca` de `runtime`)
 
@@ -4101,7 +4105,7 @@ mantiene sola.»*
 - **Cerrada el 5-dic, con el H8** (Eduardo vio el IDE en inglés: las VMs y el compilador, en su idioma). Lo que queda
   va en sus fichas: `#926`, `#927` y `#929`.
 
-#### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **por decidir**)
+#### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **decidida** el 9-dic, Eduardo: *«Lo mismo que el IDE»*)
 
 - **Lo visto:** `bp run --placa=COM5 samples/benchmarks/Bench.bp`: «fib(28) AOT = 317811 in 8057 ms», lo mismo que el
   interpretado (8054); en la Metro, igual. Eduardo: *«Lo de que no funciona el native, por que?»*.
@@ -4114,6 +4118,9 @@ mantiene sola.»*
   sin que nadie lo supiera.
 - **Por decidir:** que `bp run --placa` haga el mismo paso que el IDE, o, al menos, que diga que las `native` van
   interpretadas (y por qué: sin gcc, sin receta…).
+- **Decidido** (Eduardo, 9-dic, a las dos: *«Lo mismo que el IDE»*): `bp run --placa` compila las `native` con el gcc
+  de la placa, como el «Run on Device» del IDE y con su código (`AotBuild`, la receta y la ABI que da la placa), y
+  sube los `.mdn`; lo que no pueda (sin gcc, sin receta), lo dice. Probado en una placa.
 
 #### ✅ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`; vista en Windows por Eduardo y **CERRADA el 8-dic**, sin lanzadores en el ZIP)
 
@@ -4307,7 +4314,7 @@ su `bin/` (sin ventana).
 - **Decidido** (Eduardo, 1-dic, la regla «por quién la da»: *«B»*): las rutas que da el PC son del PC; las de un
   programa BP, de la placa. **Hecho** con `#921` (su punto 3; y lo de compilar, su punto 4).
 
-#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127 · el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s— · **el 124, hecho el 7-dic: su tope en la red, 600 s** · **el 127: la (b), hecha el 7-dic, `4c916b1` de `runtime`, y no basta —con una sola pasada, 1 de 540 muere igual—; la (a), por decidir**)
+#### 🔵 `#918` — en la red, un sabotaje de `test-cola` salió con 127 y la prueba lo dio por no cazado; repetida, verde (abierta el 28-nov · la red de después del `case null` del H4 · el 127, esporádico: apuntado, con su rastro puesto · el 127, explicado el 5-dic: el sabotaje de la GUI SÍ arranca, y a veces rompe el montón de C (0xC0000374), que el bash da como 127 · el 124, el tope: la prueba ya no cabe en sus 300 s, ni sola —1-dic, 287 s— · **el 124, hecho el 7-dic: su tope en la red, 600 s** · **el 127: la (b), hecha el 7-dic, `4c916b1` de `runtime`, y no basta —con una sola pasada, 1 de 540 muere igual—; la (a), decidida el 9-dic, Eduardo: «Sí, la (a)»**)
 
 - **Lo que pasó:** la red del 28-nov, VERDE salvo las pruebas de C, 116 de 117: «FAIL test-cola: el sabotaje
   --sabotaje-gui no se caza (salida 127)». Los quince sabotajes de antes, rojos como deben, con el mismo ejecutable
@@ -4377,6 +4384,8 @@ su `bin/` (sin ventana).
   primera pasada. **Lo que queda, la (a)** (por decidir, Eduardo): que la receta dé el sabotaje por cazado si el
   proceso muere así; 127 es también «no se pudo lanzar», y eso lo distingue su stderr (el programa corrió si hay
   líneas de la VM).
+- **Decidido** (Eduardo, 9-dic: *«Sí, la (a)»*): la receta da el sabotaje de la GUI por cazado si el programa corrió
+  (su stderr tiene líneas de la VM) y murió sin veredicto; si no llegó a correr, sigue siendo un fallo.
 
 #### ✅ `#912` — los resultados de ejecutar (la IA) mezclan lo que imprime el programa con lo de compilar, subir y ejecutar (abierta el 25-nov · de la prueba final · hecha y **CERRADA** el mismo día, `f0f2ec5` de `toolchain`)
 
