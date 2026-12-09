@@ -2529,6 +2529,18 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### ✅ `#976` — en el IDE, el «Run on Device» de un proyecto que sale en pack pasaba por el paso del AOT de la placa después de montar el pack: compilaba otra vez para un `.mod` que no sube, y decía que subía (abierta el 9-dic, vista al hacer `#923` · Eduardo, a la pregunta: *«Sí, quitarlo»* · **hecha y CERRADA** el mismo día, `45952ff` de `toolchain`)
+
+- **Lo visto** (9-dic, al hacer `#923`): tras «== compilación OK: NatPack.pack ==», «== AOT: compilando funciones
+  native (target arm — del proyecto) ==» y «== AOT: el nativo, dentro de su .mod (1) — sube con él ==». Lo que sube
+  es el pack, que ya lleva sus `.mdn` (el paso del pack); el `.mod` de fuera, no. Desde `#974` no acumulaba copias,
+  pero costaba un gcc en cada Run y decía algo falso. `bp` no lo hacía.
+- **Hecha:** con pack, el «Run on Device» no pasa por el paso de la placa (`FrmMain`, `if (!packRun)`).
+- **Visto** por el camino del usuario: el comando `ejecutar_placa` del IDE, sin enseñar la ventana y con un
+  `user.home` de prueba, contra el micro simulado, con un proyecto en pack que lleva la `native` en su librería: tras
+  montar el pack, sube el pack y sale 42, sin el paso. Con el `FrmMain` de antes delante, la misma prueba enseña los
+  dos mensajes. Cerrada.
+
 #### ✅ `#975` — tras compilar las `native` para la placa, el IDE decía «sin funciones native que compilar» (abierta el 9-dic, vista con la prueba nueva de `#923`; ya era así desde el 25-ago · **hecha y CERRADA** el mismo día, `e178324` de `toolchain`, con `#923`)
 
 - **Lo visto** (9-dic, `AotDeBpSmoke`): «[aot] NatUno: 1 thunk(s), 52 B nativo — dentro del .mod» y, detrás, «== AOT:
@@ -3260,6 +3272,9 @@ mantiene sola.»*
   variables (1778, `this`); y a `Gui` y `Log` les llega la sección `properties` de las globales (H2.4, `bc68d95`), que
   no tenían: su `.mod` no cambió, y nadie los rehízo. Los otros 24 `.dbg` de `bpstdlib/`, que no son de la stdlib (las
   demos de la GUI y `L2Lib`), como estaban.
+- **Esos 24, quitados** (9-dic; Eduardo, a la pregunta: *«Sí, quitarlos»*), `c754d8d0`: sus `.mod` habían salido de
+  `bpstdlib/` por intrusos, y nada los nombraba (ni la red, ni los guiones, ni el ZIP); siguen en la historia. La red
+  (20:48 a 21:19), VERDE.
 
 #### ✅ `#950` — en la placa, un «paso sobre» o un «paso fuera» desde la iniciación del módulo ejecuta `Main` entera: el programa acaba sin parar en su primera línea, como en el PC (abierta el 7-dic, al probar las globales del H2.4 · **hecha y CERRADA el mismo día**, `bc68d95` de `toolchain`)
 
@@ -4222,7 +4237,7 @@ mantiene sola.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; quedan el 5 y el 6, y lo que asomó con el 7, por ver con Eduardo)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; quedan el 5 y el 6, y de lo que asomó, el 3 y el 4, por ver con Eduardo)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -4361,9 +4376,19 @@ su `bin/` (sin ventana).
   como placa, `ThrowSinAtrapar`): la traza una vez y ninguna línea en blanco; con el jar de antes, la misma prueba
   falla. El 7 de lo que asomó, por decidir. **El 1 y el 2, hechos** el 9-dic con `#865` (sus piezas 5 y 4,
   `ee5d714` de `toolchain`): la VM-Java como placa sigue tras el programa, y su `LIST` es el de la placa.
+- **El 7 de lo que asomó, decidido y hecho** (9-dic; Eduardo, a la pregunta: *«Sin native, nada»*), `d6c77e2` de
+  `toolchain`. Con `#923`, `bp run --sim` y `--placa` pasan por el mismo paso que el IDE, y con un programa sin
+  ninguna `native` (`hello.bp`) el micro simulado decía que las `native` correrían interpretadas; una placa,
+  «compilando…» y «sin funciones native…». Ahora el paso de la placa (`AotBuild.pasoDeLaPlaca`) mira primero si el
+  programa tiene alguna (en un proyecto, cualquiera de sus fuentes), con la pregunta del emisor
+  (`AotMain.tieneNative`); sin ninguna, no dice nada, en el IDE y en `bp`. Con alguna, lo de siempre: el aviso de la
+  arquitectura incluido, y su explicación, también contra la VM-Java. **Probado:** en `AotDeBpSmoke` (30 de 30), un
+  programa sin `native` no dice nada en la placa ARM ni en el micro simulado, y uno con la `native` en la librería
+  del proyecto la encuentra y compila; con el jar de antes, las tres del silencio fallan. Y con `bp run --sim`,
+  `hello.bp` sin nada del AOT y con la salida de antes, y `Bench.bp` con su aviso. La red (20:48 a 21:19), VERDE.
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS. El 4-dic, con el 7: VERDE.
 - **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
-  Eduardo; y de lo que asomó con el 7, el 3, el 4 y el 7, que lo decida él.
+  Eduardo; y de lo que asomó con el 7, el 3 y el 4, que lo decida él.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 

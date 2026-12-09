@@ -27,6 +27,29 @@
 
 ## Última sesión
 
+> **9-dic (noche, otra ronda de decisiones; `#976` hecha y cerrada, el 7 de lo que asomó en `#921`, y los 24 `.dbg` fuera; Eduardo, en remoto)** — **Sin ninguna `native`, el paso del AOT de la placa no dice nada; el «Run on Device» de un proyecto en pack, sin el paso de más; y `bpstdlib/`, sin los `.dbg` huérfanos.**
+> - Visto al acabar `#923`: con él, `bp run --sim samples/hello.bp`, sin ninguna `native`, decía «no sé la
+>   arquitectura del dispositivo — las funciones `native` se ejecutan INTERPRETADAS», y mi pista del micro simulado
+>   detrás. El IDE lo decía así desde V5 (`#921`, el 7 de lo que asomó, por decidir); con `#923`, también `bp`.
+> - La ronda, a la pregunta (en las tres, lo recomendado): el 7 de `#921`, *«Sin native, nada»*; los 24 `.dbg`, *«Sí,
+>   quitarlos»*; el paso de la placa tras montar un pack, en el IDE, *«Sí, quitarlo»*.
+> - El 7 de `#921` (`d6c77e2` en `toolchain`): `AotBuild.pasoDeLaPlaca` mira primero si hay alguna `native`, con la
+>   pregunta del emisor (`AotMain.tieneNative`); sin ninguna, no dice nada, en el IDE y en `bp`. Probado en
+>   `AotDeBpSmoke`, 30 de 30 (con el jar de antes, las tres del silencio fallan); y con `bp run --sim`, `hello.bp` sin
+>   nada del AOT y `Bench.bp` con su aviso.
+> - `#976` (`45952ff`): con pack, el «Run on Device» no pasa por el paso de la placa, que compilaba para un `.mod` que
+>   no sube y decía «sube con él». Visto con `ejecutar_placa` contra el micro simulado, sin enseñar la ventana y con
+>   un `user.home` de prueba; con el `FrmMain` de antes delante, los dos mensajes.
+> - Los 24 `.dbg` (`c754d8d0`), fuera: nada los nombraba.
+> - La red (20:48 a 21:19), VERDE: la paridad, 232; hacia atrás, 59; MOD8, 223 y los 9 de siempre; con dos workers,
+>   232.
+> - Para `#921`, lo que pide a Eduardo: el 5 (la ventana de la GUI en Linux) necesita la SDL2 de desarrollo en la
+>   Ubuntu de WSL, que no está (`sudo apt install libsdl2-dev`); el 6 (el ZIP de Linux), decidir si x86-64 sólo o
+>   también ARM64 para la Raspberry; el 10, mirar la lista de puertos con un USB de verdad; y de lo que asomó, el 3
+>   y el 4. `#942` pide cruzar dos cables del FTDI en la Pico 2.
+> - **Lo siguiente:** quedan 12 sueltas, y lo que no espera a Eduardo es el paso 2 de `#931` (los demás errores de
+>   las VMs, con su código): su censo, en marcha.
+
 > **9-dic (noche, `#923`, `#974` y `#975`, hechas y cerradas; Eduardo, en remoto)** — **`bp run --placa` compila las `native` para la placa con el código del IDE; y dos fallos del IDE que salieron por el camino: el nativo que se sumaba al `.mod` en cada build, y el «sin funciones native» tras compilarlas.**
 > - `#923` (`e178324` en `toolchain`, *«Lo mismo que el IDE»*): los dos pasos del AOT del IDE, a `AotBuild` (el del
 >   «Run on Device» y el del pack). `bp run --placa` compila tras leer el INFO de la placa y antes de subir, y el
