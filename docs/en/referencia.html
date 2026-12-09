@@ -3818,7 +3818,11 @@ bp run --c samples/out/Blink.mod   (on the C VM)</code></pre>
   <code>info</code> (which board it is and the version of its image), <code>packs</code> (the ones burnt on it and the room left) and
   <code>pack</code> (burn one: a <code>.pack</code>, or one of the installation's by its name; like the IDE, it prepares
   it for that board). A board, or the simulated micro, serves one client at a time: with the IDE connected to it,
-  <code>bp</code> cannot, and says so.
+  <code>bp</code> cannot, and says so. <code>native</code> functions, as in the IDE (V9): <code>bp</code> compiles
+  them for the board —with its recipe and the gcc of the IDE's settings— and they go inside their <code>.mod</code>;
+  when it cannot (no gcc, or a board that does not say its architecture, like the simulated micro), it says so, and
+  they run interpreted. And <code>bp build</code> of a project that goes out in a pack builds it, like the IDE, with
+  its <code>.mdn</code>.
 </p>
 <pre><code>bp run --sim samples/blink.bp          (on the simulated micro)
 bp run --placa=COM22 samples/blink.bp  (on the board at COM22)

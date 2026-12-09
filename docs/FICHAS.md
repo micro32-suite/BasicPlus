@@ -2529,6 +2529,38 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### ✅ `#975` — tras compilar las `native` para la placa, el IDE decía «sin funciones native que compilar» (abierta el 9-dic, vista con la prueba nueva de `#923`; ya era así desde el 25-ago · **hecha y CERRADA** el mismo día, `e178324` de `toolchain`, con `#923`)
+
+- **Lo visto** (9-dic, `AotDeBpSmoke`): «[aot] NatUno: 1 thunk(s), 52 B nativo — dentro del .mod» y, detrás, «== AOT:
+  sin funciones native que compilar ==». Falso: se acababa de compilar.
+- **La causa:** desde el 25-ago, el nativo de la app va dentro de su `.mod`, y el `.mdn` suelto sólo se escribe si no
+  estaba el `.mod`. El paso de la placa (el del «Run on Device», `runAotPass`) sólo contaba los sueltos.
+- **Hecha:** el paso cuenta también los `.mod` que se llevan dentro su nativo (`AotBuild.Result.fundidos`) y lo dice:
+  «== AOT: el nativo, dentro de su .mod (1) — sube con él ==», en los dos idiomas. Es el mismo paso en el IDE y en
+  `bp` (`#923`).
+- **Visto:** en `AotDeBpSmoke`, lo dice, y lo otro ya no. Cerrada.
+
+#### ✅ `#974` — el nativo de un módulo que el build no recompila se le volvía a sumar en cada build: el `.mod` crecía, y la placa carga todas las copias (abierta el 9-dic, vista con la prueba nueva de `#923`; ya era así, en el IDE · **hecha y CERRADA** el mismo día, `1b01334` de `toolchain`)
+
+- **Lo visto** (9-dic, `AotDeBpSmoke`): un proyecto que sale en pack, con la `native` en una librería que importa el
+  main. Dos builds seguidos, sin cambiar nada: la sección native de la librería, de 92 a 184 B.
+- **La causa:** el AOT funde el nativo en el `.mod` (`ModFormat.conBloqueNativo`, que acumula: un blob por familia),
+  y el build siguiente no recompila un módulo al día que no es raíz (lo importa el main). Así, el AOT le añadía otra
+  copia de la misma familia. En el IDE pasa en cada build de un proyecto así y en cada «Run on Device» de uno con
+  `native` fuera del main. La placa carga todas las copias (`loader.c`): más arena, y los mismos thunks otra vez. Ya
+  era así desde que el nativo va dentro del `.mod` (25-ago).
+- **Hecha:** `conBloqueNativo` deja uno por familia también la segunda vez. Si la sección ya trae uno de la familia
+  del nuevo (la misma arquitectura y la misma receta: la huella de su cabecera), el nuevo lo reemplaza. Los de las
+  otras familias se quedan, en su orden, alineados como los recorre el cargador de C. Con otra familia, lo de
+  siempre, byte a byte. No cambian el formato ni la VM-C.
+- **Visto:** tres pruebas nuevas en `ModV7SeccionNativaTest`:
+  - la misma familia dos veces da un blob;
+  - con otra familia delante, ésa se queda;
+  - otra receta de la misma arquitectura (el P4 y la C3) se acumula, como siempre.
+
+  Las de miVM, 98 de 98. En `AotDeBpSmoke`, la librería pasa de 92 a 92 B (con la de antes, a 184). La red, VERDE
+  (18:19–18:48): MOD9, 232 de 232; MOD8, 223 y sus 9 SKIP; con dos workers, 232. Cerrada.
+
 #### ✅ `#973` — la placa guarda 32 puntos de parada: si se llenan, el IDE no pone los demás y no lo dice (abierta el 9-dic, vista al hacer `#970`; ya era así · decidida el mismo día, Eduardo: *«Pones el límite en 32 breakpoints»*, y el IDE avisa · **hecha y CERRADA** el mismo día, `158f53e` de `toolchain`)
 
 - **Lo visto** (9-dic, en el código): la tabla de la VM-C tiene 32 sitios (`BPVM_MAX_BREAKPOINTS`, 8 bytes cada uno);
@@ -4129,7 +4161,7 @@ mantiene sola.»*
 - **Cerrada el 5-dic, con el H8** (Eduardo vio el IDE en inglés: las VMs y el compilador, en su idioma). Lo que queda
   va en sus fichas: `#926`, `#927` y `#929`.
 
-#### 🔵 `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **decidida** el 9-dic, Eduardo: *«Lo mismo que el IDE»*)
+#### ✅ `#923` — `bp run --placa` no compila las funciones `native`: el paso del AOT sólo lo hace el IDE, y corren interpretadas sin decirlo (abierta el 1-dic · visto con `Bench` en la Nucleo-U575 y la Metro · **decidida** el 9-dic, Eduardo: *«Lo mismo que el IDE»* · **hecha y CERRADA** el mismo día, `e178324` de `toolchain`; vista en la Pico 2)
 
 - **Lo visto:** `bp run --placa=COM5 samples/benchmarks/Bench.bp`: «fib(28) AOT = 317811 in 8057 ms», lo mismo que el
   interpretado (8054); en la Metro, igual. Eduardo: *«Lo de que no funciona el native, por que?»*.
@@ -4145,6 +4177,31 @@ mantiene sola.»*
 - **Decidido** (Eduardo, 9-dic, a las dos: *«Lo mismo que el IDE»*): `bp run --placa` compila las `native` con el gcc
   de la placa, como el «Run on Device» del IDE y con su código (`AotBuild`, la receta y la ABI que da la placa), y
   sube los `.mdn`; lo que no pueda (sin gcc, sin receta), lo dice. Probado en una placa.
+- **Hecha** (9-dic). Los dos pasos del AOT del IDE están ahora en `AotBuild`, para el IDE y para `bp`:
+  - `pasoDeLaPlaca`, el del «Run on Device» (era `FrmMain.runAotPass`);
+  - `pasoDelPack`, el del build de un proyecto que sale en pack (era `FrmMain.pasoAotDelPack`).
+
+  El aviso de la ABI de helpers pasa a `Despliegue` (era de `PicoExplorer`), para que `bp` no cargue una ventana.
+- **`bp run --placa`** (`PlacaCli`), tras leer el INFO de la placa y antes de subir, compila para ella las `native`
+  del programa (o del proyecto), y van dentro de su `.mod`. Sin arquitectura, lo dice, y por qué puede ser: en el
+  micro simulado, «es lo normal»; en una placa, el «arch» de su INFO.
+- **Un pack ya lleva los suyos.** `bp build` y `bp run` de un proyecto que sale en pack pasan por el paso del pack,
+  como el IDE; antes, el pack salía sin los `.mdn`. Sin el jar del IDE, `bp` lo dice. La referencia (lo de `bp`), en
+  los dos idiomas.
+- **Visto, sin placa:**
+  - `AotDeBpSmoke`, nueva: una placa ARM por su INFO (arch 40, la receta `ARMV8M_MAIN_SOFTFP`, la ABI 9), el micro
+    simulado, otra ABI y el pack, con el control sin el paso. 22 de 22.
+  - `bp run --sim samples/benchmarks/Bench.bp`: lo dice («En el micro simulado es lo normal…»).
+  - `bp build` del proyecto de la prueba: con el jar del IDE, el pack lleva `NatLib.ARMV8`; sin él, lo dice.
+  - `TextosSmoke`, bien; las del compilador, 477 de 477.
+
+  De paso salieron `#974` y `#975`, que ya estaban en el IDE.
+- **Visto en la Pico 2** (COM11, con el OK de Eduardo): `bp run --placa=COM11 samples/benchmarks/Bench.bp`. El
+  interpretado, 9238 ms; el nativo, 148 ms (×62). El `stderr` dice el paso: la receta de la placa y el nativo,
+  dentro del `.mod`. La segunda vez, el `.mod` sale igual y no se vuelve a subir. Con el `bp` de la 8.5 (el del ZIP,
+  la contraprueba), el nativo tarda lo mismo que el interpretado (9135 ms) y no dice nada.
+- **Y un fallo cazado allí:** lo que dice el compilador al pasar por el AOT («-- cargado import…») salía por el
+  `stdout`, delante de la salida del programa. Ahora va al `stderr` (`#855`: el `stdout`, sólo del programa). Cerrada.
 
 #### ✅ `#922` — el IDE no tenía icono: sus ventanas llevaban la taza de Java (abierta el 1-dic · Eduardo: *«No tenemos iconos en el IDE. Le he pedido a Claude que me diseñe uno»* · **hecha**, `9a957e2` de `toolchain`; vista en Windows por Eduardo y **CERRADA el 8-dic**, sin lanzadores en el ZIP)
 

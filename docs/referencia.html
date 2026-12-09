@@ -3815,7 +3815,10 @@ bp run --c samples/out/Blink.mod   (con la VM-C)</code></pre>
   <code>info</code> (qué placa es y la versión de su imagen), <code>packs</code> (los que tiene grabados y el sitio que queda) y
   <code>pack</code> (grabar uno: un <code>.pack</code>, o uno de la instalación por su nombre; como el IDE, lo prepara
   para esa placa). Una placa, o el simulado, atiende a uno a la vez: con el IDE conectado a ella, <code>bp</code> no
-  puede, y lo dice.
+  puede, y lo dice. Las funciones <code>native</code>, como en el IDE (V9): <code>bp</code> las compila para la placa
+  —con su receta y el gcc de la configuración del IDE— y van dentro de su <code>.mod</code>; si no puede (sin el gcc,
+  o con una placa que no dice su arquitectura, como el micro simulado), lo dice, y corren interpretadas. Y
+  <code>bp build</code> de un proyecto que sale en pack lo monta, como el IDE, con sus <code>.mdn</code>.
 </p>
 <pre><code>bp run --sim samples/blink.bp          (en el micro simulado)
 bp run --placa=COM22 samples/blink.bp  (en la placa del COM22)

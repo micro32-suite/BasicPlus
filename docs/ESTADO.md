@@ -27,6 +27,29 @@
 
 ## Última sesión
 
+> **9-dic (noche, `#923`, `#974` y `#975`, hechas y cerradas; Eduardo, en remoto)** — **`bp run --placa` compila las `native` para la placa con el código del IDE; y dos fallos del IDE que salieron por el camino: el nativo que se sumaba al `.mod` en cada build, y el «sin funciones native» tras compilarlas.**
+> - `#923` (`e178324` en `toolchain`, *«Lo mismo que el IDE»*): los dos pasos del AOT del IDE, a `AotBuild` (el del
+>   «Run on Device» y el del pack). `bp run --placa` compila tras leer el INFO de la placa y antes de subir, y el
+>   nativo va dentro del `.mod`; sin arquitectura, lo dice (en el micro simulado, «es lo normal»). `bp build` y
+>   `bp run` de un proyecto que sale en pack pasan por el paso del pack, y el pack lleva sus `.mdn` (antes, sin
+>   ellos); sin el jar del IDE, `bp` lo dice. La referencia, en los dos idiomas.
+> - Visto en la Pico 2 (COM11, con el OK de Eduardo): el Bench, 9238 ms interpretado y 148 en nativo; con el `bp`
+>   de la 8.5, 9135 y sin decir nada. Y allí, un fallo mío: lo que dice el compilador en el paso del AOT se colaba en
+>   el `stdout` del programa. Ahora va al `stderr`.
+> - De paso, con la prueba nueva (`AotDeBpSmoke`, 22 de 22), dos fallos que ya tenía el IDE:
+>   - `#974` (`1b01334`): un módulo que el build no recompila (lo importa el main) volvía a pasar por el AOT, y cada
+>     build le sumaba otra copia del nativo; la placa las carga todas. `ModFormat.conBloqueNativo` deja uno por
+>     familia: el de la misma arquitectura y receta se reemplaza. Tres pruebas nuevas; miVM, 98 de 98.
+>   - `#975` (`e178324`): tras compilar para la placa, el paso decía «sin funciones native que compilar». Sólo
+>     contaba los `.mdn` sueltos, y desde el 25-ago el nativo va dentro del `.mod`. Ahora dice lo que hizo.
+> - La red (18:19 a 18:48), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; con dos workers, 232.
+> - Visto y no tocado: en un proyecto que sale en pack, el «Run on Device» del IDE pasa también por el paso de la
+>   placa después de montar el pack, y lo que sube es el pack, así que ese paso no llega a la placa. Con `#974` ya no
+>   hace daño (no acumula), y `bp` no lo hace. Quitarlo del IDE, a Eduardo.
+> - **Lo siguiente:** quedan 12 sueltas. Con placas, `#942`, `#953`, `#954`, `#958`, `#959` y `#960`; y `#931`
+>   (paso 2) con `#929`. En el PC, `#921` (Linux), y `#952` y `#926` («más adelante»). `#934`, por si vuelve. Y los
+>   24 `.dbg` sin `.mod` de `bpstdlib`, a Eduardo.
+
 > **9-dic (tarde, la ronda de decisiones; `#918` y `#972`, hechas y cerradas, y `#956` a V10; Eduardo, en remoto)** — **El sabotaje de la GUI de `test-cola`, cazado aunque rompa el proceso; y en el PC, el punto y el paso ya no paran en el `then` de un `if` falso que es lo último de un cuerpo.**
 > - La ronda de decisiones (`d05d89f7`), a la pregunta: `#972`, *«La 0, como #947»*; `#923`, *«Lo mismo que el IDE»*
 >   (`bp run --placa` compila las `native` con el gcc de la placa y sube los `.mdn`, como el «Run on Device»);
