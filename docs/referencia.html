@@ -4409,7 +4409,13 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   el <code>.dbg</code> es de la v4 o posterior y está al día. Y el código al que se salta sin una
   sentencia delante tiene la línea que le toca, como en Java: la condición de un
   <code>elseif</code> y la de un <code>loop</code>, y la entrada de un
-  <code>catch</code>, la suya; las comparaciones de un <code>case</code>, la 0.
+  <code>catch</code>, la suya; las comparaciones de un <code>case</code>, la 0. Y lo
+  que pone el compilador al final de un cuerpo, adonde saltan sus ramas (el salto del
+  final de una rama de un <code>if</code> o de un <code>case</code>, el salto atrás de
+  un <code>while</code>, lo que cierra el cuerpo de un <code>try</code> o de un
+  <code>catch</code>, lo que sigue a una copia del <code>finally</code>), también la 0,
+  como el final de una función: el paso y un breakpoint paran en la siguiente línea que
+  se ejecuta.
 </p>
 <p>
   En el device, el breakpoint de una línea va donde empieza: en cada entrada suya que

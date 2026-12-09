@@ -27,6 +27,32 @@
 
 ## Última sesión
 
+> **9-dic (tarde, la ronda de decisiones; `#918` y `#972`, hechas y cerradas, y `#956` a V10; Eduardo, en remoto)** — **El sabotaje de la GUI de `test-cola`, cazado aunque rompa el proceso; y en el PC, el punto y el paso ya no paran en el `then` de un `if` falso que es lo último de un cuerpo.**
+> - La ronda de decisiones (`d05d89f7`), a la pregunta: `#972`, *«La 0, como #947»*; `#923`, *«Lo mismo que el IDE»*
+>   (`bp run --placa` compila las `native` con el gcc de la placa y sube los `.mdn`, como el «Run on Device»);
+>   `#918`, *«Sí, la (a)»*; y `#956`, *«Pasarla a V10»*.
+> - `#918` (`c913bd5` en `runtime`, el `Makefile`): la receta de `test-cola` da el sabotaje de la GUI por cazado
+>   también si el programa se enlazó (su stderr dice `[bpvm] enlace:`) y murió con 127, o con 128 o más: cuando el
+>   sabotaje rompe el montón de C, Windows lo mata (0xC0000374) y el bash de Git lo da como 127. Probado: la condición
+>   con siete casos fingidos; la regla de verdad, con un ejecutable fingido (con la de antes, los dos casos de «murió
+>   tras enlazarse» fallan); las dos muertes de verdad guardadas llevan la línea del enlace; `make test-cola`, bien.
+> - `#972` (`57b7c84` en `toolchain`): lo que pone el compilador detrás de un cuerpo, adonde saltan sus ramas (el salto
+>   del final de una rama de un `if` o de un `case`, el salto atrás de un `while` o de un `do` sin condición, lo que
+>   cierra un `try` o un `catch`, lo que sigue a una copia del `finally`, el principio del manejador del error, los
+>   `join` de un `parallel`), sin línea, la 0, como el final de una función. El `.mod`, igual; el `.dbg`, en la 5. La
+>   referencia (§17.3), en los dos idiomas. Y los `.dbg` de `bpstdlib`, regenerados: eran de la 3 (`#969` a `#971`
+>   no los rehicieron); sus `.mod` y el pack, iguales. Ojo: el proyecto de la stdlib, con su `out/` lleno, da sus
+>   módulos por al día y no los recompila; para rehacer sus `.dbg`, con `out/` vacío. En `runtime` (`ff87265`), el
+>   `Hello.dbg` de sus samples, que regenera la red.
+> - Probado: las 477 del compilador; los 800 `.mod`, iguales, y de sus `.dbg` sólo cambian entradas de la 0; en la
+>   de los pasos, AI a AL, 84 de 84, y con los jars de antes los cuatro fallan. La red (17:26 a 17:54), VERDE: la
+>   paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118.
+> - Visto al hacerlo: en `bpstdlib/` quedan 24 `.dbg` sin su `.mod`, los de las 23 demos de la GUI y `L2Lib`, cuyos
+>   `.mod` salieron de allí por intrusos; nada los usa. Quitarlos, a Eduardo.
+> - **Lo siguiente:** quedan 13 sueltas. `#923`, decidida (con una placa, para probarla). Con placas, `#942`, `#953`,
+>   `#954`, `#958`, `#959` y `#960`; y `#931` (paso 2) con `#929`. En el PC, `#921` (Linux), y `#952` y `#926` («más
+>   adelante»). `#934`, por si vuelve.
+
 > **9-dic (tarde, `#973` hecha y cerrada, y `#879` a V10; Eduardo, en remoto)** — **El IDE admite 32 puntos de parada y avisa al poner uno de más; si a la placa no le cabe uno, la consola lo dice.**
 > - Eduardo preguntó cuántas quedaban, y luego: *«Llevamos todo el día y faltan casi las mismas que al empezar el
 >   día?»*. Contado: al empezar el día, 21 sueltas; tras `#970`, 18. Se cerraron 9 y se abrieron 6 (4 de ellas,

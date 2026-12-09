@@ -2554,7 +2554,7 @@ mantiene sola.»*
   el 33) y AH también (la consola no dice nada): 74. Los textos (`TextosSmoke`, con las fuentes), bien. La red no
   corre nada del IDE, y el cambio no toca el compilador ni las VMs. Cerrada.
 
-#### 🔵 `#972` — en el PC, un punto para en una línea que no se ejecuta: el `then` de un `if` que es lo último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos, antes de ejecutarlo; el paso para ahí, en el PC y en la placa (abierta el 9-dic, vista con una sonda al hacer `#970`; ya era así · decidida el mismo día, Eduardo: *«La 0, como #947»*)
+#### ✅ `#972` — en el PC, un punto para en una línea que no se ejecuta: el `then` de un `if` que es lo último del cuerpo de un `while`, de un `try` o del `then` de otro `if`, y la última línea de un `finally` de dos, antes de ejecutarlo; el paso para ahí, en el PC y en la placa (abierta el 9-dic, vista con una sonda al hacer `#970`; ya era así · decidida el mismo día, Eduardo: *«La 0, como #947»* · **hecha y CERRADA** el mismo día, `57b7c84` de `toolchain`)
 
 - **Lo visto** (9-dic, con una sonda en el PC y en el micro simulado, con los jars de `#970`): lo que pone el
   compilador al final de una sentencia compuesta no tiene entrada en la tabla de líneas, y cuenta como de la última
@@ -2582,6 +2582,30 @@ mantiene sola.»*
   puntos ya van así. Lo de Java, saltar directo, cambia el código, el `.mod`.
 - **Decidido** (Eduardo, 9-dic, entre ésa y darles línea como `javac`: *«La 0, como #947»*). Es un fallo: no se
   publica con él.
+- **Hecha:** en el compilador (`MivmEmitter`, `lineaDeRama(0)`), sin línea, la 0, lo que pone él detrás de un cuerpo:
+  el salto del final de cada rama de un `if` (el `then` y cada `elseif`) y de cada `case`, el salto atrás de un
+  `while` y el de un `do` sin condición, lo que cierra el cuerpo de un `try` (sus `TRY_END`) y el de un `catch`, lo
+  que sigue a cada copia del `finally` (la del final, y la de un `return`, un `break` o un `continue`), el principio
+  del manejador que lo ejecuta con un error y los `join` de un `parallel`. Como el final común de una función: ni la
+  VM-Java ni el paso de la placa cambian de línea ahí. Un error ahí (soltar los `owner` tras la copia del `finally`
+  de un `return`, un `join`) sale en la traza con su función y sin línea. Sólo el `.dbg`, que sigue en la 5; el
+  `.mod`, igual. La referencia (§17.3), en los dos idiomas.
+- Y los `.dbg` de `bpstdlib`, regenerados: eran de la 3 (de `#951`; `#969`, `#970` y `#971` no los rehicieron), y al
+  depurar desde el repositorio, el paso por una función de la stdlib iba con las reglas de antes. Recompilada la stdlib
+  desde el fuente (su proyecto, con `out/` vacío: si no, da sus módulos por al día y no los recompila): de la 5; sus
+  40 `.mod` y el pack, iguales, y de los `.dbg` sólo cambian la tabla de líneas y `starts`. El ZIP no los lleva. En
+  `runtime`, el `Hello.dbg` de sus samples, que regenera la red (`ff87265`).
+- **Visto:** `LineasDeRamasTest`, con las entradas de la 0, en BP y en JC: 477 de 477. Los 800 `.mod` del corpus,
+  iguales, byte a byte; de sus `.dbg`, 324 iguales y 476 con 3111 entradas de la 0 de más, y ninguna otra cambia (424
+  de la 0 se van, cubiertas por otra 0 de delante, como la del final de una función tras la del último cuerpo). En la
+  de los pasos, un programa nuevo, con un `if` que es lo último de once cuerpos (un `while`, un `do` sin condición, el
+  `then` y un `elseif` de otro `if`, un `case`, un `try`, un `catch`, un `finally` con error y sin él, otro al que se
+  llega con un `return` y otro con un `break`, y el `default` de un `parallel`), y cuatro guiones, en el PC y en el
+  micro simulado: AI, un punto en el `then` de cada uno, que para sólo cuando se ejecuta, y en las mismas en el PC y
+  en la placa; AJ, AK y AL, el paso por el final de un `while`, de un `try` y por el error de un `try` con `finally`,
+  que ya no paran en el `then`: 84 de 84. Con los jars de antes, los cuatro fallan (en AI, el PC para de más, y la
+  placa, no). La red (17:26 a 17:54), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118.
+  Cerrada.
 
 #### ✅ `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta · decidida el mismo día, Eduardo: *«Como Java»* · **hecha y CERRADA** el mismo día, `25c3acb` de `toolchain`)
 

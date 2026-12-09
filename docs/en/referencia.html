@@ -4410,7 +4410,12 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   to date. And code that is jumped to with no statement before it has the line it
   belongs to, as in Java: the condition of an <code>elseif</code> or a
   <code>loop</code>, and the entry of a <code>catch</code>, their own; the comparisons
-  of a <code>case</code>, line 0.
+  of a <code>case</code>, line 0. And the code the compiler adds at the end of a body,
+  where its branches jump to (the jump at the end of a branch of an <code>if</code> or a
+  <code>case</code>, the jump back of a <code>while</code>, what closes the body of a
+  <code>try</code> or a <code>catch</code>, what follows a copy of the
+  <code>finally</code>), line 0 too, like the end of a function: a step and a breakpoint
+  stop at the next line that runs.
 </p>
 <p>
   On the device, a line's breakpoint goes where the line starts: at each of its entries
