@@ -3903,6 +3903,36 @@ mantiene sola.»*
   del error, y en una placa que habla inglés dan por distintos el mismo error en dos idiomas (el H3, en `#884`)—; y las
   demás placas, en su lote (con el OK de Eduardo). Hasta grabarlas, una placa con la imagen de antes da «builtin 358 no
   soportado» en vez del error, sólo en esos dos caminos (el método privado de un null; una estrecha en una native).
+- **El paso 2, medido** (9-dic, un censo de las dos VMs, sin tocar código; los números de las capas, por la firma de
+  sus funciones, y alguna rara se puede escapar):
+  - Las claves de los errores que ve un programa: 308 (195 de `Vm`, 113 de `VmC`), y con código, 52. Y 67 de la carga
+    y el enlace, que un programa sólo ve por `Overlay.load` (al arrancar, paran la VM).
+  - Los sitios que lanzan sin código: 156 en la VM-Java (todos en `VirtualMachine.java`) y 267 en la VM-C. Lo mayor,
+    «No space in heap», un texto sin clave: unos 55 sitios en la VM-C y 2 en la VM-Java. Y la excepción de la memoria
+    que la VM tiene hecha de antemano reemplaza a cualquier otra cuando no queda memoria, también a las que llevan
+    código.
+  - Las capas de abajo que forman el texto del error (`char* err, size_t cap`): unas 70 funciones de la VM y 17 de los
+    firmwares (la Pico, 1; las ESP32, 13; el P4, 3), y 12 punteros a función. Dos ya devuelven el código.
+  - Las claves de `MiVm` que ve un programa (`eventraiseAridadFueraRango`, `promptErrorEnviandoIde`, las dos del
+    sandbox de ficheros y las de la carga por `Overlay.load`): el generador sólo numera las de `Vm` y `VmC`.
+  - En la flash: los dos `switch` que escribe el generador cuestan unos 29 bytes por clave (lo medido en el paso 1);
+    con unas 380 claves, unos 11 KB. Una tabla de pares, la clave y su número, unos 6 bytes por clave: unos 2,3 KB.
+- **Propuesto, el paso 2** (9-dic), por partes y con la red en cada una:
+  1. El generador escribe una tabla de pares en vez de los dos `switch`, medida en una imagen antes y después (sin
+     grabarla).
+  2. Una clave con su código para cada error que ve un programa, en las dos VMs: «No space in heap» pasa a ser una
+     clave, y la excepción hecha de antemano lleva su código; los prefijos sin clave («Overlay.load: », «GUI: »,
+     «Sound.play: », «sandbox: »), también claves; y las de `MiVm` que ve un programa, a `Vm`.
+  3. El grupo de cada error, el de la operación que lo lanza: el «sin memoria» de `readFile`, al 6 (ficheros); el del
+     heap, al 2; el puente de las `native`, al 2; un pack que no ofrece lo que se le pide, al 5; el `prompt`, al 2. El
+     Bluetooth, al 8, y los teclados y los ratones, al 3, como dice la lista de los grupos.
+  4. Las capas de abajo, con su `int32_t* cod` (lo decidido el 5-dic); las funciones que exportan los packs mantienen
+     su firma, con un envoltorio.
+  5. Que no vuelva a pasar: el generador comprueba que toda clave con la que se lanza lleva código, y la VM-Java deja de
+     lanzar un texto sin clave (salvo lo del programa: su `throw` y `RuntimeError(m)`).
+  6. Las pruebas: el corpus en los dos idiomas, y las que miran el código. `PinesPantalla` y los contratos de los buses,
+     por el código, en las placas, con `#929`.
+  7. Las placas, en un lote, con el OK de Eduardo.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

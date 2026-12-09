@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **9-dic (cierre; Eduardo: *«continuamos mañana»*)** — **El paso 2 de `#931`, medido y propuesto, en su ficha; por decidir, cuándo y la regla de los grupos. Quedan 12 sueltas y el H10.**
+> - El censo (sin tocar código): de las 308 claves de error que ve un programa, 52 con código; 67 más de la carga,
+>   por `Overlay.load`. Lanzan sin código 156 sitios en la VM-Java y 267 en la VM-C («No space in heap», lo mayor: un
+>   texto sin clave, en unos 55 sitios de la VM-C). Las capas de C con su texto de error: unas 70 funciones de la VM y
+>   17 de los firmwares. Y la flash: con los dos `switch` de hoy, unos 11 KB con todas las claves; con una tabla de
+>   pares, unos 2,3 KB.
+> - La propuesta, en siete partes, en `#931` («Propuesto, el paso 2»). Se le preguntó a Eduardo cuándo (ahora, tras el
+>   H10 o a V10) y la regla de los grupos (cada error, al de la operación que lo lanza); se fue a descansar antes de
+>   contestar: **lo primero de mañana, esas dos preguntas.**
+> - Las 12 sueltas, por lo que piden: el paso 2 de `#931`, la decisión de arriba; con placas y el OK de Eduardo,
+>   `#929` (con `#931`), `#953`, `#954`, `#958`, `#959` y `#960`; `#942`, cruzar dos cables del FTDI en la Pico 2;
+>   `#921` (Linux), la SDL2 en la Ubuntu de WSL, si el ZIP de Linux lleva ARM64, la lista de puertos con un USB de
+>   verdad, y el 3 y el 4 de lo que asomó; `#952` y `#926`, «más adelante»; `#934`, por si vuelve. Al empezar el día
+>   eran 21.
+
 > **9-dic (noche, otra ronda de decisiones; `#976` hecha y cerrada, el 7 de lo que asomó en `#921`, y los 24 `.dbg` fuera; Eduardo, en remoto)** — **Sin ninguna `native`, el paso del AOT de la placa no dice nada; el «Run on Device» de un proyecto en pack, sin el paso de más; y `bpstdlib/`, sin los `.dbg` huérfanos.**
 > - Visto al acabar `#923`: con él, `bp run --sim samples/hello.bp`, sin ninguna `native`, decía «no sé la
 >   arquitectura del dispositivo — las funciones `native` se ejecutan INTERPRETADAS», y mi pista del micro simulado
