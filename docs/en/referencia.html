@@ -240,7 +240,7 @@
     <li class="group"><a href="#artefactos">17. On-disk artifacts</a></li>
     <li class="sub"><a href="#mod">17.1 .mod (binary, MOD9)</a></li>
     <li class="sub"><a href="#bpi">17.2 Module interface (text, v9)</a></li>
-    <li class="sub"><a href="#dbg">17.3 .dbg (debug information, v3)</a></li>
+    <li class="sub"><a href="#dbg">17.3 .dbg (debug information, v4)</a></li>
     <li class="sub"><a href="#mdn">17.4 Native code (the <code>native</code> section and .mdn)</a></li>
     <li class="sub"><a href="#proyecto">17.5 .bpbuild / .bpproject (JSON)</a></li>
     <li class="group"><a href="#env">A. The ENV keys</a></li>
@@ -4386,8 +4386,8 @@ end class</pre>
   cannot go stale with respect to the code it describes: they are emitted together or not at all.
 </p>
 
-<h3 id="dbg">17.3 <code>.dbg</code> (debug information, v3)</h3>
-<pre>dbg 3
+<h3 id="dbg">17.3 <code>.dbg</code> (debug information, v4)</h3>
+<pre>dbg 4
 module Str
 source C:\...\Str.bp
 lines
@@ -4398,6 +4398,14 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   Generated alongside the <code>.mod</code>. It is consumed by the IDE's debugger for
   line breakpoints and to show locals by name — both against the
   local VM and against the device (same format).
+</p>
+<p>
+  In <code>lines</code>, each entry is where a line's code starts; line 0 is code the
+  compiler adds, with no line. Since v4 (V9), a line without code has no entry
+  (before, a statement that leaves no code, like the <code>do</code> of a loop or a
+  declaration without a value, took the next one's entry): the IDE doesn't let a
+  breakpoint be set on a line without an entry, if the <code>.dbg</code> is v4 and up
+  to date.
 </p>
 
 <h3 id="mdn">17.4 Native code: the <code>native</code> section and <code>.mdn</code></h3>

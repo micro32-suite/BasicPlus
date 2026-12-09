@@ -424,7 +424,7 @@ To update a pack, the order is **burn the new one, then retire the old**: if two
 
 The debugger works the same against the local VM and *inside the micro* (Debug on Device), with a `.bp` or with a `.jc` (§4.1):
 
-- **F9** — toggle a breakpoint on the line.
+- **F9** — toggle a breakpoint on the line. Only on a line with code: on one without it (blank, a comment, the `do` of a loop, a declaration without a value…), it isn't set, and the IDE says why. If the file hasn't been compiled since its last change, the IDE doesn't know yet: it sets it, and when debugging, which compiles first, it removes those on lines without code and says so in the Console.
 - **Debug → Debug** (Shift+F5) / **Debug on Device** — start in debug mode: up to the first breakpoint; with none, it stops at the first line it runs.
 - **F5** continue · **F10** step over · **F11** step into · **Shift+F11** step out · **Ctrl+F5** stop.
 - While paused: *Variables* (locals by name), *Globals* (the variables and properties of the program's modules, and the static ones of their classes; on a board, those of the module being debugged), *Call Stack* and the *Breakpoints* list.

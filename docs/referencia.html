@@ -240,7 +240,7 @@
     <li class="group"><a href="#artefactos">17. Artefactos en disco</a></li>
     <li class="sub"><a href="#mod">17.1 .mod (binario, MOD9)</a></li>
     <li class="sub"><a href="#bpi">17.2 Interfaz del módulo (texto, v9)</a></li>
-    <li class="sub"><a href="#dbg">17.3 .dbg (info de depuración, v3)</a></li>
+    <li class="sub"><a href="#dbg">17.3 .dbg (info de depuración, v4)</a></li>
     <li class="sub"><a href="#mdn">17.4 El código nativo (sección <code>native</code> y .mdn)</a></li>
     <li class="sub"><a href="#proyecto">17.5 .bpbuild / .bpproject (JSON)</a></li>
     <li class="group"><a href="#env">A. Las claves del ENV</a></li>
@@ -4385,8 +4385,8 @@ end class</pre>
   juntos o no se emiten.
 </p>
 
-<h3 id="dbg">17.3 <code>.dbg</code> (info de depuración, v3)</h3>
-<pre>dbg 3
+<h3 id="dbg">17.3 <code>.dbg</code> (info de depuración, v4)</h3>
+<pre>dbg 4
 module Str
 source C:\...\Str.bp
 lines
@@ -4397,6 +4397,14 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   Generado junto al <code>.mod</code>. Lo consume el debugger del IDE para
   breakpoints por línea y para mostrar locales por nombre — tanto contra la
   VM local como contra el device (mismo formato).
+</p>
+<p>
+  En <code>lines</code>, cada entrada es donde empieza el código de una línea; la línea
+  0 es el código que pone el compilador, sin línea. Desde la v4 (V9), una línea sin
+  código no tiene entrada (antes, una sentencia que no deja código, como el
+  <code>do</code> de un bucle o una declaración sin valor, se quedaba con la entrada
+  de la siguiente): el IDE no deja poner un breakpoint en una línea sin entrada, si
+  el <code>.dbg</code> es de la v4 y está al día.
 </p>
 
 <h3 id="mdn">17.4 El código nativo: sección <code>native</code> y <code>.mdn</code></h3>

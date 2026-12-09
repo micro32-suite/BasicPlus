@@ -2527,6 +2527,32 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#971` — el código al que se salta sin una sentencia delante se queda con la línea de lo anterior: la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch` y la condición de un `loop`; en el PC, el paso y un punto paran en una línea que no se ejecuta, y en la placa un punto no (abierta el 9-dic, vista al hacer `#969`; ya era así; una suelta, **por decidir**)
+
+- **Lo visto** (9-dic, con una sonda en el PC y en el micro simulado, el `.dbg` del compilador de `#969`): el
+  compilador da una entrada en la tabla de líneas a cada sentencia, y lo que pone él antes de una rama (la condición de
+  un `elseif`, las comparaciones de un `case`, lo que guarda el error al entrar en un `catch`, la condición del `loop`
+  de un `do`) no la tiene: cuenta como de lo que va delante en el código, la última sentencia de la rama anterior. En
+  la sonda (`n = 3`; un `if n == 1` con un `elseif n == 3`; un `switch n` con `case 1` y `case 3`; un `try` que divide
+  por cero en la 19, con la 20 detrás y un `catch`; un `do` con un `continue` en la primera vuelta y un `print` al final
+  del cuerpo, en la 30):
+  - el paso sobre, desde el principio, en el PC y en el micro simulado:
+    `6, 7, 8, 10, 12, 14, 16, 18, 19, 20, 22, 24, 26, 27, 28, 30, 26, …`. Para en la 8 (el `print` del `then`, al mirar
+    el `elseif`), en la 14 (el del `case 1`, al mirar el `case 3`), en la 20 (tras el error, al entrar en el `catch`) y
+    en la 30 (tras el `continue`, al mirar la condición), sin ejecutarlas;
+  - un punto en la 8, en la 14 o en la 20 para en el PC, sin ejecutarlas, y en la placa no (para por dirección, donde
+    empieza la línea); uno en la 30, en el PC, tres veces (la primera, sin ejecutarla), y en la placa, dos.
+  - Y con `#969`, en la línea de un `elseif`, de un `case`, de un `catch` o de un `loop` el IDE no deja poner un punto:
+    no tienen entrada, aunque haya código.
+- **Lo que le propongo a Eduardo:** que el código al que se salta no herede nunca la línea de lo anterior, y que cada
+  cosa tenga la línea que tiene en Java (visto el 9-dic con el `javac` de aquí y `javap -l`). La condición de un
+  `elseif` y la de un `loop`, con su línea, como las de un `if` y un `while` (en Java, la del `else if` y la del
+  `while` de un `do`); y la entrada de un `catch`, con la del `catch` (en Java, el manejador empieza en ella): el paso
+  para en ellas, y un punto, igual, en el PC y en la placa. Las comparaciones de un `case`, sin línea, la 0 (en Java,
+  un `case` no tiene código: el `switch` es una instrucción, en su línea): el paso va derecho al cuerpo que se
+  ejecuta. Sólo el `.dbg`; el `.mod`, no. `#970` es de la misma familia: lo que guarda el error antes de la copia del
+  `finally` tampoco tiene línea.
+
 #### 🔵 `#970` — en la placa, un punto en una línea de un `finally` no para cuando se sale del `try` por un error: el bloque se copia en cada salida, y la copia del error va justo detrás de la del camino normal (abierta el 9-dic, vista al hacer `#948`; ya era así)
 
 - **Lo visto** (9-dic, en el `.dbg` de un programa de prueba: `r := a / b` en la 7, dentro de un `try`, y
@@ -2541,7 +2567,7 @@ mantiene sola.»*
   sentencias de una misma línea (`if c then x := 1`, en una línea: el PC para una vez); y las demás copias (un `return`
   o un `break` dentro del `try`; el `catch` con `finally`).
 
-#### 🔵 `#969` — un punto de parada en una línea sin código (el `do` de un bucle, el `next` de un `for`, una línea en blanco) no para nunca: en el PC se queda en su línea y en la placa no se pone, sin decirlo (abierta el 9-dic, al hacer `#948` · decidida el mismo día, Eduardo: *«el IDE no le deja»*, con un aviso que diga la causa · **pendiente**, tras `#948`)
+#### ✅ `#969` — un punto de parada en una línea sin código (el `do` de un bucle, el `next` de un `for`, una línea en blanco) no para nunca: en el PC se queda en su línea y en la placa no se pone, sin decirlo (abierta el 9-dic, al hacer `#948` · decidida el mismo día, Eduardo: *«el IDE no le deja»*, con un aviso que diga la causa · **hecha y CERRADA** el mismo día, `a98950a` de `toolchain`)
 
 - **Lo visto** (9-dic): la VM-Java para en un punto cuando empieza una instrucción de su línea (la del `.dbg`, en
   `DebugController.checkAndCountBreakpointAt`), y una línea sin código no tiene ninguna; la placa para por dirección,
@@ -2559,14 +2585,25 @@ mantiene sola.»*
   usuario intenta poner un breakpoint en una línea sin código, el IDE no le deja y así no hay que hacer nada especial.
   A mi el Netbeans ya me lo hace cuando lo intento en un programa de Java.»* Visto que sí, y con el aviso: *«En los
   casos que no puede añadir un aviso explicando la causa: ' Missing code' o algo similar.»*
-- **Cómo:** el compilador se queda con la última de las sentencias que empiezan en la misma dirección (la que tiene el
-  código), y el IDE no pone un punto en una línea sin código según el `.dbg`; lo dice en la consola, con la causa. Si
-  el fichero no se ha compilado desde su último cambio, el IDE no lo sabe aún: lo deja poner, y al depurar (que
-  compila antes) quita los que estén en líneas sin código, diciendo cuáles; también los que quedaron así al editar.
-- **Por decidir** (Eduardo): la línea `loop <condición>` de un `do`. Su condición es código, pero cuenta como de la
-  última línea del cuerpo (`emitDoLoop` no le da entrada en la tabla de líneas): sin código, no se le podrá poner un
-  punto. Lo que le propuse: darle su línea, como la tiene la del `while`; el paso pararía en ella en cada vuelta, y un
-  punto, antes de mirar la condición, en el PC y en la placa. Sólo el `.dbg`; el `.mod`, no.
+- **Hecha:** en el compilador (`emitStmt`), cuando dos sentencias empiezan en la misma dirección, la entrada es de la
+  última, la que tiene el código; y una sentencia que no deja código no tiene entrada (una declaración sin valor al
+  final de un bloque se quedaba con el salto atrás de un `while` o el del final de un `if`). El `.dbg` pasa a la
+  versión 4 (el mismo formato: sus tres lectores, los dos de Java y el de Python, aceptan cualquiera), y `DbgFile` la
+  lee: el IDE sólo se fía de uno de la 4, compilado después del último cambio de su fuente y sin cambios por guardar en
+  su pestaña. Con él, no pone un punto en una línea sin entrada: en la ventana, un aviso que dice por qué (*«En la
+  línea 9 de SinCodigo.bp no hay código donde parar: no se puede poner en ella un punto de parada.»*); a la IA, el
+  resultado. Sin él, lo pone, y al depurar (en el PC y en la placa, con lo recién compilado) quita los que estén en
+  líneas sin código, y la consola dice cuáles. Los textos, en los dos idiomas, y el del comando para la IA; la guía del
+  IDE (F9) y la referencia (§17.3, el `.dbg` de la 4), en los dos.
+- **Visto:** una prueba nueva del compilador (las líneas con entrada de un programa con un `do`, otro dentro, dos
+  declaraciones sin valor y una constante: antes `5, 7, 10, 14, 16, 17, 19, 20`; ahora `6, 9, 11, 15, 16, 19, 20`) y
+  una de la VM-Java (la versión); las 94 y las 473, bien. Los 800 `.mod`, iguales, byte a byte. En la prueba de los
+  pasos, tres guiones más, en el PC y en el micro simulado: un punto en un `do` sin compilar se pone y al depurar se
+  quita, y ya compilado no se deja poner (X); los puntos de la primera línea del cuerpo de un `do` y de otro dentro
+  paran en cada vuelta (Y); y el paso no para en las líneas sin código (Z): 57 de 57; con los jars de antes, los tres
+  fallan. La red (11:05 a 11:30), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118.
+- **La línea `loop <condición>`** (lo que estaba por decidir), con las demás de su familia, en `#971`: su condición es
+  código, pero no tiene entrada, y el IDE no deja poner un punto en ella.
 
 #### 🔵 `#968` — la traza de un error que se relanza empieza donde se relanza: con un `finally`, con los `owner` de una función o con un `throw e` en un `catch`, se pierde dónde nació (abierta el 9-dic, vista al hacer `#947`; ya era así desde la traza, `#582`; una suelta, **pendiente**)
 

@@ -2330,10 +2330,10 @@ end class
 The interface exports functions (with defaults), consts (inlined in the importer), enums, arrays of primitives, tuples in signatures, and **full classes** (constructors, methods, properties, inheritance — even cross-module). All the language's primitive types (incl. `long`/`double`/ narrow ones) are valid in signatures. **Since `bpi 9` (V7) it carries no numbers**: no `layout` (how many fields, the vtable size), no slots, no offsets —a class's shape is decided by the loader when binding (§17.1)—, and a type from another module is qualified (`Core.Object`). Living inside the `.mod`, it cannot go stale with respect to the code it describes: they are emitted together or not at all.
 
 <a id="dbg"></a>
-### 17.3 `.dbg` (debug information, v3)
+### 17.3 `.dbg` (debug information, v4)
 
 ```
-dbg 3
+dbg 4
 module Str
 source C:\...\Str.bp
 lines
@@ -2343,6 +2343,8 @@ vars ...         // variable name → frame slot (per function)
 ```
 
 Generated alongside the `.mod`. It is consumed by the IDE's debugger for line breakpoints and to show locals by name — both against the local VM and against the device (same format).
+
+In `lines`, each entry is where a line's code starts; line 0 is code the compiler adds, with no line. Since v4 (V9), a line without code has no entry (before, a statement that leaves no code, like the `do` of a loop or a declaration without a value, took the next one's entry): the IDE doesn't let a breakpoint be set on a line without an entry, if the `.dbg` is v4 and up to date.
 
 <a id="mdn"></a>
 ### 17.4 Native code: the `native` section and `.mdn`

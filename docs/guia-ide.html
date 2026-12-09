@@ -1260,7 +1260,11 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <code>.jc</code> (§4.1):
 </p>
 <ul>
-  <li><strong>F9</strong> — poner/quitar breakpoint en la línea.</li>
+  <li><strong>F9</strong> — poner/quitar breakpoint en la línea. Sólo en una línea con
+      código: en una sin él (en blanco, un comentario, el <code>do</code> de un bucle, una
+      declaración sin valor…), no se pone, y el IDE dice por qué. Si el fichero no se ha
+      compilado desde su último cambio, aún no lo sabe: lo pone, y al depurar, que compila
+      antes, quita los que estén en líneas sin código y lo dice en la Consola.</li>
   <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on
       Device</strong> — arranca en modo depuración: hasta el primer
       breakpoint; sin ninguno, para en la primera línea que ejecuta.</li>

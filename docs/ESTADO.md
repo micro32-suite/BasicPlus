@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **9-dic (mediodía, las sueltas del depurador: `#969`, hecha y cerrada; `#971`, abierta; Eduardo, en remoto)** — **Una línea sin código no tiene punto de parada: el IDE no lo deja poner, y dice por qué, como NetBeans; y el compilador ya no da a una sentencia sin código la línea de la siguiente.**
+> - Eduardo, a mi propuesta de pasar el punto a la línea siguiente: *«Mira si es mas sencillo si un usuario intenta
+>   poner un breakpoint en una línea sin código, el IDE no le deja [...] A mi el Netbeans ya me lo hace cuando lo
+>   intento en un programa de Java.»* Lo es; y él: *«En los casos que no puede añadir un aviso explicando la causa»*.
+> - Antes, `#948` al repositorio (`0893bac` en `toolchain`; en BasicPlus, `3d1b1ce3`).
+> - `#969` (`a98950a` en `toolchain`): en el compilador, cuando dos sentencias empiezan en la misma dirección, la
+>   entrada de la tabla de líneas es de la última (la del código), y una sentencia sin código no tiene entrada: el
+>   `do`, una declaración sin valor y una constante ya no se quedan con la línea de la siguiente. El `.dbg`, de la
+>   versión 4 (en `runtime`, `215f861`: el `Hello.dbg` de sus samples, que regenera la red). El IDE, con un `.dbg` de
+>   la 4 al día, no pone un punto en una línea sin entrada y lo dice (en la ventana, un aviso; a la IA, el resultado);
+>   sin él, lo pone, y al depurar quita los que estén en líneas sin código, y la consola lo dice. La guía del IDE (F9)
+>   y la referencia (§17.3), en los dos idiomas.
+> - Probado: una prueba nueva del compilador y una de la VM-Java; las 473 y las 94, bien; los 800 `.mod`, iguales. La
+>   de los pasos, tres guiones más (X, Y, Z): 57 de 57; con los jars de antes, los tres fallan. La red (11:05 a
+>   11:30), VERDE: la paridad, 232; MOD8, 223 y los 9 de siempre; las pruebas de C, 118. Cerrada.
+> - Visto al hacerlo, con una sonda en el PC y en el micro simulado (`#971`): lo que el compilador pone delante de una
+>   rama (la condición de un `elseif`, las comparaciones de un `case`, la entrada de un `catch`, la condición de un
+>   `loop`) no tiene entrada, y cuenta como de la última sentencia de la rama anterior: en el PC, el paso y un punto
+>   paran en una línea que no se ejecuta, y en la placa un punto no. Ya era así. Le propongo que nunca herede la línea
+>   de lo anterior, y lo de Java (visto con `javap`): la condición de un `elseif` y la de un `loop`, y la entrada de un
+>   `catch`, con su línea; las comparaciones de un `case`, con la 0. `#970` (el `finally`) es de la misma familia.
+> - **Lo siguiente:** lo que diga Eduardo de `#971` (con ella, `#970`) y de `#968`. Las sueltas: 19 (sin el H10 ni
+>   las de V10). En la S31 sigue el `/C:/Program Files/Git/app/SqlDemo.mod` de la flash, sin borrar (hace falta su OK).
+
 > **9-dic (mañana, las sueltas del depurador: `#946`, `#947` y `#948`, hechas y cerradas; `#949`, cerrada sin cambios; `#968` a `#970`, abiertas; Eduardo, en remoto)** — **En la placa, el depurador para donde para en el PC: los puntos que se ponen a mitad de la sesión, el final de una función sin línea y el punto de un `for`, en cada vuelta.**
 > - Eduardo decidió las cuatro del depurador de una vez: *«Sí, así»* (`#946`), *«Sí, la línea 0»* (`#947`), *«Hazlo como
 >   el PC»* (`#948`) y, de los hilos (`#949`), *«si se quiere depurar es mejor desactivar los hilos temporalmente, o
