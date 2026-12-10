@@ -1937,6 +1937,10 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
     no tiene `/sys/wifi.json`.
   - **La UART de verdad** (la UART 1 de la S31 contra el cable USB-TTL del PC, como en `#936`): pendiente; Eduardo
     conecta el cable por la tarde.
+- **El cierre** (Eduardo, 10-dic: *«OK, entonces esta tarde hacemos las pruebas que faltan y cerramos H10»*), con la
+  UART de verdad (la prueba, preparada y ensayada en el PC con COM40 y COM41). Y a lo propuesto, *«OK»*: a V10, en una
+  ficha, los ficheros, el `TextReader` y el `TextWriter`, los demás canales y la idea de los `Data…Stream`; y si la
+  prueba confirma `#942` (lo que manda `release()`, y el destructor, se corta en la FIFO), se arregla antes de cerrar.
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
@@ -3602,6 +3606,9 @@ mantiene sola.»*
 - **El arreglo, si se confirma:** antes de soltarla, esperar a que salga (`uart_tx_wait_blocking` en la Pico,
   `uart_wait_tx_done` con un plazo en las ESP32); o que `write` vuelva con sus bytes fuera, como la PioUART: el mismo
   contrato en las dos.
+- **10-dic, con el H10:** lo que manda el stream de una UART al soltarla (`release()` y el destructor) es justo lo que
+  se cortaría. Lo mide la prueba de los streams con el cable, en la S31 (un caso espera antes de soltarla y otro no);
+  si se confirma, se arregla antes de cerrar el H10 (Eduardo, a la propuesta: *«OK»*).
 
 #### ✅ `#941` — en la red, la pasada de dos workers: `Utf8Descodifica` y `Utf8Sistema`, uno detrás de otro, acaban con 1 en la VM-C y con 0 en la VM Java (abierta el 6-dic · la red de `#940` · volvió en la de `PioUART`, y su rastro estaba mudo · la causa, vista con el rastro arreglado, en la red de cierre: `listDir('.')` de la carpeta de trabajo de la red, que pasa del tope de la VM-C; no es intermitente · **decidida y hecha** el 7-dic, `8e73299` de `runtime` y, en la red, `compat.sh`: **CERRADA**; las placas, con su próxima imagen)
 

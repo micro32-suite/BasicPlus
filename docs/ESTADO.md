@@ -39,7 +39,10 @@
 > - La UART de verdad, la de la S31 contra el cable USB-TTL del PC, como en `#936`. Eduardo: *«Puedo conectar un
 >   cable pero ahora estoy en remoto, tendría que ser a la tarde»*.
 > - La P4: la `Estacion`, parada para las pruebas y vuelta a arrancar con un reset (contesta BUSY).
-> - **Lo siguiente:** la UART con el cable, por la tarde; luego, con su palabra, cerrar el H10.
+> - **Lo siguiente**, por la tarde (Eduardo: *«OK, entonces esta tarde hacemos las pruebas que faltan y cerramos
+>   H10»*): la UART con el cable (la prueba, preparada y ensayada en el PC); si confirma `#942`, arreglarlo antes; y
+>   cerrar el H10, con lo de V10 en una ficha (los ficheros, el `TextReader` y el `TextWriter`, los demás canales y
+>   los `Data…Stream`). Las dos propuestas, con su *«OK»*.
 
 > **10-dic (media mañana; los streams de la UART; Eduardo: *«Lo siguiente sería añadirlo a UART»*)** — **Los streams de `Uart.UART`, hechos y probados: en el corpus y con dos puertos del PC emparejados (COM40 y COM41), en las dos VMs. Para V9, suficiente (Eduardo); los ficheros, a V10. De paso, `#977`, de MOD8 y de antes.**
 > - Antes, a *«Podría haber un método read(buf, pos, len) ?»* (ya estaba), Eduardo: nada de un `read` que espere a
