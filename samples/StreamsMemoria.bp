@@ -1,0 +1,219 @@
+// StreamsMemoria.bp — V9 H10 (#723): los streams de IO sin red, con dos canales propios en memoria. Lo común de
+// InputStream y OutputStream: el buffer (lo que el canal da de golpe y lo que no), la espera cuando el canal todavía
+// no tiene nada, el final (-1), available(), el tamaño del buffer, flush, close y los errores, con su texto. Se
+// comprueba a sí mismo: una línea que empieza por FALLO es rojo en compat.sh. Las dos VMs, la misma salida.
+module StreamsMemoria
+
+  import IO
+
+  var fallos: integer
+
+  // Un canal de lectura sobre un byte[]: da como mucho `trozo` bytes cada vez y, una de cada tres, nada todavía (0),
+  // para que el stream espere.
+  class EntradaMem extends IO.InputStream
+    var datos: byte[]
+    var pos: integer
+    var trozo: integer
+    public property pedidos: integer     // las veces que el stream le pidió bytes
+    public property cierres: integer     // las veces que el stream lo cerró
+
+    public function EntradaMem(d: byte[], trozo: integer)
+      this.datos := d
+      this.trozo := trozo
+    end EntradaMem
+
+    function readRaw_(b: byte[], off: integer, n: integer): integer
+      this.pedidos := this.pedidos + 1
+      if this.pedidos mod 3 == 0 then return 0
+      if this.pos >= len(this.datos) then return -1
+      var k: integer := min(min(n, this.trozo), len(this.datos) - this.pos)
+      move(this.datos, b, this.pos, off, k)
+      this.pos := this.pos + k
+      return k
+    end readRaw_
+
+    function closeRaw_()
+      this.cierres := this.cierres + 1
+    end closeRaw_
+  end EntradaMem
+
+  // Un canal de escritura que apunta lo que le llega, cada vez entre corchetes: "[abcd][e]".
+  class SalidaMem extends IO.OutputStream
+    public property log: string
+    public property vaciados: integer    // las veces que flush llegó al canal
+    public property cierres: integer
+
+    public function SalidaMem()
+      this.log := ""
+    end SalidaMem
+
+    function writeRaw_(b: byte[], off: integer, n: integer)
+      this.log := this.log + "[" + texto(b, off, n) + "]"
+    end writeRaw_
+
+    function flushRaw_()
+      this.vaciados := this.vaciados + 1
+    end flushRaw_
+
+    function closeRaw_()
+      this.cierres := this.cierres + 1
+    end closeRaw_
+  end SalidaMem
+
+  // Los n bytes de b desde off, como texto.
+  public function texto(b: byte[], off: integer, n: integer): string
+    var t: byte[] := newByteArray(n)
+    move(b, t, off, 0, n)
+    return fromBytes(t)
+  end texto
+
+  function comprueba(que: string, sale: string, debe: string)
+    if sale == debe then
+      print que + ": " + sale
+    else
+      print "FALLO " + que + ": " + sale + " (debía: " + debe + ")"
+      fallos := fallos + 1
+    endif
+  end comprueba
+
+  function main()
+    fallos := 0
+
+    // 1. Byte a byte: el canal da de 3 en 3 y, una de cada tres veces, nada (el stream espera y vuelve a pedir). Al
+    //    final, -1, y otra vez -1 sin preguntar al canal.
+    var e: EntradaMem := EntradaMem(toBytes("hola, mundo"), 3)
+    var ent: IO.InputStream := e
+    var acc: byte[] := newByteArray(32)
+    var k: integer := 0
+    var c: integer := ent.read()
+    while c >= 0 do
+      acc[k] := byte(c)
+      k := k + 1
+      c := ent.read()
+    endwh
+    comprueba("byte a byte", texto(acc, 0, k), "hola, mundo")
+    comprueba("al final, otra vez", intToString(ent.read()), "-1")
+    comprueba("pedidos al canal", intToString(e.pedidos), "7")
+    comprueba("el buffer, por defecto", intToString(ent.getBufferSize()), "256")
+
+    // 2. Por bloques, con un buffer de 4: cada read da lo que hay en el buffer (aunque el array sea mayor).
+    var e2: EntradaMem := EntradaMem(toBytes("0123456789"), 8)
+    e2.setBufferSize(4)
+    var b: byte[] := newByteArray(6)
+    var trozos: string := ""
+    var n: integer := e2.read(b)
+    while n >= 0 do
+      trozos := trozos + "[" + texto(b, 0, n) + "]"
+      n := e2.read(b)
+    endwh
+    comprueba("por bloques, con un buffer de 4", trozos, "[0123][4567][89]")
+
+    // 3. En medio de un array, y lo que queda en el buffer, sin esperar.
+    var e3: EntradaMem := EntradaMem(toBytes("abcdef"), 10)
+    var m: byte[] := toBytes("......")
+    var r: integer := e3.read(m, 2, 3)
+    comprueba("en medio del array", intToString(r) + " " + fromBytes(m), "3 ..abc.")
+    comprueba("lo que queda, sin esperar", intToString(e3.available()), "3")
+
+    // 4. available() no espera: si el canal no tiene nada todavía, 0; y read sí espera.
+    var e4: EntradaMem := EntradaMem(toBytes("abc"), 1)
+    var v: string := intToString(e4.available()) + " "
+    v := v + intToString(e4.read()) + " "
+    v := v + intToString(e4.available()) + " "
+    v := v + intToString(e4.read()) + " "
+    v := v + intToString(e4.available()) + " "
+    v := v + intToString(e4.read()) + " "
+    v := v + intToString(e4.available()) + " "
+    v := v + intToString(e4.read())
+    comprueba("available y read", v, "1 97 1 98 0 99 0 -1")
+
+    // 5. Escribir, con un buffer de 4: lo que lo llena va al canal; lo que no cabe en el buffer, directo (antes, lo
+    //    pendiente); un byte, sus 8 bits bajos; flush, y close, que manda lo que queda.
+    var s1: SalidaMem := SalidaMem()
+    var sal: IO.OutputStream := s1
+    sal.setBufferSize(4)
+    sal.write(toBytes("ab"))
+    sal.write(toBytes("cd"))
+    comprueba("escribir: el buffer lleno, todavía", s1.log, "")
+    sal.write(toBytes("e"))
+    comprueba("escribir: lo que ya no cabe", s1.log, "[abcd]")
+    sal.write(toBytes("0123456789"))
+    comprueba("escribir: más que el buffer", s1.log, "[abcd][e][0123456789]")
+    sal.write(65)
+    sal.write(66 + 256)
+    comprueba("antes de flush", s1.log + " " + intToString(s1.vaciados), "[abcd][e][0123456789] 0")
+    sal.flush()
+    comprueba("flush", s1.log + " " + intToString(s1.vaciados), "[abcd][e][0123456789][AB] 1")
+    sal.write(toBytes("fin"), 1, 2)
+    sal.close()
+    sal.close()
+    sal.flush()
+    var cierre: string := s1.log + " " + intToString(s1.vaciados) + " " + intToString(s1.cierres)
+    comprueba("close, dos veces, y flush", cierre, "[abcd][e][0123456789][AB][in] 2 1")
+
+    // 6. Los errores, con su texto: usar lo cerrado, fuera del array, un array null, un tamaño que no vale, y la clase
+    //    base sola.
+    try
+      sal.write(toBytes("x"))
+      comprueba("escribir tras close", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("escribir tras close", err.msg, "OutputStream: ya se cerró con close()")
+    endtry
+    e.close()
+    e.close()
+    comprueba("cerrar la entrada dos veces", intToString(e.cierres), "1")
+    try
+      e.read()
+      comprueba("leer tras close", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("leer tras close", err.msg, "InputStream: ya se cerró con close()")
+    endtry
+    try
+      e3.read(b, 4, 5)
+      comprueba("fuera del array", "no lanzó", "un error")
+    catch err: IndexError
+      comprueba("fuera del array", err.msg, "InputStream.read: fuera del buffer")
+    endtry
+    // un desplazamiento enorme: off + n daría la vuelta (el error tiene que ser el del stream, no el de move)
+    try
+      e3.read(b, 2147483600, 100)
+      comprueba("fuera del array, muy lejos", "no lanzó", "un error")
+    catch err: IndexError
+      comprueba("fuera del array, muy lejos", err.msg, "InputStream.read: fuera del buffer")
+    endtry
+    var s2: SalidaMem := SalidaMem()
+    try
+      s2.write(toBytes("x"), 2147483600, 100)
+      comprueba("escribir fuera del array, muy lejos", "no lanzó", "un error")
+    catch err: IndexError
+      comprueba("escribir fuera del array, muy lejos", err.msg, "OutputStream.write: fuera del buffer")
+    endtry
+    var nulo: byte[] := null
+    try
+      e3.read(nulo)
+      comprueba("un array null", "no lanzó", "un error")
+    catch err: NullReferenceError
+      comprueba("un array null", err.msg, "InputStream.read: buffer nulo")
+    endtry
+    try
+      sal.setBufferSize(0)
+      comprueba("un tamaño de 0", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("un tamaño de 0", err.msg, "OutputStream.setBufferSize: el tamaño es de 1 en adelante (0)")
+    endtry
+    var crudo: IO.InputStream := IO.InputStream()
+    try
+      crudo.read()
+      comprueba("la clase base sola", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("la clase base sola", err.msg, "InputStream.read: lo pone cada canal")
+    endtry
+
+    if fallos == 0 then
+      print "streams en memoria: todo bien"
+    else
+      print "FALLO: " + intToString(fallos) + " casos"
+    endif
+  end main
+
+end StreamsMemoria

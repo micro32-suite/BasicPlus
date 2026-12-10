@@ -926,6 +926,71 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   (and if a convention is needed, little-endian, the one of every micro in the envelope).
 </p>
 
+<h3 id="stdlib-io-stream">13.11c <code>IO.InputStream</code> and <code>IO.OutputStream</code> — the streams (V9)</h3>
+<p>
+  A <strong>stream</strong> reads or writes the bytes of a channel —today, a TCP connection
+  (<a href="#stdlib-net"><code>Net.Tcp</code></a>); later, files and devices— with a
+  <strong>buffer</strong> in between. When reading, the stream fetches whatever the channel has, in one go,
+  and <code>read</code> serves from there; when writing, it keeps what is written and sends it to the
+  channel when the buffer fills up, on <code>flush()</code> or on close. The channel's class provides them:
+</p>
+<pre><code><span class="kw">import</span> IO
+<span class="kw">import</span> Net
+
+<span class="kw">var</span> c: Net.Tcp := Net.Tcp()
+<span class="kw">if</span> c.connect(<span class="str">"192.168.1.50"</span>, <span class="num">7000</span>, <span class="num">2000</span>) <span class="kw">then</span>
+  <span class="kw">var</span> out: IO.OutputStream := c.getOutputStream()
+  <span class="kw">var</span> inp: IO.InputStream := c.getInputStream()
+  out.write(toBytes(<span class="str">"hi"</span>))
+  out.flush()                            <span class="comment">// without flush, it waits in the buffer</span>
+  <span class="kw">var</span> buf: <span class="type">byte</span>[] := newByteArray(<span class="num">100</span>)
+  <span class="kw">var</span> total: <span class="type">integer</span> := <span class="num">0</span>
+  <span class="kw">var</span> n: <span class="type">integer</span> := inp.read(buf)       <span class="comment">// waits until something arrives; -1: the other side closed</span>
+  <span class="kw">while</span> n &gt;= <span class="num">0</span> <span class="kw">do</span>
+    total := total + n
+    n := inp.read(buf)
+  <span class="kw">endwh</span>
+  print <span class="str">"received:"</span>, total
+  c.close()
+<span class="kw">endif</span></code></pre>
+<table>
+  <tr><th><code>IO.InputStream</code></th><th></th></tr>
+  <tr><td><code>read(): integer</code></td>
+      <td>One byte (0..255), or <code>-1</code> at the end (the other side closed). If nothing has arrived yet,
+          it <strong>waits</strong>, yielding the thread like <code>sleep</code>: the other threads go on.</td></tr>
+  <tr><td><code>read(buf: byte[]): integer</code> · <code>read(buf, off, n): integer</code></td>
+      <td>Up to <code>len(buf)</code> bytes (or <code>n</code>, into <code>buf</code> from <code>off</code>): those
+          there are, without waiting to have them all; it returns how many, or <code>-1</code> at the end. It only
+          waits, like <code>read()</code>, if there are none.</td></tr>
+  <tr><td><code>available(): integer</code></td>
+      <td>The bytes that can be read <strong>without waiting</strong> (0, if nothing has arrived). Not to be left
+          waiting: check it before reading.</td></tr>
+  <tr><th><code>IO.OutputStream</code></th><th></th></tr>
+  <tr><td><code>write(b: integer)</code> · <code>write(buf: byte[])</code> · <code>write(buf, off, n)</code></td>
+      <td>One byte (its low 8 bits), an array or a stretch of it. It goes to the buffer; what does not fit in the
+          buffer goes straight to the channel, after what was waiting.</td></tr>
+  <tr><td><code>flush()</code></td><td>Sends to the channel what is waiting in the buffer.</td></tr>
+  <tr><th>Both</th><th></th></tr>
+  <tr><td><code>close()</code></td>
+      <td>Closes the stream —the output one first sends what is waiting— and its channel: closing a stream of a
+          socket closes the connection. Closing it again does nothing; using it closed is a
+          <code>RuntimeError</code>.</td></tr>
+  <tr><td><code>setBufferSize(n)</code> · <code>getBufferSize(): integer</code></td>
+      <td>The size of the buffer, from 1 up: 256 bytes if not set (<code>InputStream.BUFFER_SIZE</code> and
+          <code>OutputStream.BUFFER_SIZE</code>). It applies from the next time the stream fills or empties its
+          buffer.</td></tr>
+</table>
+<p>
+  A <code>null</code> array is a <code>NullReferenceError</code>, and a stretch outside the array, an
+  <code>IndexError</code>; the errors of the channel (the network going down), its own.
+</p>
+<p>
+  <strong>A channel of your own</strong> inherits from one of the two classes and provides its hooks:
+  <code>readRaw_(b, off, n): integer</code> (what it has, without waiting: how many, 0 if nothing yet, -1 at the
+  end), <code>writeRaw_(b, off, n)</code> (all of them), and if it needs them, <code>flushRaw_()</code> and
+  <code>closeRaw_()</code>. The base class provides the buffer, the waiting and the errors.
+</p>
+
 
 <!-- =========================================================== -->
 
@@ -2834,7 +2899,12 @@ strip.show()</code></pre>
 <ul>
   <li><code>connect(host, port, timeoutMs): boolean</code> — a connection
       failure (refused, timeout, DNS) is a <em>normal</em> result:
-      it returns <code>false</code>, it does not throw.</li>
+      it returns <code>false</code>, it does not throw. If it was already connected,
+      it first closes the previous connection (V9).</li>
+  <li><code>getInputStream(): IO.InputStream</code> / <code>getOutputStream(): IO.OutputStream</code> (V9) —
+      the <a href="#stdlib-io-stream">streams</a> of the connection: the same one each time; closing one closes the
+      connection. For the stream, the end of the connection is <code>-1</code>, not an error. Not reading from the
+      stream and with <code>recv</code> at once: what waits in the stream's buffer, <code>recv</code> does not see.</li>
   <li><code>recv(max, timeoutMs): byte[]</code> / <code>recvStr</code> —
       <strong>always with a timeout</strong> (on a micro an infinite recv
       would block the entire worker). Timeout → empty <code>byte[]</code> /
@@ -2842,7 +2912,7 @@ strip.show()</code></pre>
   <li><code>send(data: byte[]): integer</code> / <code>sendStr(s)</code> —
       sends everything or raises <code>RuntimeError</code> (broken connection).</li>
   <li><code>isOpen()</code>, <code>close()</code> (tolerant; <code>~Tcp()</code> calls it: a connection that
-      dies is closed). There are also
+      dies is closed; and since V9, it first sends what waits in the buffer of its output stream). There are also
       low-level module functions (<code>Net.tcpConnect/tcpSend/
       tcpRecv/tcpClose</code>) with an integer handle.</li>
 </ul>

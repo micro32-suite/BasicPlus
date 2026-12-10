@@ -24,8 +24,12 @@
 //     send/recv → RuntimeError atrapable.
 //
 // Política HW=clases: la forma recomendada es la clase Net.Tcp.
+//
+// V9 H10 (#723): y sus streams (IO.InputStream e IO.OutputStream), con getInputStream() y getOutputStream().
 // ============================================================
 module Net
+
+  import IO
 
   // -------- Intrínsecos de bajo nivel (handle = integer) --------
 
@@ -53,23 +57,62 @@ module Net
     inline CALL_BUILTIN 134
   end tcpClose
 
+  // -------- V9 H10 (#723): las primitivas de los streams del socket --------
+  //
+  // Propias de Net (gen_builtins.py, PROPIAS, como las de modPio): con el array del stream y un desplazamiento, como
+  // __fread y __fwrite, sin un byte[] nuevo en cada lectura; y el final de la conexión, un resultado (-1), no una
+  // excepción, para que el stream dé -1 como en Java.
+
+  // Lee hasta n bytes en buf, desde off, esperando como máximo timeoutMs (<= 0 → 1 ms). Devuelve los leídos; 0 si vence
+  // el plazo; -1 si el otro lado cerró la conexión. Un error de la red, RuntimeError (como tcpRecv).
+  public function __tcpRead(h: integer, buf: byte[], off: integer, n: integer, timeoutMs: integer): integer
+    inline CALL_BUILTIN 364
+  end __tcpRead
+
+  // Manda n bytes de buf, desde off: todos. La conexión rota, RuntimeError (como tcpSend).
+  public function __tcpWrite(h: integer, buf: byte[], off: integer, n: integer)
+    inline CALL_BUILTIN 365
+  end __tcpWrite
+
   // -------- Clase OO (forma recomendada) --------
 
   public class Tcp
 
     public property h: integer   // handle de la conexión; 0 = no conectada
     private var pendiente: byte[]   // V8/H5 (#711): el principio de un carácter que no llegó entero (0 a 3 bytes)
+    // V9 H10 (#723): sus streams, al pedirlos (uno de cada por conexión). Con el tipo de IO: las clases de los streams
+    // van detrás de Tcp, porque usan sus miembros (en MOD8, sólo los de una clase ya declarada).
+    private var entrada_: IO.InputStream
+    private var salida_: IO.OutputStream
 
     public function Tcp()
       this.h := 0
       this.pendiente := newByteArray(0)
     end Tcp
 
-    // Conecta. Devuelve true si la conexión quedó establecida.
+    // Conecta. Devuelve true si la conexión quedó establecida. V9 H10 (#723): si ya lo estaba, antes se cierra la de
+    // antes (si no, un stream suyo escribiría en la nueva); y sus streams, los de esta conexión.
     public function connect(host: string, port: integer, timeoutMs: integer): boolean
+      this.close()
+      this.entrada_ := null
+      this.salida_ := null
       this.h := tcpConnect(host, port, timeoutMs)
       return this.h != 0
     end connect
+
+    // V9 H10 (#723) — el stream para leer de la conexión: el mismo cada vez (con dos, lo que uno tuviera en su buffer
+    // no lo vería el otro). Leer de él y con recv a la vez no: lo que esté en su buffer, recv no lo ve.
+    public function getInputStream(): IO.InputStream
+      if this.entrada_ == null then this.entrada_ := TcpInputStream(this)
+      return this.entrada_
+    end getInputStream
+
+    // V9 H10 (#723) — el stream para escribir en la conexión: el mismo cada vez. Lo que se escribe espera en su buffer
+    // hasta llenarlo, hasta su flush() o hasta que se cierra la conexión.
+    public function getOutputStream(): IO.OutputStream
+      if this.salida_ == null then this.salida_ := TcpOutputStream(this)
+      return this.salida_
+    end getOutputStream
 
     public function isOpen(): boolean
       return this.h != 0
@@ -144,10 +187,18 @@ module Net
       return this.recvStr(max, timeoutMs, false)
     end recvStr
 
+    // Cierra la conexión. V9 H10 (#723): antes, lo que espera en el buffer de su stream de escritura (si falla, se
+    // cierra igual y el error sale); y sus streams quedan cerrados: usarlos después es un error.
     public function close()
       if this.h != 0 then
-        tcpClose(this.h)
-        this.h := 0
+        try
+          if this.salida_ != null then this.salida_.flush()
+        finally
+          tcpClose(this.h)
+          this.h := 0
+          if this.entrada_ != null then this.entrada_.close()
+          if this.salida_ != null then this.salida_.close()
+        endtry
       endif
     end close
 
@@ -157,5 +208,45 @@ module Net
     end ~Tcp
 
   end Tcp
+
+  // -------- V9 H10 (#723): los streams de un socket --------
+  //
+  // Los de IO, con el socket por canal. Los da Tcp (getInputStream y getOutputStream), uno de cada por conexión.
+  // Cerrar uno cierra el socket, como en Java.
+
+  class TcpInputStream extends IO.InputStream
+    var tcp_: Tcp
+
+    public function TcpInputStream(t: Tcp)
+      this.tcp_ := t
+    end TcpInputStream
+
+    // Lo que haya, sin esperar (el plazo, el mínimo: 1 ms); el stream espera cediendo el hilo.
+    function readRaw_(b: byte[], off: integer, n: integer): integer
+      if this.tcp_.h == 0 then throw RuntimeError("Net.Tcp: la conexión está cerrada")
+      return __tcpRead(this.tcp_.h, b, off, n, 0)
+    end readRaw_
+
+    function closeRaw_()
+      this.tcp_.close()
+    end closeRaw_
+  end TcpInputStream
+
+  class TcpOutputStream extends IO.OutputStream
+    var tcp_: Tcp
+
+    public function TcpOutputStream(t: Tcp)
+      this.tcp_ := t
+    end TcpOutputStream
+
+    function writeRaw_(b: byte[], off: integer, n: integer)
+      if this.tcp_.h == 0 then throw RuntimeError("Net.Tcp: la conexión está cerrada")
+      __tcpWrite(this.tcp_.h, b, off, n)
+    end writeRaw_
+
+    function closeRaw_()
+      this.tcp_.close()
+    end closeRaw_
+  end TcpOutputStream
 
 end Net

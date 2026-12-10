@@ -5,9 +5,11 @@ Catálogo de los builtins de la VM BP: qué hace cada uno. **La fuente de la tab
 cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el enum
 `Builtin` de miVM y `bpgenvm-c/src/builtin_ids.h` —con la firma BP al lado de cada
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
-con sus ids detrás de los que tenía `Core.bp` entonces. Hoy son **364** (0–363): 346 en
-`Core.bp` (0–344 y, desde V9 `#931`, 358) y 18 en `modPio.bp` (345–357; desde el 6-dic,
-359–362; y desde el 7-dic, 363). Cada builtin tiene:
+con sus ids detrás de los que tenía `Core.bp` entonces; y las de un módulo que no se quieren
+en `Core` (V9 H10: las de los streams de un socket, en `Net.bp`; en `Core`, sus 40 módulos
+cambiarían). Hoy son **366** (0–365): 346 en `Core.bp` (0–344 y, desde V9 `#931`, 358), 18
+en `modPio.bp` (345–357; desde el 6-dic, 359–362; y desde el 7-dic, 363) y 2 en `Net.bp`
+(364–365, desde el 10-dic). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -944,6 +946,24 @@ backend, `pico/pio_bp.c` (`b_i2c`). En el PC (`src/pio_host.c` y `PioSim` de miV
 transacción —lo que se escribe y cuánto se lee— y lo leído, 0: iguales en las dos VMs. Las pruebas:
 `samples/PioI2c.bp` y `samples/PioI2cContrato.bp` (el contrato del I2C frente a `I2c.HardI2C`), en la red; y
 `samples/PioI2cPlaca.bp`, en la Pico 2 con un BME280.
+
+## 364–365 — los streams de un socket, en `Net.bp`  *(V9, H10, 10-dic)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 364 | `__tcpRead` | `(h: integer, buf: byte[], off: integer, n: integer, timeoutMs: integer): integer` | hasta `n` bytes de la conexión `h`, en `buf` desde `off`, esperando como mucho `timeoutMs` (0 o menos: 1 ms): los leídos; 0, si no llegó nada; -1, si el otro lado la cerró |
+| 365 | `__tcpWrite` | `(h: integer, buf: byte[], off: integer, n: integer)` | los `n` bytes de `buf` desde `off`, todos, por la conexión `h` |
+
+Las usan los streams de `Net.Tcp` (`getInputStream` y `getOutputStream`: un `IO.InputStream` y un `IO.OutputStream`,
+`#723`). Frente a `tcpRecv` y `tcpSend` (131–134), leen y escriben en el array del programa, en su sitio, sin uno nuevo
+cada vez (como `FREAD`: el GC sólo para en un safepoint, y un hilo dentro de un builtin cuenta como en marcha); y el
+final de la conexión es -1, no una excepción: el stream lo necesita para decir que se acabó. Un array null es un
+`NullReferenceError`; un tramo fuera del array, un `IndexError` (con el nombre de la primitiva, `Net.tcpRead()` o
+`Net.tcpWrite()`); y los de la red, los textos de `tcpRecv` y `tcpSend`. Con `n` = 0, 0, sin mirar la conexión. Los
+backends no cambian: `bpvm_net_recv` ya distinguía el final (`BPVM_NET_CLOSED`) de un error, y las placas con red
+(las ESP32) ya lo dan. Se declaran en `Net.bp` (`PROPIAS` de `gen_builtins.py`) y no en `Core`, que cambiaría sus 40
+módulos. Las pruebas: `bpgenvm-c/samples/TcpStreamTest.bp`, contra el eco de `test/test_net.c` (`make test-net`, en
+la red); y los streams sin red, `samples/StreamsMemoria.bp` (el corpus).
 
 ---
 

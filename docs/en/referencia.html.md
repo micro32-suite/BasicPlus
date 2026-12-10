@@ -384,6 +384,49 @@ end main
 
 `seek` positions in **bytes** also in `TextFile`: jumping into the middle of a multi-byte character reads garbage until the next one. Multi-byte integers have no helper of their own in V7: build them with `readBytes`/`write` (and if a convention is needed, little-endian, the one of every micro in the envelope).
 
+<a id="stdlib-io-stream"></a>
+### 13.11c `IO.InputStream` and `IO.OutputStream` — the streams (V9)
+
+A **stream** reads or writes the bytes of a channel —today, a TCP connection ([`Net.Tcp`](#stdlib-net)); later, files and devices— with a **buffer** in between. When reading, the stream fetches whatever the channel has, in one go, and `read` serves from there; when writing, it keeps what is written and sends it to the channel when the buffer fills up, on `flush()` or on close. The channel's class provides them:
+
+```
+import IO
+import Net
+
+var c: Net.Tcp := Net.Tcp()
+if c.connect("192.168.1.50", 7000, 2000) then
+  var out: IO.OutputStream := c.getOutputStream()
+  var inp: IO.InputStream := c.getInputStream()
+  out.write(toBytes("hi"))
+  out.flush()                            // without flush, it waits in the buffer
+  var buf: byte[] := newByteArray(100)
+  var total: integer := 0
+  var n: integer := inp.read(buf)       // waits until something arrives; -1: the other side closed
+  while n >= 0 do
+    total := total + n
+    n := inp.read(buf)
+  endwh
+  print "received:", total
+  c.close()
+endif
+```
+
+| `IO.InputStream` |  |
+|---|---|
+| `read(): integer` | One byte (0..255), or `-1` at the end (the other side closed). If nothing has arrived yet, it **waits**, yielding the thread like `sleep`: the other threads go on. |
+| `read(buf: byte[]): integer` · `read(buf, off, n): integer` | Up to `len(buf)` bytes (or `n`, into `buf` from `off`): those there are, without waiting to have them all; it returns how many, or `-1` at the end. It only waits, like `read()`, if there are none. |
+| `available(): integer` | The bytes that can be read **without waiting** (0, if nothing has arrived). Not to be left waiting: check it before reading. |
+| `IO.OutputStream` |  |
+| `write(b: integer)` · `write(buf: byte[])` · `write(buf, off, n)` | One byte (its low 8 bits), an array or a stretch of it. It goes to the buffer; what does not fit in the buffer goes straight to the channel, after what was waiting. |
+| `flush()` | Sends to the channel what is waiting in the buffer. |
+| Both |  |
+| `close()` | Closes the stream —the output one first sends what is waiting— and its channel: closing a stream of a socket closes the connection. Closing it again does nothing; using it closed is a `RuntimeError`. |
+| `setBufferSize(n)` · `getBufferSize(): integer` | The size of the buffer, from 1 up: 256 bytes if not set (`InputStream.BUFFER_SIZE` and `OutputStream.BUFFER_SIZE`). It applies from the next time the stream fills or empties its buffer. |
+
+A `null` array is a `NullReferenceError`, and a stretch outside the array, an `IndexError`; the errors of the channel (the network going down), its own.
+
+**A channel of your own** inherits from one of the two classes and provides its hooks: `readRaw_(b, off, n): integer` (what it has, without waiting: how many, 0 if nothing yet, -1 at the end), `writeRaw_(b, off, n)` (all of them), and if it needs them, `flushRaw_()` and `closeRaw_()`. The base class provides the buffer, the waiting and the errors.
+
 <a id="stdlib-log"></a>
 ### 13.12 `Log`
 
@@ -1461,10 +1504,11 @@ endif
 
 Contract (identical in both VMs):
 
-- `connect(host, port, timeoutMs): boolean` — a connection failure (refused, timeout, DNS) is a *normal* result: it returns `false`, it does not throw.
+- `connect(host, port, timeoutMs): boolean` — a connection failure (refused, timeout, DNS) is a *normal* result: it returns `false`, it does not throw. If it was already connected, it first closes the previous connection (V9).
+- `getInputStream(): IO.InputStream` / `getOutputStream(): IO.OutputStream` (V9) — the [streams](#stdlib-io-stream) of the connection: the same one each time; closing one closes the connection. For the stream, the end of the connection is `-1`, not an error. Not reading from the stream and with `recv` at once: what waits in the stream's buffer, `recv` does not see.
 - `recv(max, timeoutMs): byte[]` / `recvStr` — **always with a timeout** (on a micro an infinite recv would block the entire worker). Timeout → empty `byte[]` / `""`. The peer closed → catchable `RuntimeError`.
 - `send(data: byte[]): integer` / `sendStr(s)` — sends everything or raises `RuntimeError` (broken connection).
-- `isOpen()`, `close()` (tolerant; `~Tcp()` calls it: a connection that dies is closed). There are also low-level module functions (`Net.tcpConnect/tcpSend/ tcpRecv/tcpClose`) with an integer handle.
+- `isOpen()`, `close()` (tolerant; `~Tcp()` calls it: a connection that dies is closed; and since V9, it first sends what waits in the buffer of its output stream). There are also low-level module functions (`Net.tcpConnect/tcpSend/ tcpRecv/tcpClose`) with an integer handle.
 
 <a id="stdlib-gui"></a>
 ### 14.16 `Gui` — separate volume

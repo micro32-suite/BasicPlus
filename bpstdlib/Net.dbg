@@ -3,121 +3,183 @@ module Net
 source C:\lenguajes\pm\bpstdlib\Net.bp
 lines
 0 0
-24 0
-35 0
-50 0
-64 0
-67 70
-86 71
-102 0
-106 0
-109 75
-125 0
-129 0
-132 80
-152 0
-156 0
-159 85
-182 0
+29 0
+40 0
+55 0
+69 0
+72 96
+81 97
+89 98
+97 99
+116 100
+132 0
+136 0
+139 106
+153 106
 186 0
-189 90
-211 0
-216 0
-219 99
-236 100
-245 101
-254 102
-260 103
-269 104
-275 105
-293 106
-311 0
-316 110
-320 111
-326 112
-329 113
-370 114
-384 115
-397 116
-400 117
-432 118
-435 0
-440 119
-472 120
-475 0
-480 121
-512 122
-515 0
-520 124
-533 125
-537 0
-542 127
-545 0
-550 128
-563 129
-566 0
-571 131
-577 0
-580 133
-592 134
-614 135
-620 136
-630 137
-636 138
-651 0
-656 140
-672 0
-677 0
-680 144
-700 0
-705 0
-708 148
-722 149
-734 150
+191 107
+205 0
+210 0
+213 113
+227 113
+260 0
+265 114
+279 0
+284 0
+287 118
+303 0
+307 0
+310 123
+330 0
+334 0
+337 128
+360 0
+364 0
+367 133
+389 0
+394 0
+397 142
+414 143
+423 144
+432 145
+438 146
+447 147
+453 148
+471 149
+489 0
+494 153
+498 154
+504 155
+507 156
+548 157
+562 158
+575 159
+578 160
+610 161
+613 0
+618 162
+650 163
+653 0
+658 164
+690 165
+693 0
+698 167
+711 168
+715 0
+720 170
+723 0
+728 171
+741 172
 744 0
-752 0
-755 156
-764 0
-775 0
-778 64
-788 65
-796 0
-799 0
+749 174
+755 0
+758 176
+770 177
+792 178
+798 179
+808 180
+814 181
 829 0
-843 0
-868 0
-891 0
-908 0
-931 0
-945 0
-965 0
-985 0
-999 0
+834 183
+850 0
+855 0
+858 187
+878 0
+883 0
+886 193
+900 194
+907 195
+921 195
+933 0
+939 197
+951 198
+961 199
+975 199
+987 0
+992 200
+1006 200
+1018 0
+1031 197
+1043 198
+1053 199
+1067 199
+1079 0
+1084 200
+1098 200
+1110 0
+1137 0
+1140 207
+1149 0
+1160 0
+1163 89
+1173 90
+1181 0
+1184 0
+1214 0
+1228 0
+1253 0
+1276 0
+1296 0
+1315 0
+1332 0
+1355 0
+1369 0
+1388 0
+1408 0
+1422 0
+1446 0
+1449 226
+1466 226
+1472 0
+1477 227
+1505 0
+1509 0
+1512 231
+1524 0
+1527 0
+1530 221
+1539 0
+1542 0
+1545 243
+1562 243
+1568 0
+1573 244
+1595 0
+1598 0
+1601 248
+1613 0
+1616 0
+1619 239
+1628 0
 vars
 func __init 0
-func __startup 24
-func Tcp.getH 35
+func __startup 29
+func Tcp.getH 40
 this -20 8 0 ref
-func Tcp.setH 50
+func Tcp.setH 55
 this -24 8 0 ref
-func Tcp.connect 64
+func Tcp.connect 69
 this -36 8 0 ref
 host -28 8 0 string
 port -20 4 0 integer
 timeoutMs -16 4 0 integer
-func Tcp.isOpen 106
+func Tcp.getInputStream 136
 this -20 8 0 ref
-func Tcp.send 129
+func Tcp.getOutputStream 210
+this -20 8 0 ref
+func Tcp.isOpen 284
+this -20 8 0 ref
+func Tcp.send 307
 this -28 8 0 ref
 data -20 8 0 ref
-func Tcp.sendStr 156
+func Tcp.sendStr 334
 this -28 8 0 ref
 s -20 8 0 string
-func Tcp.recv 186
+func Tcp.recv 364
 this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
-func Tcp.recvStr 216
+func Tcp.recvStr 394
 this -32 8 0 ref
 max -24 4 0 integer
 timeoutMs -20 4 0 integer
@@ -132,46 +194,70 @@ parar 44 4 0 boolean
 c 48 4 0 integer
 pide 52 4 0 integer
 cuerpo 56 8 0 ref
-func Tcp.recvStr$ii 677
+func Tcp.recvStr$ii 855
 this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
-func Tcp.close 705
+func Tcp.close 883
 this -20 8 0 ref
-func Tcp.__dtor 752
+func Tcp.__dtor 1137
 this -20 8 0 ref
-func Tcp.__init 775
+func Tcp.__init 1160
 this -20 8 0 ref
-func __cls_new_Tcp() 799
-func __cls_init_Tcp() 829
+func __cls_new_Tcp() 1184
+func __cls_init_Tcp() 1214
 this -20 8 0 ref
-func __cls_m_Tcp#recvStr(iiz)s 843
+func __cls_m_Tcp#recvStr(iiz)s 1228
 this -32 8 0 ref
 max -24 4 0 integer
 timeoutMs -20 4 0 integer
 ignorarError -16 4 0 boolean
-func __cls_m_Tcp#recvStr(ii)s 868
+func __cls_m_Tcp#recvStr(ii)s 1253
 this -28 8 0 ref
 max -20 4 0 integer
 timeoutMs -16 4 0 integer
-func __cls_m_Tcp#isOpen()z 891
-this -20 8 0 ref
-func __cls_m_Tcp#recv(ii)[B 908
-this -28 8 0 ref
-max -20 4 0 integer
-timeoutMs -16 4 0 integer
-func __cls_m_Tcp#__dtor()V 931
-this -20 8 0 ref
-func __cls_m_Tcp#sendStr(s)i 945
+func __cls_m_Tcp#sendStr(s)i 1276
 this -28 8 0 ref
 s -20 8 0 string
-func __cls_m_Tcp#send([B)i 965
+func __cls_m_Tcp#getInputStream()LIO/InputStream; 1296
+this -20 8 0 ref
+func __cls_m_Tcp#isOpen()z 1315
+this -20 8 0 ref
+func __cls_m_Tcp#recv(ii)[B 1332
+this -28 8 0 ref
+max -20 4 0 integer
+timeoutMs -16 4 0 integer
+func __cls_m_Tcp#__dtor()V 1355
+this -20 8 0 ref
+func __cls_m_Tcp#getOutputStream()LIO/OutputStream; 1369
+this -20 8 0 ref
+func __cls_m_Tcp#send([B)i 1388
 this -28 8 0 ref
 data -20 8 0 ref
-func __cls_m_Tcp#close()V 985
+func __cls_m_Tcp#close()V 1408
 this -20 8 0 ref
-func __cls_m_Tcp#connect(sii)z 999
+func __cls_m_Tcp#connect(sii)z 1422
 this -36 8 0 ref
 host -28 8 0 string
 port -20 4 0 integer
 timeoutMs -16 4 0 integer
+func TcpInputStream.readRaw_ 1446
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func TcpInputStream.closeRaw_ 1509
+this -20 8 0 ref
+func TcpInputStream.__init 1527
+this -28 8 0 ref
+t -20 8 0 ref
+func TcpOutputStream.writeRaw_ 1542
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func TcpOutputStream.closeRaw_ 1598
+this -20 8 0 ref
+func TcpOutputStream.__init 1616
+this -28 8 0 ref
+t -20 8 0 ref

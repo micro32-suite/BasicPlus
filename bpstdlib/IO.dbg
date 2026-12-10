@@ -177,8 +177,223 @@ lines
 1688 0
 1711 0
 1732 0
-1789 0
-1892 0
+1735 432
+1742 0
+1746 0
+1752 0
+1755 442
+1768 442
+1781 0
+1786 443
+1798 0
+1802 0
+1805 447
+1816 447
+1823 0
+1831 0
+1834 453
+1843 454
+1857 455
+1866 0
+1871 456
+1886 457
+1895 0
+1900 459
+1907 460
+1914 461
+1932 462
+1941 463
+1948 0
+1953 464
+1962 465
+1970 0
+1975 467
+1984 0
+1988 0
+1991 473
+2002 473
+2011 0
+2016 474
+2025 475
+2034 476
+2040 477
+2049 0
+2051 479
+2060 0
+2064 0
+2067 485
+2076 486
+2087 486
+2094 0
+2099 488
+2165 489
+2172 0
+2177 491
+2186 491
+2194 0
+2199 492
+2217 493
+2231 493
+2240 0
+2250 495
+2270 496
+2294 497
+2309 498
+2318 0
+2322 0
+2325 503
+2334 504
+2345 504
+2352 0
+2357 505
+2379 0
+2383 0
+2386 510
+2395 511
+2413 512
+2427 512
+2436 0
+2446 514
+2467 515
+2481 516
+2490 0
+2494 0
+2497 522
+2506 523
+2542 523
+2551 0
+2556 524
+2576 0
+2580 0
+2583 529
+2592 530
+2612 0
+2617 532
+2625 0
+2628 0
+2631 536
+2645 0
+2649 0
+2652 542
+2664 543
+2671 544
+2680 0
+2688 0
+2708 0
+2724 0
+2748 0
+2768 0
+2785 0
+2802 0
+2819 0
+2833 0
+2836 563
+2843 0
+2846 0
+2852 0
+2858 0
+2861 577
+2874 577
+2887 0
+2892 578
+2904 0
+2908 0
+2911 582
+2922 582
+2929 0
+2937 0
+2940 587
+2954 588
+2968 0
+2973 589
+3012 590
+3026 0
+3034 0
+3037 596
+3050 597
+3058 598
+3065 599
+3083 0
+3091 0
+3094 606
+3103 607
+3114 607
+3121 0
+3126 609
+3192 610
+3199 0
+3204 612
+3213 612
+3218 0
+3223 613
+3238 614
+3247 615
+3263 616
+3268 0
+3273 618
+3282 619
+3304 620
+3313 621
+3322 0
+3327 623
+3351 624
+3366 0
+3369 0
+3372 629
+3381 630
+3392 630
+3399 0
+3404 631
+3421 0
+3424 0
+3427 636
+3436 637
+3445 638
+3464 639
+3473 640
+3482 0
+3487 642
+3509 643
+3523 0
+3526 0
+3529 648
+3540 648
+3545 0
+3550 649
+3559 650
+3568 0
+3571 0
+3574 655
+3583 656
+3603 0
+3608 658
+3616 0
+3619 0
+3622 662
+3636 0
+3640 0
+3643 668
+3655 669
+3662 670
+3671 0
+3672 672
+3679 673
+3688 0
+3696 672
+3703 673
+3712 0
+3734 0
+3754 0
+3770 0
+3787 0
+3801 0
+3822 0
+3839 0
+3855 0
+3869 0
+3926 0
+3993 0
+4096 0
 vars
 func __init 0
 func __startup 24
@@ -335,14 +550,138 @@ ignorarError -16 4 0 boolean
 func __cls_m_TextFile#readStr(i)s 1711
 this -24 8 0 ref
 n -16 4 0 integer
-func __strconcat 1732
+func InputStream.readRaw_ 1732
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func InputStream.closeRaw_ 1746
+this -20 8 0 ref
+func InputStream.tamano_ 1752
+this -20 8 0 ref
+func InputStream.vivo_ 1802
+this -20 8 0 ref
+func InputStream.traer_ 1831
+this -20 8 0 ref
+t 4 4 0 integer
+k 8 4 0 integer
+func InputStream.llenar_ 1988
+this -20 8 0 ref
+k 4 4 0 integer
+func InputStream.read 2064
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+m 8 4 0 integer
+func InputStream.read$[B 2322
+this -28 8 0 ref
+b -20 8 0 ref
+func InputStream.read$ 2383
+this -20 8 0 ref
+c 8 4 0 integer
+func InputStream.available 2494
+this -20 8 0 ref
+func InputStream.setBufferSize 2580
+this -24 8 0 ref
+n -16 4 0 integer
+func InputStream.getBufferSize 2628
+this -20 8 0 ref
+func InputStream.close 2649
+this -20 8 0 ref
+func __cls_new_InputStream() 2688
+func __cls_m_InputStream#setBufferSize(i)V 2708
+this -24 8 0 ref
+n -16 4 0 integer
+func __cls_m_InputStream#read([Bii)i 2724
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func __cls_m_InputStream#read([B)i 2748
+this -28 8 0 ref
+b -20 8 0 ref
+func __cls_m_InputStream#read()i 2768
+this -20 8 0 ref
+func __cls_m_InputStream#available()i 2785
+this -20 8 0 ref
+func __cls_m_InputStream#getBufferSize()i 2802
+this -20 8 0 ref
+func __cls_m_InputStream#close()V 2819
+this -20 8 0 ref
+func OutputStream.writeRaw_ 2833
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func OutputStream.flushRaw_ 2846
+this -20 8 0 ref
+func OutputStream.closeRaw_ 2852
+this -20 8 0 ref
+func OutputStream.tamano_ 2858
+this -20 8 0 ref
+func OutputStream.vivo_ 2908
+this -20 8 0 ref
+func OutputStream.buffer_ 2937
+this -20 8 0 ref
+func OutputStream.vaciar_ 3034
+this -20 8 0 ref
+k 0 4 0 integer
+func OutputStream.write 3091
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func OutputStream.write$[B 3369
+this -28 8 0 ref
+b -20 8 0 ref
+func OutputStream.write$i 3424
+this -24 8 0 ref
+b -16 4 0 integer
+func OutputStream.flush 3526
+this -20 8 0 ref
+func OutputStream.setBufferSize 3571
+this -24 8 0 ref
+n -16 4 0 integer
+func OutputStream.getBufferSize 3619
+this -20 8 0 ref
+func OutputStream.close 3640
+this -20 8 0 ref
+func __cls_new_OutputStream() 3734
+func __cls_m_OutputStream#setBufferSize(i)V 3754
+this -24 8 0 ref
+n -16 4 0 integer
+func __cls_m_OutputStream#getBufferSize()i 3770
+this -20 8 0 ref
+func __cls_m_OutputStream#flush()V 3787
+this -20 8 0 ref
+func __cls_m_OutputStream#write([Bii)V 3801
+this -36 8 0 ref
+b -28 8 0 ref
+off -20 4 0 integer
+n -16 4 0 integer
+func __cls_m_OutputStream#write([B)V 3822
+this -28 8 0 ref
+b -20 8 0 ref
+func __cls_m_OutputStream#write(i)V 3839
+this -24 8 0 ref
+b -16 4 0 integer
+func __cls_m_OutputStream#close()V 3855
+this -20 8 0 ref
+func __strconcat 3869
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat5 1789
+func __strconcat3 3926
+s0 -36 8 0 ?
+s1 -28 8 0 ?
+s2 -20 8 0 ?
+out 0 8 0 ?
+d 8 4 0 ?
+func __strconcat5 3993
 s0 -52 8 0 ?
 s1 -44 8 0 ?
 s2 -36 8 0 ?
@@ -350,7 +689,7 @@ s3 -28 8 0 ?
 s4 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strequals 1892
+func __strequals 4096
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?

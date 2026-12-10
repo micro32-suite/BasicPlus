@@ -5741,6 +5741,8 @@ bytes de verdad.
 1. **La forma de `InputStream` y `OutputStream`.** BP no tiene interfaces (`#460`): clases base cuyos métodos redefine
    cada canal (la herencia ya cruza módulos). `read(): integer` (un byte, o -1 al final), `read(buf: byte[]): integer`
    (cuántos), `write(b)`, `write(buf)`, `flush()` y `close()`.
+   *(10-dic, V9 H10: desde V8 H7.3, `#756`, BP sí tiene interfaces; la primera versión, la del socket, usa clases base
+   igualmente, en `IO`: el buffer, la espera y los errores, comunes, van en ellas, y cada canal pone sus ganchos.)*
 2. **Cómo salen del canal:** `f.input()` y `f.output()`, por getters. Un fichero abierto sólo para leer no tiene
    `output()`.
 3. **El buffer** (Eduardo): un tamaño por defecto y el que fije el usuario. Al leer, el stream llena su buffer del canal

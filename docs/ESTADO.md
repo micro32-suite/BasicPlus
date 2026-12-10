@@ -27,6 +27,29 @@
 
 ## Última sesión
 
+> **10-dic (H10 empezado; Eduardo: *«Vamos a empezar H10»*)** — **La primera versión de los streams, hecha y probada en las dos VMs: `IO.InputStream` e `IO.OutputStream`, y los de `Net.Tcp`. A falta de verla Eduardo; en las placas, cuando se graben.**
+> - El planteamiento, con las preguntas de §E8, y la corrección de Eduardo: *«Creo que te estás complicando. Hacemos
+>   una primera versión sobre canales tcp/ip ( Socket ) y luego la podemos extender a archivos y otros
+>   dispositivos.»* Las dos preguntas de `#931` del 9-dic, sin contestar: Eduardo prefirió empezar el H10.
+> - Lo hecho, en el bloque del H10 de `FICHAS`: las clases base, en `IO`; los streams de `Net.Tcp`; dos primitivas,
+>   `__tcpRead` y `__tcpWrite` (364 y 365), en las dos VMs; y dos pruebas, `samples/StreamsMemoria.bp` (en el corpus)
+>   y `bpgenvm-c/samples/TcpStreamTest.bp` (en `test-net`, contra el eco de `test_net.c`, con cuatro conexiones). La
+>   referencia (§13.11c y §14.15), en los dos idiomas, y `BUILTINS.md`.
+> - Los tropiezos: (1) en MOD8 la stdlib no compilaba («Clase no declarada: Tcp»): una clase sólo usa los miembros de
+>   otra ya declarada (crearla sí, desde `#751`); los streams, detrás de `Tcp`, y sus campos, con el tipo de `IO`.
+>   (2) `IO.mod` y `Net.mod`, compilados sueltos, salieron con la generación 0 (la trampa conocida): rehechos con
+>   `Stdlib.bpbuild` y copiados de `out/`. (3) El tramo de `read(b, off, n)` y `write(b, off, n)` se comprobaba con
+>   `off + n > len(b)`, que da la vuelta con un `off` enorme, y el error salía de `move`: ahora `n > len(b) - off`, y
+>   la prueba mira el texto de cada error (con el `IO` de antes, 2 FALLO). (4) Si un programa fallaba antes de abrir
+>   todas sus conexiones, `test_net` se quedaba esperando en el `pthread_join`: sus esperas, con 30 s de plazo.
+> - De paso: `Tcp.connect` con la conexión abierta cierra antes la de antes (si no, un stream suyo escribiría en la
+>   nueva).
+> - La red, VERDE (7:41 a 8:04, antes del arreglo del tramo): la paridad, 233; MOD8, 224 y los 9 de siempre; con dos
+>   workers, 233; las pruebas de C, con `test-net` y sus dos programas. Con el arreglo (8:08 a 8:31), VERDE otra vez.
+> - Lo que acecha: hasta que se graben, una placa dice «builtin 364 no soportado» con un programa que use los streams;
+>   y `IO.mod` crece 6 KB, en las tres imágenes y en el `Stdlib.pack`.
+> - **Lo siguiente:** que Eduardo lo vea; después, los ficheros y los dispositivos. Quedan las 12 sueltas.
+
 > **9-dic (cierre; Eduardo: *«continuamos mañana»*)** — **El paso 2 de `#931`, medido y propuesto, en su ficha; por decidir, cuándo y la regla de los grupos. Quedan 12 sueltas y el H10.**
 > - El censo (sin tocar código): de las 308 claves de error que ve un programa, 52 con código; 67 más de la carga,
 >   por `Overlay.load`. Lanzan sin código 156 sitios en la VM-Java y 267 en la VM-C («No space in heap», lo mayor: un

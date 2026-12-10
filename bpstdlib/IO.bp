@@ -385,4 +385,296 @@ module IO
     end writeLine
   end TextFile
 
+  // ============================================================
+  // V9 H10 (#723) — LOS STREAMS: los bytes de un canal, en un InputStream para leer y un OutputStream para escribir,
+  // uno a uno o en arrays (el modelo de Eduardo, 24-oct: V8_IDEAS §E8). La primera versión, en el socket (Net.Tcp);
+  // los ficheros y los dispositivos, después; y encima, un lector y un escritor de texto.
+  //
+  // Cada stream lleva su buffer, con un tamaño por defecto (BUFFER_SIZE) que se puede cambiar: el de lectura trae del
+  // canal un bloque de una vez y lo sirve; el de escritura junta lo escrito y lo manda al llenarse, con flush() y al
+  // cerrar.
+  //
+  // Como Uart.UART, clases base: lo común está aquí, y lo que toca el canal lo pone cada uno en sus ganchos
+  // (readRaw_, writeRaw_, flushRaw_ y closeRaw_). Una clase propia también puede ser un stream (uno sobre un byte[],
+  // uno simulado para una prueba): hereda de éste y pone los suyos.
+  //
+  // Leer ESPERA hasta que llega algo, cediendo el hilo (los demás hilos siguen); para no esperar, available() antes.
+  //
+  //   import IO
+  //   import Net
+  //   var t: Net.Tcp := Net.Tcp()
+  //   if t.connect("192.168.1.10", 8080, 2000) then
+  //     var sal: IO.OutputStream := t.getOutputStream()
+  //     sal.write(toBytes("hola\n"))
+  //     sal.flush()                                  // sin flush, se queda en el buffer
+  //     var ent: IO.InputStream := t.getInputStream()
+  //     var c: integer := ent.read()                 // un byte (0..255), o -1 si el otro lado cerró
+  //     if ent.available() > 0 then ...              // lo que se lee sin esperar
+  //     t.close()                                    // manda lo pendiente y cierra
+  //   endif
+  // ============================================================
+  public class InputStream
+
+    public const InputStream.BUFFER_SIZE: integer := 256   // el tamaño del buffer si no se cambia
+
+    var buf_: byte[]          // el buffer (null hasta la primera lectura)
+    var tam_: integer         // el tamaño pedido con setBufferSize (0: BUFFER_SIZE)
+    var pos_: integer         // el siguiente byte por servir
+    var lim_: integer         // hasta dónde hay en el buffer
+    var fin_: boolean         // el canal se acabó (el otro lado cerró)
+    var cerrado_: boolean     // ya se cerró con close()
+
+    // ---- lo que pone cada canal
+
+    // Lee del canal hasta n bytes en b, desde off, SIN esperar (o lo mínimo que espere el canal). Devuelve los leídos;
+    // 0 si todavía no hay nada; -1 si el canal se acabó.
+    function readRaw_(b: byte[], off: integer, n: integer): integer
+      throw RuntimeError("InputStream.read: lo pone cada canal")
+    end readRaw_
+
+    // Cierra el canal. Lo llama close(), una vez.
+    function closeRaw_()
+    end closeRaw_
+
+    // ---- lo que se hace igual en todos
+
+    function tamano_(): integer
+      if this.tam_ > 0 then return this.tam_
+      return InputStream.BUFFER_SIZE
+    end tamano_
+
+    function vivo_()
+      if this.cerrado_ then throw RuntimeError("InputStream: ya se cerró con close()")
+    end vivo_
+
+    // Trae del canal al buffer, vacío, lo que tenga ya: los que trae; 0, nada; -1, el canal se acabó. El tamaño nuevo
+    // de setBufferSize vale desde aquí: con el buffer vacío, no se pierde nada.
+    function traer_(): integer
+      var t: integer := this.tamano_()
+      if this.buf_ == null then
+        this.buf_ := newByteArray(t)
+      elseif len(this.buf_) != t then
+        this.buf_ := newByteArray(t)
+      endif
+      this.pos_ := 0
+      this.lim_ := 0
+      var k: integer := this.readRaw_(this.buf_, 0, t)
+      if k < 0 then
+        this.fin_ := true
+      elseif k > 0 then
+        this.lim_ := k
+      endif
+      return k
+    end traer_
+
+    // Llena el buffer vacío: espera a que llegue algo, de tick en tick y cediendo el hilo. Los que trae, o -1 si el
+    // canal se acabó.
+    function llenar_(): integer
+      if this.fin_ then return -1
+      var k: integer := this.traer_()
+      while k == 0 do
+        sleep(1)
+        k := this.traer_()
+      endwh
+      return k
+    end llenar_
+
+    // Lee hasta n bytes en b, desde off. Espera a que llegue al menos uno y devuelve los leídos (lo que haya: pueden
+    // ser menos de n), o -1 si el canal se acabó.
+    public function read(b: byte[], off: integer, n: integer): integer
+      this.vivo_()
+      if b == null then throw NullReferenceError("InputStream.read: buffer nulo")
+      // sin sumar off + n: con un off enorme, la suma da la vuelta
+      if off < 0 or n < 0 or off > len(b) or n > len(b) - off then
+        throw IndexError("InputStream.read: fuera del buffer")
+      endif
+      if n == 0 then return 0
+      if this.pos_ >= this.lim_ then
+        if this.llenar_() < 0 then return -1
+      endif
+      var m: integer := min(n, this.lim_ - this.pos_)
+      move(this.buf_, b, this.pos_, off, m)
+      this.pos_ := this.pos_ + m
+      return m
+    end read
+
+    // Como read(b, 0, len(b)).
+    public function read(b: byte[]): integer
+      this.vivo_()
+      if b == null then throw NullReferenceError("InputStream.read: buffer nulo")
+      return this.read(b, 0, len(b))
+    end read
+
+    // Un byte (0..255). Espera a que llegue; -1 si el canal se acabó.
+    public function read(): integer
+      this.vivo_()
+      if this.pos_ >= this.lim_ then
+        if this.llenar_() < 0 then return -1
+      endif
+      var c: integer := this.buf_[this.pos_] & 255
+      this.pos_ := this.pos_ + 1
+      return c
+    end read
+
+    // Los bytes que se leen sin esperar: los del buffer y, con él vacío, lo que el canal tenga ya. 0 si ninguno (y si
+    // el canal se acabó: entonces read da -1).
+    public function available(): integer
+      this.vivo_()
+      if this.pos_ >= this.lim_ and not this.fin_ then this.traer_()
+      return this.lim_ - this.pos_
+    end available
+
+    // El tamaño del buffer: cuánto se trae del canal de una vez. Vale desde que se vacía el que hay.
+    public function setBufferSize(n: integer)
+      if n < 1 then
+        throw RuntimeError("InputStream.setBufferSize: el tamaño es de 1 en adelante (" + intToString(n) + ")")
+      endif
+      this.tam_ := n
+    end setBufferSize
+
+    public function getBufferSize(): integer
+      return this.tamano_()
+    end getBufferSize
+
+    // Cierra el stream y su canal (en un socket, el socket, como en Java). Cerrar lo cerrado no hace nada; leer
+    // después, un error.
+    public function close()
+      if not this.cerrado_ then
+        this.cerrado_ := true
+        this.closeRaw_()
+      endif
+    end close
+
+  end InputStream
+
+  public class OutputStream
+
+    public const OutputStream.BUFFER_SIZE: integer := 256   // el tamaño del buffer si no se cambia
+
+    var buf_: byte[]          // el buffer (null hasta la primera escritura)
+    var tam_: integer         // el tamaño pedido con setBufferSize (0: BUFFER_SIZE)
+    var n_: integer           // los bytes que esperan en el buffer
+    var cerrado_: boolean     // ya se cerró con close()
+
+    // ---- lo que pone cada canal
+
+    // Manda al canal n bytes de b, desde off: todos, esperando lo que haga falta (sin plazo).
+    function writeRaw_(b: byte[], off: integer, n: integer)
+      throw RuntimeError("OutputStream.write: lo pone cada canal")
+    end writeRaw_
+
+    // Lo que hace el canal tras recibir lo del buffer en flush() (un fichero, volcar su caché); por defecto, nada.
+    function flushRaw_()
+    end flushRaw_
+
+    // Cierra el canal. Lo llama close(), una vez, tras mandar lo pendiente.
+    function closeRaw_()
+    end closeRaw_
+
+    // ---- lo que se hace igual en todos
+
+    function tamano_(): integer
+      if this.tam_ > 0 then return this.tam_
+      return OutputStream.BUFFER_SIZE
+    end tamano_
+
+    function vivo_()
+      if this.cerrado_ then throw RuntimeError("OutputStream: ya se cerró con close()")
+    end vivo_
+
+    // El buffer, con el tamaño de setBufferSize cuando está vacío (con algo dentro, el que tiene).
+    function buffer_()
+      if this.buf_ == null then
+        this.buf_ := newByteArray(this.tamano_())
+      elseif this.n_ == 0 and len(this.buf_) != this.tamano_() then
+        this.buf_ := newByteArray(this.tamano_())
+      endif
+    end buffer_
+
+    // Manda al canal lo del buffer. Se da por mandado antes: si el canal falla, el error sale y no se repite.
+    function vaciar_()
+      if this.n_ > 0 then
+        var k: integer := this.n_
+        this.n_ := 0
+        this.writeRaw_(this.buf_, 0, k)
+      endif
+    end vaciar_
+
+    // Escribe n bytes de b, desde off. Van al buffer y, al llenarse, al canal; lo que no lo llena espera al flush. Lo
+    // que no cabe en el buffer va directo al canal (antes, lo que tuviera).
+    public function write(b: byte[], off: integer, n: integer)
+      this.vivo_()
+      if b == null then throw NullReferenceError("OutputStream.write: buffer nulo")
+      // sin sumar off + n: con un off enorme, la suma da la vuelta
+      if off < 0 or n < 0 or off > len(b) or n > len(b) - off then
+        throw IndexError("OutputStream.write: fuera del buffer")
+      endif
+      if n == 0 then return
+      if n >= this.tamano_() then
+        this.vaciar_()
+        this.writeRaw_(b, off, n)
+        return
+      endif
+      this.buffer_()
+      if this.n_ + n > len(this.buf_) then
+        this.vaciar_()
+        this.buffer_()
+      endif
+      move(b, this.buf_, off, this.n_, n)
+      this.n_ := this.n_ + n
+    end write
+
+    // Como write(b, 0, len(b)).
+    public function write(b: byte[])
+      this.vivo_()
+      if b == null then throw NullReferenceError("OutputStream.write: buffer nulo")
+      this.write(b, 0, len(b))
+    end write
+
+    // Un byte: los 8 bits bajos de b.
+    public function write(b: integer)
+      this.vivo_()
+      this.buffer_()
+      if this.n_ >= len(this.buf_) then
+        this.vaciar_()
+        this.buffer_()
+      endif
+      this.buf_[this.n_] := byte(b & 255)
+      this.n_ := this.n_ + 1
+    end write
+
+    // Manda al canal lo que espera en el buffer. Cerrado, no hace nada (no queda nada pendiente).
+    public function flush()
+      if this.cerrado_ then return
+      this.vaciar_()
+      this.flushRaw_()
+    end flush
+
+    // El tamaño del buffer: cuánto se junta antes de mandarlo. Vale desde que se vacía el que hay.
+    public function setBufferSize(n: integer)
+      if n < 1 then
+        throw RuntimeError("OutputStream.setBufferSize: el tamaño es de 1 en adelante (" + intToString(n) + ")")
+      endif
+      this.tam_ := n
+    end setBufferSize
+
+    public function getBufferSize(): integer
+      return this.tamano_()
+    end getBufferSize
+
+    // Manda lo pendiente y cierra el stream y su canal (en un socket, el socket, como en Java). Aunque falle lo
+    // pendiente, se cierra (y el error sale). Cerrar lo cerrado no hace nada; escribir después, un error.
+    public function close()
+      if not this.cerrado_ then
+        try
+          this.flush()
+        finally
+          this.cerrado_ := true
+          this.closeRaw_()
+        endtry
+      endif
+    end close
+
+  end OutputStream
+
 end IO
