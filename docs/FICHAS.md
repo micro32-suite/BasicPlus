@@ -2603,6 +2603,20 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### ✅ `#978` — en la Pico, al abrir una UART con un aparato conectado, al programa le llega un `0xFF` que nadie mandó (abierta y cerrada el 10-dic, con la prueba de los streams de la UART con el cable · `fb4eb54` de `runtime`: **CERRADA**; la Metro, con su próxima imagen)
+
+- **Lo visto** (10-dic, la Pico 2 con el cable USB-TTL contra un eco en el PC): «al abrir, disponibles: 1» antes de
+  mandar nada, y «una línea» leía `255` y «hola, plac»: ese byte desplazaba todo lo demás (los 4 KiB y los 300, todos
+  «distintos»). El eco no lo había recibido (su cuenta, exacta): lo ponía la propia Pico. En la S31, no.
+- **La causa** (en el código): al soltarla, `pico_pin_al_reset` deja el pin sin función (`GPIO_FUNC_NULL`), y al
+  abrirla, `pico_uart_init_impl` la encendía (`uart_init`) antes de conectar sus pines (`gpio_set_function`). La
+  entrada de un periférico sin pin lee 0: la UART lo tomaba por un bit de arranque, y al conectar el pin, con la línea
+  en reposo (alta), sus bits salían a 1. Sólo a veces, según los µs entre las dos cosas: con la imagen de `#942`, en
+  la primera apertura sí y en las siguientes no.
+- **Hecho** (Eduardo: *«si»*; `fb4eb54` de `runtime`): el RX se conecta antes de `uart_init`; el TX, después, como
+  siempre (es una salida: conectarlo con la UART en reset podría bajar la línea). Con la imagen nueva, dos veces: «al
+  abrir, disponibles: 0», y todos los casos, como en el PC.
+
 #### 🔵 `#977` — en MOD8, el destructor de una clase que no es `public` no corre: ni por el GC ni por `owner`, ni el suyo ni el heredado; en MOD9, sí (abierta el 10-dic, en el H10, al probar en MOD8 el destructor de una UART · viene de antes: igual en la 8.1)
 
 - **Lo visto** (10-dic): `samples/StreamsUart.bp`, con sus clases sin `public`, daba en MOD8 una línea menos que en
@@ -3597,7 +3611,7 @@ mantiene sola.»*
   hace falta se puede hacer que sean válidas en los dos idiomas»*): `conector` (del H9, sin publicar) y, en la 8.5,
   `latido`, `imagen`, `imagen.fecha`, `prueba.fallo` y, dentro de su línea, `cdalto`, `pwralto` y `paalto`.
 
-#### 🔵 `#942` — la UART del micro, al soltarla, puede cortar lo último que escribió: en la Pico y en las ESP32, `write` vuelve con los bytes en la FIFO del periférico, y `release` lo apaga sin esperar a que salgan (abierta el 6-dic, en el H6, al hacer que `PioUART.write` vuelva con sus bytes fuera · visto en el código, **sin medir**)
+#### ✅ `#942` — la UART del micro, al soltarla, puede cortar lo último que escribió: en la Pico y en las ESP32, `write` vuelve con los bytes en la FIFO del periférico, y `release` lo apaga sin esperar a que salgan (abierta el 6-dic, en el H6, al hacer que `PioUART.write` vuelva con sus bytes fuera · visto en el código, **sin medir** · medida el 10-dic con el cable, en la S31 y en la Pico 2, y **hecha**: `fb4eb54` de `runtime`: **CERRADA**; las demás placas, con su próxima imagen)
 
 - **Lo visto** (en el código): en la Pico, `pico_uart_write_impl` es `uart_write_blocking` de la SDK, que vuelve en
   cuanto el último byte entra en la FIFO de envío (32 bytes), y `pico_uart_release_impl` hace `uart_deinit` —el
@@ -3622,6 +3636,18 @@ mantiene sola.»*
   stream, el destructor y el final del programa. Sin control de flujo (no lo lleva ninguna), un cable suelto no alarga
   la espera: es lo que quede en la FIFO, a su velocidad (a 115200, 11 ms en las ESP32 y 3 ms en la Pico); si el plazo
   se acaba, se apaga igual y se dice en el log. Eduardo: *«OK»*, y que se cierra esta tarde, con el H10.
+- **Medida** (10-dic, tarde; la prueba de los streams de la UART con el cable USB-TTL, contra un eco en el PC): en la
+  S31, de «pendiente» (`release()` sin esperar) llegaban una «p» y una «e» cortada (`112 229`: la `e`, `0x65`, con su
+  último bit a 1), y de «adiós» (el destructor), una «a» y una «d» cortada (`97 228`); el eco, 4417 de 4428 bytes. En
+  la Pico 2, lo mismo (`112 229` y `97 100 253`; el eco, 4418). El caso de control, esperar 20 ms antes de soltarla,
+  bien en las dos.
+- **Hecho** (`fb4eb54` de `runtime`): antes de apagarla o de reconfigurarla —también el `init` sobre una UART abierta
+  vaciaba la FIFO—, se espera a que salga, con plazo: en las ESP32, `uart_wait_tx_done`; en la Pico, el BUSY del PL011
+  (`uart_tx_wait_blocking` no tiene plazo). El plazo: la FIFO y el byte en curso, a 12 bits, dos veces, y 10 ms; si se
+  acaba, se apaga igual y lo dice el log. Con las imágenes nuevas, dos veces en cada una: los casos, como en el PC, y
+  el eco, los 4428. La P4, compilada y sin grabar (lleva `Estacion`); ella, las demás ESP32 y la Metro, con su próxima
+  imagen. El `make` del PC no compila ninguno de los dos ficheros: la red no cambia.
+- **De paso, `#978`** (en las sueltas): en la Pico, un `0xFF` fantasma al abrir una UART con un aparato conectado.
 
 #### ✅ `#941` — en la red, la pasada de dos workers: `Utf8Descodifica` y `Utf8Sistema`, uno detrás de otro, acaban con 1 en la VM-C y con 0 en la VM Java (abierta el 6-dic · la red de `#940` · volvió en la de `PioUART`, y su rastro estaba mudo · la causa, vista con el rastro arreglado, en la red de cierre: `listDir('.')` de la carpeta de trabajo de la red, que pasa del tope de la VM-C; no es intermitente · **decidida y hecha** el 7-dic, `8e73299` de `runtime` y, en la red, `compat.sh`: **CERRADA**; las placas, con su próxima imagen)
 
