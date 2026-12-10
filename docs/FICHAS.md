@@ -3953,7 +3953,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -4126,6 +4126,22 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     hechas de antemano con su código, las claves de `MiVm` que ve un programa a `Vm`, y las que comparten dos
     operaciones de grupos distintos (`bufferNulo` y `fueraBuffer`: los ficheros y la red, desde el H10), partidas en
     dos; (3) los números, por grupos, con una prueba por grupo; (4) las capas de abajo.
+  - **La parte 2a, hecha** (`9fa283c` de `toolchain` y `793e153` de `runtime`): las dos VMs lanzan con la clave, con
+    su texto y su clase de antes. En la VM-Java, 144 sitios con `throwBpErrorClave`: los 143 del censo y el de
+    `File.read` y `File.write`, con la clave elegida por un `?` (106 RuntimeError, 20 IOError, 11 de null, 6 de índice
+    y 1 aritmético, contados antes y después). En la VM-C, 127 de `builtins.c`: los 122 del censo y, a mano, los que
+    eligen la clave con un `?` (`readFile`, `writeFile` y sus hermanos), los dos de `abierto2` (`rename` y `copyFile`)
+    y el de la GUI sin sitio. Para los RuntimeError, dos atajos, `builtin_throw_rt` y `builtin_throw_rt_txt`; y fuera
+    `builtin_throw_nula`, `_indice` y `_aritmetica`, que ya no llama nadie. Ninguna de esas claves tiene código
+    todavía: el 0 de antes, y nada cambia en lo que sale (el texto de la GUI sin sitio ya no se corta a 95 bytes, pero
+    mide unos 55). Las pruebas de la miVM (98) y del compilador (477), bien; la imagen de la Pico 2, casi igual (un
+    bloque de uf2 más); la red, VERDE (23 min; 235 en MOD9, 226 y los 9 SKIP de siempre en MOD8, 235 con dos workers).
+  - **Para la 2b, además de lo dicho:** en `builtins.c`, 8 sitios con el `bpvm_msgf` en la misma línea del `if` (el
+    ADC, el SPI y las operaciones de una transacción), y en el intérprete, 4 que lanzan el texto de una clave
+    (`receptorObjetoCadenaArray`, tres, e `invokeIfazClaseObjeto`); en la VM-Java, 2 con claves de `MiVm`
+    (`eventraiseAridadFueraRango` y `promptErrorEnviandoIde`). Y el español del «No space in heap», no en la 2b sino
+    en la 3, con su número: `test-oom` corre la VM-C en el idioma del sistema y busca el texto inglés (y `ArrayEnorme`
+    y el simulador también lo miran); en la 3 pasan a mirar el código.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

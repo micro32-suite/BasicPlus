@@ -27,6 +27,23 @@
 
 ## Última sesión
 
+> **10-dic (noche, más tarde; `#931`, el paso 2; Eduardo: *«ok 931»*)** — **`#931`, el paso 2, empezado: la parte 1 (los códigos de la VM-C, en una tabla de pares: −1160 bytes en la imagen de la Pico 2) y la 2a (las dos VMs lanzan sus errores con la clave, sin cambiar nada de lo que sale).**
+> - «ok 931», a cuál de las sueltas seguía tras `#977`: tomado como el sí a lo propuesto el 9-dic, con la regla de los
+>   grupos —cada error, al de la operación que lo lanza—, y así se lo dije antes de poner ningún número, que es la
+>   parte 3.
+> - La parte 1 (`9e90216` de `runtime`): las dos búsquedas de los códigos, de dos `switch` a una tabla de pares con un
+>   bucle: de 1544 bytes a 396 en la imagen de la Pico 2; con las unas 380 claves del paso 2, unos 2,4 KB en vez de
+>   unos 5,5.
+> - La 2a (`9fa283c` de `toolchain` y `793e153` de `runtime`): 144 sitios de la VM-Java y 127 de la VM-C lanzan con la
+>   clave. Ninguna tiene código todavía: el código sigue en 0, y lo que sale, igual. Con dos scripts y un puñado a mano;
+>   las clases de los errores, contadas antes y después.
+> - La red, VERDE las dos veces (23 min; 235 en MOD9, 226 en MOD8 con los 9 SKIP de siempre, 235 con dos workers).
+> - **Lo que acecha:** nada nuevo. Hasta la parte 3, `e.code` sigue en 0 en casi todos los errores (el manual lo dice:
+>   «por ahora lo llevan los más comunes»).
+> - **Lo siguiente:** la 2b (lo que queda de los builtins y del intérprete, el «No space in heap» con su clave, las dos
+>   excepciones hechas de antemano con su código, las claves de `MiVm` que ve un programa y `bufferNulo`/`fueraBuffer`
+>   partidas en dos); luego la 3, los números, con el español del «No space in heap» y las pruebas mirando el código.
+
 > **10-dic (noche; `#977`; Eduardo: *«Haz la 1 pero Mod8 da igual, el que importa es Mod9»*)** — **`#977`, CERRADA: en MOD8, los marcadores de vtable de toda clase, no sólo de las `public` (`c046783` de `toolchain`); MOD9, igual byte a byte; `samples/DestruyeClasePrivada.bp`, al corpus.**
 > - La causa: las dos VMs sacan de los marcadores `Clase#metodo#slot` la ranura por nombre —la del destructor, la de
 >   `bindMember` y la del `__despacha` de `Keyboards` y `Mice`—, y el compilador sólo exportaba los de una clase
