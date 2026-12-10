@@ -348,8 +348,8 @@ module Uart
   // que llegue algo. Cerrar uno suelta la UART (release), como cerrar el de un socket lo cierra.
   //
   // La UART lleva los bytes en un integer[] (uno por casilla): los streams los pasan por uno suyo,
-  // de 64 en 64. Y leen sólo lo que dice available(): en las ESP32, un read con plazo 0 espera a
-  // tener todos los pedidos.
+  // de 64 en 64. Y leen sólo lo que dice available(), con plazo 0: así no esperan nunca dentro del
+  // read de la UART, sea cual sea (también una propia).
   // ============================================================
   class UartInputStream extends IO.InputStream
 

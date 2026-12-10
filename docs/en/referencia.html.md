@@ -1021,7 +1021,7 @@ endif
 
 On a `HardUART`, `release()` —and the destructor, which calls it— turns the UART off, frees its receive buffer and returns its pins to their reset state (`#667`). A UART opened with `Uart.init`, with no object, is closed by the end of the RUN. And a class of your own can also be a `Uart.UART` —a simulated one for a test—: it inherits from it and provides its `write`, `read` and `available`.
 
-**Its streams** (V9, H10): `getInputStream()` and `getOutputStream()`, those of `IO` ([§13.11c](#stdlib-io-stream)), work for all of them: `HardUART`, `PcUART`, `PioUART` and one of your own. They read only what `available()` reports —on the ESP32, a `read` with timeout 0 waits until it has everything asked for—, and a UART has no end: `read()` waits, yielding the thread, until something arrives (to avoid waiting, `available()` first). On the PC, a simulated `HardUART` receives nothing: its input stream waits forever, and every round writes the simulation line of `available` (for a real port, `PcUART`). Importing `Uart` also loads `IO`.
+**Its streams** (V9, H10): `getInputStream()` and `getOutputStream()`, those of `IO` ([§13.11c](#stdlib-io-stream)), work for all of them: `HardUART`, `PcUART`, `PioUART` and one of your own (with its `available()`: the streams read what it reports). A UART has no end: `read()` waits, yielding the thread, until something arrives (to avoid waiting, `available()` first). On the PC, a simulated `HardUART` receives nothing: its input stream waits forever, and every round writes the simulation line of `available` (for a real port, `PcUART`). Importing `Uart` also loads `IO`.
 
 ```
 var out: IO.OutputStream := port.getOutputStream()

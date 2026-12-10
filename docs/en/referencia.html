@@ -2027,11 +2027,10 @@ port.write(tx, <span class="num">4</span>)
 <p>
   <strong>Its streams</strong> (V9, H10): <code>getInputStream()</code> and <code>getOutputStream()</code>, those of
   <code>IO</code> (<a href="#stdlib-io-stream">§13.11c</a>), work for all of them: <code>HardUART</code>,
-  <code>PcUART</code>, <code>PioUART</code> and one of your own. They read only what <code>available()</code>
-  reports —on the ESP32, a <code>read</code> with timeout 0 waits until it has everything asked for—, and a UART has
-  no end: <code>read()</code> waits, yielding the thread, until something arrives (to avoid waiting,
-  <code>available()</code> first). On the PC, a simulated <code>HardUART</code> receives nothing: its input stream
-  waits forever, and every round writes the simulation line of <code>available</code> (for a real port,
+  <code>PcUART</code>, <code>PioUART</code> and one of your own (with its <code>available()</code>: the streams read
+  what it reports). A UART has no end: <code>read()</code> waits, yielding the thread, until something arrives (to
+  avoid waiting, <code>available()</code> first). On the PC, a simulated <code>HardUART</code> receives nothing: its
+  input stream waits forever, and every round writes the simulation line of <code>available</code> (for a real port,
   <code>PcUART</code>). Importing <code>Uart</code> also loads <code>IO</code>.
 </p>
 <pre><code><span class="kw">var</span> out: IO.OutputStream := port.getOutputStream()

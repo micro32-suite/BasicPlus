@@ -35,8 +35,10 @@
 >   las VMs; la stdlib de las imágenes y el `Stdlib.pack`, rehechos. La referencia (§14.5 y §13.11c), en los dos
 >   idiomas, con un ejemplo probado en las dos VMs; y en `PENDIENTES`, el `read` de la UART que no cedía el hilo:
 >   con los streams, cede.
-> - Lo que se cuidó: en las ESP32, un `read` con plazo 0 espera a tener todo lo pedido; el stream lee sólo lo que
->   dice `available()`, y la UART en memoria de la prueba da por mal pedido lo demás.
+> - El stream lee sólo lo que dice `available()`, con plazo 0, y la UART en memoria de la prueba da por mal pedido lo
+>   demás. Lo justifiqué con que el `read` de las ESP32 esperaba con plazo 0: ya no, desde `#936` (5-dic), una ficha
+>   cerrada que leí como si siguiera abierta. Visto al ir a las placas; corregido en los documentos y en los
+>   comentarios (el `.mod`, igual). La razón que vale: no esperar dentro del `read` de ninguna UART.
 > - El tropiezo: en MOD8, el destructor de la prueba no corría, igual en las dos VMs. No era de los streams: en MOD8,
 >   el destructor de una clase que no es `public` no corre, ni por el GC ni por `owner`; con la 8.1, igual. Los
 >   samples de la red con destructores declaran sus clases `public`, y por eso no salía: `#977`, por decidir. La

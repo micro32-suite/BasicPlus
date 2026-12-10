@@ -1907,9 +1907,10 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
     uno). Como en el socket: uno de cada, el mismo cada vez; cerrar uno suelta la UART; y `release()` —y el
     destructor, que lo llama— manda antes lo pendiente y deja cerrados sus streams. Una UART no tiene final: `read()`
     espera, cediendo el hilo (lo que pedía `PENDIENTES`, «Para V9»; el `read` con plazo de la UART, como antes).
-  - **Lee sólo lo que dice `available()`:** en las ESP32, un `read` con plazo 0 espera a tener todo lo pedido (en la
-    RP2350 y las STM32 devuelve lo que haya). Y lo que quede en la FIFO al soltarla, en la Pico y las ESP32, es lo de
-    `#942`.
+  - **Lee sólo lo que dice `available()`, con plazo 0:** así no espera nunca dentro del `read` de la UART, sea cual
+    sea (también una propia). Al hacerlo lo justifiqué con que el `read` de las ESP32 esperaba con plazo 0 a tener
+    todo lo pedido; eso lo arregló `#936` el 5-dic (lo vi al ir a la placa, el mismo día: corregido en la referencia,
+    en `Uart.bp` y en la prueba). Y lo que quede en la FIFO al soltarla, en la Pico y las ESP32, es lo de `#942`.
   - **Las pruebas:** `samples/StreamsUart.bp`, en el corpus: una UART en memoria cuyo `available` dice 0 una de cada
     tres veces y que da por mal pedido leer más de lo dicho o con plazo; con `release`, cerrar un stream, los errores
     y el destructor. Y `samples/UartPcStreams.bp`, con dos puertos del PC emparejados (COM40 y COM41): 4 KiB de uno a

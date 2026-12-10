@@ -2016,12 +2016,11 @@ port.write(tx, <span class="num">4</span>)
 <p>
   <strong>Sus streams</strong> (V9, H10): <code>getInputStream()</code> y <code>getOutputStream()</code>, los de
   <code>IO</code> (<a href="#stdlib-io-stream">§13.11c</a>), valen para todas: <code>HardUART</code>,
-  <code>PcUART</code>, <code>PioUART</code> y una propia. Leen sólo lo que dice <code>available()</code> —en las
-  ESP32, un <code>read</code> con plazo 0 espera a tener todo lo pedido—, y una UART no tiene final:
-  <code>read()</code> espera, cediendo el hilo, a que llegue algo (para no esperar, <code>available()</code> antes).
-  En el PC, una <code>HardUART</code> simulada no recibe nada: su stream de lectura espera siempre, y cada vuelta
-  escribe la línea de simulación de <code>available</code> (para un puerto de verdad, <code>PcUART</code>). Importar
-  <code>Uart</code> carga también <code>IO</code>.
+  <code>PcUART</code>, <code>PioUART</code> y una propia (con su <code>available()</code>: los streams leen lo que
+  dice). Una UART no tiene final: <code>read()</code> espera, cediendo el hilo, a que llegue algo (para no esperar,
+  <code>available()</code> antes). En el PC, una <code>HardUART</code> simulada no recibe nada: su stream de lectura
+  espera siempre, y cada vuelta escribe la línea de simulación de <code>available</code> (para un puerto de verdad,
+  <code>PcUART</code>). Importar <code>Uart</code> carga también <code>IO</code>.
 </p>
 <pre><code><span class="kw">var</span> sal: IO.OutputStream := port.getOutputStream()
 sal.write(toBytes(<span class="str">"AT\r\n"</span>))
