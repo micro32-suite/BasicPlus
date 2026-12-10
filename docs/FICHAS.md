@@ -3953,7 +3953,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime`; el paso 2, el siguiente)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -4102,6 +4102,30 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   6. Las pruebas: el corpus en los dos idiomas, y las que miran el código. `PinesPantalla` y los contratos de los buses,
      por el código, en las placas, con `#929`.
   7. Las placas, en un lote, con el OK de Eduardo.
+- **El paso 2, empezado** (10-dic, por la noche; Eduardo, a cuál de las sueltas seguía: *«ok 931»*): tomado como el sí
+  a lo propuesto el 9-dic, con la regla de los grupos —cada error, al de la operación que lo lanza—, y así se le dijo
+  antes de poner ningún número (el `readFile` sin memoria, al 6 y no al 2; el «No space in heap», al 2; el `Net.recv`
+  sin memoria, al 8).
+  - **La parte 1, hecha** (`9e90216` de `runtime`): `gen_mensajes.py` escribe los códigos en dos tablas —la clave, en
+    16 bits, y su código, en el orden de los códigos— y `bpvm_codigo` y `bpvm_msg_de_codigo` los buscan con un bucle
+    (sólo al lanzar un error); eran dos `switch`. Medido en la imagen de la Pico 2, sin grabarla: las dos búsquedas, de
+    1544 bytes a 396 (el `text`, −1160 en la de la Pico 2 y −1144 en la de la Metro). El `switch` de la clave, GCC lo
+    hacía una tabla densa de 4 bytes por clave entre la primera con código y la última (1120 bytes), y el del código,
+    un árbol de comparaciones (400); ahora, 6 bytes por código y 84 de código. Con las unas 380 claves del paso 2,
+    unos 2,4 KB en vez de unos 5,5. Las tres pruebas del AOT que lanzan por código (`test-aotprivado`,
+    `test-aotestrecha` y `test-aoterrores`, también en inglés), igual; la red, VERDE (23 min; 235 en MOD9, 226 y los
+    9 SKIP de siempre en MOD8, 235 con dos workers).
+  - **El censo, otra vez** (10-dic, con lo que añadió el H10): en la VM-Java, 143 sitios lanzan el TEXTO de una clave
+    (`throwBpRuntimeError(tc, M.t("k", …))`) y 20 más un texto hecho fuera (de las capas de abajo, la carga, el
+    Bluetooth…); en la VM-C, 122 lanzan el texto de una clave que se ve en la misma línea o justo antes, y 105 lo
+    demás: 35, el «No space in heap»; el resto, las capas de abajo (los pines, los buses, la carga) y algunos con la
+    clave elegida por un `?`. Ninguna de las claves de esos 143 y 122 tiene código todavía.
+  - **Lo que sigue, por partes, con la red en cada una:** (2a) el cambio mecánico en las dos VMs —lanzar con la clave,
+    `throwBpErrorClave` y `builtin_throw_id`/`builtin_throw_cod`—, que no cambia nada de lo que sale (el código sigue
+    en 0); (2b) lo demás de los builtins: el «No space in heap» con su clave (y su español) y las dos excepciones
+    hechas de antemano con su código, las claves de `MiVm` que ve un programa a `Vm`, y las que comparten dos
+    operaciones de grupos distintos (`bufferNulo` y `fueraBuffer`: los ficheros y la red, desde el H10), partidas en
+    dos; (3) los números, por grupos, con una prueba por grupo; (4) las capas de abajo.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

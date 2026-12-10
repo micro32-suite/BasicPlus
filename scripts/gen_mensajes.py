@@ -26,7 +26,10 @@ V9 #931 (5-dic): y los CÓDIGOS de los errores, de los ficheros de la VM-Java (m
 número de cada grupo = su nombre, y por grupo su <nombre>.properties, la clave = su código), en bpvm_codigo(id), en la
 misma tabla. Comprueba que cada código es de su grupo (grupo × 10 000 + número, del 1 al 9 999), que ni una clave ni un
 código se repiten y que la clave existe (y no es de las del PC). Y al revés, bpvm_msg_de_codigo(código): la clave de un
-código, para el builtin por código (__throwCodigo).
+código, para el builtin por código (__throwCodigo). Desde el paso 2 (10-dic), las dos búsquedas, en una tabla de pares
+—la clave y su código: 6 bytes por código— con un bucle; eran dos switch, unos 29 bytes por código (el de bpvm_codigo,
+una tabla densa entre la primera clave con código y la última; el otro, un árbol de comparaciones). Sólo se buscan al
+lanzar un error.
 
     python scripts/gen_mensajes.py            comprueba que lo generado está al día (sale 1 si no)
     python scripts/gen_mensajes.py --escribir  genera los dos ficheros
@@ -220,19 +223,38 @@ def genera(todas, codigos):
         if pc:
             t.append("#endif\n")
         t.append("};\n\n")
-    # V9 #931: los códigos
-    t.append("/* V9 #931 — el código de cada error que lo tiene (grupo × 10 000 + número); los demás, 0. */\n")
-    t.append("int32_t bpvm_codigo(bpvm_msg_t id) {\n    switch (id) {\n")
-    for (k, c) in codigos:
-        t.append("    case %s: return %d;\n" % (nombre_c(k), c))
-    t.append("    default: return 0;\n    }\n}\n\n")
+    # V9 #931: los códigos, por pares —la clave y su número, en dos tablas: 6 bytes por código— y las dos búsquedas, con
+    # un bucle (sólo al lanzar un error). Hasta el paso 2 (10-dic), dos switch: unos 29 bytes por código.
+    n = len(codigos)
+    t.append("/* V9 #931 — los códigos de los errores, por pares: la clave (su índice en las tablas de arriba) y su "
+             "código\n * (grupo × 10 000 + número), en el orden de los códigos. Se buscan con un bucle, sólo al lanzar "
+             "un error. */\n")
+    if n:
+        t.append("static const uint16_t bpvm_codigo_clave[%d] = {\n" % n)
+        for (k, c) in codigos:
+            t.append("    %s,   /* %d */\n" % (nombre_c(k), c))
+        t.append("};\n")
+        t.append("static const int32_t bpvm_codigo_numero[%d] = {\n" % n)
+        for i in range(0, n, 10):
+            t.append("    %s,\n" % ", ".join(str(c) for (_, c) in codigos[i:i + 10]))
+        t.append("};\n\n")
+    t.append("/* El código del error de la clave `id`; 0, si no tiene. */\n")
+    t.append("int32_t bpvm_codigo(bpvm_msg_t id) {\n")
+    if n:
+        t.append("    for (int i = 0; i < %d; i++)\n" % n)
+        t.append("        if (bpvm_codigo_clave[i] == (uint16_t) id) return bpvm_codigo_numero[i];\n")
+    else:
+        t.append("    (void) id;\n")
+    t.append("    return 0;\n}\n\n")
     # y al revés, para el builtin por código (__throwCodigo): la clave de cada código
-    t.append("/* V9 #931 — al revés: la clave de un código (el builtin 358, __throwCodigo); BPVM_M__N, si no es "
-             "de la VM. */\n")
-    t.append("bpvm_msg_t bpvm_msg_de_codigo(int32_t codigo) {\n    switch (codigo) {\n")
-    for (k, c) in codigos:
-        t.append("    case %d: return %s;\n" % (c, nombre_c(k)))
-    t.append("    default: return BPVM_M__N;\n    }\n}\n")
+    t.append("/* Al revés: la clave de un código (el builtin 358, __throwCodigo); BPVM_M__N, si no es de la VM. */\n")
+    t.append("bpvm_msg_t bpvm_msg_de_codigo(int32_t codigo) {\n")
+    if n:
+        t.append("    for (int i = 0; i < %d; i++)\n" % n)
+        t.append("        if (bpvm_codigo_numero[i] == codigo) return (bpvm_msg_t) bpvm_codigo_clave[i];\n")
+    else:
+        t.append("    (void) codigo;\n")
+    t.append("    return BPVM_M__N;\n}\n")
     return "".join(h), "".join(t)
 
 
@@ -242,6 +264,8 @@ def main():
     escribir = "--escribir" in sys.argv
     todas, errores = lee_todo()
     codigos = lee_codigos(todas, errores)
+    if len(todas) > 0xFFFF:   # V9 #931: la tabla de los códigos guarda la clave en 16 bits
+        errores.append("%d claves: la tabla de los códigos guarda la clave en 16 bits" % len(todas))
     if errores:
         for e in errores: print("gen_mensajes: " + e)
         return 1
