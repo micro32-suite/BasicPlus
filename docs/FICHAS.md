@@ -3184,6 +3184,11 @@ mantiene sola.»*
   dirección, o una `Uart.RS485`); en las ESP32, `uart_set_pin` con el RTS y `uart_set_mode` en half-duplex. La STM32
   tiene la dirección por hardware (el DE de cada USART, en un pin fijo); la Pico, no (a mano o con la PIO).
 - **Se prueba con el adaptador** (Eduardo, 6-dic: *«necesito un adaptador que ahora mismo no dispongo»*).
+- **El cambio de sentido, con la señal de `#942`** (Eduardo, 10-dic: *«Y para un RS485, antes de cambiar de modo
+  transmitir a modo recibir también es necesario asegurarse que se han enviado todos los bytes.»*): en las ESP32, el
+  modo half-duplex del IDF baja el RTS en la interrupción TX_DONE, y sólo con la máquina de envío parada; en la STM32,
+  el DE de la USART baja tras el bit de parada; en la Pico, a mano: subir el pin, escribir, `uart_tx_wait_blocking` y
+  bajarlo.
 - **Hecho cuando:** decidido en BP (Eduardo), hecho en las ESP32 y probado con el adaptador, en los dos sentidos.
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
@@ -3609,6 +3614,14 @@ mantiene sola.»*
 - **10-dic, con el H10:** lo que manda el stream de una UART al soltarla (`release()` y el destructor) es justo lo que
   se cortaría. Lo mide la prueba de los streams con el cable, en la S31 (un caso espera antes de soltarla y otro no);
   si se confirma, se arregla antes de cerrar el H10 (Eduardo, a la propuesta: *«OK»*).
+- **El arreglo, decidido** (10-dic; Eduardo: *«Habría que saber si quedan bytes pendientes de transmitir antes de
+  cerrar el puerto. […] Sin embargo habria que mirar si en la UART podemos ver que ya ha terminado de enviar.»*). Las
+  tres lo saben: las ESP32, `uart_wait_tx_done` (la FIFO vacía y la máquina de envío parada, `uart_ll_is_tx_idle`); la
+  Pico, `uart_tx_wait_blocking` (el BUSY del PL011, hasta el bit de parada); la STM32 ya espera a TC en cada `write`.
+  El `release` del C espera a que salga todo, con un plazo: así quedan cubiertos el `release()` del programa, el del
+  stream, el destructor y el final del programa. Sin control de flujo (no lo lleva ninguna), un cable suelto no alarga
+  la espera: es lo que quede en la FIFO, a su velocidad (a 115200, 11 ms en las ESP32 y 3 ms en la Pico); si el plazo
+  se acaba, se apaga igual y se dice en el log. Eduardo: *«OK»*, y que se cierra esta tarde, con el H10.
 
 #### ✅ `#941` — en la red, la pasada de dos workers: `Utf8Descodifica` y `Utf8Sistema`, uno detrás de otro, acaban con 1 en la VM-C y con 0 en la VM Java (abierta el 6-dic · la red de `#940` · volvió en la de `PioUART`, y su rastro estaba mudo · la causa, vista con el rastro arreglado, en la red de cierre: `listDir('.')` de la carpeta de trabajo de la red, que pasa del tope de la VM-C; no es intermitente · **decidida y hecha** el 7-dic, `8e73299` de `runtime` y, en la red, `compat.sh`: **CERRADA**; las placas, con su próxima imagen)
 
