@@ -387,7 +387,7 @@ end main
 <a id="stdlib-io-stream"></a>
 ### 13.11c `IO.InputStream` and `IO.OutputStream` — the streams (V9)
 
-A **stream** reads or writes the bytes of a channel —today, a TCP connection ([`Net.Tcp`](#stdlib-net)); later, files and devices— with a **buffer** in between. When reading, the stream fetches whatever the channel has, in one go, and `read` serves from there; when writing, it keeps what is written and sends it to the channel when the buffer fills up, on `flush()` or on close. The channel's class provides them:
+A **stream** reads or writes the bytes of a channel —today, a TCP connection ([`Net.Tcp`](#stdlib-net)) and a UART ([`Uart.UART`](#stdlib-uart)); later, files and the other devices— with a **buffer** in between. When reading, the stream fetches whatever the channel has, in one go, and `read` serves from there; when writing, it keeps what is written and sends it to the channel when the buffer fills up, on `flush()` or on close. The channel's class provides them:
 
 ```
 import IO
@@ -420,7 +420,7 @@ endif
 | `write(b: integer)` · `write(buf: byte[])` · `write(buf, off, n)` | One byte (its low 8 bits), an array or a stretch of it. It goes to the buffer; what does not fit in the buffer goes straight to the channel, after what was waiting. |
 | `flush()` | Sends to the channel what is waiting in the buffer. |
 | Both |  |
-| `close()` | Closes the stream —the output one first sends what is waiting— and its channel: closing a stream of a socket closes the connection. Closing it again does nothing; using it closed is a `RuntimeError`. |
+| `close()` | Closes the stream —the output one first sends what is waiting— and its channel: closing a stream of a socket closes the connection; one of a UART releases it. Closing it again does nothing; using it closed is a `RuntimeError`. |
 | `setBufferSize(n)` · `getBufferSize(): integer` | The size of the buffer, from 1 up: 256 bytes if not set (`InputStream.BUFFER_SIZE` and `OutputStream.BUFFER_SIZE`). It applies from the next time the stream fills or empties its buffer. |
 
 A `null` array is a `NullReferenceError`, and a stretch outside the array, an `IndexError`; the errors of the channel (the network going down), its own.
@@ -1016,9 +1016,23 @@ endif
 | `write(data, count): integer` | Sends `count` bytes, waiting until they are accepted (no timeout). Returns the bytes written. |
 | `read(data, count, timeoutMs): integer` | Reads up to `count` bytes, waiting up to `timeoutMs` (with `0`, whatever is there). Returns the bytes read: fewer, or 0, if the timeout expires. **The timeout does not throw.** |
 | `available(): integer` | How many are waiting, without blocking: whoever checks it before reading never blocks. |
-| `release()` | Releases it: whatever each one holds (turning the UART and its pins off, closing the port). Again does nothing; using it afterwards is a `RuntimeError` («`UART 0: ya se soltó con release()`»; with a `Uart.Port`, «`Uart.Port 0: …`»). |
+| `getInputStream(): IO.InputStream` · `getOutputStream(): IO.OutputStream` | Its streams (V9, H10; [§13.11c](#stdlib-io-stream)), like a socket's: one of each, the same one every time. Closing one releases the UART. |
+| `release()` | Releases it: whatever each one holds (turning the UART and its pins off, closing the port); first, whatever is waiting in the buffer of its output stream, and its streams are left closed. Again does nothing; using it afterwards is a `RuntimeError` («`UART 0: ya se soltó con release()`»; with a `Uart.Port`, «`Uart.Port 0: …`»). |
 
 On a `HardUART`, `release()` —and the destructor, which calls it— turns the UART off, frees its receive buffer and returns its pins to their reset state (`#667`). A UART opened with `Uart.init`, with no object, is closed by the end of the RUN. And a class of your own can also be a `Uart.UART` —a simulated one for a test—: it inherits from it and provides its `write`, `read` and `available`.
+
+**Its streams** (V9, H10): `getInputStream()` and `getOutputStream()`, those of `IO` ([§13.11c](#stdlib-io-stream)), work for all of them: `HardUART`, `PcUART`, `PioUART` and one of your own. They read only what `available()` reports —on the ESP32, a `read` with timeout 0 waits until it has everything asked for—, and a UART has no end: `read()` waits, yielding the thread, until something arrives (to avoid waiting, `available()` first). On the PC, a simulated `HardUART` receives nothing: its input stream waits forever, and every round writes the simulation line of `available` (for a real port, `PcUART`). Importing `Uart` also loads `IO`.
+
+```
+var out: IO.OutputStream := port.getOutputStream()
+out.write(toBytes("AT\r\n"))
+out.flush()                                  // without flush, it waits in the buffer
+var inp: IO.InputStream := port.getInputStream()
+var buf: byte[] := newByteArray(64)
+if inp.available() > 0 then                  // without waiting: whatever is there
+  n := inp.read(buf)
+endif
+```
 
 **Its pins are its own** (V9, `#940`), like a bus's: `HardUART` and `Uart.init` check that they exist and that nobody is using them —the system, a `Gpio.Pin`, a bus or another UART—, and while it is open, whoever asks for one gets the reason («`the pin 4 belongs to the UART 1`»). If one is not valid, it keeps none; a negative pin is not asked for. `release()` and the end of the RUN free them. The same UART, opened again with the same pins, is configured again (another speed, for example); with others, it is an error («`the UART 1 is already open, with tx 4 and rx 5: release() it first`»). On a board with its pins in the ENV ([appendix A](#env), «The board's pins»), a UART can use the connector's and those of the board's RS485, these whole —tx and rx, the line's—; the LED, the CAN and the rest of the board's, no.
 

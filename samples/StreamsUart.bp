@@ -1,0 +1,253 @@
+// StreamsUart.bp — V9 H10 (#723): los streams de una UART (getInputStream y getOutputStream de Uart.UART), sin
+// hardware: con una UART propia, en BP, cuyo cable es una cola en memoria (con el mismo cable de ida y de vuelta, lo
+// que escribe lo lee, como un TX unido a su RX). Lo de la UART: los bytes pasan por un integer[] (los 256 valores, en
+// los dos sentidos) y salen de 64 en 64; lo que llega a trozos, y la espera cuando todavía no ha llegado nada; que el
+// stream sólo pide lo que dice available() (en las ESP32, un read con plazo 0 espera a tener todo lo pedido); lo que
+// manda release() —y el destructor—; que cerrar un stream suelta la UART; y los errores, con su texto. Se comprueba a
+// sí mismo: una línea que empieza por FALLO es rojo en compat.sh. Las dos VMs, la misma salida, en MOD9 y en MOD8.
+// Sus clases son public: en MOD8, el destructor de una clase que no lo es no corre.
+module StreamsUart
+
+  import IO
+  import Uart
+
+  var fallos: integer
+
+  // El cable: una cola de bytes, uno por casilla. Lo que se pone por un lado se saca por el otro.
+  public class Cable
+    var datos: integer[]
+    var ini: integer
+    var fin: integer
+
+    public function Cable()
+      this.datos := newIntArray(4096)
+    end Cable
+
+    public function poner(v: integer)
+      if this.fin >= len(this.datos) then throw RuntimeError("Cable: lleno")
+      this.datos[this.fin] := v
+      this.fin := this.fin + 1
+    end poner
+
+    public function sacar(): integer
+      var v: integer := this.datos[this.ini]
+      this.ini := this.ini + 1
+      if this.ini == this.fin then
+        this.ini := 0
+        this.fin := 0
+      endif
+      return v
+    end sacar
+
+    public function cuantos(): integer
+      return this.fin - this.ini
+    end cuantos
+  end Cable
+
+  // Una UART propia (cada Uart.UART pone su write, su read y su available): escribe en un cable y lee de otro (con el
+  // mismo, un bucle). Lo que llega no está entero de golpe: available() da como mucho `trozo` y, una de cada tres
+  // veces, 0 (todavía no ha llegado nada), para que el stream espere. Apunta si un read pidió más de lo que dijo
+  // available(), o con plazo: en una ESP32, esperaría.
+  public class UartMem extends Uart.UART
+    var tx: Cable
+    var rx: Cable
+    var trozo: integer
+    var dicho: integer                    // lo que dijo el último available()
+    var consultas: integer
+    public property escrituras: integer   // las veces que la escribieron (write)
+    public property soltada: integer      // las veces que se soltó (close_)
+    public property malPedido: boolean    // un read pidió más de lo dicho, o con plazo
+
+    public function UartMem(tx: Cable, rx: Cable, trozo: integer)
+      this.tx := tx
+      this.rx := rx
+      this.trozo := trozo
+    end UartMem
+
+    public function write(data: integer[], count: integer): integer
+      this.vivo_()
+      this.escrituras := this.escrituras + 1
+      var i: integer := 0
+      while i < count do
+        this.tx.poner(data[i] & 255)
+        i := i + 1
+      endwh
+      return count
+    end write
+
+    public function available(): integer
+      this.vivo_()
+      this.consultas := this.consultas + 1
+      if this.consultas mod 3 == 0 then
+        this.dicho := 0
+      else
+        this.dicho := min(this.trozo, this.rx.cuantos())
+      endif
+      return this.dicho
+    end available
+
+    public function read(data: integer[], count: integer, timeoutMs: integer): integer
+      this.vivo_()
+      if count > this.dicho or timeoutMs != 0 then this.malPedido := true
+      var k: integer := min(count, this.rx.cuantos())
+      var i: integer := 0
+      while i < k do
+        data[i] := this.rx.sacar()
+        i := i + 1
+      endwh
+      return k
+    end read
+
+    function close_()
+      this.soltada := this.soltada + 1
+    end close_
+
+    function name_(): string
+      return "UartMem"
+    end name_
+  end UartMem
+
+  // Lo que queda en el cable, como texto (y el cable, vacío).
+  function textoCable(c: Cable): string
+    var b: byte[] := newByteArray(c.cuantos())
+    var i: integer := 0
+    while i < len(b) do
+      b[i] := byte(c.sacar())
+      i := i + 1
+    endwh
+    return fromBytes(b)
+  end textoCable
+
+  function sino(b: boolean): string
+    if b then return "sí"
+    return "no"
+  end sino
+
+  function comprueba(que: string, sale: string, debe: string)
+    if sale == debe then
+      print que + ": " + sale
+    else
+      print "FALLO " + que + ": " + sale + " (debía: " + debe + ")"
+      fallos := fallos + 1
+    endif
+  end comprueba
+
+  // Una UART que se pierde sin soltarla, con algo esperando en su stream de escritura.
+  function dejaSinSoltar(c: Cable)
+    var u: Uart.UART := UartMem(c, c, 64)
+    var s: IO.OutputStream := u.getOutputStream()
+    s.write(toBytes("adiós"))
+  end dejaSinSoltar
+
+  function main()
+    fallos := 0
+
+    // 1. En bucle (el mismo cable de ida y de vuelta): lo escrito espera en el buffer hasta el flush; y vuelve por el
+    //    stream de entrada, byte a byte. Los dos streams, siempre los mismos.
+    var c: Cable := Cable()
+    var u: UartMem := UartMem(c, c, 7)
+    var port: Uart.UART := u
+    var sal: IO.OutputStream := port.getOutputStream()
+    var ent: IO.InputStream := port.getInputStream()
+    comprueba("los mismos streams", sino(port.getOutputStream() == sal and port.getInputStream() == ent), "sí")
+    sal.write(toBytes("hola"))
+    comprueba("antes del flush, en el cable", intToString(c.cuantos()), "0")
+    sal.flush()
+    comprueba("tras el flush, en el cable", intToString(c.cuantos()), "4")
+    var v: string := ""
+    var i: integer := 0
+    while i < 4 do
+      v := v + intToString(ent.read()) + " "
+      i := i + 1
+    endwh
+    comprueba("de vuelta, byte a byte", v, "104 111 108 97 ")
+
+    // 2. Los 256 valores: salen de 64 en 64 (cuatro write de la UART), y vuelven a trozos de 7 y con esperas.
+    var todos: byte[] := newByteArray(256)
+    i := 0
+    while i < 256 do
+      todos[i] := byte(i)
+      i := i + 1
+    endwh
+    var antes: integer := u.escrituras
+    sal.write(todos)
+    sal.flush()
+    comprueba("256 bytes, en write de la UART", intToString(u.escrituras - antes), "4")
+    var leidos: byte[] := newByteArray(256)
+    var k: integer := 0
+    while k < 256 do
+      k := k + ent.read(leidos, k, 256 - k)
+    endwh
+    var malos: integer := 0
+    i := 0
+    while i < 256 do
+      if (leidos[i] & 255) != i then malos := malos + 1
+      i := i + 1
+    endwh
+    comprueba("los 256 valores, de vuelta", intToString(malos) + " distintos", "0 distintos")
+    comprueba("read, más de lo que dijo available() o con plazo", sino(u.malPedido), "no")
+
+    // 3. release(): antes, lo que espera en el buffer; después, la UART suelta (una vez) y sus streams, cerrados.
+    var c2: Cable := Cable()
+    var u2: UartMem := UartMem(c2, c2, 64)
+    var p2: Uart.UART := u2
+    var s2: IO.OutputStream := p2.getOutputStream()
+    var e2: IO.InputStream := p2.getInputStream()
+    s2.write(toBytes("pendiente"))
+    comprueba("antes de release, en el cable", intToString(c2.cuantos()), "0")
+    p2.release()
+    p2.release()
+    comprueba("release manda lo pendiente", textoCable(c2), "pendiente")
+    comprueba("y suelta la UART, una vez", intToString(u2.soltada), "1")
+    try
+      s2.write(65)
+      comprueba("escribir tras release", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("escribir tras release", err.msg, "OutputStream: ya se cerró con close()")
+    endtry
+    try
+      e2.read()
+      comprueba("leer tras release", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("leer tras release", err.msg, "InputStream: ya se cerró con close()")
+    endtry
+    try
+      p2.getInputStream()
+      comprueba("pedir un stream tras release", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("pedir un stream tras release", err.msg, "UartMem: ya se soltó con release()")
+    endtry
+
+    // 4. Cerrar un stream suelta la UART, como el de un socket lo cierra: el de entrada; y antes, el de salida manda
+    //    lo suyo.
+    var c3: Cable := Cable()
+    var u3: UartMem := UartMem(c3, c3, 64)
+    var p3: Uart.UART := u3
+    var s3: IO.OutputStream := p3.getOutputStream()
+    var e3: IO.InputStream := p3.getInputStream()
+    s3.write(toBytes("último"))
+    e3.close()
+    comprueba("cerrar el de entrada: lo pendiente, al cable", textoCable(c3), "último")
+    comprueba("y la UART, suelta", intToString(u3.soltada), "1")
+    try
+      p3.write([65], 1)
+      comprueba("usar la UART tras cerrar un stream", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("usar la UART tras cerrar un stream", err.msg, "UartMem: ya se soltó con release()")
+    endtry
+
+    // 5. El destructor: una UART que se pierde sin soltarla manda antes lo que espera en su stream.
+    var c4: Cable := Cable()
+    dejaSinSoltar(c4)
+    gc()
+    sleep(1)
+    comprueba("el destructor manda lo pendiente", textoCable(c4), "adiós")
+
+    if fallos == 0 then
+      print "streams de la UART: todo bien"
+    else
+      print "FALLO: " + intToString(fallos) + " casos"
+    endif
+  end main
+
+end StreamsUart

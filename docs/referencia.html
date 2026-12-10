@@ -929,7 +929,8 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
 <h3 id="stdlib-io-stream">13.11c <code>IO.InputStream</code> e <code>IO.OutputStream</code> — los streams (V9)</h3>
 <p>
   Un <strong>stream</strong> lee o escribe los bytes de un canal —hoy, una conexión TCP
-  (<a href="#stdlib-net"><code>Net.Tcp</code></a>); después, los ficheros y los dispositivos— con un
+  (<a href="#stdlib-net"><code>Net.Tcp</code></a>) y una UART (<a href="#stdlib-uart"><code>Uart.UART</code></a>);
+  después, los ficheros y los demás dispositivos— con un
   <strong>buffer</strong> en medio. Al leer, el stream trae del canal lo que haya, de una vez, y
   <code>read</code> sirve de ahí; al escribir, guarda lo escrito y lo manda al canal cuando se llena el
   buffer, con <code>flush()</code> o al cerrar. Los da la clase del canal:
@@ -973,7 +974,7 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
   <tr><th>Los dos</th><th></th></tr>
   <tr><td><code>close()</code></td>
       <td>Cierra el stream —el de escritura, antes, manda lo que espera— y su canal: cerrar un stream de un
-          socket cierra la conexión. Cerrarlo otra vez no hace nada; usarlo cerrado es un
+          socket cierra la conexión; el de una UART, la suelta. Cerrarlo otra vez no hace nada; usarlo cerrado es un
           <code>RuntimeError</code>.</td></tr>
   <tr><td><code>setBufferSize(n)</code> · <code>getBufferSize(): integer</code></td>
       <td>El tamaño del buffer, de 1 en adelante: 256 bytes si no se fija (<code>InputStream.BUFFER_SIZE</code> y
@@ -1997,9 +1998,13 @@ port.write(tx, <span class="num">4</span>)
           Devuelve los leídos: menos, o 0, si vence el plazo. <strong>El plazo no lanza.</strong></td></tr>
   <tr><td><code>available(): integer</code></td>
       <td>Cuántos esperan, sin bloquear: quien lo mira antes de leer no se bloquea nunca.</td></tr>
+  <tr><td><code>getInputStream(): IO.InputStream</code> · <code>getOutputStream(): IO.OutputStream</code></td>
+      <td>Sus streams (V9, H10; <a href="#stdlib-io-stream">§13.11c</a>), como los de un socket: uno de cada, el mismo
+          cada vez. Cerrar uno suelta la UART.</td></tr>
   <tr><td><code>release()</code></td>
-      <td>La suelta: lo de cada una (apagar la UART y sus pines, cerrar el puerto). Otra vez no hace nada; usarla después
-          es <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; con un <code>Uart.Port</code>,
+      <td>La suelta: lo de cada una (apagar la UART y sus pines, cerrar el puerto); antes, lo que espera en el buffer de
+          su stream de escritura, y sus streams quedan cerrados. Otra vez no hace nada; usarla después es
+          <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; con un <code>Uart.Port</code>,
           «<code>Uart.Port 0: …</code>»).</td></tr>
 </table>
 <p>
@@ -2008,6 +2013,24 @@ port.write(tx, <span class="num">4</span>)
   cierra el final del RUN. Y una clase propia también puede ser un <code>Uart.UART</code> —una simulada para una
   prueba—: hereda de ella y pone sus <code>write</code>, <code>read</code> y <code>available</code>.
 </p>
+<p>
+  <strong>Sus streams</strong> (V9, H10): <code>getInputStream()</code> y <code>getOutputStream()</code>, los de
+  <code>IO</code> (<a href="#stdlib-io-stream">§13.11c</a>), valen para todas: <code>HardUART</code>,
+  <code>PcUART</code>, <code>PioUART</code> y una propia. Leen sólo lo que dice <code>available()</code> —en las
+  ESP32, un <code>read</code> con plazo 0 espera a tener todo lo pedido—, y una UART no tiene final:
+  <code>read()</code> espera, cediendo el hilo, a que llegue algo (para no esperar, <code>available()</code> antes).
+  En el PC, una <code>HardUART</code> simulada no recibe nada: su stream de lectura espera siempre, y cada vuelta
+  escribe la línea de simulación de <code>available</code> (para un puerto de verdad, <code>PcUART</code>). Importar
+  <code>Uart</code> carga también <code>IO</code>.
+</p>
+<pre><code><span class="kw">var</span> sal: IO.OutputStream := port.getOutputStream()
+sal.write(toBytes(<span class="str">"AT\r\n"</span>))
+sal.flush()                                  <span class="comment">// sin flush, espera en el buffer</span>
+<span class="kw">var</span> ent: IO.InputStream := port.getInputStream()
+<span class="kw">var</span> buf: <span class="type">byte</span>[] := newByteArray(<span class="num">64</span>)
+<span class="kw">if</span> ent.available() &gt; <span class="num">0</span> <span class="kw">then</span>                  <span class="comment">// sin esperar: lo que haya</span>
+  n := ent.read(buf)
+<span class="kw">endif</span></code></pre>
 <p>
   <strong>Sus pines son suyos</strong> (V9, <code>#940</code>), como los de un bus: <code>HardUART</code> y
   <code>Uart.init</code> comprueban que existen y que nadie los usa —el sistema, un <code>Gpio.Pin</code>, un bus u otra

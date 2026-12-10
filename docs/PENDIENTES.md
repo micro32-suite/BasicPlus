@@ -507,7 +507,8 @@ lo que cambia al escribir un programa.
   avanzan. `sleep` no lo hace (duerme sólo su hilo), y con dos runs la espera retiene sólo
   el suyo. Lo que funciona con un run: mirar `available()` y, si no hay nada, `sleep`. En
   V9, con los streams (`#723`), esas esperas cederán el hilo, como `sleep`. *(10-dic: los
-  streams de un socket, `Net.Tcp.getInputStream()`, ya lo hacen; los de la UART, después.)*
+  streams ya lo hacen: los de un socket, `Net.Tcp.getInputStream()`, y los de una UART,
+  `getInputStream()`, que leen sólo lo que dice `available()`; el `read` con plazo, no.)*
 - **La C3 va justa de memoria.** Su heap de BP es de 96 KB desde V8 —eran 48: las pilas de
   los hilos BP salen ahora del heap (`#740`)—, y lo que no quepa ahí no corre en ella
   (`docs/MEMORIA.md`). Optimizarla —coser sus dos regiones de memoria, o controlar la

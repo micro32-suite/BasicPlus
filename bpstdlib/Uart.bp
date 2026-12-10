@@ -52,8 +52,17 @@
 //        var port: Uart.UART := Uart.HardUART(0, 0, 1, 115200,
 //                                             8, 1, Uart.UART.PARITY_NONE)
 //        port.write([0x41,0x54,0x0D,0x0A], 4)
+//
+//      Y sus streams (V9 H10): getInputStream() y getOutputStream(), los
+//      de IO, como los de un socket (Net.Tcp):
+//
+//        var sal: IO.OutputStream := port.getOutputStream()
+//        sal.write(toBytes("AT\r\n"))
+//        sal.flush()
 // ============================================================
 module Uart
+
+  import IO   // V9 H10 (#723): los streams de una UART
 
   // ---- Intrínsecos de bajo nivel ----
   //
@@ -166,6 +175,11 @@ module Uart
     public const UART.PARITY_EVEN: integer := 2
 
     var closed_: boolean       // ya se soltó con release()
+    // V9 H10 (#723): sus streams, al pedirlos (uno de cada). Con el tipo de IO: las clases de los
+    // streams van al final del módulo, porque usan los miembros de UART (en MOD8, sólo los de una
+    // clase ya declarada).
+    private var entrada_: IO.InputStream
+    private var salida_: IO.OutputStream
 
     // ---- lo que pone cada UART
 
@@ -188,13 +202,38 @@ module Uart
 
     // ---- lo que se hace igual en todas
 
+    // V9 H10 (#723) — el stream para leer de la UART: el mismo cada vez (con dos, lo que uno
+    // tuviera en su buffer no lo vería el otro). Leer de él y con read a la vez no: lo que esté en
+    // su buffer, read no lo ve.
+    public function getInputStream(): IO.InputStream
+      this.vivo_()
+      if this.entrada_ == null then this.entrada_ := UartInputStream(this)
+      return this.entrada_
+    end getInputStream
+
+    // V9 H10 (#723) — el stream para escribir en la UART: el mismo cada vez. Lo que se escribe
+    // espera en su buffer hasta llenarlo, hasta su flush() o hasta que se suelta la UART.
+    public function getOutputStream(): IO.OutputStream
+      this.vivo_()
+      if this.salida_ == null then this.salida_ := UartOutputStream(this)
+      return this.salida_
+    end getOutputStream
+
     // Suelta la UART (V7 #667): lo de cada una —apagarla y sus pines, cerrar el puerto—.
     // Soltarla otra vez no hace nada; usarla después es un error con nombre. Lo llama el
-    // destructor.
+    // destructor. V9 H10 (#723): antes, lo que espera en el buffer de su stream de escritura (si
+    // falla, se suelta igual y el error sale); y sus streams quedan cerrados: usarlos después es
+    // un error.
     public function release()
       if not this.closed_ then
-        this.closed_ := true
-        this.close_()
+        try
+          if this.salida_ != null then this.salida_.flush()
+        finally
+          this.closed_ := true
+          this.close_()
+          if this.entrada_ != null then this.entrada_.close()
+          if this.salida_ != null then this.salida_.close()
+        endtry
       endif
     end release
 
@@ -301,5 +340,80 @@ module Uart
     end name_
 
   end Port
+
+  // ============================================================
+  // V9 H10 (#723) — los streams de una UART: los de IO, con la UART por canal. Valen para todas
+  // (HardUART, PcUART, PioUART y una propia), porque sólo usan los métodos de Uart.UART. Los da la
+  // UART (getInputStream y getOutputStream), uno de cada. Una UART no tiene final: read espera a
+  // que llegue algo. Cerrar uno suelta la UART (release), como cerrar el de un socket lo cierra.
+  //
+  // La UART lleva los bytes en un integer[] (uno por casilla): los streams los pasan por uno suyo,
+  // de 64 en 64. Y leen sólo lo que dice available(): en las ESP32, un read con plazo 0 espera a
+  // tener todos los pedidos.
+  // ============================================================
+  class UartInputStream extends IO.InputStream
+
+    var uart_: UART
+    var tramo_: integer[]
+
+    public function UartInputStream(u: UART)
+      this.uart_ := u
+    end UartInputStream
+
+    // Lo que haya, sin esperar; el stream espera cediendo el hilo.
+    function readRaw_(b: byte[], off: integer, n: integer): integer
+      var hay: integer := this.uart_.available()
+      if hay <= 0 then return 0
+      if this.tramo_ == null then this.tramo_ := newIntArray(64)
+      var k: integer := min(min(n, hay), len(this.tramo_))
+      var r: integer := this.uart_.read(this.tramo_, k, 0)
+      if r < 0 then throw RuntimeError("UartInputStream: la UART no pudo leer (" + intToString(r) + ")")
+      var i: integer := 0
+      while i < r do
+        b[off + i] := byte(this.tramo_[i] & 255)
+        i := i + 1
+      endwh
+      return r
+    end readRaw_
+
+    function closeRaw_()
+      this.uart_.release()
+    end closeRaw_
+
+  end UartInputStream
+
+  class UartOutputStream extends IO.OutputStream
+
+    var uart_: UART
+    var tramo_: integer[]
+
+    public function UartOutputStream(u: UART)
+      this.uart_ := u
+    end UartOutputStream
+
+    // Todos, de 64 en 64: el write de la UART espera a que se los acepten.
+    function writeRaw_(b: byte[], off: integer, n: integer)
+      if this.tramo_ == null then this.tramo_ := newIntArray(64)
+      var hechos: integer := 0
+      while hechos < n do
+        var k: integer := min(n - hechos, len(this.tramo_))
+        var i: integer := 0
+        while i < k do
+          this.tramo_[i] := b[off + hechos + i] & 255
+          i := i + 1
+        endwh
+        var r: integer := this.uart_.write(this.tramo_, k)
+        if r != k then
+          throw RuntimeError("UartOutputStream: la UART escribió " + intToString(r) + " de " + intToString(k))
+        endif
+        hechos := hechos + k
+      endwh
+    end writeRaw_
+
+    function closeRaw_()
+      this.uart_.release()
+    end closeRaw_
+
+  end UartOutputStream
 
 end Uart

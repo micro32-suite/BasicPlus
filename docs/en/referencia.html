@@ -929,7 +929,8 @@ m.unlock()              <span class="comment">// releases and hands off to the f
 <h3 id="stdlib-io-stream">13.11c <code>IO.InputStream</code> and <code>IO.OutputStream</code> — the streams (V9)</h3>
 <p>
   A <strong>stream</strong> reads or writes the bytes of a channel —today, a TCP connection
-  (<a href="#stdlib-net"><code>Net.Tcp</code></a>); later, files and devices— with a
+  (<a href="#stdlib-net"><code>Net.Tcp</code></a>) and a UART (<a href="#stdlib-uart"><code>Uart.UART</code></a>);
+  later, files and the other devices— with a
   <strong>buffer</strong> in between. When reading, the stream fetches whatever the channel has, in one go,
   and <code>read</code> serves from there; when writing, it keeps what is written and sends it to the
   channel when the buffer fills up, on <code>flush()</code> or on close. The channel's class provides them:
@@ -973,7 +974,7 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   <tr><th>Both</th><th></th></tr>
   <tr><td><code>close()</code></td>
       <td>Closes the stream —the output one first sends what is waiting— and its channel: closing a stream of a
-          socket closes the connection. Closing it again does nothing; using it closed is a
+          socket closes the connection; one of a UART releases it. Closing it again does nothing; using it closed is a
           <code>RuntimeError</code>.</td></tr>
   <tr><td><code>setBufferSize(n)</code> · <code>getBufferSize(): integer</code></td>
       <td>The size of the buffer, from 1 up: 256 bytes if not set (<code>InputStream.BUFFER_SIZE</code> and
@@ -2007,9 +2008,13 @@ port.write(tx, <span class="num">4</span>)
           throw.</strong></td></tr>
   <tr><td><code>available(): integer</code></td>
       <td>How many are waiting, without blocking: whoever checks it before reading never blocks.</td></tr>
+  <tr><td><code>getInputStream(): IO.InputStream</code> · <code>getOutputStream(): IO.OutputStream</code></td>
+      <td>Its streams (V9, H10; <a href="#stdlib-io-stream">§13.11c</a>), like a socket's: one of each, the same one
+          every time. Closing one releases the UART.</td></tr>
   <tr><td><code>release()</code></td>
-      <td>Releases it: whatever each one holds (turning the UART and its pins off, closing the port). Again does nothing;
-          using it afterwards is a <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; with a
+      <td>Releases it: whatever each one holds (turning the UART and its pins off, closing the port); first, whatever is
+          waiting in the buffer of its output stream, and its streams are left closed. Again does nothing; using it
+          afterwards is a <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; with a
           <code>Uart.Port</code>, «<code>Uart.Port 0: …</code>»).</td></tr>
 </table>
 <p>
@@ -2019,6 +2024,24 @@ port.write(tx, <span class="num">4</span>)
   <code>Uart.UART</code> —a simulated one for a test—: it inherits from it and provides its <code>write</code>,
   <code>read</code> and <code>available</code>.
 </p>
+<p>
+  <strong>Its streams</strong> (V9, H10): <code>getInputStream()</code> and <code>getOutputStream()</code>, those of
+  <code>IO</code> (<a href="#stdlib-io-stream">§13.11c</a>), work for all of them: <code>HardUART</code>,
+  <code>PcUART</code>, <code>PioUART</code> and one of your own. They read only what <code>available()</code>
+  reports —on the ESP32, a <code>read</code> with timeout 0 waits until it has everything asked for—, and a UART has
+  no end: <code>read()</code> waits, yielding the thread, until something arrives (to avoid waiting,
+  <code>available()</code> first). On the PC, a simulated <code>HardUART</code> receives nothing: its input stream
+  waits forever, and every round writes the simulation line of <code>available</code> (for a real port,
+  <code>PcUART</code>). Importing <code>Uart</code> also loads <code>IO</code>.
+</p>
+<pre><code><span class="kw">var</span> out: IO.OutputStream := port.getOutputStream()
+out.write(toBytes(<span class="str">"AT\r\n"</span>))
+out.flush()                                  <span class="comment">// without flush, it waits in the buffer</span>
+<span class="kw">var</span> inp: IO.InputStream := port.getInputStream()
+<span class="kw">var</span> buf: <span class="type">byte</span>[] := newByteArray(<span class="num">64</span>)
+<span class="kw">if</span> inp.available() &gt; <span class="num">0</span> <span class="kw">then</span>                  <span class="comment">// without waiting: whatever is there</span>
+  n := inp.read(buf)
+<span class="kw">endif</span></code></pre>
 <p>
   <strong>Its pins are its own</strong> (V9, <code>#940</code>), like a bus's: <code>HardUART</code> and
   <code>Uart.init</code> check that they exist and that nobody is using them —the system, a <code>Gpio.Pin</code>, a bus

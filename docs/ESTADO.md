@@ -27,6 +27,31 @@
 
 ## Última sesión
 
+> **10-dic (tarde; los streams de la UART; Eduardo: *«Lo siguiente sería añadirlo a UART»*)** — **Los streams de `Uart.UART`, hechos y probados: en el corpus y con dos puertos del PC emparejados (COM40 y COM41), en las dos VMs. Para V9, suficiente (Eduardo); los ficheros, a V10. De paso, `#977`, de MOD8 y de antes.**
+> - Antes, a *«Podría haber un método read(buf, pos, len) ?»* (ya estaba), Eduardo: nada de un `read` que espere a
+>   tener los `n`, *«porque puede bloquear el programa»* (`851d6749`).
+> - Lo hecho, en el bloque del H10 de `FICHAS`: `getInputStream()` y `getOutputStream()` en la base, `Uart.UART`
+>   (valen para `HardUART`, `PcUART`, `PioUART` y una propia), con dos clases en `Uart.bp`; sin primitivas ni tocar
+>   las VMs; la stdlib de las imágenes y el `Stdlib.pack`, rehechos. La referencia (§14.5 y §13.11c), en los dos
+>   idiomas, con un ejemplo probado en las dos VMs; y en `PENDIENTES`, el `read` de la UART que no cedía el hilo:
+>   con los streams, cede.
+> - Lo que se cuidó: en las ESP32, un `read` con plazo 0 espera a tener todo lo pedido; el stream lee sólo lo que
+>   dice `available()`, y la UART en memoria de la prueba da por mal pedido lo demás.
+> - El tropiezo: en MOD8, el destructor de la prueba no corría, igual en las dos VMs. No era de los streams: en MOD8,
+>   el destructor de una clase que no es `public` no corre, ni por el GC ni por `owner`; con la 8.1, igual. Los
+>   samples de la red con destructores declaran sus clases `public`, y por eso no salía: `#977`, por decidir. La
+>   prueba, con sus clases `public`.
+> - La red, VERDE (9:17 a 9:40): la paridad, 234 (una más, `StreamsUart`); MOD8, 225 y los 9 de siempre; con dos
+>   workers, 234; las pruebas de C y lo demás, bien. Y `UartPcStreams`, con COM40 y COM41: dos vueltas, igual en
+>   las dos VMs.
+> - Lo que acecha: `#942` (lo que queda en la FIFO al soltar la UART, en la Pico y las ESP32) vale también para lo
+>   que manda un stream al soltarla; un programa que importa `Uart` carga ahora también `IO`; y una placa no tiene
+>   los streams de la UART hasta que se grabe su imagen o el `Stdlib.pack`.
+> - Eduardo, con la red en marcha: *«Si lo de la UART funciona yo creo que para la V9 sería suficiente y la extensión
+>   a los archivos lo podemos dejar para V10.»*
+> - **Lo siguiente:** con su palabra, cerrar el H10 (lo que queda, a V10; y la prueba en una placa, que necesita su
+>   imagen nueva). Quedan 13 sueltas (las 12 y `#977`); después, el cierre de V9.
+
 > **10-dic (H10 empezado; Eduardo: *«Vamos a empezar H10»*)** — **La primera versión de los streams, hecha y probada en las dos VMs: `IO.InputStream` e `IO.OutputStream`, y los de `Net.Tcp`. A falta de verla Eduardo; en las placas, cuando se graben.**
 > - El planteamiento, con las preguntas de §E8, y la corrección de Eduardo: *«Creo que te estás complicando. Hacemos
 >   una primera versión sobre canales tcp/ip ( Socket ) y luego la podemos extender a archivos y otros

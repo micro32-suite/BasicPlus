@@ -1,0 +1,162 @@
+// UartPcStreams.bp — V9 H10 (#723): los streams de una UART por un puerto serie de verdad, el del PC
+// (modPcUart.PcUART), con un PAR de puertos unidos como por un cable null-modem (en el PC de Eduardo, los virtuales de
+// com0com: COM40 ↔ COM41). Lo que escribe el stream de uno lo lee el del otro, así que la salida no depende de nada de
+// fuera y las dos VMs se comparan byte a byte. No va en la red: sin el par no hay nada que abrir.
+//
+//   java -jar toolchain/miVM/target/bpgenvm-1.0.jar samples/out/UartPcStreams.mod COM40,COM41
+//   bpgenvm-c/build/bpgenvm-c --libdir=bpstdlib samples/out/UartPcStreams.mod COM40,COM41
+//
+// Lo que prueba: una línea y 4 KiB con los 256 valores, de A a B, y 300 bytes de uno en uno, de B a A; que lo escrito
+// espera en el buffer hasta el flush; lo que manda release(), y que suelta el puerto (se puede volver a abrir); que
+// cerrar un stream lo suelta también; y lo que manda el destructor de una UART que se pierde sin soltarla. Cada
+// lectura, con plazo y mirando antes available(): si algo falla, sale FALLO en vez de quedarse esperando. Se comprueba
+// solo y acaba con la cuenta.
+module UartPcStreams
+
+  import Core
+  import IO
+  import Uart
+  import modPcUart
+
+  var fallos: integer
+
+  // Uno de los dos nombres de «A,B».
+  function nombre(par: string, cual: integer): string
+    var i: integer := indexOf(par, ",")
+    if i < 0 then throw RuntimeError("el argumento: los dos puertos del par, como «COM40,COM41»")
+    if cual == 0 then return substring(par, 0, i)
+    return substring(par, i + 1, len(par))
+  end nombre
+
+  // Hasta n bytes del stream, sin bloquearse (mira antes available()), esperando como mucho plazoMs a que llegue algo.
+  function leeConPlazo(ent: IO.InputStream, n: integer, plazoMs: integer): byte[]
+    var b: byte[] := newByteArray(n)
+    var k: integer := 0
+    var esperado: integer := 0
+    while k < n and esperado < plazoMs do
+      if ent.available() > 0 then
+        k := k + ent.read(b, k, n - k)
+      else
+        sleep(10)
+        esperado := esperado + 10
+      endif
+    endwh
+    var t: byte[] := newByteArray(k)
+    move(b, t, 0, 0, k)
+    return t
+  end leeConPlazo
+
+  // Cuántos de los bytes de b no son los esperados: el i, (desde + i * paso) & 255.
+  function distintos(b: byte[], desde: integer, paso: integer): integer
+    var malos: integer := 0
+    var i: integer := 0
+    while i < len(b) do
+      if (b[i] & 255) != ((desde + i * paso) & 255) then malos := malos + 1
+      i := i + 1
+    endwh
+    return malos
+  end distintos
+
+  function comprueba(que: string, sale: string, debe: string)
+    if sale == debe then
+      print que + ": " + sale
+    else
+      print "FALLO " + que + ": " + sale + " (debía: " + debe + ")"
+      fallos := fallos + 1
+    endif
+  end comprueba
+
+  // Abre el puerto y lo suelta: «se abre» o el error.
+  function seAbre(n: string): string
+    try
+      var u: Uart.UART := modPcUart.PcUART(n, 115200)
+      u.release()
+      return "se abre"
+    catch e: RuntimeError
+      return e.msg
+    endtry
+  end seAbre
+
+  // Una UART del PC que se pierde sin soltarla, con algo esperando en su stream de escritura.
+  function dejaSinSoltar(n: string)
+    var u: Uart.UART := modPcUart.PcUART(n, 115200)
+    var s: IO.OutputStream := u.getOutputStream()
+    s.write(toBytes("adiós"))
+  end dejaSinSoltar
+
+  public function Main(par: string := "COM40,COM41")
+    fallos := 0
+    var na: string := nombre(par, 0)
+    var nb: string := nombre(par, 1)
+    var a: Uart.UART := modPcUart.PcUART(na, 115200)
+    var b: Uart.UART := modPcUart.PcUART(nb, 115200)
+    var sa: IO.OutputStream := a.getOutputStream()
+    var eb: IO.InputStream := b.getInputStream()
+
+    // 1. Una línea, de A a B: espera en el buffer hasta el flush.
+    sa.write(toBytes("hola, puerto"))
+    sleep(100)
+    comprueba("antes del flush, en B", intToString(b.available()), "0")
+    sa.flush()
+    comprueba("una línea, de A a B", fromBytes(leeConPlazo(eb, 12, 2000)), "hola, puerto")
+
+    // 2. 4 KiB con los 256 valores, de A a B: más que el buffer, directo al puerto.
+    var mucho: byte[] := newByteArray(4096)
+    var i: integer := 0
+    while i < 4096 do
+      mucho[i] := byte(i & 255)
+      i := i + 1
+    endwh
+    sa.write(mucho)
+    var llega: byte[] := leeConPlazo(eb, 4096, 3000)
+    var v: string := intToString(len(llega)) + " bytes, " + intToString(distintos(llega, 0, 1)) + " distintos"
+    comprueba("4 KiB, de A a B", v, "4096 bytes, 0 distintos")
+
+    // 3. 300 bytes de uno en uno (sus 8 bits bajos), de B a A.
+    var sb: IO.OutputStream := b.getOutputStream()
+    var ea: IO.InputStream := a.getInputStream()
+    i := 0
+    while i < 300 do
+      sb.write(i * 7)
+      i := i + 1
+    endwh
+    sb.flush()
+    var vuelta: byte[] := leeConPlazo(ea, 300, 3000)
+    v := intToString(len(vuelta)) + " bytes, " + intToString(distintos(vuelta, 0, 7)) + " distintos"
+    comprueba("300 bytes de uno en uno, de B a A", v, "300 bytes, 0 distintos")
+
+    // 4. release(): manda lo pendiente y suelta el puerto (se puede volver a abrir); sus streams, cerrados.
+    sa.write(toBytes("pendiente"))
+    a.release()
+    comprueba("release manda lo pendiente", fromBytes(leeConPlazo(eb, 9, 2000)), "pendiente")
+    comprueba("tras release, " + na, seAbre(na), "se abre")
+    try
+      sa.write(65)
+      comprueba("escribir tras release", "no lanzó", "un error")
+    catch err: RuntimeError
+      comprueba("escribir tras release", err.msg, "OutputStream: ya se cerró con close()")
+    endtry
+
+    // 5. Cerrar un stream suelta la UART: el de entrada, y el puerto se puede volver a abrir.
+    var a2: Uart.UART := modPcUart.PcUART(na, 115200)
+    var ea2: IO.InputStream := a2.getInputStream()
+    ea2.close()
+    comprueba("tras cerrar su stream, " + na, seAbre(na), "se abre")
+
+    // 6. El destructor: una UART que se pierde sin soltarla manda lo pendiente y suelta el puerto.
+    dejaSinSoltar(na)
+    gc()
+    sleep(1)
+    comprueba("el destructor manda lo pendiente", fromBytes(leeConPlazo(eb, 6, 2000)), "adiós")
+    sleep(100)
+    comprueba("tras el destructor, " + na, seAbre(na), "se abre")
+
+    b.release()
+    if fallos == 0 then
+      print "streams del puerto serie: todo bien"
+    else
+      print "FALLO: " + intToString(fallos) + " casos"
+    endif
+  end Main
+
+end UartPcStreams
