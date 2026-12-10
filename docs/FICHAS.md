@@ -2609,7 +2609,37 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#980` — `IO.pathAbsolute` con una ruta de más de 255 bytes: la VM-C lanza «path demasiado largo» y la VM-Java la devuelve tal cual (abierta el 10-dic, de paso, con la parte 3 del paso 2 de `#931`)
+#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812`)
+
+- **Lo visto** (10-dic, 22:38, en la red de `#980`): el sim, 15/16, ROJO sólo por el caso G (1,48 s contra 0,52). Solo,
+  dos veces seguidas, con la máquina quieta (la CPU en reposo; el temporizador de Windows, en 15,625 ms): 1,53 contra
+  0,55 y 1,50 contra 0,54. La VM-C es la misma que pasó unas horas antes la red de la parte 3 de `#931` (VERDE, el sim
+  16/16): `#980` no la toca, es de la VM-Java.
+- **De antes:** `#812` (cerrada el 13-nov, en el archivo de V8) era este filo: el 9-nov, 1,41 contra 0,47, y solo,
+  1,16–1,23; después, dos rojos más en la red (1,47 contra 0,53; 1,38 contra 0,52, con la carga de los otros grupos),
+  que pasaron al repetirlos. Eduardo, entonces: *«si vuelve a salir en ROJO, se repite con la máquina quieta antes de
+  buscar»*. Hoy se repitió y siguió rojo: se reproduce en unas condiciones, y son ésas las que hay que encontrar. El
+  13-nov, con la máquina quieta, un RUN costaba 1,1 ms con la tarea y 1,35 con `--run-viejo`; hoy, 7,5 y 2,7.
+- **Por mirar:** el tiempo de cada RUN, uno a uno (el medidor de `#812`, `mide_run.py`, ya no está): si unos esperan
+  ~15 ms y otros nada (una espera con plazo que el temporizador de 15,6 ms alarga) o todos un poco más (la CPU).
+
+#### 🔵 `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980`)
+
+- **Lo visto** (10-dic, en el micro simulado, un programa en `/app/largo`): `pathAbsolute("corto.txt")` da
+  `/app/largo/corto.txt`, y `writeFile("corto.txt", …)` deja el fichero en `/corto.txt`; `readFile` lo encuentra,
+  porque busca primero en la carpeta del programa y después en la raíz.
+- **Por qué:** dos decisiones de antes que no se miraron juntas. `pathAbsolute` es «el nombre que el FS va a usar»,
+  función pura de la ruta y de la carpeta del proyecto (`#484`, 9-sep; así lo dice la referencia, §13.11). Y en la
+  placa una ruta relativa se escribe en la raíz y se lee buscando antes en la carpeta del programa (`#823`, 14-nov;
+  Eduardo: *«es el programador el que tiene que decidir donde quiere crear los ficheros»*; documentado en la misma
+  §13.11, con `/data` de recomendación). En el PC no pasa: la VM-Java escribe en la carpeta del programa, la que da
+  `pathAbsolute`.
+- **Para decidir** (Eduardo): (a) decirlo en `pathAbsolute`: es el nombre con que se busca al leer; al escribir, en
+  la placa, una relativa va a la raíz. Lo mínimo, y las dos decisiones se quedan como están. (b) Que en la placa diga
+  dónde se escribe, la raíz: entonces no es dónde se lee un fichero que esté en la carpeta del programa. (c) Que en la
+  placa la relativa se escriba en la carpeta del programa: es volver sobre `#823`. Propuesta: la (a).
+
+#### ✅ `#980` — `IO.pathAbsolute` con una ruta de más de 255 bytes: la VM-C lanza «path demasiado largo» y la VM-Java la devuelve tal cual (abierta el 10-dic, de paso, con la parte 3 del paso 2 de `#931` · Eduardo: *«980 primero»* · **hecha y CERRADA** el mismo día, en la VM-Java: `a7c56fb` de `toolchain`)
 
 - **Lo visto** (10-dic, al numerar `pathDemasiadoLargo`, 60032): con una ruta de 300 bytes, relativa o con su `/`
   delante, la VM-C lanza «path demasiado largo» (un RuntimeError, 60032) y la VM-Java la devuelve, de 300 y de 301
@@ -2621,6 +2651,19 @@ mantiene sola.»*
   `PathLargo` mira el tope con `writeFile` y con `IO.File`, no con `pathAbsolute`.
 - **Propuesto:** la VM-Java, con el mismo tope, la misma clave y su código; y un caso de `pathAbsolute` en
   `PathLargo`.
+- **Hecho:** la VM-Java, como la C: `pathAbsoluteBp` mira los dos topes, el de la ruta sola y el de la ruta con la
+  carpeta del proyecto delante, con la misma clave, `pathDemasiadoLargo` (60032), y un `RuntimeError` a secas, como
+  dice `PENDIENTES` (no toca ficheros). La VM-C no cambia.
+- **Probado:** `PathLargo`, con dos casos nuevos —una de 256 bytes, que lanza, y una de 255 con su `/` delante, que
+  cabe—: igual en las dos VMs, en español y en inglés, y por `bp run`; con la VM-Java de antes, «no lanzó». El
+  segundo tope, con un programa del scratchpad que mide su carpeta (`App.projectPath()`) y prueba el borde: la
+  VM-Java con `--workdir` y la C en el micro simulado, en `/app/largo`, con la misma salida en los dos idiomas. Las
+  pruebas de la miVM (98) y del compilador (477). La red, ROJA sólo por el caso G de `run_tarea_smoke`, que mide
+  tiempos en la VM-C del micro simulado y es de `#982`; lo demás, verde (27 min: 236 en MOD9, 227 y los 9 SKIP de
+  siempre en MOD8, 236 con dos workers; las pruebas de C, 118; el sim, 15/16).
+- **Ojo** (no es de esta ficha): en la VM-Java, la carpeta del proyecto es la del PC (`App.projectPath()` ya la da),
+  más larga que la de la placa (`/app/<proyecto>`): una ruta relativa que cabe con la carpeta de la placa y no con la
+  del PC lanza en la VM-Java y no en la placa. Y de paso, `#981`.
 
 #### 🧊 `#979` — para V10, lo que sigue de los streams del H10: los ficheros, el `TextReader` y el `TextWriter`, los demás canales y los `Data…Stream` (abierta el 10-dic, al cerrar el H10 · los ficheros, decidido por Eduardo; lo demás, a la propuesta, *«OK»*)
 

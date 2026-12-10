@@ -210,7 +210,7 @@ pasan todos por `bpvm_prim_nuevo_array`.
 | 65 | `__pathParent` | `(p: string)` | `string` | `"" `si no tiene padre. |
 | 66 | `__pathBasename` | `(p: string)` | `string` | Último componente. |
 | 67 | `__pathExtension` | `(p: string)` | `string` | Sin punto. `""` si no. |
-| 68 | `__pathAbsolute` | `(p: string)` | `string` | **V6 (#484): el nombre que el FS va a usar**, función pura de `(p, App.projectPath())`: empieza por `/` → tal cual · tiene esquema `x:` → tal cual · hay proyecto → `<projectPath>/<p>` · si no → tal cual (lo relativo se queda relativo). **NO** normaliza `..` ni `.` y no mira el disco: `pathAbsolute("a/../b")` = `a/../b`, igual en las dos VMs. Antes devolvía la ruta del SO del PC. |
+| 68 | `__pathAbsolute` | `(p: string)` | `string` | **V6 (#484): el nombre que el FS va a usar**, función pura de `(p, App.projectPath())`: empieza por `/` → tal cual · tiene esquema `x:` → tal cual · hay proyecto → `<projectPath>/<p>` · si no → tal cual (lo relativo se queda relativo). **NO** normaliza `..` ni `.` y no mira el disco: `pathAbsolute("a/../b")` = `a/../b`, igual en las dos VMs. Antes devolvía la ruta del SO del PC. **Con el tope de un path** (V9 `#980`): si no cabe en 256 bytes con el NUL, sola o con el proyecto delante, un `RuntimeError` «path demasiado largo» (60032), en las dos VMs (antes, sólo en la VM-C). |
 | 69 | `__mkdir` | `(p: string)` | `void` | Recursive. No falla si existe. |
 | 70 | `__rmdir` | `(p: string)` | `void` | Sólo si vacío. |
 | 71 | `__removeFile` | `(p: string)` | `void` | |

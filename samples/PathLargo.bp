@@ -1,6 +1,7 @@
 // PathLargo.bp — #456 (V7/H3, 21-sep): el tope de un path es de la SPEC (256 bytes con el NUL),
 // no de la VM-C. Las dos VMs lo rechazan con el mismo texto, y listDir() —que faltaba en la
 // VM-C— lista igual en las dos: ordenado por bytes, y error si el directorio no existe.
+// V9 #980 (10-dic): también IO.pathAbsolute, con su código; antes la VM-Java devolvía la ruta tal cual.
 module PathLargo
   import IO
 
@@ -22,6 +23,17 @@ module PathLargo
     catch e: RuntimeError
       print "File: " + e.msg
     endtry
+    // pathAbsolute no toca ficheros: su «path demasiado largo» es un RuntimeError a secas, no un IOError. La de 255
+    // bytes, con su / delante para que no se le ponga la carpeta del proyecto (en una placa, /app), cabe.
+    try
+      IO.pathAbsolute(largo)
+      print "pathAbsolute: no lanzó"
+    catch e: IOError
+      print "pathAbsolute: un IOError, y no toca ficheros: " + e.msg
+    catch e2: RuntimeError
+      print "pathAbsolute: " + intToString(e2.code) + ": " + e2.msg
+    endtry
+    print "pathAbsolute de 255:", len(IO.pathAbsolute("/" + substring(largo, 0, 254)))
     var corto: string := "x"
     i := 0
     while i < 7 do

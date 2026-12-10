@@ -27,6 +27,28 @@
 
 ## Última sesión
 
+> **10-dic (noche, después; `#980`)** — **`#980`, cerrada: `IO.pathAbsolute` con una ruta que no cabe en 256 bytes lanza también en la VM-Java (`a7c56fb` de `toolchain`); de paso, `#981` y `#982`, abiertas.**
+> - Eduardo, a la pregunta de si seguir con la parte 4 de `#931` o con `#980`: *«980 primero»*.
+> - La VM-Java, espejo de la C: los dos topes —la ruta sola y la ruta con la carpeta del proyecto delante—, con la
+>   clave de la C y su `RuntimeError` a secas (`PENDIENTES` ya decía que no es un `IOError`: no toca ficheros).
+> - `PathLargo`, con los dos casos (la de 256, que lanza; la de 255 con su `/`, que cabe, también en una placa): con la
+>   VM-Java de antes, «no lanzó». El segundo tope, en el micro simulado: un sim propio, el de la red, con su flash en
+>   el scratchpad, para no tocar el del IDE; y un programa que mide su carpeta, para que la salida sea la misma con la
+>   del PC (`--workdir`) y con `/app/largo`.
+> - Al comprobar una frase de la ficha, `#981`: en la placa, `pathAbsolute("x")` dice `/app/<proyecto>/x` y `writeFile`
+>   lo escribe en la raíz, como se decidió en `#823`. Para Eduardo, con tres salidas; la propuesta, decirlo.
+> - La red, ROJA sólo por el caso G de `run_tarea_smoke` (1,48 s contra 0,52), el filo de tiempo de `#812`; lo demás,
+>   verde (27 min: 236 en MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers, las 118 pruebas de C).
+>   Repetido solo, como decidió Eduardo con `#812`, con la máquina quieta: rojo las dos veces (1,53 y 1,50 s). Con la
+>   misma VM-C, la red de la parte 3 pasó unas horas antes. Abierta `#982`; `#980` se commitea, porque no toca la VM-C.
+> - De paso, la copia del manual que lleva el IDE (`BpIde/src/main/resources/manual.html`), al día: la rehace el build
+>   del IDE desde `docs/manual.html`, que cambió con la parte 3, y en ésta no se había rehecho el IDE.
+> - **Lo siguiente:** que Eduardo decida `#981` (la propuesta: decirlo en `pathAbsolute`, sin tocar lo de `#823`) y
+>   qué hacer con `#982` (la propuesta: medir cada RUN, uno a uno, mientras siga saliendo rojo); después, la parte 4
+>   del paso 2 de `#931`, la de las capas de abajo (lo que lleva, en la entrada de abajo).
+> - **Lo que acecha:** lo de la entrada de abajo, sin cambios. Y en la VM-Java, con la carpeta del proyecto en una ruta
+>   larga del PC, `pathAbsolute` puede lanzar donde la placa no (en `#980`, el «Ojo»).
+
 > **10-dic (noche, la última tanda; `#931`, la parte 3 del paso 2)** — **`#931`: los números de los errores, por grupos —151 claves en seis grupos; con las del paso 1, 200—, con una prueba por grupo (`ErroresPorGrupo`, al corpus); el «No space in heap», en español y con su código, 20050 (`24bc3a0` de `toolchain` y `fe5db2e` de `runtime`).**
 > - Antes de numerar, por la regla de la 2b (una clave, cuando todos sus caminos lanzan con ella): el puente de las
 >   `native`, los `fallo` de `File`, el hilo sin pila y el recurso que falta de la GUI, con su clave. Y dos cosas que
