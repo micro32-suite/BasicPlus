@@ -27,7 +27,21 @@
 
 ## Última sesión
 
-> **10-dic (tarde; los streams de la UART; Eduardo: *«Lo siguiente sería añadirlo a UART»*)** — **Los streams de `Uart.UART`, hechos y probados: en el corpus y con dos puertos del PC emparejados (COM40 y COM41), en las dos VMs. Para V9, suficiente (Eduardo); los ficheros, a V10. De paso, `#977`, de MOD8 y de antes.**
+> **10-dic (mañana, las placas; Eduardo: *«Tienes 3 placas conectadas, puedes instalar nuevas imágenes y hacer las pruebas que necesites»*)** — **Los streams, en la Pico 2, la S31 y la P4, con su imagen nueva y el `Stdlib.pack` de hoy: igual que en el PC. El socket, en la S31 por la WiFi. Falta la UART de verdad: el cable, por la tarde.**
+> - Grabadas las tres, con la imagen de `0dccde9` (en las ESP32, `app-flash`, y el `nm` antes: crecen el código y las
+>   constantes de la flash, y la RAM no se mueve; el `packRamBase`, el mismo) y su `Stdlib.pack` (`packdel` y
+>   `pack`); `/lib`, vacío. En la P4 había dos `Stdlib` vivos: servía el último, como manda `bpvm_pack.c`.
+> - `StreamsMemoria` y `StreamsUart`, en las tres: igual que en el PC, byte a byte (en la Pico, con el pack viejo y
+>   con el nuevo).
+> - El socket: una copia de `TcpStreamTest` (en el scratchpad, `h10/red/`) que enciende la WiFi y va a la IP del PC,
+>   contra un eco en Python con el protocolo del de `test_net.c` (probado antes con la VM-C del PC): en la S31, igual
+>   que en el PC. En la P4, sin probar: no tiene `/sys/wifi.json` (lo dice `turnOn()`).
+> - La UART de verdad, la de la S31 contra el cable USB-TTL del PC, como en `#936`. Eduardo: *«Puedo conectar un
+>   cable pero ahora estoy en remoto, tendría que ser a la tarde»*.
+> - La P4: la `Estacion`, parada para las pruebas y vuelta a arrancar con un reset (contesta BUSY).
+> - **Lo siguiente:** la UART con el cable, por la tarde; luego, con su palabra, cerrar el H10.
+
+> **10-dic (media mañana; los streams de la UART; Eduardo: *«Lo siguiente sería añadirlo a UART»*)** — **Los streams de `Uart.UART`, hechos y probados: en el corpus y con dos puertos del PC emparejados (COM40 y COM41), en las dos VMs. Para V9, suficiente (Eduardo); los ficheros, a V10. De paso, `#977`, de MOD8 y de antes.**
 > - Antes, a *«Podría haber un método read(buf, pos, len) ?»* (ya estaba), Eduardo: nada de un `read` que espere a
 >   tener los `n`, *«porque puede bloquear el programa»* (`851d6749`).
 > - Lo hecho, en el bloque del H10 de `FICHAS`: `getInputStream()` y `getOutputStream()` en la base, `Uart.UART`
