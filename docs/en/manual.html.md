@@ -1500,7 +1500,7 @@ throw RuntimeError("something failed")
     print "no data: " + e.msg     // no data: Division by zero
   endtry
   ```
-- **And their code** (V9): a number, `e.code`, that says which of the errors it is, the same in both VMs and in any language (the text, `e.msg`, comes in the VM's). It goes by groups, group × 10 000 + number: 2, execution (20001, an integer division by zero; 20007, a method of a `null` object); 6, files; 7, the micro's I/O; 9, sound… To know which error was raised, the code and not the text. For now the most common execution errors carry it (arithmetic, `null`, indexes of arrays and strings, conversions), some of the file ones and the sound ones; the rest, 0, until they get theirs. An exception of yours carries 0, or the one you give it when creating it (`RuntimeError("out of paper", 42)`; in a class of yours, `super(m, c)`): from 1 to 9 999, or with a group nobody uses (from 100 on).
+- **And their code** (V9): a number, `e.code`, that says which of the errors it is, the same in both VMs and in any language (the text, `e.msg`, comes in the VM's). It goes by groups, group × 10 000 + number: 2, execution (20001, an integer division by zero; 20007, a method of a `null` object); 3, the GUI; 5, loading (an overlay, a pack); 6, files; 7, the micro's I/O; 8, the network; 9, sound… To know which error was raised, the code and not the text. Almost every error the VM raises carries it; not yet a good part of those of the pins and buses (a pin that does not exist, a bus that is already open), the WiFi ones, and those the stdlib raises with its own `throw` (`IO.File`, `Json`…): 0, until they get theirs. An exception of yours carries 0, or the one you give it when creating it (`RuntimeError("out of paper", 42)`; in a class of yours, `super(m, c)`): from 1 to 9 999, or with a group nobody uses (from 100 on).
   ```
   try
     media := total / n
@@ -1511,7 +1511,7 @@ throw RuntimeError("something failed")
   endtry
   ```
 - Text from outside that is not valid UTF-8 (`fromBytes`, `readFile`, `readLine`…) throws `EncodingError`, a child of `IOError` (V8, [§4.1](#utf8)), as in Java: whoever catches `IOError` or `RuntimeError` catches it too, and a `catch e: EncodingError` in front handles it apart.
-- **Running out of memory is caught too.** If an allocation does not fit in the heap, the VM raises a `RuntimeError` with the message `No space in heap` instead of dying: a program working close to the limit can free and retry, or at least leave a record before giving up. The same on the PC and on the micro.
+- **Running out of memory is caught too.** If an allocation does not fit in the heap, the VM raises a `RuntimeError` with the code 20050 («No space in heap») instead of dying: a program working close to the limit can free and retry, or at least leave a record before giving up. The same on the PC and on the micro.
   ```
   try
     procesarLoteGrande()

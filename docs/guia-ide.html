@@ -788,7 +788,7 @@ hola, Eduardo
 <table>
   <tr><th>exit</th><th>significa</th></tr>
   <tr><td><code>0</code></td><td>terminó bien</td></tr>
-  <tr><td><code>1</code></td><td>excepción BP no atrapada — el programa se murió por su cuenta. También el desbordamiento de pila («desbordamiento de pila (el hilo tiene N B)») y el heap lleno («No space in heap»), que son <code>RuntimeError</code> atrapables. Si la excepción es de un hilo que no es el main, acaba sólo ese hilo: los demás siguen y, al final, el programa sale con 1. Y un error de enlace (<code>=== ERROR DE LINK: … ===</code>: una dependencia que no exporta lo que el programa usa), que sale con 1 y no con el 2</td></tr>
+  <tr><td><code>1</code></td><td>excepción BP no atrapada — el programa se murió por su cuenta. También el desbordamiento de pila («desbordamiento de pila (el hilo tiene N B)») y el heap lleno («No hay sitio en el heap», 20050), que son <code>RuntimeError</code> atrapables. Si la excepción es de un hilo que no es el main, acaba sólo ese hilo: los demás siguen y, al final, el programa sale con 1. Y un error de enlace (<code>=== ERROR DE LINK: … ===</code>: una dependencia que no exporta lo que el programa usa), que sale con 1 y no con el 2</td></tr>
   <tr><td><code>2</code></td><td>no se pudo cargar el módulo: no está, no es un <code>.mod</code>, su ABI es vieja, o una dependencia es más antigua que la que necesita</td></tr>
   <tr><td><code>3</code></td><td>fallo interno de la VM (opcode o pc inválidos, o un error interno de la VM Java) — no es culpa del programa, repórtalo</td></tr>
   <tr><td><code>4</code></td><td>sin memoria para cargar o arrancar el programa (el que llena el heap mientras corre recibe un <code>RuntimeError</code>: es el 1)</td></tr>

@@ -1,0 +1,83 @@
+// ErroresPorGrupo.bp — V9 #931 (10-dic), el paso 2, parte 3: los CÓDIGOS de los errores, por grupos. Un error de cada
+// grupo que estrena números hoy —el 2, la ejecución; el 3, la GUI; el 5, la carga; el 6, los ficheros; el 7, el micro;
+// el 8, la red—, lanzado por la VM y mirado por su código (e.code), no por su texto, que cambia con el idioma. El texto
+// sale en la línea, y la paridad de las dos VMs lo compara. A los builtins de abajo, porque la stdlib (IO.File,
+// Overlay.tryExe…) mira antes y lanza los suyos, todavía sin código. Una línea FALLO pone la red en rojo.
+// Es del PC (la red): allí no hay perro guardián y sí GUI. En una placa, Wdt.feedRaw() no lanza, y sin pantalla la
+// etiqueta da «builtin no soportado»: en una tanda, esos dos casos dan otra cosa.
+module ErroresPorGrupo
+  import Core
+  import Gui
+  import IO
+  import Net
+  import Overlays
+  import Wdt
+
+  var malas: integer := 0
+
+  function mira(que: string, codigo: integer, e: Core.Exception)
+    if e.code == codigo then
+      print "ok    " + que + ": " + intToString(e.code) + ": " + e.msg
+    else
+      malas += 1
+      print "FALLO " + que + ": [" + intToString(e.code) + ": " + e.msg + "], se esperaba el " + intToString(codigo)
+    endif
+  end mira
+
+  function noLanzo(que: string)
+    malas += 1
+    print "FALLO " + que + ": no lanzó"
+  end noLanzo
+
+  function Main()
+    // 2, la ejecución: un array de tamaño negativo (en la VM-C, por la primitiva de los arrays)
+    try
+      var a: integer[] := newIntArray(-1)
+      noLanzo("2, newIntArray(-1) de " + intToString(len(a)))
+    catch e: Core.Exception
+      mira("2, newIntArray(-1)", 20046, e)
+    endtry
+
+    // 3, la GUI: un widget sin un contenedor vivo
+    try
+      var h: integer := Gui.__guiCreateLabel(987654)
+      noLanzo("3, una etiqueta sin contenedor: " + intToString(h))
+    catch e: Core.Exception
+      mira("3, una etiqueta sin contenedor", 30001, e)
+    endtry
+
+    // 5, la carga: ejecutar un overlay sin haber cargado nada
+    try
+      Overlays.__overlayExe("x")
+      noLanzo("5, un overlay sin cargar")
+    catch e: Core.Exception
+      mira("5, un overlay sin cargar", 50004, e)
+    endtry
+
+    // 6, los ficheros: abrir con un modo que no existe
+    try
+      IO.__fopen(newByteArray(IO.__fstateSize("nada.txt")), "nada.txt", 9)
+      noLanzo("6, el modo 9")
+    catch e: Core.Exception
+      mira("6, el modo 9", 60008, e)
+    endtry
+
+    // 7, el micro: el perro guardián, que en el PC no hay
+    try
+      Wdt.feedRaw()
+      noLanzo("7, el perro guardián")
+    catch e: Core.Exception
+      mira("7, el perro guardián", 70019, e)
+    endtry
+
+    // 8, la red: escribir desde un búfer null (NullReferenceError)
+    try
+      Net.__tcpWrite(0, null, 0, 1)
+      noLanzo("8, un búfer null")
+    catch e: Core.Exception
+      mira("8, un búfer null", 80004, e)
+    endtry
+
+    print "ErroresPorGrupo: " + intToString(malas) + " mal"
+  end Main
+end ErroresPorGrupo

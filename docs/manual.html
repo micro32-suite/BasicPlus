@@ -2518,10 +2518,12 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
   <li><strong>Y su código</strong> (V9): un número, <code>e.code</code>, que dice cuál de los errores es, el mismo
       en las dos VMs y en cualquier idioma (el texto, <code>e.msg</code>, sale en el de la VM). Va por grupos, grupo
       × 10 000 + número: el 2, la ejecución (20001, una división entera por cero; 20007, un método de un objeto
-      <code>null</code>); el 6, los ficheros; el 7, la E/S del micro; el 9, el sonido… Para saber qué error ha
-      saltado, el código y no el texto. Por ahora lo llevan los más comunes de la ejecución (la aritmética, los
-      <code>null</code>, los índices de los arrays y las cadenas, las conversiones), algunos de los ficheros y los
-      del sonido; los demás, 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que le des al crearla
+      <code>null</code>); el 3, la GUI; el 5, la carga (un overlay, un pack); el 6, los ficheros; el 7, la E/S del
+      micro; el 8, la red; el 9, el sonido… Para saber qué error ha saltado, el código y no el texto. Lo llevan casi
+      todos los que lanza la VM; todavía no, buena parte de los de los pines y los buses (un pin que no existe, un
+      bus que ya está abierto), los de la WiFi y los que lanza la stdlib con su <code>throw</code>
+      (<code>IO.File</code>, <code>Json</code>…): 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que
+      le des al crearla
       (<code>RuntimeError("sin papel", 42)</code>; en una clase tuya, <code>super(m, c)</code>): del 1 al 9 999, o
       con un grupo que no se use (del 100 en adelante).
 <pre><code><span class="kw">try</span>
@@ -2537,7 +2539,7 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       atrapa también, y <code>catch e: EncodingError</code> delante la trata aparte.</li>
   <li><strong>Quedarse sin memoria también se atrapa.</strong> Si una
       reserva no cabe en el heap, la VM lanza un <code>RuntimeError</code>
-      con el mensaje <code>No space in heap</code> en vez de morir: un
+      con el código 20050 («No hay sitio en el heap») en vez de morir: un
       programa que trabaje al límite puede liberar y reintentar, o al
       menos dejar constancia antes de rendirse. Igual en el PC que en el
       micro.

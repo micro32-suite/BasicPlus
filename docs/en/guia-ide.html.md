@@ -238,7 +238,7 @@ Autorun (§12) deliberately passes no argument: the default declared in the sour
 | exit | means |
 |---|---|
 | `0` | finished fine |
-| `1` | uncaught BP exception — the program died on its own. Also a stack overflow («desbordamiento de pila (el hilo tiene N B)») and a full heap («No space in heap»), which are catchable `RuntimeError`s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (`=== ERROR DE LINK: … ===`: a dependency that does not export what the program uses), which exits with 1 and not with 2 |
+| `1` | uncaught BP exception — the program died on its own. Also a stack overflow («desbordamiento de pila (el hilo tiene N B)») and a full heap («No space in heap», 20050), which are catchable `RuntimeError`s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (`=== ERROR DE LINK: … ===`: a dependency that does not export what the program uses), which exits with 1 and not with 2 |
 | `2` | the module could not be loaded: not there, not a `.mod`, its ABI is old, or a dependency is older than the one it needs |
 | `3` | internal VM failure (bad opcode or pc, or an internal error of the Java VM) — not the program's fault, report it |
 | `4` | out of memory to load or start the program (one that fills the heap while running gets a `RuntimeError`: that is the 1) |

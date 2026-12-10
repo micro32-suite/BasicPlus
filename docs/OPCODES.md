@@ -239,7 +239,7 @@ lanzan `RuntimeError` atrapable («División por cero» / «Módulo por cero»).
 | 0x8A | `SET_LOCAL_L` | `i16` soff | `( L -- )` | |
 | 0x8B | `GET_GLOBAL_L` | `u16` doff | `( -- L )` | Push de 8 bytes en `mem[cs + doff]`. |
 | 0x8C | `SET_GLOBAL_L` | `u16` doff | `( L -- )` | |
-| 0x8D | `NEWARRAY_I64` | — | `( size -- ref )` | Array de `size` elementos de 8 bytes (tipo `ARRAY_I64`), a cero. `size < 0` es fatal; sin heap o sin handle → RuntimeError «No space in heap» (OOM atrapable, H1). Safepoint de GC. |
+| 0x8D | `NEWARRAY_I64` | — | `( size -- ref )` | Array de `size` elementos de 8 bytes (tipo `ARRAY_I64`), a cero. `size < 0` es fatal; sin heap o sin handle → RuntimeError 20050, «No hay sitio en el heap» (OOM atrapable, H1). Safepoint de GC. |
 | 0x8E | `ALOAD_I64` | — | `( ref idx -- L )` | Índice fuera de rango o ref liberado → RuntimeError. |
 | 0x8F | `ASTORE_I64` | — | `( ref idx L -- )` | Ídem. |
 | 0x90 | `LRET` | `u8` paramsCount | `( L -- )` | Como `RET` pero el valor de retorno tiene 8 bytes: restaura cs/bp/pc, `sp ← bp - 12 - paramsCount*4`, y deja los 8 bytes en el top del llamador. `paramsCount` cuenta **slots** de 4 bytes (un parámetro `long` son 2). |

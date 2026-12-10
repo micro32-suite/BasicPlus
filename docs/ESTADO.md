@@ -27,6 +27,31 @@
 
 ## Última sesión
 
+> **10-dic (noche, la última tanda; `#931`, la parte 3 del paso 2)** — **`#931`: los números de los errores, por grupos —151 claves en seis grupos; con las del paso 1, 200—, con una prueba por grupo (`ErroresPorGrupo`, al corpus); el «No space in heap», en español y con su código, 20050 (`24bc3a0` de `toolchain` y `fe5db2e` de `runtime`).**
+> - Antes de numerar, por la regla de la 2b (una clave, cuando todos sus caminos lanzan con ella): el puente de las
+>   `native`, los `fallo` de `File`, el hilo sin pila y el recurso que falta de la GUI, con su clave. Y dos cosas que
+>   estaban para la 4, porque sus claves eran de las que se numeraban: las primitivas (`bpvm_prim_*`) dejan su código
+>   junto a su texto, en un `int32_t* cod`, y los helpers del AOT lanzan con la clave.
+> - Dos ángulos muertos de mi censo: no miraba `h_throw_runtime`, el envoltorio de los helpers del AOT (14 claves
+>   que no salían en ninguna lista), y una clave que sólo se lanzaba sin código no salía en ninguna de las dos. Ahora
+>   cuenta todas las formas de lanzar: en la VM-C, 395 sitios, 349 con código; de los 46 sin él, 35 son las capas de
+>   la 4, y los demás no tienen que llevarlo (los envoltorios, la excepción que nadie atrapa, el `throw` del programa).
+> - Los tres del array (`null`, `countNegativo` y `countMayor`), al 7 (70002–70004), con sus líneas del 2 comentadas;
+>   `NpShowTope`, con los nuevos. Las pruebas que miraban «No space in heap» (`test-oom`, `ArrayEnorme`, el
+>   simulador), por el código o por el texto español; y el manual, la guía del IDE, `BUILTINS` y `OPCODES`, al día.
+> - `ErroresPorGrupo`: un error de cada grupo nuevo (2, 3, 5, 6, 7 y 8), mirado por su código, a los builtins de abajo
+>   (la stdlib mira antes y lanza los suyos, sin código). Igual en las dos VMs, en español y en inglés.
+> - La red, la primera vez, roja sólo por `test-malnacida`: llamaba a dos primitivas con la firma de antes. Busqué
+>   los llamadores en `src` y no en todo el repositorio (lo dice mi nota de los contratos, y no lo hice). Arreglada,
+>   la segunda, VERDE (23 min; 236 en MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers).
+> - La imagen de la Pico 2, +1248 bytes, contra la de la 2b compilada desde una carpeta de la misma longitud: las
+>   rutas de los fuentes entran en la imagen, y la misma, desde el scratchpad, mide 2 KB más que desde el árbol.
+> - De paso, `#980`, abierta: `IO.pathAbsolute` con una ruta de más de 255 bytes; la VM-C lanza y la VM-Java la
+>   devuelve. De antes; ninguna prueba lo pisaba.
+> - **Lo que acecha:** los errores de las capas (los pines, los buses, la WiFi, un overlay) siguen con 0; y `IO.File`,
+>   `Overlay.tryExe` y `Json` lanzan los suyos antes que la VM, sin código (el paso 3 de la propuesta, con `#927`).
+> - **Lo siguiente:** la parte 4, las capas de abajo.
+
 > **10-dic (noche, más tarde; `#931`, el paso 2; Eduardo: *«ok 931»* y *«muevelos»*)** — **`#931`, el paso 2, empezado: la parte 1 (los códigos de la VM-C, en una tabla de pares: −1160 bytes en la imagen de la Pico 2), la 2a (las dos VMs lanzan sus errores con la clave, sin cambiar nada de lo que sale) y la 2b (el «No space in heap» con su clave, la red con las suyas).**
 > - «ok 931», a cuál de las sueltas seguía tras `#977`: tomado como el sí a lo propuesto el 9-dic, con la regla de los
 >   grupos —cada error, al de la operación que lo lanza—, y así se lo dije antes de poner ningún número, que es la

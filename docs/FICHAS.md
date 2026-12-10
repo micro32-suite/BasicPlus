@@ -2609,6 +2609,19 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#980` — `IO.pathAbsolute` con una ruta de más de 255 bytes: la VM-C lanza «path demasiado largo» y la VM-Java la devuelve tal cual (abierta el 10-dic, de paso, con la parte 3 del paso 2 de `#931`)
+
+- **Lo visto** (10-dic, al numerar `pathDemasiadoLargo`, 60032): con una ruta de 300 bytes, relativa o con su `/`
+  delante, la VM-C lanza «path demasiado largo» (un RuntimeError, 60032) y la VM-Java la devuelve, de 300 y de 301
+  bytes. Con una corta, las dos lo mismo (`IoPathAbs`, en el corpus).
+- **Por qué:** la VM-C lee la ruta en un búfer de `BPVM_FS_PATH_MAX`, el tope de la SPEC (256 bytes con el NUL,
+  `#456`), y lanza si no cabe; y otra vez si no cabe con la carpeta del proyecto delante. `pathAbsoluteBp`, en la
+  VM-Java, no mira el largo. `PENDIENTES` (los errores que no llevan su tipo) da por hecho que lanza.
+- **Viene de antes:** las dos son espejo una de otra desde `#484`, salvo el tope. Ninguna prueba lo pisaba:
+  `PathLargo` mira el tope con `writeFile` y con `IO.File`, no con `pathAbsolute`.
+- **Propuesto:** la VM-Java, con el mismo tope, la misma clave y su código; y un caso de `pathAbsolute` en
+  `PathLargo`.
+
 #### 🧊 `#979` — para V10, lo que sigue de los streams del H10: los ficheros, el `TextReader` y el `TextWriter`, los demás canales y los `Data…Stream` (abierta el 10-dic, al cerrar el H10 · los ficheros, decidido por Eduardo; lo demás, a la propuesta, *«OK»*)
 
 El H10 dejó en V9 las clases base (`IO.InputStream` e `IO.OutputStream`) y los streams del socket (`Net.Tcp`) y de la
@@ -3953,7 +3966,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -4164,11 +4177,52 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     claves sin tocarlos, la VM-C daría 0 donde la VM-Java da el código. De ahí la regla para la 3: una clave se numera
     cuando TODOS sus caminos, en las dos VMs, lanzan con ella; esos tres, en la 3, con su clave; lo demás (unas 50
     claves), con sus capas, en la 4.
-  - **Lo que queda del paso 2:** la parte 3, los números —unas 100 claves, por grupos, y con ellas el español del «No
-    space in heap» y las pruebas que miran su texto (`test-oom`, `ArrayEnorme`, el simulador) mirando el código—; y la
-    4, las capas de abajo: en la VM-Java, 12 sitios que lanzan un texto hecho fuera y los 2 del sandbox; en la VM-C,
-    los textos de los pines, los buses, la WiFi y el Bluetooth, la carga de un overlay y los «No space in heap» y los
-    tamaños negativos que escriben las primitivas (`bpvm_prim_*`) en su búfer.
+  - **La parte 3, hecha** (`24bc3a0` de `toolchain` y `fe5db2e` de `runtime`): los números, 151 claves, cada una al
+    grupo de la operación que la lanza: 70 de la ejecución (20041–20110), 12 de la GUI (30001–30012), 8 de la carga
+    (50001–50008), 29 de los ficheros (60008–60036), 25 del micro (70002–70026) y 7 de la red (80001–80007); tres
+    ficheros nuevos, `gui`, `carga` y `red`. Con las del paso 1, 200 claves con código. `null`, `countNegativo` y
+    `countMayor`, del 2 al 7 (70002–70004), con sus líneas del 2 comentadas. Los grupos que pedían pensarlo: el puente
+    de las `native` (`puente.*`) y lo que lanzan sus helpers (`native.*`), al 2; un pack que no da lo que se le pide
+    (`pack.*`) y el argumento de `Overlay.exe` que no cabe, al 5; el recurso que falta (`recurso.noEsta`), al 3: sólo
+    lo lanzan la fuente y la imagen de la GUI.
+  - **Antes de numerar, que todos sus caminos lanzaran con su código** (la regla de la 2b): en la VM-C, el puente de
+    las `native` (`puente_throw`) y la `native` detenida, los `fallo` de `File` y el recurso que falta; `Thread.start`
+    sin pila, en las dos VMs. Y dos cosas que estaban para la 4, porque sus claves eran de las que se numeraban: las
+    primitivas (`bpvm_prim_*`: el «No space in heap» y los tamaños negativos que escriben en su búfer) dejan su código
+    en un `int32_t* cod` junto a su texto, como lo decidido el 5-dic para las capas; y los helpers del AOT lanzan con
+    la clave (`h_throw_id`).
+  - **Dos ángulos muertos del censo**, arreglados por el camino: no miraba `h_throw_runtime`, el envoltorio de los
+    helpers del AOT, y sus 14 claves (`native.*` y `pack.*`) no salían en ninguna lista; y una clave que sólo se
+    lanzaba sin código no salía ni en la de numerar ni en la de la 4. Ahora mira todas las formas de lanzar, con
+    código y sin él: en la VM-C, 395 sitios, 349 con código. De los 46 sin él, 35 son de las capas, para la 4 (los
+    pines y los buses, 21; la WiFi, 4; la carga de un overlay, 2; la GUI que no está, 1; los pulsos, el PWM, el
+    NeoPixel, el ADC y el pin analógico, 7); 6, los envoltorios sin código; 4, el texto que deja una excepción que
+    nadie atrapa, al parar el programa (no es un `throw`); y 1, el `throw` del propio programa.
+  - **El «No space in heap», en español:** «No hay sitio en el heap», con su código, 20050. Las pruebas que miraban el
+    texto inglés miran el código (`test-oom`, con `OomCatch`; `ArrayEnorme`) o el texto español (el simulador,
+    `overlay_smoke`). Y los docs que lo citaban (el manual, la guía del IDE, `BUILTINS` y `OPCODES`), con su código;
+    el manual, además, con los grupos nuevos y lo que aún sale con 0.
+  - **La prueba por grupo:** `samples/ErroresPorGrupo.bp`, al corpus. Un error de cada grupo que estrena números (el
+    2, el 3, el 5, el 6, el 7 y el 8), lanzado por la VM y mirado por su código; por los builtins de abajo, porque la
+    stdlib (`IO.File`, `Overlay.tryExe`…) mira antes y lanza los suyos, todavía sin código (el paso 3 de la
+    propuesta, con `#927`). Y `NpShowTope`, con los tres del array en el 7.
+  - **Probado:** `ErroresPorGrupo` en las dos VMs, en español y en inglés, con paridad; `NpShowTope`, `ArrayEnorme` y
+    `test-oom`; las pruebas de la miVM (98) y del compilador (477). La imagen de la Pico 2, +1248 bytes (+1224 la de
+    la Metro): las dos, la de la 2b y ésta, compiladas desde carpetas de la misma longitud, porque las rutas de los
+    fuentes entran en la imagen (ésta, desde el árbol, mide 2 KB menos). La red, VERDE la segunda vez (23 min; 236 en
+    MOD9, 227 y los 9 SKIP de siempre en MOD8, 236 con dos workers; las pruebas de C, 118); la primera, roja sólo por
+    `test-malnacida`, que llamaba a dos primitivas con la firma de antes (busqué los llamadores en `src` y no en todo
+    el repositorio).
+  - **De paso, `#980`** (en las sueltas): `IO.pathAbsolute` con una ruta de más de 255 bytes; la VM-C lanza y la
+    VM-Java la devuelve. De antes; ninguna prueba lo pisaba.
+  - **Lo que queda del paso 2:** la 4, las capas de abajo: en la VM-C, los 35 sitios del censo; en la VM-Java, los 12
+    que lanzan un texto hecho fuera y los 2 del sandbox; con ellas, 27 claves que la VM-Java ya lanza con su clave y
+    la VM-C forma abajo (25 del micro —los pines, los buses, el ADC, la UART—, `overlay.sueltaHilos` y
+    `heapDescarrilado`, por el camino de un overlay); los prefijos sin clave («GUI: », «Overlay.load: »,
+    «sandbox: »); y los textos que el AOT escribe en el C de una `native`. Luego, la 5 (que no vuelva a pasar), la 6
+    (el corpus en los dos idiomas; `PinesPantalla`, con `#929`) y la 7 (las placas, con el OK de Eduardo). Eran
+    «unas 100» claves para la 3 y «unas 50» para la 4, contadas a ojo en la 2b: fueron 151 y 27, porque las
+    primitivas y los helpers del AOT entraron en la 3.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

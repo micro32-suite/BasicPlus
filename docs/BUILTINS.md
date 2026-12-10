@@ -161,8 +161,9 @@ Convención general:
 | 46 | `__growIntArray` | `(old: int[], newCap: int)` | `int[]` | Idem para arrays i32. |
 
 Los que crean un array (estos, `newIntArray` y los opcodes `NEWARRAY*`) multiplican sus bytes en 64 bits, y lo que no cabe
-en la memoria de la VM entera es «No space in heap», atrapable (V8, `#712`: en 32 bits, `newIntArray(2^30 + 1)` daba un
-bloque de 4 B con una longitud de mil millones). En la VM-C pasan todos por `bpvm_prim_nuevo_array`.
+en la memoria de la VM entera es el error 20050 («No hay sitio en el heap»; en inglés, «No space in heap»), atrapable
+(V8, `#712`: en 32 bits, `newIntArray(2^30 + 1)` daba un bloque de 4 B con una longitud de mil millones). En la VM-C
+pasan todos por `bpvm_prim_nuevo_array`.
 | 47 | `__charsToString` | `(chars: int[], len: int)` | `string` | Aloca string copiando `chars[0..len)`. Un código que no es un carácter (un sustituto, o fuera de 0..10FFFF), `EncodingError`: `appendChar: el código 55296 no es un carácter` (V8/H5, `#711`). |
 | 48 | `charCodeAt` | `(s: string, i: int)` | `int` | Codepoint del char `i` (sin alocar). Fuera de rango, el RTErr de `charAt`: `charCodeAt: idx fuera de rango 9 (len=4)` (V8, `#717`; antes, la VM-C devolvía 0 en silencio). |
 

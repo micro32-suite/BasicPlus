@@ -790,7 +790,7 @@ hola, Eduardo
 <table>
   <tr><th>exit</th><th>means</th></tr>
   <tr><td><code>0</code></td><td>finished fine</td></tr>
-  <tr><td><code>1</code></td><td>uncaught BP exception — the program died on its own. Also a stack overflow («desbordamiento de pila (el hilo tiene N B)») and a full heap («No space in heap»), which are catchable <code>RuntimeError</code>s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (<code>=== ERROR DE LINK: … ===</code>: a dependency that does not export what the program uses), which exits with 1 and not with 2</td></tr>
+  <tr><td><code>1</code></td><td>uncaught BP exception — the program died on its own. Also a stack overflow («desbordamiento de pila (el hilo tiene N B)») and a full heap («No space in heap», 20050), which are catchable <code>RuntimeError</code>s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (<code>=== ERROR DE LINK: … ===</code>: a dependency that does not export what the program uses), which exits with 1 and not with 2</td></tr>
   <tr><td><code>2</code></td><td>the module could not be loaded: not there, not a <code>.mod</code>, its ABI is old, or a dependency is older than the one it needs</td></tr>
   <tr><td><code>3</code></td><td>internal VM failure (bad opcode or pc, or an internal error of the Java VM) — not the program's fault, report it</td></tr>
   <tr><td><code>4</code></td><td>out of memory to load or start the program (one that fills the heap while running gets a <code>RuntimeError</code>: that is the 1)</td></tr>
