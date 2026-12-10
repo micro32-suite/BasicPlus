@@ -451,6 +451,10 @@ lo que cambia al escribir un programa.
   girando (y en el STM32 la tarea ociosa ni siquiera llega a correr). No existe un
   `sleep` de placa ni fuentes de despertar en BP: un programa a batería no puede
   ahorrar hoy.
+- **Los streams, del socket y de la UART; los de los ficheros, en V10** (`#979`). Hay
+  `IO.InputStream` e `IO.OutputStream`, y los dan `Net.Tcp` y `Uart.UART` (todas). Un
+  fichero (`IO.File`) no tiene todavía los suyos, ni hay un `TextReader` o un `TextWriter`
+  encima de un stream: el texto, con `fromBytes` y `toBytes` (o, del socket, `recvStr`).
 - **La WiFi, en la P4, la S3 y la C5; el Bluetooth (el teclado y el ratón), también** (V8:
   H3 y H2). La C3 y la C6 (sin PSRAM) y las STM32 no tienen WiFi, y en ellas `Net` lanza
   `RuntimeError`; la Pico 2 W, aplazada. De la red, un programa enciende y apaga la WiFi

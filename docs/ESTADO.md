@@ -27,6 +27,27 @@
 
 ## Última sesión
 
+> **10-dic (tarde; la UART con el cable, y el H10 cerrado; Eduardo: *«Esta tarde las pruebas que faltan y cerramos H10 y #942»*)** — **El H10, CERRADO: los streams de la UART, con el cable, en la S31 y en la Pico 2, como en el PC; `#942` y `#978`, arreglados (`fb4eb54` de `runtime`); lo que sigue, a V10 en `#979`.**
+> - Antes de probar, Eduardo: *«¿el programa se bloquea hasta que termina de enviar? Esto puede ser un problema si el
+>   cable se desconecta.»* Sin control de flujo (no lo lleva ninguna), la UART saca los bits a su velocidad, haya cable
+>   o no: la espera es lo que quede en la FIFO (a 115200, 11 ms en las ESP32 y 3 ms en la Pico), y con plazo.
+> - El cable, en el 48 y el 49 de la S31; la prueba esperaba el 52 y el 53, como el 5-dic, y al eco no llegaba nada. Lo
+>   encontró la sonda pasiva, pero sólo con el COM18 abierto: con el puerto cerrado, el TX del FTDI no sube la línea, y
+>   la primera vez los seis pines salieron sueltos.
+> - `java`, en el PATH, es el lanzador de Oracle (`java8path`): `timeout -s KILL` mató el lanzador y la JVM siguió, con
+>   el COM18 abierto. El eco siguiente no pudo abrirlo, y el viejo hizo de eco con su cuenta en otro fichero. Desde
+>   entonces, el eco acaba solo (5 s tras el último byte), y se mira que no quede ningún `java`.
+> - `#942`, medida antes del arreglo (en el `release()` sin esperar y en el destructor, un byte y otro cortado; el eco,
+>   4417 y 4418 de 4428) y después: los 4428, dos veces en cada placa. Y `#978`, nueva, en la Pico: un `0xFF` al abrir
+>   la UART; Eduardo, a arreglarla ya: *«si»*.
+> - Grabadas la S31 (`app-flash`; el `nm`, sin sorpresas, y el `packRamBase` y los tres packs, igual) y la Pico 2
+>   (`flash_pico.py`: la unidad del cargador salió como D:, elegida por su etiqueta; la Nucleo no estaba conectada).
+>   La P4, compilada y sin grabar: lleva la `Estacion`, que esta tarde no se tocó.
+> - **Lo que acecha:** hasta su próxima imagen, la P4, las demás ESP32 y la Metro siguen sin `#942`, y la Metro, sin
+>   `#978`.
+> - **Lo siguiente:** las 12 sueltas (las 11 de antes y `#977`); después, el cierre de V9: la documentación, las
+>   pruebas finales y publicar.
+
 > **10-dic (mañana, las placas; Eduardo: *«Tienes 3 placas conectadas, puedes instalar nuevas imágenes y hacer las pruebas que necesites»*)** — **Los streams, en la Pico 2, la S31 y la P4, con su imagen nueva y el `Stdlib.pack` de hoy: igual que en el PC. El socket, en la S31 por la WiFi. Falta la UART de verdad: el cable, por la tarde.**
 > - Grabadas las tres, con la imagen de `0dccde9` (en las ESP32, `app-flash`, y el `nm` antes: crecen el código y las
 >   constantes de la flash, y la RAM no se mueve; el `packRamBase`, el mismo) y su `Stdlib.pack` (`packdel` y
