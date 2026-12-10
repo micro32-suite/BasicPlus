@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **10-dic (noche, más tarde; `#931`, el paso 2; Eduardo: *«ok 931»*)** — **`#931`, el paso 2, empezado: la parte 1 (los códigos de la VM-C, en una tabla de pares: −1160 bytes en la imagen de la Pico 2) y la 2a (las dos VMs lanzan sus errores con la clave, sin cambiar nada de lo que sale).**
+> **10-dic (noche, más tarde; `#931`, el paso 2; Eduardo: *«ok 931»* y *«muevelos»*)** — **`#931`, el paso 2, empezado: la parte 1 (los códigos de la VM-C, en una tabla de pares: −1160 bytes en la imagen de la Pico 2), la 2a (las dos VMs lanzan sus errores con la clave, sin cambiar nada de lo que sale) y la 2b (el «No space in heap» con su clave, la red con las suyas).**
 > - «ok 931», a cuál de las sueltas seguía tras `#977`: tomado como el sí a lo propuesto el 9-dic, con la regla de los
 >   grupos —cada error, al de la operación que lo lanza—, y así se lo dije antes de poner ningún número, que es la
 >   parte 3.
@@ -37,12 +37,23 @@
 > - La 2a (`9fa283c` de `toolchain` y `793e153` de `runtime`): 144 sitios de la VM-Java y 127 de la VM-C lanzan con la
 >   clave. Ninguna tiene código todavía: el código sigue en 0, y lo que sale, igual. Con dos scripts y un puñado a mano;
 >   las clases de los errores, contadas antes y después.
-> - La red, VERDE las dos veces (23 min; 235 en MOD9, 226 en MOD8 con los 9 SKIP de siempre, 235 con dos workers).
+> - La 2b (`d69d1ee` de `toolchain` y `e59555f` de `runtime`): el «No space in heap», con su clave en las dos VMs (36
+>   sitios de `builtins.c`), y las dos excepciones hechas de antemano con su código; `Net.tcpRead` y `Net.tcpWrite`,
+>   con claves propias (las de `File` se quedan para los ficheros); `promptErrorEnviandoIde`, de `MiVm` a `Vm`. Su
+>   español, en la 3: `test-oom` busca el texto inglés con la VM en el idioma del sistema.
+> - Nombrado, no tocado (como `#758`): la aridad de `__eventRaise` la pone el compilador; si fallara, la VM-C avisa y
+>   mata el hilo y la VM-Java lanza un RuntimeError que un `try` podría tragarse.
+> - La red, VERDE las tres veces (23 min; 235 en MOD9, 226 en MOD8 con los 9 SKIP de siempre, 235 con dos workers).
+> - Para la 3, el borrador de los números (unas 150 claves, por la regla) y una pregunta: `countNegativo`, `countMayor`
+>   y `null`, numerados el 5-dic en el 2 y que sólo lanzan los buses, ¿al 7? Eduardo: *«muevelos»*. Y el censo, otra
+>   vez y más ancho: el de antes se dejaba el puente de las `native` (10 sin código), los `fallo` de `File` y el hilo
+>   que no nace, con la clave unas líneas antes del `throw`. Numerar sus claves sin tocarlos daría 0 en la VM-C y el
+>   código en la Java: en la 3 se numera una clave cuando todos sus caminos lanzan con ella (unas 100); las demás, con
+>   sus capas, en la 4.
 > - **Lo que acecha:** nada nuevo. Hasta la parte 3, `e.code` sigue en 0 en casi todos los errores (el manual lo dice:
 >   «por ahora lo llevan los más comunes»).
-> - **Lo siguiente:** la 2b (lo que queda de los builtins y del intérprete, el «No space in heap» con su clave, las dos
->   excepciones hechas de antemano con su código, las claves de `MiVm` que ve un programa y `bufferNulo`/`fueraBuffer`
->   partidas en dos); luego la 3, los números, con el español del «No space in heap» y las pruebas mirando el código.
+> - **Lo siguiente:** la 3: el puente, los `fallo` de `File` y el hilo, con su clave; los números, por grupos; el
+>   español del «No space in heap» y las pruebas que miran su texto, mirando el código; una prueba por grupo.
 
 > **10-dic (noche; `#977`; Eduardo: *«Haz la 1 pero Mod8 da igual, el que importa es Mod9»*)** — **`#977`, CERRADA: en MOD8, los marcadores de vtable de toda clase, no sólo de las `public` (`c046783` de `toolchain`); MOD9, igual byte a byte; `samples/DestruyeClasePrivada.bp`, al corpus.**
 > - La causa: las dos VMs sacan de los marcadores `Clase#metodo#slot` la ranura por nombre —la del destructor, la de

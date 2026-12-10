@@ -3953,7 +3953,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -4142,6 +4142,33 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     (`eventraiseAridadFueraRango` y `promptErrorEnviandoIde`). Y el español del «No space in heap», no en la 2b sino
     en la 3, con su número: `test-oom` corre la VM-C en el idioma del sistema y busca el texto inglés (y `ArrayEnorme`
     y el simulador también lo miran); en la 3 pasan a mirar el código.
+  - **La parte 2b, hecha** (`d69d1ee` de `toolchain` y `e59555f` de `runtime`): el «No space in heap», con su clave
+    (`heap.sinSitio`) en las dos VMs —36 sitios de `builtins.c`, 2 del intérprete y el `sinSitio()` de la VM-Java—, y
+    las dos excepciones hechas de antemano (la de sin memoria y la del heap descarrilado), con su clave y su código;
+    en español, de momento, el mismo texto inglés. `Net.tcpRead` y `Net.tcpWrite`, con `net.bufferNulo` y
+    `net.fueraBuffer` (los mismos textos; `bufferNulo` y `fueraBuffer` se quedan para `File.read` y `File.write`).
+    `promptErrorEnviandoIde`, de `MiVm` a `Vm`: el generador sólo da código a las claves de `Vm` y `VmC` (la VM-C no
+    tiene ese camino; su tabla, un texto más). Y los restos de la 2a: los 8 `if` de una línea y los 4 del intérprete.
+    Nada cambia en lo que sale. Las pruebas de la miVM (98) y del compilador (477), bien; la imagen de la Pico 2, +24
+    bytes; la red, VERDE (23 min; 235 en MOD9, 226 y los 9 SKIP de siempre en MOD8, 235 con dos workers).
+  - **Nombrado, no tocado** (como `#758`): `eventraiseAridadFueraRango` se queda en `MiVm`, sin código. La aridad de un
+    `__eventRaise` la pone el compilador, y la comprobación al ejecutar es un seguro: la VM-C lo trata así (un aviso,
+    y el hilo muere); la VM-Java lo lanza como un RuntimeError, que un `try` del programa podría tragarse.
+  - **Decidido, para la 3** (Eduardo, 10-dic, a si `countNegativo`, `countMayor` y `null` —numerados el 5-dic en el 2,
+    20033 a 20035, y que sólo lanzan las transacciones de los buses— pasan al 7, por la regla: *«muevelos»*): en el 7,
+    con su número nuevo; sus líneas en el 2, comentadas (un número no se reutiliza; la V9 no se ha publicado).
+  - **El censo, ancho** (10-dic, al acabar la 2b): el de antes miraba los `throw` de los builtins, y se dejaba el
+    puente de las `native` (10 lanzamientos sin código, en `interp.c` y `bpvm_nativa.c`: la pila sin sitio, la GUI
+    desde una `native`, los del contexto…), los `fallo` de `File` (read y write, seek, readLine y flush) y el hilo que
+    no nace (`Thread.start`, en las dos VMs), con la clave escrita unas líneas antes del `throw`. Si se numeran sus
+    claves sin tocarlos, la VM-C daría 0 donde la VM-Java da el código. De ahí la regla para la 3: una clave se numera
+    cuando TODOS sus caminos, en las dos VMs, lanzan con ella; esos tres, en la 3, con su clave; lo demás (unas 50
+    claves), con sus capas, en la 4.
+  - **Lo que queda del paso 2:** la parte 3, los números —unas 100 claves, por grupos, y con ellas el español del «No
+    space in heap» y las pruebas que miran su texto (`test-oom`, `ArrayEnorme`, el simulador) mirando el código—; y la
+    4, las capas de abajo: en la VM-Java, 12 sitios que lanzan un texto hecho fuera y los 2 del sandbox; en la VM-C,
+    los textos de los pines, los buses, la WiFi y el Bluetooth, la carga de un overlay y los «No space in heap» y los
+    tamaños negativos que escriben las primitivas (`bpvm_prim_*`) en su búfer.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
