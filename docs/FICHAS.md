@@ -2640,7 +2640,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   siempre (es una salida: conectarlo con la UART en reset podría bajar la línea). Con la imagen nueva, dos veces: «al
   abrir, disponibles: 0», y todos los casos, como en el PC.
 
-#### 🔵 `#977` — en MOD8, el destructor de una clase que no es `public` no corre: ni por el GC ni por `owner`, ni el suyo ni el heredado; en MOD9, sí (abierta el 10-dic, en el H10, al probar en MOD8 el destructor de una UART · viene de antes: igual en la 8.1)
+#### ✅ `#977` — en MOD8, el destructor de una clase que no es `public` no corre: ni por el GC ni por `owner`, ni el suyo ni el heredado; en MOD9, sí (abierta el 10-dic, en el H10, al probar en MOD8 el destructor de una UART · viene de antes: igual en la 8.1 · Eduardo, a las tres opciones: *«Haz la 1 pero Mod8 da igual, el que importa es Mod9»* · **hecha y CERRADA** el mismo día, en el compilador: `c046783` de `toolchain`)
 
 - **Lo visto** (10-dic): `samples/StreamsUart.bp`, con sus clases sin `public`, daba en MOD8 una línea menos que en
   MOD9 —la del destructor de una UART que se pierde sin soltarla—, igual en las dos VMs. Con una sonda sin nada de la
@@ -2653,9 +2653,22 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   sus clases `public`. `StreamsUart` también, desde hoy, y lo dice en su cabecera.
 - **A quién le pasa:** a un programa compilado con `--formato=8` que tenga un destructor en una clase que no es
   `public`: lo que ese destructor suelta no se suelta (en una UART, se pierde lo que esperaba en su stream).
-- **Lo que falta:** la causa, sin mirar (las VMs encuentran el destructor por su marca, `Clase#__dtor#n`: por ahí se
-  empieza); y decidir si se arregla, mientras exista `--formato=8` (en `compat.sh`, «salida de emergencia hasta
-  cerrar V7»).
+- **La causa** (10-dic, por la noche): en MOD8 las dos VMs sacan la ranura del destructor del marcador
+  `Clase#__dtor#n` de los exports (`slotOfMarker` en la VM-Java; `ranura_dtor` en la C), y el compilador sólo
+  exportaba los marcadores de una clase `public` (`MivmEmitter`, junto al descriptor). En la sonda, `Publica#__dtor#2`
+  y nada de `Privada`. Con la misma causa: `bindMember` ignoraba en silencio el manejador de una clase no pública (lo
+  de `#664`, en `PUBLICAR.md`); una hija de `Keyboards.Keyboard` o de `Mice.Mouse` daba «la clase no tiene
+  `__despacha`»; y en la stdlib, `Spi.BusDevice` (no es `public` y hereda `~Device`) no soltaba su CS. En MOD9, la
+  ranura sale de la subtabla `CLASES`, que lleva todas las clases.
+- **Hecho:** de las tres opciones —el compilador, las VMs (subir por los padres hasta un marcador: sólo lo heredado)
+  o no arreglarlo—, la del compilador: en MOD8, los marcadores de toda clase (`exportVtableMarkers`, fuera del `if`
+  de `public`; el descriptor, como antes). Arregla los cuatro casos; un `.mod` MOD8 ya compilado, al recompilarlo.
+- **Probado:** MOD9, igual byte a byte (los 805 `.mod` de los 741 fuentes que compilan, y los 40 de la stdlib; los
+  55 que no compilan, los mismos errores); las 477 pruebas del compilador. `samples/DestruyeClasePrivada.bp`, nuevo en
+  el corpus —tres clases sin `public`: con su destructor, con el de una madre del mismo módulo y con el `~UART` de
+  `Uart.UART`; por el GC y por `owner`—: seis `ok` en MOD9 y en MOD8, en las dos VMs y con dos workers; con el
+  compilador de antes, en MOD8, seis `FALLO`. `StreamsUart` vuelve a sus clases sin `public`. La red, VERDE (23 min:
+  235 en MOD9, 226 y los 9 SKIP de siempre en MOD8, 235 con dos workers).
 
 #### ✅ `#976` — en el IDE, el «Run on Device» de un proyecto que sale en pack pasaba por el paso del AOT de la placa después de montar el pack: compilaba otra vez para un `.mod` que no sube, y decía que subía (abierta el 9-dic, vista al hacer `#923` · Eduardo, a la pregunta: *«Sí, quitarlo»* · **hecha y CERRADA** el mismo día, `45952ff` de `toolchain`)
 

@@ -1,0 +1,104 @@
+// DestruyeClasePrivada.bp — V9 #977 (10-dic): el destructor de una clase que no es `public` corre como el de una que
+// lo es: el suyo y el heredado (de una clase del mismo módulo y de una de otro), por el GC y por `owner`. En MOD8 no
+// corría: el compilador sólo exportaba los marcadores `Clase#metodo#slot` de las clases `public`, y de ellos sacan las
+// VMs la ranura del destructor. Se comprueba solo (una línea «FALLO» pone el sample en rojo).
+module DestruyeClasePrivada
+
+  import Uart
+
+  public property traza: string := ""
+
+  class Privada
+    var nombre: string
+    public function Privada(n: string)
+      this.nombre := n
+    end Privada
+    public function ~Privada()
+      traza := traza + "~Privada(" + this.nombre + ") "
+    end ~Privada
+  end Privada
+
+  public class Publica
+    var nombre: string
+    public function Publica(n: string)
+      this.nombre := n
+    end Publica
+    public function ~Publica()
+      traza := traza + "~Publica(" + this.nombre + ") "
+    end ~Publica
+  end Publica
+
+  // Sin `public`, con el destructor de su madre, del mismo módulo.
+  class HijaPrivada extends Publica
+    public function HijaPrivada(n: string)
+      super(n)
+    end HijaPrivada
+  end HijaPrivada
+
+  // Sin `public`, con el destructor de su madre, de otro módulo: el ~UART de Uart.UART, que llama a su close_().
+  class UartPrivada extends Uart.UART
+    public function UartPrivada()
+    end UartPrivada
+
+    function close_()
+      traza := traza + "~UART "
+    end close_
+  end UartPrivada
+
+  function comprueba(esperada: string, que: string)
+    if traza != esperada then
+      print "FALLO: " + que + ": [" + traza + "], y tenía que ser [" + esperada + "]"
+    else
+      print "ok  " + que + ": " + traza
+    endif
+    traza := ""
+  end comprueba
+
+  // Sin owner: al volver, nadie lo alcanza; el GC lo aparta y su destructor corre en el siguiente yield.
+  function sueltaPrivada()
+    var p: Privada := Privada("gc")
+  end sueltaPrivada
+
+  function sueltaHija()
+    var h: HijaPrivada := HijaPrivada("gc")
+  end sueltaHija
+
+  function sueltaUart()
+    var u: UartPrivada := UartPrivada()
+  end sueltaUart
+
+  // Con owner: al salir del ámbito.
+  function ownerPrivada()
+    var owner p: Privada := Privada("owner")
+  end ownerPrivada
+
+  function ownerHija()
+    var owner h: HijaPrivada := HijaPrivada("owner")
+  end ownerHija
+
+  function ownerUart()
+    var owner u: UartPrivada := UartPrivada()
+  end ownerUart
+
+  function main()
+    sueltaPrivada()
+    gc()
+    yield()
+    comprueba("~Privada(gc) ", "la suya, por el GC")
+    sueltaHija()
+    gc()
+    yield()
+    comprueba("~Publica(gc) ", "la de su madre, por el GC")
+    sueltaUart()
+    gc()
+    yield()
+    comprueba("~UART ", "la de Uart.UART, por el GC")
+    ownerPrivada()
+    comprueba("~Privada(owner) ", "la suya, por owner")
+    ownerHija()
+    comprueba("~Publica(owner) ", "la de su madre, por owner")
+    ownerUart()
+    comprueba("~UART ", "la de Uart.UART, por owner")
+    print "fin"
+  end main
+end DestruyeClasePrivada

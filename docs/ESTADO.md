@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **10-dic (noche; `#977`; Eduardo: *«Haz la 1 pero Mod8 da igual, el que importa es Mod9»*)** — **`#977`, CERRADA: en MOD8, los marcadores de vtable de toda clase, no sólo de las `public` (`c046783` de `toolchain`); MOD9, igual byte a byte; `samples/DestruyeClasePrivada.bp`, al corpus.**
+> - La causa: las dos VMs sacan de los marcadores `Clase#metodo#slot` la ranura por nombre —la del destructor, la de
+>   `bindMember` y la del `__despacha` de `Keyboards` y `Mice`—, y el compilador sólo exportaba los de una clase
+>   `public`. Con la misma causa, lo de `bindMember` de `#664` (en `PUBLICAR.md`) y, en la stdlib, `Spi.BusDevice`,
+>   que en MOD8 no soltaba su CS.
+> - Le llevé tres opciones (el compilador, las VMs subiendo por los padres, o no arreglarlo) y eligió la primera, con
+>   su criterio: MOD8 da igual. Lo mínimo: `exportVtableMarkers` fuera del `if` de `public`.
+> - Probado: los `.mod` MOD9 de todos los samples y de la stdlib, iguales con el compilador de antes y con el nuevo;
+>   el `Stdlib.pack` cambia en tres bytes de la cabecera: la hora de la compilación y su suma. El sample nuevo da seis
+>   `ok` en MOD9 y en MOD8, y con el compilador de antes, seis `FALLO` en MOD8. `StreamsUart`, otra vez sin `public`.
+> - En el arnés, dos tropiezos míos: la VM-Java, sin una flash vacía, avisaba «'Uart' cargado desde /app, tapa al de
+>   /lib» (la `/lib` de su configuración es la stdlib MOD9) y la C no (le pasaba `--libdir`); con `--flash-dir`, como
+>   la red, igual. Y un `rm -rf` con variables, que paró la comprobación de seguridad: sin borrar, carpetas nuevas.
+> - La red, VERDE (23 min; las cuentas, una más: 235 en MOD9, 226 en MOD8 con los 9 SKIP de siempre, 235 con dos
+>   workers).
+> - **Lo que acecha:** un `.mod` MOD8 ya compilado sigue con el fallo hasta recompilarlo (MOD8 sólo sale con
+>   `--formato=8`).
+> - **Lo siguiente:** 10 sueltas; después, el cierre de V9: la documentación, las pruebas finales y publicar.
+
 > **10-dic (tarde; la UART con el cable, y el H10 cerrado; Eduardo: *«Esta tarde las pruebas que faltan y cerramos H10 y #942»*)** — **El H10, CERRADO: los streams de la UART, con el cable, en la S31 y en la Pico 2, como en el PC; `#942` y `#978`, arreglados (`fb4eb54` de `runtime`); lo que sigue, a V10 en `#979`.**
 > - Antes de probar, Eduardo: *«¿el programa se bloquea hasta que termina de enviar? Esto puede ser un problema si el
 >   cable se desconecta.»* Sin control de flujo (no lo lleva ninguna), la UART saca los bits a su velocidad, haya cable

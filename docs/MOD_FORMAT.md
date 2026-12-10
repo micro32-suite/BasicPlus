@@ -236,6 +236,11 @@ Uso típico:
 - Cualquier `public class X`: se exporta el descriptor de la clase
   como data symbol para que importadores con `extends` resuelvan
   `parentOff` en `linkAll` (ver §4.3).
+- En MOD7/MOD8, los marcadores de vtable `<Cls>#<metodo>#<slot>` (la tabla de §4.1), uno por ranura de la vtable
+  efectiva de **toda** clase: con ellos valida el importador la ranura que horneó, y las VMs sacan la ranura por
+  nombre (el destructor, `bindMember`, el `__despacha` de `Keyboards` y `Mice`). Hasta V9 `#977` (10-dic), sólo los
+  de una clase `public`: con otra, esas búsquedas no encontraban nada, y su destructor no corría. En MOD9 no hay
+  marcadores: lo dice la subtabla `CLASES` (§13.3).
 
 ### 4.3 Sub-sección de class fixups (opcional — L2 v3)
 

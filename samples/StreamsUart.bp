@@ -5,7 +5,6 @@
 // stream sólo pide lo que dice available(), y con plazo 0 (nunca espera dentro del read de la UART); lo que
 // manda release() —y el destructor—; que cerrar un stream suelta la UART; y los errores, con su texto. Se comprueba a
 // sí mismo: una línea que empieza por FALLO es rojo en compat.sh. Las dos VMs, la misma salida, en MOD9 y en MOD8.
-// Sus clases son public: en MOD8, el destructor de una clase que no lo es no corre.
 module StreamsUart
 
   import IO
@@ -14,7 +13,7 @@ module StreamsUart
   var fallos: integer
 
   // El cable: una cola de bytes, uno por casilla. Lo que se pone por un lado se saca por el otro.
-  public class Cable
+  class Cable
     var datos: integer[]
     var ini: integer
     var fin: integer
@@ -48,7 +47,7 @@ module StreamsUart
   // mismo, un bucle). Lo que llega no está entero de golpe: available() da como mucho `trozo` y, una de cada tres
   // veces, 0 (todavía no ha llegado nada), para que el stream espere. Apunta si un read pidió más de lo que dijo
   // available(), o con plazo: el stream esperaría dentro de él.
-  public class UartMem extends Uart.UART
+  class UartMem extends Uart.UART
     var tx: Cable
     var rx: Cable
     var trozo: integer
