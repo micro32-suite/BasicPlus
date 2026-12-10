@@ -3362,7 +3362,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   porqué; y probarlo en la Metro (la Pico 2 no tiene esos pines). Por mirar, de paso: un `Neopixel` en esos pines (su
   driver, `pico/neopixel.c`, va siempre por la PIO 0, con la base 0).
 
-#### 🧬 `#952` — el depurador, los objetos por dentro: una referencia sale como «@» y un número, sin su clase ni sus campos, y una lista, sin lo que tiene (abierta el 7-dic, al cerrar el H2 · lo que faltó de verdad en la prueba del H2.4, con las globales · Eduardo, 7-dic: *«para mas adelante»*, y al cerrar el H2, *«a pendientes»*; una suelta, **pendiente**)
+#### 🧊 `#952` — el depurador, los objetos por dentro: una referencia sale como «@» y un número, sin su clase ni sus campos, y una lista, sin lo que tiene (abierta el 7-dic, al cerrar el H2 · lo que faltó de verdad en la prueba del H2.4, con las globales · Eduardo, 7-dic: *«para mas adelante»*, y al cerrar el H2, *«a pendientes»*; una suelta · **a V10** el 10-dic, Eduardo: *«952 lo pasamos a V10, no es nada urgente»*)
 
 - **Lo visto** (7-dic, en la prueba del H2.4, `notas/V9_H2_comandos.md`, «H2.4, la prueba»): depurando `Notas.bp`,
   `alumnos` sale `@1073741829` (tipo «ref»), y `a`, un número crudo: ni la nota de un alumno ni lo que tiene la lista.

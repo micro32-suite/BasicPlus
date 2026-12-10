@@ -503,7 +503,7 @@ lo que cambia al escribir un programa.
   para varias familias— es de V9, y sólo dentro de un proyecto que diga qué familias lleva.
 - **El depurador no despliega los objetos** (`M5`). Un local que es un objeto sale como
   `@<valor>`, sin sus campos ni sus properties (heredadas o no). La información ya está en
-  la interfaz de cada clase, en el módulo; usarla y una vista en árbol en el IDE: V9.
+  la interfaz de cada clase, en el módulo; usarla y una vista en árbol en el IDE: V10 (`#952`).
 - **Con un run, un `read` de `Uart` que espera para a los demás hilos.**
   `Uart.Port.read(datos, n, timeoutMs)` espera a nivel del sistema —el run duerme de
   milisegundo en milisegundo hasta que llegan los bytes o vence el plazo—: con UN run (las

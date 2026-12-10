@@ -45,7 +45,8 @@
 >   La P4, compilada y sin grabar: lleva la `Estacion`, que esta tarde no se tocó.
 > - **Lo que acecha:** hasta su próxima imagen, la P4, las demás ESP32 y la Metro siguen sin `#942`, y la Metro, sin
 >   `#978`.
-> - **Lo siguiente:** las 12 sueltas (las 11 de antes y `#977`); después, el cierre de V9: la documentación, las
+> - **Lo siguiente:** 11 sueltas, tras pasar `#952` a V10 (Eduardo: *«952 lo pasamos a V10, no es nada urgente»*); la
+>   primera, `#977`, tras una pausa (*«Y si, la 977 a la vuelta»*). Después, el cierre de V9: la documentación, las
 >   pruebas finales y publicar.
 
 > **10-dic (mañana, las placas; Eduardo: *«Tienes 3 placas conectadas, puedes instalar nuevas imágenes y hacer las pruebas que necesites»*)** — **Los streams, en la Pico 2, la S31 y la P4, con su imagen nueva y el `Stdlib.pack` de hoy: igual que en el PC. El socket, en la S31 por la WiFi. Falta la UART de verdad: el cable, por la tarde.**
