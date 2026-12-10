@@ -1897,6 +1897,8 @@ resources y hagamos que se pueda cambiar de idioma. Es grande pero es bastante s
     arena); en la placa el código va desde el pack.
   - **Lo siguiente** (Eduardo: *«luego la podemos extender a archivos y otros dispositivos»*): los ficheros
     (`IO.File`), la UART y los demás canales; y el `TextReader` y el `TextWriter`.
+  - **Sin un `read` que espere a tener los `n`** (el `readNBytes` de Java). Eduardo, 10-dic: *«De momento no, se
+    puede hacer uno en BP si alguien lo necesita. Yo no utilizo algo así porque puede bloquear el programa.»*
 
 #### ✅ `#880` — lo aplazado del H1.8: la captura de la VM Java, el botón con tamaño puesto a mano y la ruta relativa de `Gui.shot` (abierta el 23-nov · Eduardo, al decidir `#859`: *«3 lo aplazamos»* · hecha el 25-nov, a falta de verla Eduardo)
 
