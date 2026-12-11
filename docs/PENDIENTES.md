@@ -359,13 +359,14 @@ y que vayan apareciendo los problemas»*):
 `ArithmeticError`, `NullReferenceError`, `IndexError`, `CastError` e `IOError` (con su hija `EncodingError`), todas
 hijas de `RuntimeError` (manual §11). Siguen siendo un `RuntimeError` a secas, a propósito: los pines y los buses, la
 red, el heap lleno y la pila desbordada (en Java, `Error`, que no conviene atrapar), `parseInt` de algo que no es un
-número, un array de tamaño negativo, y un `path demasiado largo` de `pathAbsolute` (no toca ficheros). Con un `Core`
-de antes (una placa sin la imagen de V8/H7.5), todo sale como `RuntimeError`, con el mismo mensaje. (El `throw` de una
-excepción `null`, que no se atrapaba, es desde el 7-nov un `NullReferenceError` del propio `throw`: `#806`.) Una
-referencia a un objeto que ya no existe (caducada: no es null, su objeto se soltó) da un `NullReferenceError` «referencia
-a objeto eliminado (use-after-free)» al usarla: en los opcodes, a la entrada de un builtin (sus parámetros string, `#805`,
-y desde el 13-nov también los arrays y los objetos, `#807`) y a la entrada de una native (`#805`). Lo que todavía no:
-dentro de una native, una referencia que no venga de sus argumentos (un campo leído allí: circula sin su generación).
+número, un array de tamaño negativo, y un `path demasiado largo` o un `path con '..'` de `pathAbsolute` (no toca
+ficheros). Con un `Core` de antes (una placa sin la imagen de V8/H7.5), todo sale como `RuntimeError`, con el mismo
+mensaje. (El `throw` de una excepción `null`, que no se atrapaba, es desde el 7-nov un `NullReferenceError` del propio
+`throw`: `#806`.) Una referencia a un objeto que ya no existe (caducada: no es null, su objeto se soltó) da un
+`NullReferenceError` «referencia a objeto eliminado (use-after-free)» al usarla: en los opcodes, a la entrada de un
+builtin (sus parámetros string, `#805`, y desde el 13-nov también los arrays y los objetos, `#807`) y a la entrada de
+una native (`#805`). Lo que todavía no: dentro de una native, una referencia que no venga de sus argumentos (un campo
+leído allí: circula sin su generación).
 
 ### Los errores de la VM con su código: los que aún no lo llevan (V9 `#931`, 5-dic)
 
@@ -375,6 +376,16 @@ cualquier idioma. Desde el paso 1 lo llevan los errores que miraban las pruebas 
 UTF-8 mal formado, algunos de los ficheros, el NeoPixel y el sonido. Los demás salen con 0 hasta el paso 2: entre
 ellos, los de los pines y los buses, la red y la carga; y los que lanza la stdlib escrita en BP (`List`, `Map`,
 `Json`…), más adelante, con `#927`.
+
+### Una ruta no lleva `..` (V9 `#983`, decidido el 11-dic)
+
+Eduardo: *«De momento no soportamos '..'. O se indica el path absoluto, o el relativo de './' en adelante.»* Una ruta
+con `..`, relativa o absoluta (`"../x"`, `"/data/../x"`; también con la barra de Windows, `"..\\x"`), no se admite, en
+las dos VMs y en la placa: las funciones de ficheros lanzan un `IOError` «path con '..'» (60037), también `fileExists`
+e `isDirectory`, e `IO.pathAbsolute`, un `RuntimeError` con el mismo código; una imagen o una fuente no se cargan, y
+una base de datos no se abre. Para salir de la carpeta del programa, una ruta absoluta (`App.projectPath()` es la
+suya). `"./x"` sí vale (es `"x"`), y `...` o `..x` son nombres. Antes, la placa la resolvía, y la VM-Java rechazaba
+una relativa que salía de la carpeta del programa, sin código.
 
 ### No hay `struct` (aplazado el 28-nov)
 

@@ -2609,7 +2609,29 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#983` — `"../x"`: la VM-C la resuelve, sube a la carpeta de arriba (en la flash y, desde `#981`, en la SD), y la VM-Java la rechaza (`sandbox: path escapa del workdir`, con código 0); la referencia dice que falla en la placa (abierta el 11-dic, en la placa de `#981`)
+#### 🔵 `#984` — una ruta con `\`: en la placa, una letra del nombre; en el PC con Windows, las dos VMs la toman por una barra (`d\b.txt`: en la placa, un fichero suelto; en el PC, dentro de `d`) (abierta el 11-dic, de paso, con `#983` · Eduardo, el mismo día: *«yo creo que una \ es un error»* · **decidida**: la (a))
+
+- **Lo visto** (11-dic, al probar `..\x` para `#983`): un programa en `/app/rutas` con `writeFile("c\\b984.txt", …)`
+  y, tras `IO.mkdir("d")`, `writeFile("d\\b984.txt", …)` (en BP, `"\\"` es una `\`). En el micro simulado (LittleFS,
+  como la placa), los dos se escriben en la carpeta del programa con la `\` en el nombre (`/app/rutas/c\b984.txt`), y
+  `fileExists("d/b984.txt")` da false. En la VM-Java (como el IDE y con `--workdir`) y en la VM-C del PC
+  (`--basedir`), en Windows, la `\` es una barra: el primero falla (60024, «error de escritura»: no hay carpeta `c`) y
+  el segundo va a `d/b984.txt`. Las dos VMs del PC dicen lo mismo; la placa, otra cosa: con una `\`, lo que se depura
+  en el PC no es lo que hace el micro. En Linux (`#921`), la `\` es una letra, como en la placa. Con «..», ya no:
+  `#983` no lo admite con ninguna de las dos barras.
+- **Las salidas** (dichas a Eduardo): (a) que una `\` no se admita en una ruta, en todas partes, con un error con su
+  número (como «..»); (b) que sea una barra en todas partes (la VM de la placa la cambia por `/`); (c) dejarlo así,
+  documentado. Propuesta: la (a). En Windows no puede haber un nombre con `\`, así que un programa que la use no puede
+  hacer lo mismo en los dos lados: mejor un error claro en los dos que un fichero en otro sitio; y sin cambiar nada
+  por detrás, como haría la (b).
+- **Decidido** (Eduardo, 11-dic): *«#984 yo creo que una \ es un error.»* La (a): una `\` en la ruta de un programa,
+  un error con su número, en las dos VMs y en la placa, como «..» (`#983`).
+- **Por mirar antes de hacerlo:** en el PC, con `--workdir` (la VM-Java) y con `--basedir` (la VM-C),
+  `App.projectPath()` da la carpeta de Windows, con `\` (en la prueba, `<tmp>\wd_c\sub`). Una ruta absoluta hecha con
+  ella (lo de `#981`: *«que el programador se encargue de convertir los path relativos en absolutos»*) no puede fallar
+  por eso: qué hacen hoy las dos VMs con una así, y si la carpeta tiene que salir con `/`.
+
+#### ✅ `#983` — `"../x"`: la VM-C la resuelve, sube a la carpeta de arriba (en la flash y, desde `#981`, en la SD), y la VM-Java la rechaza (`sandbox: path escapa del workdir`, con código 0); la referencia dice que falla en la placa (abierta el 11-dic, en la placa de `#981` · Eduardo, 11-dic: *«De momento no soportamos '..'»* · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y la S31: `a4d7a38` de `runtime`, `264e0a2` de `toolchain`)
 
 - **Lo visto** (11-dic, al probar «.» en la SD para `#981`): un programa en `/app/rutas` con
   `writeFile("../sube981.txt", …)`. El micro simulado lo escribe en `/app/sube981.txt` (y en la SD, desde `#981`, en
@@ -2619,7 +2641,8 @@ mantiene sola.»*
   workdir es la carpeta del programa). En el PC, a mano: la VM-Java con `--workdir`, igual; la VM-C con `--basedir`,
   lo escribe en la carpeta de arriba, en el disco del PC.
 - **La referencia**, de antes de `#981` (§13.11): «Y una relativa que sube (`"../x"`) falla en la placa y en el IDE».
-  En la placa no falla. (La de §13.10, que `/../x` no sale de la raíz y falla, sí es así, en las dos VMs: `#810`.)
+  En la placa no falla. (La del párrafo de arriba, que `/../x` no sale de la raíz y falla, sí es así, en las dos VMs:
+  `#810`.)
 - **Para decidir** (Eduardo): (a) que falle también en la VM-C: una relativa no sale de la carpeta del programa, como
   en la VM-Java y como dice la referencia, con un error con su número (`#931`); (b) que suba en las dos, como en la
   placa: por la regla de `#981` (*«'x' habría que entenderlo como './x'»*), `"../x"` es `App.projectPath()` +
@@ -2627,6 +2650,43 @@ mantiene sola.»*
   flash, su rechazo no protege nada. Lo que sí protege es el disco del PC: con la (b), no se sale de la flash del IDE
   ni de la carpeta de `--workdir` o `--basedir` (falla, como `/../x`), y la VM-C del PC, que hoy sale, tampoco.
   Propuesta: la (b).
+- **Decidido** (Eduardo, 11-dic): *«OK. De momento no soportamos '..' . O se indica el path absoluto, o el relativo de
+  './' en adelante.»* Ni la (a) ni la (b): «..» no se admite, ni en una relativa ni en una absoluta (tampoco
+  `/data/../x`, que la placa usaba sin salir de la flash).
+- **Hecho** (11-dic), la misma regla en las dos VMs: un trozo entre barras que es «..» (`conPuntoPunto` en la VM-Java,
+  `bpvm_fs_con_puntos` en la VM-C; una ruta con esquema, `pack:P/x`, no es de ficheros y no se mira). Las barras, `/`
+  y `\`: en Windows, `..\x` también sube (la VM-Java lanzaba «sandbox: path escapa del workdir» y la VM-C del PC
+  escribía en la carpeta de arriba); en la placa, la `\` es una letra más y `..\x`, un nombre. No se admite en
+  ninguna, para que sea lo mismo en todas (lo demás de la `\`, `#984`). Las funciones de ficheros lanzan un `IOError`
+  «path con '..'», con su número, 60037 (el siguiente de `ficheros.properties`), antes de buscar la ruta en ningún
+  sitio, tampoco en el pack en ejecución (que busca por el nombre del fichero: `"../x.png"` le daba su `x.png`);
+  también `fileExists` e `isDirectory`, como con un path demasiado largo. `IO.pathAbsolute`, un `RuntimeError` con el
+  mismo número (no toca ficheros). Una imagen o una fuente de la GUI, sin cargar (como un path demasiado largo); una
+  base de SQLite, sin abrir (la capa de ficheros de la BIOS). En la VM-C (`a4d7a38`), `read_bp_ruta_leer` y
+  `throw_ruta` en los dieciséis sitios de los builtins que leen la ruta de un programa, y `bpvm_fs_resolve` da NULL;
+  el marco de la pila de los builtins, el mismo (1800 bytes en la Pico, con `-fstack-usage`). En la VM-Java
+  (`264e0a2`), en `sandboxPath`, `enPcSinLanzar`, el envoltorio del pack y `pathAbsoluteBp`. El mensaje, en `Vm` (el
+  de las dos VMs), con las tablas de la C regeneradas. Fuera, lo que carga módulos (`Overlay.load`, un RUN, un
+  `import`): no son funciones de ficheros. La documentación: la referencia (§13.11, en las dos lenguas: las rutas y
+  `pathAbsolute`), `BUILTINS` (la 68: `pathAbsolute("a/../b")` ya no da `a/../b`) y `PENDIENTES` (la limitación, *de
+  momento*).
+- **Probado:** `RutaFueraFlash` (en el corpus desde `#810`), reescrita: siete rutas (`/../x`, `/a/../../x`,
+  `/data/../x`, `../x`, `a/../x`, `..\x`, `a\..\x`) por las funciones de ficheros, `File` y `pathAbsolute`: 121
+  `IOError` y 7 `RuntimeError`, todos 60037, igual en las dos VMs, también por `bp run` (el camino del usuario).
+  `rutas_smoke`: `"../x"` y `pathAbsolute("../x")` en los ocho sitios de `RutasRel` (60037), y una imagen con «..»,
+  relativa y absoluta, sin cargar, en los de `RutasPlaca` (el micro simulado y la VM-Java como el IDE); con el micro
+  simulado de antes, rojo (escribía `../x` y cargaba la imagen). La `\`, en los cuatro sitios (el micro simulado, la
+  VM-Java como el IDE y con `--workdir`, la VM-C con `--basedir`): 60037, y nada escrito en ningún sitio. Las pruebas
+  de la fachada (`test_fs_vfs`, 81): «..» entre barras, al principio y al final; no «.», «...», «..x» ni un esquema.
+  SQLite, en un micro simulado con base de datos: con «..», relativa, absoluta o con la `\`, no se abre ni deja nada;
+  con `./x`, en la carpeta (el de antes la abría arriba). Las 98 pruebas de la VM-Java. La red, VERDE, dos veces:
+  antes de la barra de Windows y con ella (23 min: MOD9 236; MOD8 227, con los 9 SKIP de siempre; dos workers 236; la
+  cápsula 59; las pruebas de C, 118 de 118; el micro simulado, 17 de 17; `run_tarea_smoke`, 49; `rutas_smoke`, 30).
+- **En la placa** (11-dic, la S31, con el OK de `#981`): la imagen nueva, con `nm` antes de grabar (el texto y el
+  rodata en sus páginas de 64 KB y el heap quieto: los packs sellados, sin regrabar; en la placa, `packRamBase` y la
+  zona, los de antes). Por el cable (`rutas_placa.py`), 22 de 22: `"../x"`, 60037 en `/app/rutas`, en `/app` y en la
+  SD, y la imagen con «..», sin cargar, en los cinco sitios de `RutasPlaca`. Y `RutaFueraFlash`, por `bp run --placa`:
+  los mismos códigos que en el PC, línea a línea (136 líneas; el texto, en inglés: la placa no tiene `language`).
 
 #### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812`)
 
@@ -3399,6 +3459,14 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   el DE de la USART baja tras el bit de parada; en la Pico, a mano: subir el pin, escribir, `uart_tx_wait_blocking` y
   bajarlo.
 - **Hecho cuando:** decidido en BP (Eduardo), hecho en las ESP32 y probado con el adaptador, en los dos sentidos.
+- **Eduardo, 11-dic** (al preguntarle si quedaba algo sencillo): *«El #958 . En algunas UARTs soportan trabajar en
+  modo RS485 ( Creo que las ESP32 lo soportan ). En ese caso el RTS lo utilizan para controlar la dirección. Si no
+  está soportado por hardware, lo tenemos que hacer nosotros. Se puede hacer fuera de nuestra clase pero suyo sería
+  que lo soportase, ahorrando trabajo a los programadores. También algunas familias soportan el modo IrDA ( infrarojos
+  ) y TTL invertido. De momento nos podemos concentrar en el RS485 que es el mas frecuente despues del TTL normal.»*
+  Que lo haga la clase: con el modo RS485 de la UART donde lo haya (el RTS, en las ESP32; el DE, en la STM32), y a
+  mano donde no (la Pico). El IrDA y el TTL invertido, más adelante. **Lo siguiente:** mirar cómo está hoy la UART (la
+  clase del H10 y las tres familias) y proponerle cómo se pide en BP, con un ejemplo.
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 

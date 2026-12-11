@@ -754,11 +754,11 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
   así que lanza <code>RuntimeError</code> atrapable en vez de inventarse una.
 </p>
 <p>
-  <strong>En el PC, la flash es una carpeta</strong> (V8): una ruta de la placa, de las que empiezan por <code>/</code>
-  (<code>/sys/bluetooth.json</code>), va dentro de <code>~/.basicplus/flash</code> (en Windows,
+  <strong>En el PC, la flash es una carpeta</strong> (V8): una ruta de la placa, de las que empiezan por
+  <code>/</code> (<code>/sys/bluetooth.json</code>), va dentro de <code>~/.basicplus/flash</code> (en Windows,
   <code>%USERPROFILE%\.basicplus\flash</code>), la misma en las dos VMs, y lo que se guarda ahí se queda, como en una
-  placa. Otra carpeta, con <code>--flash-dir=&lt;carpeta&gt;</code>. Una ruta que sube más allá de la raíz
-  (<code>/../x</code>) no sale de ella: falla, como en la placa.
+  placa. Otra carpeta, con <code>--flash-dir=&lt;carpeta&gt;</code>. Una ruta no sale de ella: una con <code>..</code>
+  (<code>/../x</code>) no se admite, ni en el PC ni en la placa (abajo).
 </p>
 <p>
   <strong>Una ruta relativa</strong> (sin <code>/</code> delante: <code>"lecturas.csv"</code>) es de la
@@ -771,9 +771,11 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
   programa va suelto (y <code>/data</code> para un <code>/data/X.mod</code>); en una VM del PC lanzada a mano, la de
   <code>--workdir</code> (VM Java) o <code>--basedir</code> (VM-C), y sin ellas, la carpeta desde la que se lanza. Al
   leer, si no está en esa carpeta, se busca en los packs. Una que no cabe, con la carpeta delante, en 255 bytes, falla
-  («path demasiado largo»). Y una relativa que sube (<code>"../x"</code>) falla en la placa y en el IDE. <em>Cambió en
-  V9</em>: antes, en la placa, se escribía en la raíz de la flash y al leer se buscaba en la carpeta, en la raíz y en
-  <code>/app</code>, y <code>readFile</code> podía leer otro fichero que el que se acababa de escribir.<br>
+  («path demasiado largo»). Y una con <code>..</code> (<code>"../x"</code>, <code>"/data/../x"</code>) no se admite,
+  de momento: falla («path con '..'»), también en <code>fileExists</code> y en <code>IO.pathAbsolute</code>; para
+  salir de la carpeta del programa, una ruta absoluta. <em>Cambió en V9</em>: antes, en la placa, se escribía en la
+  raíz de la flash y al leer se buscaba en la carpeta, en la raíz y en <code>/app</code>, y <code>readFile</code>
+  podía leer otro fichero que el que se acababa de escribir.<br>
   <strong>Para los datos de un programa, una ruta de <code>/data</code></strong>, cada programa en su carpeta
   (<code>"/data/Termostato/lecturas.csv"</code>): es el mismo fichero en la placa, en el IDE y en una VM del PC, y el IDE
   no la toca nunca. <em>V8</em>.
@@ -816,9 +818,10 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
           por <code>/</code> o lleva esquema (<code>x:</code>), tal cual; si hay
           proyecto, <code>&lt;projectPath&gt;/p</code>; si no, tal cual (lo relativo se
           queda relativo). <strong>No</strong> mira el disco ni normaliza
-          <code>..</code>/<code>.</code>: así responde lo mismo en el PC y en la placa.
+          <code>.</code>: así responde lo mismo en el PC y en la placa.
           Es el fichero que usan las funciones de ficheros con esa ruta (<em>V9</em>); si
-          no cabe en 255 bytes, «path demasiado largo».
+          no cabe en 255 bytes, «path demasiado largo»; con <code>..</code>, que no se
+          admite, «path con '..'» (<em>V9</em>).
           <em>Cambió en V6</em> (antes devolvía la ruta del SO del PC).</td></tr>
   <tr><td><code>mkdir(p)</code></td>
       <td>Crea el directorio (y los intermedios que falten). No falla si ya existe.</td></tr>

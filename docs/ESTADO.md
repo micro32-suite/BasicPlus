@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **11-dic (mediodía; `#983`, «..»)** — **`#983`, CERRADA: una ruta con «..» no se admite, de momento, en las dos VMs y en la placa (`a4d7a38` de `runtime`, `264e0a2` de `toolchain`).**
+> - Eduardo, a las dos salidas: *«De momento no soportamos '..' . O se indica el path absoluto, o el relativo de './'
+>   en adelante.»* Ni una ni otra: «..», ni en una relativa ni en una absoluta.
+> - Lo que decidí yo al hacerlo (dicho a Eduardo): también la absoluta (`/data/../x`); `fileExists` e `isDirectory`
+>   lanzan, como con un path demasiado largo; una imagen o una fuente no se cargan; `pack:P/x` no se mira; el número,
+>   60037: `IOError` en las funciones de ficheros, `RuntimeError` en `pathAbsolute`; la `\` también separa (en
+>   Windows, `..\x` sube); y lo que carga módulos (`Overlay.load`, un RUN), sin tocar.
+> - `RutaFueraFlash` (la de `#810`), reescrita: siete rutas con «..» por cada función de ficheros, 60037 en las dos
+>   VMs. `rutas_smoke`, con `"../x"` y una imagen con «..». SQLite, en un micro simulado con base de datos.
+> - La red, VERDE, dos veces: antes de la barra de Windows y con ella (23 min: MOD9 236; MOD8 227, con los 9 SKIP de
+>   siempre; dos workers 236; la cápsula 59; las pruebas de C, 118 de 118; el micro simulado, 17 de 17;
+>   `run_tarea_smoke`, 49; `rutas_smoke`, 30).
+> - La placa, la S31: la imagen nueva (los packs sellados, sin regrabar), 22 de 22 por el cable, y `RutaFueraFlash`,
+>   con los mismos códigos que en el PC. En ella queda, además de lo de `#981`, `/app/RutaFueraFlash.mod`.
+> - De paso, `#984`, abierta: una ruta con `\` es un nombre en la placa y una carpeta en el PC con Windows (las dos
+>   VMs del PC, igual). Eduardo, a las tres salidas: *«yo creo que una \ es un error»*, la (a). Antes de hacerlo, lo
+>   de `App.projectPath()` en el PC, que da la carpeta de Windows con `\`.
+> - Y Eduardo, del RS485 de la S31 (`#958`): que lo haga la clase, con el modo RS485 de la UART donde lo haya y a mano
+>   donde no; el IrDA y el TTL invertido, más adelante. Y *«#921 lo vemos esta tarde»*.
+> - **Lo siguiente:** `#984`, la (a); `#958`, la propuesta de cómo se pide en BP; `#921`, con Eduardo, esta tarde;
+>   `#982`; la parte 4 del paso 2 de `#931`; que cambie `Estacion` a `/estacion.db`, y entonces la P4.
+> - **Lo que acecha:** un programa de placa con «..» en una ruta (antes subía de carpeta) ahora falla; y lo de `#981`:
+>   uno que guarde con una ruta relativa empieza de cero en su carpeta. La P4, todavía sin las dos.
+
 > **11-dic (tarde; `#981`, la carpeta del `.mod` y la placa)** — **`#981`, CERRADA: la carpeta del programa es la de su `.mod`, esté donde esté, y probada en una placa, la S31 (`4c96ecf` de `runtime`); de paso, la SD no entendía «.» (arreglado) y `#983`, abierta.**
 > - Eduardo, a lo que quedaba por decidir: *«la carpeta del .mod»*. En la VM-C, `/data/X.mod` → `/data`;
 >   `/app/<p>/sub/X.mod` → `/app/<p>/sub`; un RUN relativo, la del `.mod` que encuentra. La VM-Java ya lo hacía.

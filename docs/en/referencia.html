@@ -756,8 +756,8 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   <strong>On the PC, the flash is a folder</strong> (V8): a board path, one that starts with <code>/</code>
   (<code>/sys/bluetooth.json</code>), goes inside <code>~/.basicplus/flash</code> (on Windows,
   <code>%USERPROFILE%\.basicplus\flash</code>), the same for both VMs, and what is saved there stays, as on a board.
-  Another folder, with <code>--flash-dir=&lt;folder&gt;</code>. A path that climbs above the root (<code>/../x</code>)
-  does not leave it: it fails, as on a board.
+  Another folder, with <code>--flash-dir=&lt;folder&gt;</code>. A path does not leave it: one with <code>..</code>
+  (<code>/../x</code>) is not supported, neither on the PC nor on a board (below).
 </p>
 <p>
   <strong>A relative path</strong> (no leading <code>/</code>: <code>"readings.csv"</code>) belongs to the
@@ -770,10 +770,11 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   own (and <code>/data</code> for a <code>/data/X.mod</code>); in a PC VM launched by hand, the one of
   <code>--workdir</code> (Java VM) or <code>--basedir</code> (C VM), and without them, the folder it is launched from.
   When reading, if it is not in that folder, it is looked up in the packs. One that does not fit in 255 bytes, with
-  the folder in front, fails («path too long»). And a relative path that climbs (<code>"../x"</code>) fails on a board
-  and in the IDE. <em>Changed in V9</em>: before, on a board, it was written at the root of the flash and looked up,
-  when reading, in the folder, at the root and in <code>/app</code>, and <code>readFile</code> could read a file other
-  than the one just written.<br>
+  the folder in front, fails («path too long»). And one with <code>..</code> (<code>"../x"</code>,
+  <code>"/data/../x"</code>) is not supported, for now: it fails («path with '..'»), also in <code>fileExists</code>
+  and in <code>IO.pathAbsolute</code>; to leave the program's folder, an absolute path. <em>Changed in V9</em>:
+  before, on a board, it was written at the root of the flash and looked up, when reading, in the folder, at the root
+  and in <code>/app</code>, and <code>readFile</code> could read a file other than the one just written.<br>
   <strong>For a program's data, a path in <code>/data</code></strong>, each program in its own folder
   (<code>"/data/Thermostat/readings.csv"</code>): it is the same file on a board, in the IDE and in a PC VM, and the IDE
   never touches it. <em>V8</em>.
@@ -816,9 +817,10 @@ m.unlock()              <span class="comment">// releases and hands off to the f
           with <code>/</code> or has a scheme (<code>x:</code>), as is; if there is a
           project, <code>&lt;projectPath&gt;/p</code>; otherwise as is (relative stays
           relative). It does <strong>not</strong> look at the disk or normalize
-          <code>..</code>/<code>.</code>: that way it answers the same on the PC and on
-          the board. It is the file that the file functions use with that path
-          (<em>V9</em>); if it does not fit in 255 bytes, «path too long».
+          <code>.</code>: that way it answers the same on the PC and on the board. It
+          is the file that the file functions use with that path (<em>V9</em>); if it
+          does not fit in 255 bytes, «path too long»; with <code>..</code>, which is
+          not supported, «path with '..'» (<em>V9</em>).
           <em>Changed in V6</em> (it used to return the PC's OS path).</td></tr>
   <tr><td><code>mkdir(p)</code></td>
       <td>Creates the directory (and any missing intermediates). Does not fail if it already exists.</td></tr>
