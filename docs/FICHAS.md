@@ -2623,7 +2623,7 @@ mantiene sola.»*
 - **Por mirar:** el tiempo de cada RUN, uno a uno (el medidor de `#812`, `mide_run.py`, ya no está): si unos esperan
   ~15 ms y otros nada (una espera con plazo que el temporizador de 15,6 ms alarga) o todos un poco más (la CPU).
 
-#### 🔵 `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980`)
+#### ⏳ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha el 11-dic en las dos VMs y en el micro simulado**, `d9bd0c1` de `runtime` y `d65d9a3` de `toolchain`; **en curso**: falta la placa, después de que `Estacion` abra `/estacion.db`)
 
 - **Lo visto** (10-dic, en el micro simulado, un programa en `/app/largo`): `pathAbsolute("corto.txt")` da
   `/app/largo/corto.txt`, y `writeFile("corto.txt", …)` deja el fichero en `/corto.txt`; `readFile` lo encuentra,
@@ -2638,6 +2638,62 @@ mantiene sola.»*
   la placa, una relativa va a la raíz. Lo mínimo, y las dos decisiones se quedan como están. (b) Que en la placa diga
   dónde se escribe, la raíz: entonces no es dónde se lee un fichero que esté en la carpeta del programa. (c) Que en la
   placa la relativa se escriba en la carpeta del programa: es volver sobre `#823`. Propuesta: la (a).
+- **Decidido** (Eduardo, 11-dic), otra regla, que cubre las tres: *«las aplicaciones han de poder trabajar con path
+  relativos y con path absolutos. […] Nosotros podemos trabajar con el path de la aplicación como path base. […]
+  Entonces './' hay que entenderlo como App.getPath() y 'x' habría que entenderlo como './x'. Si las funciones de
+  archivos solo soportan path absolutos, se documenta y entonces que el programador se encargue de convertir los path
+  relativos en absolutos.»* De esas dos formas, a la propuesta, la primera (*«OK»*; *«Y si en V9»*): las funciones de
+  ficheros entienden «x» como `App.projectPath()` + «/x», en todas partes, al leer y al escribir: `writeFile("x")` es
+  `writeFile(IO.pathAbsolute("x"))`. La otra, sólo absolutas, o lanza con una relativa (y rompe lo que hoy funciona en
+  el IDE) o calla, que es documentar la trampa de hoy. Vuelve sobre `#823`. Con cuatro puntos, también a la propuesta:
+  1. Sin proyecto (`/app/X.mod`), la carpeta del programa es `/app`, como ya hace el IDE.
+  2. En una VM del PC lanzada a mano, la carpeta desde la que se lanza, como hoy (con `--workdir`, otra); propuse la
+     del `.mod`, y al mirarlo no: `pathAbsolute` sacaría por el stdout rutas del PC (lo que quitó `#484`; `IoPathAbs`,
+     del corpus, daría otra cosa en cada máquina), en la VM-Java esa carpeta decide también dónde se buscan los
+     módulos, y es lo que dijo Eduardo el 14-nov de un programa del PC (*«los ficheros se crean según desde donde se
+     llama el programa»*). Con la corrección, *«OK»* (11-dic).
+  3. Al leer, sólo en la carpeta del programa, sin buscar después en la raíz ni en `/app`; los recursos de los packs,
+     por su nombre, como hoy.
+  4. `Estacion` abre su base, `estacion.db`, en la raíz, con la `/` delante (*«La aplicación de la estación que añada
+     '/' al nombre de la BD y problema resuelto»*). Es de Eduardo: antes de que llegue a la P4 una imagen con esto.
+- **El plan:** el mapa de lo que toca —las operaciones de ficheros de las dos VMs, la base de datos, las imágenes y
+  los sonidos, `App.projectPath()`, los programas y las pruebas que usan relativas, la documentación (la referencia
+  §13.11, la guía del IDE, `BUILTINS`, `AGENTS.md`)—; después, Java → C → placa.
+- **Al hacer el mapa, una corrección** (dicha a Eduardo): «la VM-Java ya cumple tu regla» era falso. Escribía y leía
+  en su carpeta, pero en el IDE `App.projectPath()` y `App.mainModulePath()` daban rutas del PC, que las funciones de
+  ficheros rechazaban (`readFile(App.projectPath() + "/x")`: «path absoluto rechazado por sandbox»), y las imágenes
+  se leían de la carpeta desde la que se lanzó la VM.
+- **Hecho** (11-dic), en la VM-C (`d9bd0c1` de `runtime`): la regla, una función, `bpvm_fs_del_programa`, la misma que
+  da `IO.pathAbsolute`, en el mismo búfer (uno más agrandaría la pila del `switch` de los builtins). Las funciones que
+  escriben, borran o crean, con ella; las que leen, con `bpvm_fs_resolve`: la carpeta del programa y, si no está, los
+  packs (ya no tal cual ni `/app`). Lo que no cabe con la carpeta, «path demasiado largo» (antes se truncaba y se
+  buscaba otro fichero). Un programa suelto (`/app/X.mod`), con carpeta, `/app`. Los mensajes, con la ruta del
+  programa. `listDir("")`, la carpeta, como `"."` (y como la VM-Java). La capa de ficheros de la BIOS (la base de
+  SQLite y su journal), también. La VM-C del PC, con `--basedir` absoluta. En la VM-Java (`d65d9a3` de `toolchain`):
+  `carpetaDelPrograma()`, la de la placa si su carpeta está en la flash (el IDE), la del PC si no (`--workdir` a
+  mano); la dan `App.projectPath()` y `pathAbsolute`, y con ella se mide el tope, como en la C; `mainModulePath()`, la
+  de la placa; una absoluta dentro de su carpeta vale; las imágenes, los packs y después la carpeta. Y la
+  documentación: la referencia (§13.11, `App`), la GUI, la guía del IDE (con las suyas en inglés), `SHOT_FORMAT`,
+  `BUILTINS`, `AGENTS.md`, la ayuda de `bp` (`get /app/X.shot`) y los comentarios de `App` e `IO` (sin mover una
+  línea: su `.mod` y su `.dbg`, los mismos).
+- **Probado:** `rutas_smoke`, nuevo, en la red (`check-sim`): tres programas —las funciones de ficheros con relativas;
+  la carpeta, el principal, la raíz y las imágenes; el tope de 255 bytes con la carpeta— en siete sitios: el micro
+  simulado en `/app/rutas` y en `/app`, la VM-Java como el IDE en los dos, la VM-Java con `--workdir` y la VM-C con
+  `--basedir`, absoluta y relativa; lo esperado, y lo mismo byte a byte. Con el micro simulado de antes, rojo en
+  cuatro casos, los cuatro por lo que arregla esto. `test-fsvfs`, 16 comprobaciones más. La pila, con la orden de la
+  Pico: `bpvm_call_builtin`, de 2136 a 1800 B (el búfer de 600 de `readFile` fijaba el marco); en la BIOS, +96 B en el
+  camino de SQLite, que corre en la pila del run (16 KB; el peor caso medido, unos 6,5). La red, VERDE (23 min: 236 en
+  MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers, las 118 pruebas de C y el micro simulado, 17/17,
+  con `rutas_smoke`); también el caso G de `run_tarea_smoke`, esta vez: `#982` sigue abierta (un fallo intermitente no
+  se cierra por no salir).
+- **Por el camino**, una regresión mía, cazada antes de la red: `listDir("")`, que la VM-C de antes resolvía a la
+  carpeta del programa, daba error. Arreglada, y en `rutas_smoke`.
+- **Queda:** (1) la placa (Java → C → placa): una imagen con esto, con el OK de Eduardo, y antes `Estacion` con
+  `/estacion.db` (con esta imagen, `"estacion.db"` se abriría en la carpeta del programa: una base nueva y vacía, y la
+  de la raíz, sin tocar). Lo mismo para cualquier programa de una placa que guarde con una ruta relativa: lo de antes
+  sigue en la raíz. (2) Por decidir: un programa que corre fuera de `/app` (`/data/X.mod`): la VM-C no le da carpeta
+  (sus relativas, a la raíz, como antes) y la VM-Java, la de su `.mod`; la regla («App.getPath() nos devuelva su
+  path») apunta a la del `.mod`. El IDE y `bp` siempre corren en `/app`.
 
 #### ✅ `#980` — `IO.pathAbsolute` con una ruta de más de 255 bytes: la VM-C lanza «path demasiado largo» y la VM-Java la devuelve tal cual (abierta el 10-dic, de paso, con la parte 3 del paso 2 de `#931` · Eduardo: *«980 primero»* · **hecha y CERRADA** el mismo día, en la VM-Java: `a7c56fb` de `toolchain`)
 

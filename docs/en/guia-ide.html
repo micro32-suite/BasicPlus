@@ -402,10 +402,10 @@
   is no project (the Console names it when it starts: «la carpeta del programa: …»,
   the program's folder), and the folder stays when it ends: what the program saves
   with a relative path (<code>"lecturas.csv"</code>) is still there on the next Run,
-  and you can look at it. On the board, instead, that same path goes to the root of
-  the flash (<code>/lecturas.csv</code>), not to the program's folder: for it to save
-  the same on the PC and on the board, a <code>/data</code> path
-  (<code>"/data/Termostato/lecturas.csv"</code>;
+  and you can look at it. On the board, that same path goes to the same place, the
+  program's folder (<code>/app/Termostato/lecturas.csv</code>; <em>V9</em>: before,
+  to the root of the flash). For its data not to depend on the program's folder, a
+  <code>/data</code> path (<code>"/data/Termostato/lecturas.csv"</code>;
   <a href="referencia.html#stdlib-io">reference §13.11</a>). With a project, the IDE
   deletes from that folder the <code>.mod</code>, <code>.bpi</code> and
   <code>.dbg</code> files it no longer uploads («sobraba X.mod: borrado», left over:

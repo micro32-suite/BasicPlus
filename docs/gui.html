@@ -1010,7 +1010,8 @@ scr.onKey := pant::tecla
   (misma librería, mismas fuentes). Va en la instalación (<code>bin/bpgenvm-c.exe</code>). Por línea de
   órdenes, <code>bp run --c</code>: compila si hace falta y le dice a la VM-C dónde está la biblioteca estándar;
   las opciones de abajo van delante del programa (<code>bp run --c --screen=240x240 MiApp.bp</code>), y las rutas
-  relativas del programa (<code>.win</code>, imágenes) son desde la carpeta en que se lanza. Desde el IDE es el
+  relativas del programa (sus ficheros, imágenes, <code>.win</code>) son desde la carpeta en que se lanza, o la de
+  <code>--basedir</code>. Desde el IDE es el
   botón <em>Run Window</em>, que lo prepara y la lanza por ti:
 </p>
 <pre><code>bp run --c MiApp.bp</code></pre>
@@ -1020,7 +1021,7 @@ scr.onKey := pant::tecla
   <tr><td><code>--mem=N</code></td><td>Memoria de la VM en bytes (por defecto 512&nbsp;KiB). Útil para ensayar el presupuesto de una placa concreta.</td></tr>
   <tr><td><code>--screen=WxH</code></td><td>Tamaño del screen (por defecto 480×320). Con <code>--screen=240x240</code> el PC imita al C6: el volcado y <code>toJson()</code> salen como en la placa.</td></tr>
   <tr><td><code>--no-screen</code></td><td>Sin ventana: el programa corre igual (y <code>Gui.shot</code> captura igual), útil en pruebas automáticas.</td></tr>
-  <tr><td><code>--basedir=DIR</code></td><td>Raíz para rutas relativas (<code>readFile</code>, <code>load</code>, imágenes) si no se lanza desde la carpeta del proyecto.</td></tr>
+  <tr><td><code>--basedir=DIR</code></td><td>La carpeta del programa (<code>App.projectPath()</code>): la de sus rutas relativas, al leer y al escribir (<code>readFile</code>, <code>writeFile</code>, <code>load</code>, imágenes…), si no es la carpeta desde la que se lanza.</td></tr>
   <tr><td><code>--libdir=DIR</code></td><td>El <code>/lib</code> del PC: dónde está la biblioteca estándar cuando no está junto al programa (lo que <code>stdlibDir</code> de <code>BpVM.cfg</code> es para la VM Java). Los módulos se buscan en la carpeta del programa, luego aquí, luego en los packs (<code>--pack=</code>).</td></tr>
   <tr><td><code>--trace</code></td><td>Traza por instrucción (diagnóstico).</td></tr>
 </table>
@@ -1222,8 +1223,10 @@ Gui.<span class="fn">join</span>()</code></pre>
   sin una vuelta de lazo, sale con la casilla vacía. La captura es lo que se ve en ese instante, no el modelo.
 </p>
 <p>
-  En la placa el fichero queda en el sistema de archivos (una ruta relativa, desde su raíz: <code>"MiApp.shot"</code>
-  es <code>/MiApp.shot</code>; para dejarlo en otro sitio, la ruta entera, <code>"/data/MiApp.shot"</code>) y se baja
+  En la placa el fichero queda en el sistema de archivos (una ruta relativa, en la carpeta del programa:
+  <code>"MiApp.shot"</code> es <code>/app/MiApp.shot</code> si va suelto, o
+  <code>/app/&lt;proyecto&gt;/MiApp.shot</code>; para dejarlo en otro sitio, la ruta entera,
+  <code>"/data/MiApp.shot"</code>; <em>V9</em>: antes, en la raíz) y se baja
   con el <code>get</code> de la consola del IDE —desde V7, también con el programa en marcha: la placa lo manda a
   trozos, entre su salida— o, sin el IDE, con <code>bp placa</code> (V8.5, §16 de la referencia). En el PC se pasa a
   PNG con <code>bp png</code>:

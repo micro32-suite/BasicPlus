@@ -694,7 +694,7 @@ The IDE's *Run* button executes the program on the Java VM and paints the widget
 <a id="ej-host"></a>
 ### 23.2 Real render on the PC (VM-C + LVGL/SDL)
 
-The host C VM built with LVGL opens an SDL window and paints **exactly like the board** (same library, same fonts). It comes with the installation (`bin/bpgenvm-c.exe`). From the command line, `bp run --c`: it compiles if needed and tells the C VM where the standard library is; the options below go before the program (`bp run --c --screen=240x240 MyApp.bp`), and the program's relative paths (`.win`, images) start at the folder it is launched from. From the IDE it is the *Run Window* button, which prepares it and launches it for you:
+The host C VM built with LVGL opens an SDL window and paints **exactly like the board** (same library, same fonts). It comes with the installation (`bin/bpgenvm-c.exe`). From the command line, `bp run --c`: it compiles if needed and tells the C VM where the standard library is; the options below go before the program (`bp run --c --screen=240x240 MyApp.bp`), and the program's relative paths (its files, images, `.win`) start at the folder it is launched from, or at the one of `--basedir`. From the IDE it is the *Run Window* button, which prepares it and launches it for you:
 
 ```
 bp run --c MyApp.bp
@@ -707,7 +707,7 @@ Useful options:
 | `--mem=N` | VM memory in bytes (default 512 KiB). Handy to rehearse a specific board's budget. |
 | `--screen=WxH` | Screen size (default 480×320). With `--screen=240x240` the PC mimics the C6: the dump and `toJson()` come out as on the board. |
 | `--no-screen` | No window: the program runs the same (and `Gui.shot` captures the same), useful in automated tests. |
-| `--basedir=DIR` | Root for relative paths (`readFile`, `load`, images) when not launching from the project folder. |
+| `--basedir=DIR` | The program's folder (`App.projectPath()`): the one of its relative paths, for reading and writing (`readFile`, `writeFile`, `load`, images…), when it is not the folder it is launched from. |
 | `--libdir=DIR` | The PC's `/lib`: where the standard library is when it is not next to the program (what `stdlibDir` in `BpVM.cfg` is for the Java VM). Modules are looked up in the program's folder, then here, then in the packs (`--pack=`). |
 | `--trace` | Per-instruction trace (diagnostics). |
 
@@ -845,7 +845,7 @@ Gui.join()
 
 **Pump before capturing.** The LVGL theme animates state transitions (the check of a `Checkbox` takes ~100 ms to appear): a capture right after `cb.checked := true`, without a loop iteration, comes out with the box empty. The capture is what is seen at that instant, not the model.
 
-On the board the file lands in the file system (a relative path, from its root: `"MyApp.shot"` is `/MyApp.shot`; to leave it elsewhere, the full path, `"/data/MyApp.shot"`) and is downloaded with the `get` command of the IDE console —since V7, also while the program is running: the board sends it in chunks, between its output— or, without the IDE, with `bp placa` (V8.5, §16 of the reference). On the PC, `bp png` turns it into a PNG:
+On the board the file lands in the file system (a relative path, in the program's folder: `"MyApp.shot"` is `/app/MyApp.shot` if it runs on its own, or `/app/<project>/MyApp.shot`; to leave it elsewhere, the full path, `"/data/MyApp.shot"`; *V9*: before, at the root) and is downloaded with the `get` command of the IDE console —since V7, also while the program is running: the board sends it in chunks, between its output— or, without the IDE, with `bp placa` (V8.5, §16 of the reference). On the PC, `bp png` turns it into a PNG:
 
 ```
 bp placa COM22 get MyApp.shot   (downloads it from the board at COM22)

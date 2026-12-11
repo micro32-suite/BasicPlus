@@ -17,16 +17,18 @@ module App
     inline CALL_BUILTIN 211
   end mainModule
 
-  // Ruta completa del módulo principal (p.ej. "/app/calc/Main.mod").
+  // Ruta completa del módulo principal (p.ej. "/app/calc/Main.mod"; en la placa y
+  // con el IDE, la de la placa).
   public function mainModulePath(): string
     inline CALL_BUILTIN 212
   end mainModulePath
 
-  // Carpeta del proyecto en ejecución (p.ej. "/app/calc"); "" si modo plano.
-  // Úsala para construir rutas de recursos a mano:
-  //   readFile(App.projectPath() + "/datos/x.csv")
-  // (Los recursos RELATIVOS —readFile("x"), load(".win"), imágenes— ya resuelven
-  //  implícitamente bajo esta raíz; estas funciones son la vía EXPLÍCITA.)
+  // La carpeta del programa (p.ej. "/app/calc"; suelto, "/app"; en una VM del PC,
+  // la de --workdir o --basedir, y "" sin ellas).
+  // Una ruta RELATIVA es de esta carpeta en TODAS las funciones de ficheros, al
+  // leer y al escribir (V9 #981, Eduardo: «'x' habría que entenderlo como './x'»):
+  //   writeFile("x.csv", s)  es  writeFile(App.projectPath() + "/x.csv", s)
+  // y lo que da IO.pathAbsolute("x.csv"). Esta función, para escribirla entera.
   public function projectPath(): string
     inline CALL_BUILTIN 213
   end projectPath

@@ -1020,7 +1020,8 @@ scr.onKey := screen::key
   (same library, same fonts). It comes with the installation (<code>bin/bpgenvm-c.exe</code>). From the
   command line, <code>bp run --c</code>: it compiles if needed and tells the C VM where the standard library
   is; the options below go before the program (<code>bp run --c --screen=240x240 MyApp.bp</code>), and the
-  program's relative paths (<code>.win</code>, images) start at the folder it is launched from. From the IDE
+  program's relative paths (its files, images, <code>.win</code>) start at the folder it is launched from, or at the
+  one of <code>--basedir</code>. From the IDE
   it is the <em>Run Window</em> button, which prepares it and launches it for you:
 </p>
 <pre><code>bp run --c MyApp.bp</code></pre>
@@ -1030,7 +1031,7 @@ scr.onKey := screen::key
   <tr><td><code>--mem=N</code></td><td>VM memory in bytes (default 512&nbsp;KiB). Handy to rehearse a specific board's budget.</td></tr>
   <tr><td><code>--screen=WxH</code></td><td>Screen size (default 480×320). With <code>--screen=240x240</code> the PC mimics the C6: the dump and <code>toJson()</code> come out as on the board.</td></tr>
   <tr><td><code>--no-screen</code></td><td>No window: the program runs the same (and <code>Gui.shot</code> captures the same), useful in automated tests.</td></tr>
-  <tr><td><code>--basedir=DIR</code></td><td>Root for relative paths (<code>readFile</code>, <code>load</code>, images) when not launching from the project folder.</td></tr>
+  <tr><td><code>--basedir=DIR</code></td><td>The program's folder (<code>App.projectPath()</code>): the one of its relative paths, for reading and writing (<code>readFile</code>, <code>writeFile</code>, <code>load</code>, images…), when it is not the folder it is launched from.</td></tr>
   <tr><td><code>--libdir=DIR</code></td><td>The PC's <code>/lib</code>: where the standard library is when it is not next to the program (what <code>stdlibDir</code> in <code>BpVM.cfg</code> is for the Java VM). Modules are looked up in the program's folder, then here, then in the packs (<code>--pack=</code>).</td></tr>
   <tr><td><code>--trace</code></td><td>Per-instruction trace (diagnostics).</td></tr>
 </table>
@@ -1238,8 +1239,9 @@ Gui.<span class="fn">join</span>()</code></pre>
   the model.
 </p>
 <p>
-  On the board the file lands in the file system (a relative path, from its root: <code>"MyApp.shot"</code> is
-  <code>/MyApp.shot</code>; to leave it elsewhere, the full path, <code>"/data/MyApp.shot"</code>) and is
+  On the board the file lands in the file system (a relative path, in the program's folder: <code>"MyApp.shot"</code>
+  is <code>/app/MyApp.shot</code> if it runs on its own, or <code>/app/&lt;project&gt;/MyApp.shot</code>; to leave it
+  elsewhere, the full path, <code>"/data/MyApp.shot"</code>; <em>V9</em>: before, at the root) and is
   downloaded with the <code>get</code> command of the IDE console —since V7, also while the program is running:
   the board sends it in chunks, between its output— or, without the IDE, with <code>bp placa</code> (V8.5, §16 of the
   reference). On the PC, <code>bp png</code> turns it into a PNG:

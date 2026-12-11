@@ -760,15 +760,19 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   does not leave it: it fails, as on a board.
 </p>
 <p>
-  <strong>A relative path</strong> (no leading <code>/</code>: <code>"readings.csv"</code>) does not go to the same place
-  everywhere. When <strong>reading</strong> (<code>readFile</code>, <code>fileExists</code>, <code>fileSize</code>, a
-  <code>File</code> opened for reading…) it is looked up, in order, in the program's folder
-  (<code>App.projectPath()</code>), as is, in <code>/app</code> and in the packs. When <strong>writing</strong>
-  (<code>writeFile</code>, <code>appendFile</code>, a <code>File</code> opened for writing…) it is used as is: on a board,
-  at the root of the flash (<code>/readings.csv</code>), not in the program's folder; with the PC's IDE, in the program's
-  folder; and in a PC VM launched by hand, in the folder it was launched from, outside the flash. That is why, on a board,
-  if the program ships a file with that name, <code>readFile</code> reads that one and not the one it has just written.
-  And a relative path that climbs (<code>"../x"</code>) fails on a board and in the IDE.<br>
+  <strong>A relative path</strong> (no leading <code>/</code>: <code>"readings.csv"</code>) belongs to the
+  <strong>program's folder</strong>, the one of <code>App.projectPath()</code>: <code>"x"</code> is
+  <code>App.projectPath() + "/x"</code>, what <code>IO.pathAbsolute("x")</code> says, in every file function, for
+  reading and for writing (<code>readFile</code>, <code>writeFile</code>, <code>appendFile</code>, a
+  <code>File</code>, <code>fileExists</code>, <code>listDir</code>, <code>mkdir</code>, <code>copyFile</code>,
+  <code>rename</code>, images, <code>Gui.shot</code>, a database…). That folder is, on a board and with the PC's IDE,
+  <code>/app/&lt;project&gt;</code>, or <code>/app</code> if the program runs on its own; in a PC VM launched by hand,
+  the one of <code>--workdir</code> (Java VM) or <code>--basedir</code> (C VM), and without them, the folder it is
+  launched from. When reading, if it is not in that folder, it is looked up in the packs. One that does not fit in 255
+  bytes, with the folder in front, fails («path too long»). And a relative path that climbs (<code>"../x"</code>)
+  fails on a board and in the IDE. <em>Changed in V9</em>: before, on a board, it was written at the root of the flash
+  and looked up, when reading, in the folder, at the root and in <code>/app</code>, and <code>readFile</code> could
+  read a file other than the one just written.<br>
   <strong>For a program's data, a path in <code>/data</code></strong>, each program in its own folder
   (<code>"/data/Thermostat/readings.csv"</code>): it is the same file on a board, in the IDE and in a PC VM, and the IDE
   never touches it. <em>V8</em>.
@@ -812,7 +816,9 @@ m.unlock()              <span class="comment">// releases and hands off to the f
           project, <code>&lt;projectPath&gt;/p</code>; otherwise as is (relative stays
           relative). It does <strong>not</strong> look at the disk or normalize
           <code>..</code>/<code>.</code>: that way it answers the same on the PC and on
-          the board. <em>Changed in V6</em> (it used to return the PC's OS path).</td></tr>
+          the board. It is the file that the file functions use with that path
+          (<em>V9</em>); if it does not fit in 255 bytes, «path too long».
+          <em>Changed in V6</em> (it used to return the PC's OS path).</td></tr>
   <tr><td><code>mkdir(p)</code></td>
       <td>Creates the directory (and any missing intermediates). Does not fail if it already exists.</td></tr>
   <tr><td><code>rmdir(p)</code></td>
@@ -1175,8 +1181,8 @@ root.<span class="fn">put</span>(<span class="str">"age"</span>,   Json.<span cl
 <table>
   <tr><th>Function</th><th>Description</th></tr>
   <tr><td><code>App.mainModule(): string</code></td><td>Name of the main module in execution.</td></tr>
-  <tr><td><code>App.mainModulePath(): string</code></td><td>Path of the executed <code>.mod</code>.</td></tr>
-  <tr><td><code>App.projectPath(): string</code></td><td>Project root (the base of the relative paths of <code>readFile</code>, images, <code>.win</code>…).</td></tr>
+  <tr><td><code>App.mainModulePath(): string</code></td><td>Path of the executed <code>.mod</code> (on a board and with the IDE, the board's: <code>/app/Thermostat/Thermostat.mod</code>).</td></tr>
+  <tr><td><code>App.projectPath(): string</code></td><td>The program's folder: the base of the relative paths of every file function (<a href="#stdlib-io">§13.11</a>). On a board and with the IDE, <code>/app/&lt;project&gt;</code>, or <code>/app</code> if it runs on its own; in a PC VM, the one of <code>--workdir</code> or <code>--basedir</code>, and without them, <code>""</code>. <em>V9</em>: on its own, before, <code>""</code>; and with the IDE, the PC folder.</td></tr>
 </table>
 
 <h3 id="stdlib-heap">13.19 <code>Heap</code> (heap diagnostics, and compacting it)</h3>

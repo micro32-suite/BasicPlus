@@ -76,9 +76,9 @@ bloque donde dice su rectángulo.
   en placa, sin el pack de la GUI el programa ya falla antes, al crear su `Screen`) ·
   `Gui.shot('p'): error de escritura` · `Gui.shot('p'): no cabe en el tope de captura` (la comprimida
   supera el tope `BPVM_SHOT_MAX`) · `Gui.shot('p'): sin memoria`.
-- El `path` se usa **tal cual**, como `writeFile`: en placa, relativo a la raíz del littlefs; en el
-  host VM-C, relativo al cwd del proceso (o dentro de la imagen con `--fs=lfs:`); en miVM, dentro
-  del workdir. No crea directorios.
+- El `path`, como el de `writeFile`: uno relativo, de la carpeta del programa (`App.projectPath()`; V9 `#981`): en
+  placa, `/app/<proyecto>` o `/app` (antes, la raíz del littlefs); en el host VM-C, la de `--basedir`, y sin ella, el
+  cwd del proceso (o dentro de la imagen con `--fs=lfs:`); en miVM, dentro del workdir. No crea directorios.
 - Los mismos **mensajes** en las dos VMs; el **valor** (bytes escritos) no coincide ni puede: miVM
   escribe crudo (códec 0, 307 440 B a 480×320) y la VM-C comprime (LZ4, ~4-5 KB), y cada pantalla
   mide lo suyo. Un programa que quiera paridad de `stdout` **no imprime el valor** (así lo hace
@@ -116,8 +116,9 @@ bloque donde dice su rectángulo.
 - **En el C6 lo que manda es la DRAM de plataforma, no el tope**: tras LVGL quedan ~26 KB (bloque mayor
   14 KB). Por eso en placa se comprime **desde la banda, sin copiar** (ya es RGB565 y contigua) y el buffer
   de salida arranca en 4 KB; el `tmp` de conversión sólo existe en el host. La captura cuesta ~5 KB de DRAM.
-- Bajar por COM sin el IDE: `python bpgenvm-c/tools/wire_serie.py COM12 get /GuiShot.shot local.shot`
-  (desde Git Bash con `MSYS_NO_PATHCONV=1`), y `python bpgenvm-c/tools/shot2png.py local.shot`
+- Bajar por COM sin el IDE: `python bpgenvm-c/tools/wire_serie.py COM12 get /app/GuiShot.shot local.shot`
+  (la de `GuiShot` corrido suelto, en `/app`; desde V9 `#981`, en la carpeta del programa, no en la raíz; desde Git
+  Bash con `MSYS_NO_PATHCONV=1`), y `python bpgenvm-c/tools/shot2png.py local.shot`
   (los dos scripts viven en `bpgenvm-c/tools/`; no hay `tools/` en la raíz).
 
 ## Tamaños de referencia (crudo; la medida del 5-sep dio 21,8×–152,6× con LZ4 en pantallas reales)

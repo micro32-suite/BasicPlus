@@ -85,7 +85,7 @@ The same `bp`, with the IDE's own upload: only what the board does not already h
 bp run --sim X.bp              # on the simulated micro (it starts it if it is not running, and stops it at the end)
 bp run --placa=COM22 X.bp      # on a board, by its serial port (ask the user which); one on the network: --placa=<its IP>
 bp placa COM22 ls              # its files, with their size (also: bp placa sim ls)
-bp placa COM22 get X.shot      # download one, with its path as ls prints it
+bp placa COM22 get /app/X.shot # download one, with its path as ls prints it
 bp placa COM22 info            # which board it is: name, architecture, memory, flash, pins…
 bp placa COM22 stop            # stop the program running on it
 bp placa COM22 packs           # the packs burnt on it (libraries and engines), and the room left
@@ -222,8 +222,8 @@ the same, with the same names and the same traps as above.
   - `Gui.shot("X.shot")` writes a capture (call `sleep(300)` before, so the screen gets painted), and
     `bp png X.shot` turns it into `X.png`. The capture that counts is LVGL's: `bp run --c --no-screen X.bp`. The
     Java VM paints with Swing, an approximation (no `Chart`, no `Led`). On a board, the capture stays in its file system (a relative path,
-    at its root): download it (`bp placa COM22 get X.shot`; with the IDE, `placa_bajar`) and turn it into a PNG the
-    same way.
+    in the program's folder: `/app` for a lone program, `/app/<project>` for a project): download it
+    (`bp placa COM22 get /app/X.shot`; with the IDE, `placa_bajar`) and turn it into a PNG the same way.
 - Models to copy: `samples/GuiShot.bp`, `samples/GuiClickDemo.bp`, `samples/ChartDemo.bp`, and a GUI that tests
   itself, `samples/pruebas/tests/PruebaGui.bp`.
 

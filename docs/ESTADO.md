@@ -27,6 +27,27 @@
 
 ## Última sesión
 
+> **11-dic (`#981`)** — **`#981`, hecha en las dos VMs y en el micro simulado: una ruta relativa es de la carpeta del programa, en todas las funciones de ficheros, al leer y al escribir (`d9bd0c1` de `runtime` y `d65d9a3` de `toolchain`); falta la placa.**
+> - Eduardo, a las tres salidas que le di: otra regla, que cubre las tres (*«'x' habría que entenderlo como
+>   './x'»*), en V9; con cuatro puntos, a la propuesta, y el segundo corregido: en una VM del PC lanzada a mano, la
+>   carpeta desde la que se lanza, no la del `.mod`.
+> - Al hacer el mapa, me corregí: le había dicho que la VM-Java ya cumplía la regla, y en el IDE `App.projectPath()`
+>   daba una ruta del PC, que las funciones de ficheros rechazaban. Arreglado con lo demás.
+> - En la VM-C, la regla en una función, la de `pathAbsolute`, en el mismo búfer: el marco de `bpvm_call_builtin`
+>   bajó de 2136 a 1800 B. La capa de ficheros de la BIOS (la de SQLite), también: +96 B en su camino.
+> - Una regresión mía, cazada antes de la red al comparar con la VM-C de antes: `listDir("")`. Arreglada y en la
+>   prueba nueva, `rutas_smoke` (`check-sim`: siete sitios; con el micro simulado de antes, roja).
+> - La red, VERDE (23 min: 236 en MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers, las
+>   118 pruebas de C, el micro simulado 17/17). El caso G de `run_tarea_smoke` pasó esta vez; `#982` sigue
+>   abierta: un intermitente no se cierra por no salir.
+> - Eduardo preguntó por los temporales de SQLite (que vayan a la carpeta de la base, la SD si está allí): ya es así.
+>   El journal lleva el nombre de la base y va a su carpeta, y los demás temporales, a RAM (el pack se compila con
+>   `SQLITE_TEMP_STORE=3`): con la base en la SD, la flash interna no se toca. Mirado en el fuente, 3.53.4.
+> - **Lo siguiente:** la placa, con el OK de Eduardo y después de que `Estacion` abra `/estacion.db`; que decida lo
+>   de un programa fuera de `/app` (en la ficha); `#982`; la parte 4 del paso 2 de `#931`.
+> - **Lo que acecha:** un programa de placa que guarde con una ruta relativa: con la imagen nueva, no encuentra lo que
+>   dejó en la raíz, y empieza de cero en su carpeta. `Estacion`, el primero.
+
 > **10-dic (noche, después; `#980`)** — **`#980`, cerrada: `IO.pathAbsolute` con una ruta que no cabe en 256 bytes lanza también en la VM-Java (`a7c56fb` de `toolchain`); de paso, `#981` y `#982`, abiertas.**
 > - Eduardo, a la pregunta de si seguir con la parte 4 de `#931` o con `#980`: *«980 primero»*.
 > - La VM-Java, espejo de la C: los dos topes —la ruta sola y la ruta con la carpeta del proyecto delante—, con la

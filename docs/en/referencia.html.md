@@ -298,7 +298,7 @@ Path manipulation and filesystem operations available after `import IO`. All fun
 
 **On the PC, the flash is a folder** (V8): a board path, one that starts with `/` (`/sys/bluetooth.json`), goes inside `~/.basicplus/flash` (on Windows, `%USERPROFILE%\.basicplus\flash`), the same for both VMs, and what is saved there stays, as on a board. Another folder, with `--flash-dir=<folder>`. A path that climbs above the root (`/../x`) does not leave it: it fails, as on a board.
 
-**A relative path** (no leading `/`: `"readings.csv"`) does not go to the same place everywhere. When **reading** (`readFile`, `fileExists`, `fileSize`, a `File` opened for reading…) it is looked up, in order, in the program's folder (`App.projectPath()`), as is, in `/app` and in the packs. When **writing** (`writeFile`, `appendFile`, a `File` opened for writing…) it is used as is: on a board, at the root of the flash (`/readings.csv`), not in the program's folder; with the PC's IDE, in the program's folder; and in a PC VM launched by hand, in the folder it was launched from, outside the flash. That is why, on a board, if the program ships a file with that name, `readFile` reads that one and not the one it has just written. And a relative path that climbs (`"../x"`) fails on a board and in the IDE.  
+**A relative path** (no leading `/`: `"readings.csv"`) belongs to the **program's folder**, the one of `App.projectPath()`: `"x"` is `App.projectPath() + "/x"`, what `IO.pathAbsolute("x")` says, in every file function, for reading and for writing (`readFile`, `writeFile`, `appendFile`, a `File`, `fileExists`, `listDir`, `mkdir`, `copyFile`, `rename`, images, `Gui.shot`, a database…). That folder is, on a board and with the PC's IDE, `/app/<project>`, or `/app` if the program runs on its own; in a PC VM launched by hand, the one of `--workdir` (Java VM) or `--basedir` (C VM), and without them, the folder it is launched from. When reading, if it is not in that folder, it is looked up in the packs. One that does not fit in 255 bytes, with the folder in front, fails («path too long»). And a relative path that climbs (`"../x"`) fails on a board and in the IDE. *Changed in V9*: before, on a board, it was written at the root of the flash and looked up, when reading, in the folder, at the root and in `/app`, and `readFile` could read a file other than the one just written.  
 **For a program's data, a path in `/data`**, each program in its own folder (`"/data/Thermostat/readings.csv"`): it is the same file on a board, in the IDE and in a PC VM, and the IDE never touches it. *V8*.
 
 Separately there is `IO.prompt(spec)`, which asks the connected IDE to render a form and returns the JSON with the user's response (see [§13.1](#stdlib-funcs): the primitive BLOCKS the BP thread until it answers). **Java VM (PC) only**: the form is drawn by the IDE, so `IO.prompt` is a development utility. On the micros (VM-C, C subset) it is absent and raises a catchable `RuntimeError` — just like with no IDE connected. Wrap it in `try/catch` if the program must also run on the board.
@@ -323,7 +323,7 @@ end main
 | `pathParent(p): string` | Parent directory. `""` if there is none. |
 | `pathBasename(p): string` | Last component of the path. |
 | `pathExtension(p): string` | Extension without the dot. `""` if there is none. |
-| `pathAbsolute(p): string` | The name the FS is going to use. A **pure** function of (`p`, `App.projectPath()`): if `p` starts with `/` or has a scheme (`x:`), as is; if there is a project, `<projectPath>/p`; otherwise as is (relative stays relative). It does **not** look at the disk or normalize `..`/`.`: that way it answers the same on the PC and on the board. *Changed in V6* (it used to return the PC's OS path). |
+| `pathAbsolute(p): string` | The name the FS is going to use. A **pure** function of (`p`, `App.projectPath()`): if `p` starts with `/` or has a scheme (`x:`), as is; if there is a project, `<projectPath>/p`; otherwise as is (relative stays relative). It does **not** look at the disk or normalize `..`/`.`: that way it answers the same on the PC and on the board. It is the file that the file functions use with that path (*V9*); if it does not fit in 255 bytes, «path too long». *Changed in V6* (it used to return the PC's OS path). |
 | `mkdir(p)` | Creates the directory (and any missing intermediates). Does not fail if it already exists. |
 | `rmdir(p)` | Removes a directory. Only if it is empty; with a file, it fails (for that, `removeFile`). *Changed in V8* (before, on the Java VM and on the boards' SD card, it also removed a file). |
 | `removeFile(p)` | Removes a file; with a directory, it fails (for that, `rmdir`). *Changed in V8* (before, on the Java VM, on the boards' SD card and on a Linux PC, it also removed an empty directory). |
@@ -561,8 +561,8 @@ Introspection of the running project (`import App`), Java `getResource()` style:
 | Function | Description |
 |---|---|
 | `App.mainModule(): string` | Name of the main module in execution. |
-| `App.mainModulePath(): string` | Path of the executed `.mod`. |
-| `App.projectPath(): string` | Project root (the base of the relative paths of `readFile`, images, `.win`…). |
+| `App.mainModulePath(): string` | Path of the executed `.mod` (on a board and with the IDE, the board's: `/app/Thermostat/Thermostat.mod`). |
+| `App.projectPath(): string` | The program's folder: the base of the relative paths of every file function ([§13.11](#stdlib-io)). On a board and with the IDE, `/app/<project>`, or `/app` if it runs on its own; in a PC VM, the one of `--workdir` or `--basedir`, and without them, `""`. *V9*: on its own, before, `""`; and with the IDE, the PC folder. |
 
 <a id="stdlib-heap"></a>
 ### 13.19 `Heap` (heap diagnostics, and compacting it)

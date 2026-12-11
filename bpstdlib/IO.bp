@@ -45,17 +45,17 @@ module IO
     inline CALL_BUILTIN 67
   end pathExtension
 
-  // #484 - EL NOMBRE QUE EL FS VA A USAR. Funcion pura de (path, projectPath):
-  //
+  // #484 - EL NOMBRE QUE EL FS VA A USAR, y el fichero que usan TODAS las
+  // funciones de ficheros con esa ruta (V9 #981): writeFile("x") es
+  // writeFile(pathAbsolute("x")). Funcion pura de (path, projectPath):
   //   empieza por "/"        -> tal cual (ya es absoluto)
   //   tiene esquema "x:..."  -> tal cual (es una direccion exacta)
-  //   hay proyecto           -> <App.projectPath()>/<path>
+  //   hay proyecto           -> <App.projectPath()>/<path> (si no cabe en 255
+  //                             bytes, «path demasiado largo», aqui y en ellas)
   //   si no                  -> tal cual (lo relativo SE QUEDA relativo)
-  //
-  // NO mira el disco y NO normaliza ".." ni ".", y las dos cosas son a
-  // proposito: asi la respuesta no depende del sistema de ficheros de debajo y
-  // es la misma en el PC y en la placa. Antes devolvia la ruta del SISTEMA
-  // OPERATIVO del PC, que filtra el host y no existe en un micro.
+  // NO mira el disco y NO normaliza ".." ni ".", a proposito: asi la respuesta
+  // no depende del sistema de ficheros de debajo y es la misma en el PC y en la
+  // placa (antes devolvia la ruta del sistema operativo del PC).
   // Criterio de Eduardo (9-sep): «trabajamos con paths relativos siempre que
   // podamos, eso lo hace mas transportable».
   public function pathAbsolute(p: string): string

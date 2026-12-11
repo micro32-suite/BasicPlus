@@ -1004,7 +1004,11 @@ check_sim() {
   # Core en el pack, el heap empieza donde viven los enteros pequeños); con el sabotaje, sí—.
   # sim_packs_fichero_smoke: V9 #809 (22-nov) —la zona de packs, permanente (--packs-file): lo grabado por el cable, el
   # PACK_FORMAT y los --pack= del arranque siguen ahí al volver; un fichero de otro tamaño, zona virgen—.
+  # rutas_smoke: V9 #981 (11-dic) —una ruta relativa es de la carpeta del programa, en todas las funciones de ficheros:
+  # en el sim (en /app/<proyecto> y suelto en /app), en la VM-Java como el IDE y en el PC; antes, en la placa, caía en
+  # la raíz—.
   local smokes="sim_smoke boardsim_smoke io_smoke list_trunc_smoke sd_smoke reset_smoke env_smoke sim_dbg_smoke run_smoke run_tarea_smoke stat_base_smoke traza_smoke overlay_smoke raices_smoke sim_packs_fichero_smoke" total   # reset_smoke: V7/H8 (28-sep); env_smoke: #626
+  smokes="$smokes rutas_smoke"
   total=$(( $(echo $smokes | wc -w) + 1 ))
   bash "$HERE/stdlib_pack.sh" || fails=$((fails+1))
   if ls "$ROOT"/bpgenvm-c/build/.flavor-*lvgl1 >/dev/null 2>&1; then
@@ -1560,7 +1564,7 @@ check_serie() {
 # tiempos: el caso G de run_tarea_smoke compara 200 RUN de una manera y de otra, y el 24-oct, con la carga de los otros
 # grupos, no cuadró (1,38 s contra 0,52)—, la sombra, que usa el sim que acaba de construir check_sim, y el estrés, que
 # mide hilos y el heap justo con varios workers.
-# Lo que se comparte y no se pisa: los puertos (los smokes del sim, 5107-5131; la sombra, 5461; test-net, 47391;
+# Lo que se comparte y no se pisa: los puertos (los smokes del sim, 5107-5145; la sombra, 5461; test-net, 47391;
 # test-listen, uno libre) y los .mod de las fixtures en samples/, que el corpus no lee —un hermano de un sample del
 # corpus («InvocaRanuraBase») el compilador lo toma de su fuente: «es un resto fuera de outDir»—.
 # Cada frente deja su salida en $LOGS/<n>-<frente>.log; mientras corren sale una línea por frente acabado, y al final
