@@ -2609,6 +2609,15 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🧊 `#985` — el ZIP en un Linux de ARM64, como la Raspberry de Eduardo: la VM-C y el micro simulado, compilados para él (abierta el 11-dic, de `#921`, con el 6 · 🧊 **para V10**, Eduardo: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC.»*)
+
+- **Hoy:** el ZIP (`#921`, el 6) lleva en `bin/` los de Windows y los de Linux de x86-64, compilados en la Ubuntu 22.04
+  de WSL (`scripts/linux_bin.py`). El IDE y la VM-Java son Java; la VM-C y el micro simulado, no: en un Linux de
+  ARM64, los de `bin/` no arrancan.
+- **Lo que pediría:** compilarlos para ARM64 (con un compilador cruzado en la 22.04, o en la Raspberry), con la misma
+  glibc de tope; que el IDE y `bp` cojan los de su arquitectura; y la prueba de Linux de `montar-zip.sh`, en ella.
+- **Hecho cuando:** por decidir (Eduardo), para V10.
+
 #### ✅ `#984` — una ruta con `\`: en la placa, una letra del nombre; en el PC con Windows, las dos VMs la toman por una barra (`d\b.txt`: en la placa, un fichero suelto; en el PC, dentro de `d`) (abierta el 11-dic, de paso, con `#983` · Eduardo, el mismo día: *«yo creo que una \ es un error»* · **hecha y CERRADA el 11-dic**, la (a), en las dos VMs, el micro simulado y la S31: `8617115` de `runtime`, `d636d32` de `toolchain`)
 
 - **Lo visto** (11-dic, al probar `..\x` para `#983`): un programa en `/app/rutas` con `writeFile("c\\b984.txt", …)`
@@ -4815,7 +4824,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; quedan el 5 y ver el 10 con Eduardo, y lo que asomó con el 6, por decidir)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 el mismo día, `69d27a9` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y el 1 y el 4 de lo que asomó con el 6, por decidir)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -4995,17 +5004,32 @@ su `bin/` (sin ventana).
     entradas, y en `bin/`, los `.exe` (PE) y los de Linux (ELF, 755). En la Ubuntu 22.04 (glibc 2.35) y en la 26.04
     (2.43): `unzip`, los permisos, `bp run` con las dos VMs y `bp test`, bien. El IDE de este ZIP en Linux, por ver con
     Eduardo, con el 10.
-  - **Lo que asomó con el 6** (por decidir, con Eduardo): 1) el `aot_SQLite.c` de `bpgenvm-c/build/sql`, del que salen
-    los simulados del ZIP (los de los dos sistemas), era del 27-oct, de antes de `#931`, y nada lo regenera (el
-    `Makefile` sólo avisa si falta); con el emisor de hoy cambian dos funciones que SQLite no llama, así que el
-    simulado se portaba igual. Regenerado (no está en git). Propuesto: que `montar-zip.sh` lo regenere aparte y lo
-    compare, como `docs_md.py --comprobar`. 2) `gcc` avisa en `test/main.c` (`del_pc`): una ruta de más de unos 1 096
-    caracteres se cortaría al ponerle `pc:` delante, sin decirlo; y si la absoluta de `--basedir` no cabe,
-    `absoluta()` se queda con la relativa, también sin decirlo. Propuesto: que la VM-C lo diga y salga. 3) El ARM64
-    (la Raspberry de Eduardo), con un compilador cruzado y probado en ella: por decidir si entra.
+  - **Lo que asomó con el 6** (Eduardo, 11-dic: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el
+    PC. […] Lo de la ruta muy larga OK.»*): 1) el `aot_SQLite.c` de `bpgenvm-c/build/sql`, del que salen los
+    simulados del ZIP (los de los dos sistemas), era del 27-oct, de antes de `#931`, y nada lo regenera (el `Makefile`
+    sólo avisa si falta); con el emisor de hoy cambian dos funciones que SQLite no llama, así que el simulado se
+    portaba igual. Regenerado (no está en git). Propuesto: que `montar-zip.sh` lo regenere aparte y lo compare, como
+    `docs_md.py --comprobar`; por decidir. 2) Una ruta del PC que no cabe en la VM-C, cortada sin decirlo: **hecho**
+    (abajo). 3) El ARM64 (la Raspberry de Eduardo), con un compilador cruzado y probado en ella: **a V10**, `#985`.
+    4) Asomó con el 2: el porqué de una carga que falla (el `fallo` del entry, `include/bpvm_entry.h`, de 256) se
+    corta, sin decirlo, con una ruta de más de 166 bytes en inglés y 168 en español: *«no encuentro '…»*, sin el
+    final. En el PC, la ruta va entera delante (la pone `test/main.c`); en la placa, el RUN del REPL manda sólo el
+    porqué. Por decidir.
+- **El 2 de lo que asomó con el 6, hecho** (11-dic, `69d27a9` de `runtime`): el corte de verdad no estaba en
+  `test/main.c` (allí, a los 1 096 bytes), sino en la VM, a los 255, y en los dos sistemas: el `.mod` y la carpeta de
+  `--basedir` se guardan, absolutos y, fuera de Windows, con `pc:` delante, en búferes de 256 (`g_basedir` y
+  `g_mainmod` de `fs_facade.c`, y el `resolved` del entry); con una más larga, el programa corría con otra carpeta, y
+  del `.mod` decía que no lo encontraba. Ahora la VM-C lo dice y sale con 2, sin ejecutar nada, como con un argumento
+  que no cabe (`#764`): `cli.rutaNoCabe`, *«la ruta no cabe: {0} ({1} bytes; el tope es {2})»*, con la ruta del PC
+  (la absoluta, si se dio relativa) y su tope (255; fuera de Windows, 252, por la marca). `absoluta()` también lo
+  dice (en Windows, `_fullpath` no da una de 260 o más). `--libdir`, como estaba: el montaje no la admite, y lo dice.
+  Probado: `rutas_smoke`, el caso 6 (la carpeta de 255 bytes, entera; con 256, relativa y de 307 con la de donde se
+  lanza, o el `.mod` de 256, sale con 2 y lo dice; con la VM-C de antes, los tres fallan), y en la Ubuntu 22.04, con
+  la marca (252, entera; con 253, el tope es 252). La red, en verde (23 min; `rutas_smoke`, 35).
 - **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
-  de Windows); del 10, verlo con Eduardo, y de paso el IDE del ZIP nuevo (`./bpide`); y lo que asomó con el 6, por
-  decidir (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+  de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
+  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y el 1 y el 4 de lo que asomó con el 6, por decidir
+  (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 

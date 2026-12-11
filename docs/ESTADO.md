@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **11-dic (tarde, al final; `#921`: la ruta que no cabe, y lo que decidió Eduardo)** — **El 2 de lo que asomó con el 6 de `#921`, hecho (`69d27a9` de `runtime`): una ruta del PC que no cabe en la VM-C (el `.mod` o `--basedir`, 255 bytes) sale con 2 y lo dice; el ARM64, a V10 (`#985`).**
+> - Eduardo, a lo que asomó con el 6: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC. Lo de
+>   ver el ZIP lo podemos hacer durante las pruebas finales. Lo de la ruta muy larga OK.»* El guardián del
+>   `aot_SQLite.c`, sin contestar.
+> - Al hacerlo: el corte de verdad era de la VM, a los 255 bytes y en los dos sistemas (no a los 1 096 de
+>   `test/main.c`), y callado: el programa corría con otra carpeta, o del `.mod` decía «no encuentro». Ahora,
+>   `cli.rutaNoCabe` y salida 2, sin ejecutar nada. `rutas_smoke`, con el caso 6 (rojo con la VM-C de antes); y en la
+>   Ubuntu 22.04, con la marca `pc:`, el tope es 252.
+> - Asomó (el 4 de lo que asomó con el 6, por decidir): el porqué de una carga que falla (`fallo`, de 256) se corta,
+>   sin decirlo, con una ruta de más de 166 bytes (168 en español).
+> - La red, VERDE (23 min: el corpus 236 en MOD9, 227 y los 9 SKIP de siempre en MOD8, 236 con dos workers;
+>   `rutas_smoke`, 35).
+> - **Lo siguiente:** que Eduardo decida el 1 y el 4 de lo que asomó con el 6; el 5 de `#921` (la ventana en Linux);
+>   `#958`, cuando llegue el adaptador; `#982`; la parte 4 del paso 2 de `#931`; y la P4, cuando `Estacion` abra
+>   `/estacion.db`. En las pruebas finales, con Eduardo: el 10 de `#921` y el IDE del ZIP nuevo en Linux.
+> - **Lo que acecha:** un proyecto en una carpeta de más de 255 bytes ya no corre en la VM-C del PC (antes, con otra
+>   carpeta). Los de Linux de `build/linux`, recompilados con esto. En el árbol, sin commitear, como antes:
+>   `packs/Stdlib.pack` y `docs/iconos/uC32_icon.zip`.
+
 > **11-dic (tarde, después; `#921`, el 6: un ZIP para Windows y Linux)** — **El 6 de `#921`, hecho (`8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus): un ZIP, `Micro32-Suite-X.Y.zip`, para los dos sistemas, con los permisos de Unix.**
 > - Eduardo, a las preguntas: un ZIP para los dos, *«si»*; una Ubuntu 22.04 en WSL, *«hecho»* (sus paquetes, después:
 >   la primera vez fueron a la 26.04). La 3, el ARM64 de su Raspberry, sin contestar.
