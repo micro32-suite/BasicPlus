@@ -42,8 +42,10 @@
 >   pruebas de C, 118; el micro simulado, 17; `rutas_smoke`, 30).
 > - La placa, la S31: la imagen nueva (los packs sellados, sin regrabar), 22 de 22 por el cable, y `RutaFueraFlash`,
 >   con los mismos códigos que en el PC. En ella queda lo de antes (`/app/RutaFueraFlash.mod`, reescrito).
-> - **Lo siguiente:** `#958`, la propuesta de cómo se pide el RS485 en BP; `#921`, con Eduardo, esta tarde; `#982`; la
->   parte 4 del paso 2 de `#931`; que Eduardo cambie `Estacion` a `/estacion.db`, y entonces la P4.
+> - **Lo siguiente:** `#958`, decidido esa tarde (unas propiedades de la UART: `halfDuplex`, `flowControl`, `rts` y
+>   `dtr`, y sus pines en la `HardUART`; no una clase), cuando llegue el adaptador (en teoría, el 12-dic); `#921`, con
+>   Eduardo, esta tarde; `#982`; la parte 4 del paso 2 de `#931`; que Eduardo cambie `Estacion` a `/estacion.db`, y
+>   entonces la P4.
 > - **Lo que acecha:** un programa con una `\` en una ruta ahora falla (en la placa era un nombre; en el PC y en la
 >   SD, una carpeta), como uno con «..» (`#983`). La P4, todavía sin `#981`, `#983` ni `#984`.
 

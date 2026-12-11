@@ -3497,6 +3497,20 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   Que lo haga la clase: con el modo RS485 de la UART donde lo haya (el RTS, en las ESP32; el DE, en la STM32), y a
   mano donde no (la Pico). El IrDA y el TTL invertido, más adelante. **Lo siguiente:** mirar cómo está hoy la UART (la
   clase del H10 y las tres familias) y proponerle cómo se pide en BP, con un ejemplo.
+- **Eduardo, 11-dic, tarde** (a la propuesta de una `Uart.RS485`): *«Lo normal con las UARTs es que se fijen algunas
+  opciones que cambian un poco el funcionamiento. La comunicación puede ser Full-Duplex o Half-Duplex . En RS485 es
+  half-duplex pero en el RS-420 es full . El Rts (y el Dtr) puede ser manual o control de flojo por hardware.
+  Normalmente las UARTs ya soportan esa cosas, no hace falta hacer una clase específica para ello. Con añadir un par
+  de propiedades es suficiente.»* Sin clase aparte: unas propiedades de la UART (como en Java: el mismo puerto tiene
+  el control de flujo, el RTS y el DTR). **Decidido** (el mismo día; Eduardo, a los nombres: *«si»*): en `Uart.UART`,
+  `halfDuplex` (el RTS, la dirección: alto mientras transmite), `flowControl` (RTS/CTS por hardware), y `rts` y `dtr`,
+  a mano; en la `HardUART`, los pines (`rtsPin`, `ctsPin`, `dtrPin`; -1, ninguno); al asignar una, la UART se
+  reconfigura (con un `set` de la propiedad, como las de la GUI). En la ESP32, el half-duplex y el RTS/CTS, la UART;
+  en la Pico 2 y la STM32, el half-duplex a mano, en el C de la VM (dentro del mismo `write`), y el RTS/CTS, la UART,
+  sólo en sus pines; en el PC, el adaptador y el puerto. Y, propuesto de paso, que las de siempre (`baudrate`,
+  `parity`…), que hoy, al cambiarlas, no hacen nada (sólo cuenta el constructor), también la reconfiguren. **Cuándo**
+  (Eduardo, a si todo o primero el half-duplex): *«Esperamos a tener el adaptador»* (*«en teoría llega mañana»*): con
+  él, la S31 en los dos sentidos.
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 
