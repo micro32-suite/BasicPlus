@@ -762,18 +762,18 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
 </p>
 <p>
   <strong>Una ruta relativa</strong> (sin <code>/</code> delante: <code>"lecturas.csv"</code>) es de la
-  <strong>carpeta del programa</strong>, la de <code>App.projectPath()</code>: <code>"x"</code> es
-  <code>App.projectPath() + "/x"</code>, lo que dice <code>IO.pathAbsolute("x")</code>, en todas las funciones de
+  <strong>carpeta del programa</strong>, la de <code>App.projectPath()</code>: <code>"x"</code> (o <code>"./x"</code>)
+  es <code>App.projectPath() + "/x"</code>, lo que dice <code>IO.pathAbsolute("x")</code>, en todas las funciones de
   ficheros, al leer y al escribir (<code>readFile</code>, <code>writeFile</code>, <code>appendFile</code>, un
   <code>File</code>, <code>fileExists</code>, <code>listDir</code>, <code>mkdir</code>, <code>copyFile</code>,
-  <code>rename</code>, las imágenes, <code>Gui.shot</code>, una base de datos…). Esa carpeta es, en la placa y con el
-  IDE del PC, <code>/app/&lt;proyecto&gt;</code>, o <code>/app</code> si el programa va suelto; en una VM del PC
-  lanzada a mano, la de <code>--workdir</code> (VM Java) o <code>--basedir</code> (VM-C), y sin ellas, la carpeta
-  desde la que se lanza. Al leer, si no está en esa carpeta, se busca en los packs. Una que no cabe, con la carpeta
-  delante, en 255 bytes, falla («path demasiado largo»). Y una relativa que sube (<code>"../x"</code>) falla en la
-  placa y en el IDE. <em>Cambió en V9</em>: antes, en la placa, se escribía en la raíz de la flash y al leer se
-  buscaba en la carpeta, en la raíz y en <code>/app</code>, y <code>readFile</code> podía leer otro fichero que el que
-  se acababa de escribir.<br>
+  <code>rename</code>, las imágenes, <code>Gui.shot</code>, una base de datos…). Esa carpeta es la de su
+  <code>.mod</code>: en la placa y con el IDE del PC, <code>/app/&lt;proyecto&gt;</code>, o <code>/app</code> si el
+  programa va suelto (y <code>/data</code> para un <code>/data/X.mod</code>); en una VM del PC lanzada a mano, la de
+  <code>--workdir</code> (VM Java) o <code>--basedir</code> (VM-C), y sin ellas, la carpeta desde la que se lanza. Al
+  leer, si no está en esa carpeta, se busca en los packs. Una que no cabe, con la carpeta delante, en 255 bytes, falla
+  («path demasiado largo»). Y una relativa que sube (<code>"../x"</code>) falla en la placa y en el IDE. <em>Cambió en
+  V9</em>: antes, en la placa, se escribía en la raíz de la flash y al leer se buscaba en la carpeta, en la raíz y en
+  <code>/app</code>, y <code>readFile</code> podía leer otro fichero que el que se acababa de escribir.<br>
   <strong>Para los datos de un programa, una ruta de <code>/data</code></strong>, cada programa en su carpeta
   (<code>"/data/Termostato/lecturas.csv"</code>): es el mismo fichero en la placa, en el IDE y en una VM del PC, y el IDE
   no la toca nunca. <em>V8</em>.
@@ -1183,7 +1183,7 @@ root.<span class="fn">put</span>(<span class="str">"edad"</span>,   Json.<span c
   <tr><th>Función</th><th>Descripción</th></tr>
   <tr><td><code>App.mainModule(): string</code></td><td>Nombre del módulo principal en ejecución.</td></tr>
   <tr><td><code>App.mainModulePath(): string</code></td><td>Ruta del <code>.mod</code> ejecutado (en la placa y con el IDE, la de la placa: <code>/app/Termostato/Termostato.mod</code>).</td></tr>
-  <tr><td><code>App.projectPath(): string</code></td><td>La carpeta del programa: la base de las rutas relativas de todas las funciones de ficheros (<a href="#stdlib-io">§13.11</a>). En la placa y con el IDE, <code>/app/&lt;proyecto&gt;</code>, o <code>/app</code> si va suelto; en una VM del PC, la de <code>--workdir</code> o <code>--basedir</code>, y sin ellas, <code>""</code>. <em>V9</em>: suelto, antes, <code>""</code>; y con el IDE, la carpeta del PC.</td></tr>
+  <tr><td><code>App.projectPath(): string</code></td><td>La carpeta del programa: la base de las rutas relativas de todas las funciones de ficheros (<a href="#stdlib-io">§13.11</a>). En la placa y con el IDE, la de su <code>.mod</code> en la placa: <code>/app/&lt;proyecto&gt;</code>, o <code>/app</code> si va suelto (y <code>/data</code> para un <code>/data/X.mod</code>); en una VM del PC, la de <code>--workdir</code> o <code>--basedir</code>, y sin ellas, <code>""</code>. <em>V9</em>: antes, suelto o fuera de <code>/app</code>, <code>""</code>; y con el IDE, la carpeta del PC.</td></tr>
 </table>
 
 <h3 id="stdlib-heap">13.19 <code>Heap</code> (el diagnóstico del heap, y compactarlo)</h3>

@@ -23,8 +23,8 @@ module App
     inline CALL_BUILTIN 212
   end mainModulePath
 
-  // La carpeta del programa (p.ej. "/app/calc"; suelto, "/app"; en una VM del PC,
-  // la de --workdir o --basedir, y "" sin ellas).
+  // La carpeta del programa, la de su .mod (p.ej. "/app/calc"; suelto, "/app"; en
+  // una VM del PC, la de --workdir o --basedir, y "" sin ellas).
   // Una ruta RELATIVA es de esta carpeta en TODAS las funciones de ficheros, al
   // leer y al escribir (V9 #981, Eduardo: «'x' habría que entenderlo como './x'»):
   //   writeFile("x.csv", s)  es  writeFile(App.projectPath() + "/x.csv", s)

@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **11-dic (tarde; `#981`, la carpeta del `.mod` y la placa)** — **`#981`, CERRADA: la carpeta del programa es la de su `.mod`, esté donde esté, y probada en una placa, la S31 (`4c96ecf` de `runtime`); de paso, la SD no entendía «.» (arreglado) y `#983`, abierta.**
+> - Eduardo, a lo que quedaba por decidir: *«la carpeta del .mod»*. En la VM-C, `/data/X.mod` → `/data`;
+>   `/app/<p>/sub/X.mod` → `/app/<p>/sub`; un RUN relativo, la del `.mod` que encuentra. La VM-Java ya lo hacía.
+> - SQLite no tenía prueba con una carpeta puesta: el micro simulado de la red no lleva SQLite. Probado en uno con
+>   base de datos (`make sim SQLITE=1`): la base y su journal, en la carpeta. La VM-Java no tiene SQLite.
+> - La placa: Eduardo, *«no te cabe el SQLite en la Pico»* y *«en S31 tienes suficiente flash y psram, y a demás hay
+>   una sd»*. En la S31, los programas de `rutas_smoke` y uno de SQLite, por el cable: 22 de 22 con la segunda imagen.
+>   Los packs sellados aguantaron las dos imágenes (con `nm` antes de grabar; `packRamBase` y la zona, los de antes).
+> - La primera imagen dio un rojo: con el programa en la SD, `listDir(".")`, «could not be opened». La FAT, con
+>   `FF_FS_RPATH 0`, toma «.» por un nombre; LittleFS se lo salta. Reproducido en el micro simulado con una SD, y
+>   arreglado en la FAT: `FF_FS_RPATH 1` (+160 B en la Pico) y `fat_isdir` con `f_opendir`. En `rutas_smoke`, la SD.
+> - Al mirarlo, `#983`: `"../x"` sube en la VM-C (en el PC, con `--basedir`, sale de su carpeta) y la VM-Java la
+>   rechaza; la referencia dice que falla en la placa. Para Eduardo, con dos salidas; la propuesta, que suba en las
+>   dos sin salir de la flash ni de la carpeta del PC.
+> - La red, VERDE (22 min: 236 en MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers, las 118 pruebas de
+>   C y el micro simulado, 17/17, con `rutas_smoke` en 30 comprobaciones; también el caso G de `run_tarea_smoke`:
+>   `#982` sigue abierta).
+> - En la S31 se quedan las pruebas: `/app/rutas/` (con `sub/`), los `Rutas*.mod` de `/app`, `/data/RutasPlaca.mod` y
+>   `/data/RutasSql.mod`, `/sd/rutas/`, los `img981.png`, `/raiz981.txt` y `/raiz981.png`. La Pico 2, sin tocar.
+> - **Lo siguiente:** que Eduardo decida `#983`; que cambie `Estacion` a `/estacion.db`, y entonces la P4; `#982`; la
+>   parte 4 del paso 2 de `#931`.
+> - **Lo que acecha:** lo de la entrada de abajo: un programa de placa que guarde con una ruta relativa empieza de
+>   cero en su carpeta; `Estacion`, el primero (la P4, todavía sin esta imagen).
+
 > **11-dic (`#981`)** — **`#981`, hecha en las dos VMs y en el micro simulado: una ruta relativa es de la carpeta del programa, en todas las funciones de ficheros, al leer y al escribir (`d9bd0c1` de `runtime` y `d65d9a3` de `toolchain`); falta la placa.**
 > - Eduardo, a las tres salidas que le di: otra regla, que cubre las tres (*«'x' habría que entenderlo como
 >   './x'»*), en V9; con cuatro puntos, a la propuesta, y el segundo corregido: en una VM del PC lanzada a mano, la

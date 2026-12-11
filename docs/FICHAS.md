@@ -2609,6 +2609,25 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#983` — `"../x"`: la VM-C la resuelve, sube a la carpeta de arriba (en la flash y, desde `#981`, en la SD), y la VM-Java la rechaza (`sandbox: path escapa del workdir`, con código 0); la referencia dice que falla en la placa (abierta el 11-dic, en la placa de `#981`)
+
+- **Lo visto** (11-dic, al probar «.» en la SD para `#981`): un programa en `/app/rutas` con
+  `writeFile("../sube981.txt", …)`. El micro simulado lo escribe en `/app/sube981.txt` (y en la SD, desde `#981`, en
+  la carpeta de arriba también), e `IO.pathAbsolute` dice `/app/rutas/../sube981.txt`: la VM-C no mira el «..», lo
+  resuelve el sistema de ficheros, que sube una carpeta (más allá de la raíz, LittleFS falla, `LFS_ERR_INVAL`). La
+  VM-Java, como el IDE, lanza un `RuntimeError` con código 0: «sandbox: path escapa del workdir: ../sube981.txt» (su
+  workdir es la carpeta del programa). En el PC, a mano: la VM-Java con `--workdir`, igual; la VM-C con `--basedir`,
+  lo escribe en la carpeta de arriba, en el disco del PC.
+- **La referencia**, de antes de `#981` (§13.11): «Y una relativa que sube (`"../x"`) falla en la placa y en el IDE».
+  En la placa no falla. (La de §13.10, que `/../x` no sale de la raíz y falla, sí es así, en las dos VMs: `#810`.)
+- **Para decidir** (Eduardo): (a) que falle también en la VM-C: una relativa no sale de la carpeta del programa, como
+  en la VM-Java y como dice la referencia, con un error con su número (`#931`); (b) que suba en las dos, como en la
+  placa: por la regla de `#981` (*«'x' habría que entenderlo como './x'»*), `"../x"` es `App.projectPath()` +
+  `"/../x"`, la carpeta de arriba, donde la VM-Java ya deja escribir con la ruta absoluta (`/app/x`): dentro de la
+  flash, su rechazo no protege nada. Lo que sí protege es el disco del PC: con la (b), no se sale de la flash del IDE
+  ni de la carpeta de `--workdir` o `--basedir` (falla, como `/../x`), y la VM-C del PC, que hoy sale, tampoco.
+  Propuesta: la (b).
+
 #### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812`)
 
 - **Lo visto** (10-dic, 22:38, en la red de `#980`): el sim, 15/16, ROJO sólo por el caso G (1,48 s contra 0,52). Solo,
@@ -2623,7 +2642,7 @@ mantiene sola.»*
 - **Por mirar:** el tiempo de cada RUN, uno a uno (el medidor de `#812`, `mide_run.py`, ya no está): si unos esperan
   ~15 ms y otros nada (una espera con plazo que el temporizador de 15,6 ms alarga) o todos un poco más (la CPU).
 
-#### ⏳ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha el 11-dic en las dos VMs y en el micro simulado**, `d9bd0c1` de `runtime` y `d65d9a3` de `toolchain`; **en curso**: falta la placa, después de que `Estacion` abra `/estacion.db`)
+#### ✅ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y una placa, la S31: `d9bd0c1` y `4c96ecf` de `runtime`, `d65d9a3` de `toolchain`; a la P4, cuando `Estacion` abra `/estacion.db`)
 
 - **Lo visto** (10-dic, en el micro simulado, un programa en `/app/largo`): `pathAbsolute("corto.txt")` da
   `/app/largo/corto.txt`, y `writeFile("corto.txt", …)` deja el fichero en `/corto.txt`; `readFile` lo encuentra,
@@ -2688,12 +2707,40 @@ mantiene sola.»*
   se cierra por no salir).
 - **Por el camino**, una regresión mía, cazada antes de la red: `listDir("")`, que la VM-C de antes resolvía a la
   carpeta del programa, daba error. Arreglada, y en `rutas_smoke`.
-- **Queda:** (1) la placa (Java → C → placa): una imagen con esto, con el OK de Eduardo, y antes `Estacion` con
-  `/estacion.db` (con esta imagen, `"estacion.db"` se abriría en la carpeta del programa: una base nueva y vacía, y la
-  de la raíz, sin tocar). Lo mismo para cualquier programa de una placa que guarde con una ruta relativa: lo de antes
-  sigue en la raíz. (2) Por decidir: un programa que corre fuera de `/app` (`/data/X.mod`): la VM-C no le da carpeta
-  (sus relativas, a la raíz, como antes) y la VM-Java, la de su `.mod`; la regla («App.getPath() nos devuelva su
-  path») apunta a la del `.mod`. El IDE y `bp` siempre corren en `/app`.
+- **La carpeta del `.mod`** (Eduardo, 11-dic, a lo que quedaba por decidir, un programa fuera de `/app`: *«la carpeta
+  del .mod»*), en la VM-C (`4c96ecf`): la de su `.mod`, esté donde esté: `/data/X.mod` → `/data`; `/app/<p>/sub/X.mod`
+  → `/app/<p>/sub` (antes, la del proyecto); `/X.mod` → la raíz, `""`. Y un RUN con una ruta relativa (`X.mod`: a
+  mano, en el cable o en `/sys/auto.txt`; el IDE y `bp` mandan la absoluta), la del que encuentra, `/app` (antes,
+  ninguna: sus relativas, a la raíz). La VM-Java ya lo hacía. La referencia (§13.11 y `App.projectPath()`) y el
+  comentario de `App`, al día.
+- **La SD no entendía «.»** (lo destapó la S31): con el programa en `/sd/rutas`, `listDir(".")` daba «could not be
+  opened». `"."` llega a la FAT como `/sd/rutas/.`, y con `FF_FS_RPATH 0` FatFs toma «.» por un nombre y lo rechaza;
+  también `"./x"` (error de escritura) e `isDirectory(".")` (false). En la flash no: LittleFS se salta «.» y resuelve
+  «..». Arreglado en la FAT (`4c96ecf`): `FF_FS_RPATH 1` («Enable relative path and dot names»; la quinta decisión de
+  `ffconf.h`, medida en la Pico: +160 B de código y +4 de RAM) y `fat_isdir`, que mira con `f_opendir` una que acaba
+  en «.» (`f_stat` no la acepta). `IO.pathAbsolute` no cambia: sigue igual en las dos VMs. Y en la referencia, «`"x"`
+  (o `"./x"`)», la regla de Eduardo entera.
+- **Probado**, la segunda vuelta: `rutas_smoke`, con una SD en el micro simulado (`fat_imagen.py`): `RutasRel`, con
+  `"./x"` e `isDirectory(".")`, en ocho sitios (también la SD), y `RutasPlaca` en `/data`, en `/app/rutas/sub`, en la
+  SD y con un RUN relativo; con el micro simulado de `d9bd0c1`, rojos `/data`, `/app/rutas/sub` y el RUN relativo, y
+  con el de antes del arreglo de la FAT, `RutasRel` en la SD. SQLite, en un micro simulado con SQLite
+  (`make sim SQLITE=1`): la base y su journal en la carpeta, en `/app/rutas`, en `/app`, en `/data` y con un RUN
+  relativo (la red no lo prueba: su micro simulado no lleva SQLite, y `test-sqltexto` corre sin carpeta; la VM-Java no
+  tiene SQLite). La red, VERDE (22 min: 236 en MOD9, 227 en MOD8 con los 9 SKIP de siempre, 236 con dos workers, las
+  118 pruebas de C y el micro simulado, 17/17, con `rutas_smoke` en 30 comprobaciones; también el caso G de
+  `run_tarea_smoke`: `#982` sigue abierta).
+- **En la placa** (11-dic, la S31, con el OK de Eduardo; *«en S31 tienes suficiente flash y psram, y a demás hay una
+  sd»*; a la Pico 2, *«no te cabe el SQLite»*: sólo compilada), los mismos programas por el cable (`rutas_placa.py`):
+  la carpeta del `.mod` en `/app/rutas`, en `/app`, en `/data`, en `/app/rutas/sub` y en la SD, con las imágenes de la
+  GUI; el tope de 255; el RUN relativo; y SQLite, con su pack: la base y su journal en la carpeta, también en la
+  tarjeta. 22 de 22 (con la primera imagen, 21: el «.» en la SD). Los packs sellados (`Gui`, `SQLite`), sin regrabar:
+  con `nm`, antes de grabar, el texto y el rodata en sus páginas de 64 KB y el heap quieto; en la placa, `packRamBase`
+  y la zona, los de antes.
+- **Para la P4** (Eduardo: *«La aplicación de la estación que añada '/' al nombre de la BD y problema resuelto»*):
+  antes de grabarle una imagen con esto, `Estacion` con `/estacion.db`; con `"estacion.db"`, abriría una base nueva y
+  vacía en la carpeta del programa, y la de la raíz quedaría sin tocar. Lo mismo para cualquier programa de una placa
+  que guarde con una ruta relativa: lo de antes sigue en la raíz.
+- **De paso, `#983`:** `"../x"` sube en la VM-C y la VM-Java la rechaza; la referencia dice que falla en la placa.
 
 #### ✅ `#980` — `IO.pathAbsolute` con una ruta de más de 255 bytes: la VM-C lanza «path demasiado largo» y la VM-Java la devuelve tal cual (abierta el 10-dic, de paso, con la parte 3 del paso 2 de `#931` · Eduardo: *«980 primero»* · **hecha y CERRADA** el mismo día, en la VM-Java: `a7c56fb` de `toolchain`)
 
