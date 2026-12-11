@@ -371,14 +371,19 @@ vez**.
       La misma, en `bpgenvm-c/include/bpvm_version.h` **antes de compilar las
       imágenes** (V9 `#907`: es la que dicen al conectar); la red mira que sean
       iguales, y el empaquetador, que las imágenes lleven ésa.
-- [ ] **Micro simulado con LVGL y SQLite**: `cd bpgenvm-c && make sim LVGL=1 SQLITE=1`
+- [ ] **Micro simulado con LVGL y SQLite**: `cd bpgenvm-c && make aot-sqlite && make sim LVGL=1 SQLITE=1`
       (con SQLite desde V6: los demos de BD corren sin placa).
       ⚠️ *Trampa (hallazgo 37)*: **sin `LVGL=1` el simulador ejecuta pero no
       pinta**, y el fallo es mudo. Comprobación: `strings build/bpvm-sim.exe |
       grep -c "^lv_"` debe dar **miles** (V7: 2 024), y `grep -c sqlite3_`,
       **centenares** (V7: 305).
+      ⚠️ **El puente de SQLite, una vez por versión** (V9 `#921`): el simulado lleva dentro
+      `build/sql/aot_SQLite.c`, el C que escribe el compilador de las `function native` de `SQLite.bp`, y
+      nada lo regenera solo (el del 11-dic era del 27-oct, de antes de `#931`). `make aot-sqlite` lo rehace
+      con el compilador de hoy, si ha cambiado. El empaquetador para si no es el de hoy, si el simulado no lo
+      lleva o es anterior, o si los de Linux salieron de otro.
       ⚠️ **La red deja el simulado SIN LVGL**: `compat.sh` lo pide en su sabor
-      (`gui1-lvgl0`). El orden: la red → `make sim LVGL=1 SQLITE=1` → montar el ZIP
+      (`gui1-lvgl0`). El orden: la red → `make aot-sqlite` → `make sim LVGL=1 SQLITE=1` → montar el ZIP
       → `make` y `make sim`, que devuelven el host y el simulado al sabor de la red.
       Si se monta sin rehacerlo, el empaquetador para (13-oct).
 - [ ] **La VM-C con ventana** (V9 `#853`: va en `bin/`, para «Run Window» y `bp run --c`):
@@ -389,10 +394,11 @@ vez**.
       `bin/`, sin `.exe`): `python -I -X utf8 scripts/linux_bin.py` los compila en la Ubuntu 22.04 de WSL,
       porque un binario de Linux pide la glibc con que se compiló: la de allí, la 2.35, es la de Ubuntu 22.04,
       Debian 12 y posteriores (compilados en la 26.04, pedían la 2.43). De las fuentes de hoy y, como en
-      Windows, con SQLite en el simulado; sin LVGL, por ahora (la ventana en Linux es el 5 de `#921`). El
-      empaquetador para si no son de x86-64, si piden una glibc posterior o si las fuentes han cambiado
-      después. La 22.04, con lo suyo: `sudo apt update && sudo apt install -y build-essential unzip
-      openjdk-8-jre-headless` (`unzip` y Java, porque el empaquetador prueba allí el ZIP).
+      Windows, con SQLite en el simulado (el mismo puente: después de `make aot-sqlite`); sin LVGL, por ahora
+      (la ventana en Linux es el 5 de `#921`). El empaquetador para si no son de x86-64, si piden una glibc
+      posterior o si las fuentes (o el puente) han cambiado después. La 22.04, con lo suyo: `sudo apt update &&
+      sudo apt install -y build-essential unzip openjdk-8-jre-headless` (`unzip` y Java, porque el
+      empaquetador prueba allí el ZIP).
 - [ ] **Las placas con `tanda.py`** — la prueba de que la imagen que se publica
       CORRE, no solo que compila: con la placa conectada,
       `python bpgenvm-c/tools/tanda.py --lista bpgenvm-c/tools/tanda_v7.json

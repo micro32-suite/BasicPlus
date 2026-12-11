@@ -27,6 +27,23 @@
 
 ## Última sesión
 
+> **11-dic (noche; `#921`: el puente de SQLite del simulado, una vez por versión)** — **El 1 de lo que asomó con el 6 de `#921`, hecho (`702c4f9` de `runtime` y los scripts en BasicPlus): `make aot-sqlite`, un paso de `PUBLICAR.md`, y `montar-zip.sh` no monta con un puente que no sea el de hoy.**
+> - Eduardo preguntó cómo podía haber un SQLite desfasado: no el motor, sino el puente (`build/sql/aot_SQLite.c`, el C
+>   de las `function native` de `SQLite.bp`), una copia guardada que sólo usa el simulado. Su decisión: *«una vez por
+>   versión, antes de las pruebas finales. No es algo que toquemos normalmente»*, y *«OK, con el punto 3 incluido»*.
+> - Probado con `montar-zip.sh`: para en los cuatro casos (el del 27-oct, uno posterior al simulado, un simulado sin
+>   SQLite, los de Linux de otro puente) y, con todo al día, monta el ZIP de prueba entero.
+> - La red, en verde (23 min; lo mismo que la anterior, línea a línea: en MOD8, los 9 SKIP de siempre).
+> - Eduardo, al acabar: *«Vamos a descansar de los pendientes, llevamos todo el día»*; y habló de un experimento para
+>   V10: ver hasta qué punto sería viable un tercer lenguaje, un Python (de una charla suya con Claude esa mañana).
+> - **Lo siguiente:** que Eduardo decida el 4 de lo que asomó con el 6 (el porqué de una carga, cortado con una ruta
+>   larga); el 5 de `#921` (la ventana en Linux); `#958`, cuando llegue el adaptador; `#982`; la parte 4 del paso 2 de
+>   `#931`; y la P4, cuando `Estacion` abra `/estacion.db`. En las pruebas finales, con Eduardo: el 10 de `#921` y el
+>   IDE del ZIP nuevo en Linux.
+> - **Lo que acecha:** al publicar la 9.0, `make aot-sqlite` antes del simulado (si no, el empaquetador para).
+>   `build/`, otra vez en el sabor de la red; `build/linux`, recompilado; `dist/Micro32-Suite-v9-prueba`, montado
+>   otra vez. En el árbol, sin commitear, como antes: `packs/Stdlib.pack` y `docs/iconos/uC32_icon.zip`.
+
 > **11-dic (tarde, al final; `#921`: la ruta que no cabe, y lo que decidió Eduardo)** — **El 2 de lo que asomó con el 6 de `#921`, hecho (`69d27a9` de `runtime`): una ruta del PC que no cabe en la VM-C (el `.mod` o `--basedir`, 255 bytes) sale con 2 y lo dice; el ARM64, a V10 (`#985`).**
 > - Eduardo, a lo que asomó con el 6: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC. Lo de
 >   ver el ZIP lo podemos hacer durante las pruebas finales. Lo de la ruta muy larga OK.»* El guardián del

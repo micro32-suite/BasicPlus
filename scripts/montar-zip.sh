@@ -22,6 +22,7 @@
 # Si alguien cambia esas rutas en el código, este script deja de servir — y se
 # nota en la prueba de instalación (bloque J del guión), que es su red.
 #
+#   make -C bpgenvm-c aot-sqlite                (antes, una vez por versión: el puente de SQLite de los simulados)
 #   python -I -X utf8 scripts/linux_bin.py      (antes: los de Linux, en la Ubuntu 22.04 de WSL)
 #   bash scripts/montar-zip.sh
 # ============================================================================
@@ -139,6 +140,25 @@ if ! strings "$RAIZ/bpgenvm-c/build/bpvm-sim.exe" 2>/dev/null | grep -qx "SDL2.d
     echo "ERROR: bpvm-sim.exe esta construido SIN LVGL (no importa SDL2.dll)." >&2
     echo "       Las demos graficas no funcionarian en el micro simulado." >&2
     echo "       Reconstruyelo con:  cd bpgenvm-c && make LVGL=1 sim" >&2
+    exit 1
+fi
+# Y CON EL PUENTE DE SQLITE DE HOY (V9 #921, 11-dic). El simulado lleva dentro build/sql/aot_SQLite.c, el C que escribe
+# el compilador de las `function native` de SQLite.bp, y nada lo regenera solo: el del 11-dic era del 27-oct, de antes
+# de #931. Se rehace una vez por versión, antes de las pruebas finales (Eduardo: «No es algo que toquemos
+# normalmente»), con `make aot-sqlite` (docs/PUBLICAR.md). Aquí se mira que sea el que escribe el compilador de hoy, y
+# que el simulado lo lleve y se compilara después; el de Linux lo mira linux_bin.py (su huella, en fuente.txt).
+SIM="$RAIZ/bpgenvm-c/build/bpvm-sim.exe"
+PUENTE="$RAIZ/bpgenvm-c/build/sql/aot_SQLite.c"
+if ! make -s -C "$RAIZ/bpgenvm-c" aot-sqlite-comprobar; then
+    echo "ERROR: build/sql/aot_SQLite.c, el puente de SQLite del micro simulado, no es el del compilador de hoy." >&2
+    echo "       Rehazlo con:  cd bpgenvm-c && make aot-sqlite && make LVGL=1 SQLITE=1 sim" >&2
+    echo "       y el de Linux, con:  python -I -X utf8 scripts/linux_bin.py" >&2
+    exit 1
+fi
+lleva=$(strings "$SIM" 2>/dev/null | grep -c "aot_SQLite_register" || true)
+if [ "${lleva:-0}" -eq 0 ] || [ "$PUENTE" -nt "$SIM" ]; then
+    echo "ERROR: bpvm-sim.exe no lleva el puente de SQLite de hoy (sin SQLITE=1, o compilado antes de regenerarlo)." >&2
+    echo "       Reconstruyelo con:  cd bpgenvm-c && make LVGL=1 SQLITE=1 sim" >&2
     exit 1
 fi
 cp "$RAIZ/bpgenvm-c/build/bpvm-sim.exe" "$OUT/bin/"

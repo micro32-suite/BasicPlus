@@ -4824,7 +4824,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 el mismo día, `69d27a9` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y el 1 y el 4 de lo que asomó con el 6, por decidir)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y el 4 de lo que asomó con el 6, por decidir)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -5008,13 +5008,12 @@ su `bin/` (sin ventana).
     PC. […] Lo de la ruta muy larga OK.»*): 1) el `aot_SQLite.c` de `bpgenvm-c/build/sql`, del que salen los
     simulados del ZIP (los de los dos sistemas), era del 27-oct, de antes de `#931`, y nada lo regenera (el `Makefile`
     sólo avisa si falta); con el emisor de hoy cambian dos funciones que SQLite no llama, así que el simulado se
-    portaba igual. Regenerado (no está en git). Propuesto: que `montar-zip.sh` lo regenere aparte y lo compare, como
-    `docs_md.py --comprobar`; por decidir. 2) Una ruta del PC que no cabe en la VM-C, cortada sin decirlo: **hecho**
-    (abajo). 3) El ARM64 (la Raspberry de Eduardo), con un compilador cruzado y probado en ella: **a V10**, `#985`.
-    4) Asomó con el 2: el porqué de una carga que falla (el `fallo` del entry, `include/bpvm_entry.h`, de 256) se
-    corta, sin decirlo, con una ruta de más de 166 bytes en inglés y 168 en español: *«no encuentro '…»*, sin el
-    final. En el PC, la ruta va entera delante (la pone `test/main.c`); en la placa, el RUN del REPL manda sólo el
-    porqué. Por decidir.
+    portaba igual. Regenerado (no está en git). Una vez por versión, antes de las pruebas finales: **hecho** (abajo).
+    2) Una ruta del PC que no cabe en la VM-C, cortada sin decirlo: **hecho** (abajo). 3) El ARM64 (la Raspberry de
+    Eduardo), con un compilador cruzado y probado en ella: **a V10**, `#985`. 4) Asomó con el 2: el porqué de una
+    carga que falla (el `fallo` del entry, `include/bpvm_entry.h`, de 256) se corta, sin decirlo, con una ruta de más
+    de 166 bytes en inglés y 168 en español: *«no encuentro '…»*, sin el final. En el PC, la ruta va entera delante
+    (la pone `test/main.c`); en la placa, el RUN del REPL manda sólo el porqué. Por decidir.
 - **El 2 de lo que asomó con el 6, hecho** (11-dic, `69d27a9` de `runtime`): el corte de verdad no estaba en
   `test/main.c` (allí, a los 1 096 bytes), sino en la VM, a los 255, y en los dos sistemas: el `.mod` y la carpeta de
   `--basedir` se guardan, absolutos y, fuera de Windows, con `pc:` delante, en búferes de 256 (`g_basedir` y
@@ -5026,10 +5025,28 @@ su `bin/` (sin ventana).
   Probado: `rutas_smoke`, el caso 6 (la carpeta de 255 bytes, entera; con 256, relativa y de 307 con la de donde se
   lanza, o el `.mod` de 256, sale con 2 y lo dice; con la VM-C de antes, los tres fallan), y en la Ubuntu 22.04, con
   la marca (252, entera; con 253, el tope es 252). La red, en verde (23 min; `rutas_smoke`, 35).
+- **El 1 de lo que asomó con el 6, hecho** (11-dic, `702c4f9` de `runtime` y los scripts en BasicPlus): el puente de
+  SQLite del simulado, una vez por versión. Eduardo, a la pregunta de cómo podía haber un SQLite desfasado (no es el
+  motor, sino el C que escribe el compilador de las `function native` de `SQLite.bp`: el de las placas lo escribe el
+  compilador al construir su pack, y `test-sqltexto` en cada vuelta; el del simulado era una copia guardada que nadie
+  rehacía): *«yo veo sentido que se haga una vez por versión, antes de las pruebas finales. No es algo que toquemos
+  normalmente»*, y *«OK, con el punto 3 incluido»* (que `montar-zip.sh` lo mire):
+  - `make aot-sqlite` (en `bpgenvm-c`) lo escribe con el compilador de hoy, como `test-sqltexto` (sale igual), y lo
+    cambia sólo si sale distinto; `make aot-sqlite-comprobar`, lo mismo sin cambiarlo. El `make sim` de cada día,
+    como estaba; los dos «falta», con `make aot-sqlite` en vez de la orden de java.
+  - `PUBLICAR.md`: el paso, en el del simulado, y el orden: la red → `make aot-sqlite` → `make sim LVGL=1 SQLITE=1` →
+    `linux_bin.py` → montar el ZIP.
+  - `montar-zip.sh` no monta si el puente no es el del compilador de hoy, si el simulado no lo lleva
+    (`aot_SQLite_register`) o es anterior al puente, o si los de Linux salieron de otro (eso ya lo miraba
+    `linux_bin.py`: la huella del puente va en su `fuente.txt`).
+  - **Probado** con `montar-zip.sh`: para en los cuatro casos (el puente del 27-oct, uno regenerado después del
+    simulado, un simulado sin SQLite, y los de Linux de otro puente), y con todo al día monta el ZIP de prueba entero
+    (917 entradas; los dos simulados, con el puente; en la Ubuntu 22.04, bien). La red, en verde (23 min; lo mismo
+    que la anterior, línea a línea).
 - **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
   de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
-  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y el 1 y el 4 de lo que asomó con el 6, por decidir
-  (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y el 4 de lo que asomó con el 6, por decidir (lo de
+  lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 

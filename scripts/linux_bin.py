@@ -15,7 +15,8 @@ la 2.43, y en casi ninguna otra arrancaban.
 
 Lo que se compila: las fuentes de bpgenvm-c como están (lo de git, con lo que aún no se ha commiteado: `git stash
 create`), lo nativo de SQLite de BasicPlus y, de `bpgenvm-c/build/sql`, lo de SQLite que no está en git
-(`sqlite3.c`, `sqlite3.h` y `aot_SQLite.c`, los mismos del micro simulado de Windows). Como en Windows, `make` (la
+(`sqlite3.c`, `sqlite3.h` y `aot_SQLite.c`, los mismos del micro simulado de Windows; el puente, `aot_SQLite.c`, lo
+rehace `make aot-sqlite`, una vez por versión, antes: docs/PUBLICAR.md). Como en Windows, `make` (la
 VM-C) y `make SQLITE=1 sim`; sin LVGL, por ahora (la ventana en Linux es el 5 de #921). En `fuente.txt`, de qué
 salieron: con --comprobar, `montar-zip.sh` no los mete si las fuentes ya no son ésas.
 
@@ -153,7 +154,7 @@ def copiar(salida, datos):
 def compilar():
     faltan = [n for n in SQL_SIN_GIT if not os.path.isfile(os.path.join(SQL, n))]
     if faltan:
-        print("  faltan en bpgenvm-c/build/sql: %s (los deja el micro simulado de Windows, make SQLITE=1 sim)"
+        print("  faltan en bpgenvm-c/build/sql: %s (en bpgenvm-c: make aot-sqlite, y make SQLITE=1 sim)"
               % " ".join(faltan))
         return 1
     os.makedirs(SAL, exist_ok=True)
