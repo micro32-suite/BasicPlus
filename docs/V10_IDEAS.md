@@ -151,9 +151,12 @@ punto es viable.»*
 
 ### Con lo que ya hay
 
-- **Los hilos, resueltos por el lenguaje:** `raise` encola el evento y el manejador corre en el hilo que lo recibe; en
-  la GUI, en el de la GUI (manual, §15.3). Un hilo que lee un sensor y avisa del cambio no toca LVGL: el formulario lo
-  recibe en su hilo. Es lo que en Swing obliga a `invokeLater`.
+- **Los hilos:** `raise` encola el evento para el hilo que lo dispara (`tc->id` en `__eventRaise`, igual en las dos
+  VMs), y el manejador corre en ese hilo, entre dos cortes (manual, §15.3). Si un hilo que lee un sensor cambia el
+  dato, el manejador corre en el del sensor, no en el de la GUI. Tocar la GUI desde ahí es seguro: con un run, los
+  hilos de BP se turnan, y con dos, la llamada a la GUI viaja al run 0 (V7/H12); no hace falta el `invokeLater` de
+  Swing. Pero el trabajo de pintar se haría en el tiempo del sensor: mejor que el manejador sólo apunte el cambio, y que
+  la GUI lo aplique una vez por vuelta (lo mismo que pide la frecuencia, abajo).
 - **El enlace por nombre:** `load()` ya suscribe los eventos que nombra el `.win` (`"clic": "onPulsar"`), resolviendo
   el nombre al ejecutar. Un dato enlazado sería lo mismo con una propiedad.
 - **Las `property` de BP,** con su `get`/`set` (automáticos, o propios con `field`): el `set` es el sitio natural del
@@ -161,13 +164,29 @@ punto es viable.»*
 - **El camino de vuelta,** de la pantalla al dato: `Gui.Component` ya tiene `onChange`.
 - **El evento genérico:** en la stdlib no hay uno (los que hay son los de la GUI, el teclado y el ratón). Sería nuevo,
   como el `PropertyChangeEvent` de Java: quién cambió y qué propiedad.
+- **Un solo suscriptor por evento** (`b.onClick := p::pulsado`): lo decidió Eduardo en V4, porque cubre la mayoría de
+  los casos y evita gestionar una lista, con la puerta abierta a varios en el futuro (`V4_IDEAS.md`).
+- **La cola de eventos:** una por VM, de 16 entradas; llena, descarta el evento y lo dice.
+
+Y lo que añadió Eduardo: *«En Java el disparador del evento ya compara el nuevo valor con el antiguo, si son iguales el
+evento no se dispara. En nuestros eventos solamente se puede subscribir un manejador, habrá que estudiar si esto nos
+limita demasiado y lo hace inviable o se puede hacer sin problemas.»*
 
 ### Lo que habrá que estudiar
 
 - **La frecuencia:** un dato que cambia cien veces por segundo no puede encolar cien eventos ni repintar cien veces
-  (LVGL refresca, por defecto, cada 33 ms): el último valor de cada propiedad, una vez por vuelta de la GUI. Si no, la
-  cola crece.
+  (LVGL refresca, por defecto, cada 33 ms): el último valor de cada propiedad, una vez por vuelta de la GUI. Si no, se
+  repinta de más, y la cola puede llenarse.
 - **Cerrar un formulario:** sus suscripciones se van con él; si no, cada vez que se abre suma suscriptores.
 - **El formato:** un número en una etiqueta necesita el suyo (`{0} °C`), y con la E2, traducido.
-- **Los bucles:** el `set` avisa sólo si el valor cambia; si no, la pantalla y el dato se reenvían el cambio sin fin.
+- **El aviso, sólo si el valor cambia,** como en Java: si el compilador escribe el aviso en el `set`, escribe también
+  la comparación. Con ella no hay bucles (la pantalla devuelve el mismo valor, y no se avisa). Para un objeto, decidir
+  si igual es el mismo objeto o `equals`.
+- **Un solo suscriptor:** basta si el suscriptor es el enlazador, uno por objeto del modelo, que reparte el cambio a
+  todos los widgets enlazados a esa propiedad, de uno o de varios formularios. Limita cuando otro (la lógica del
+  programa) quiere el mismo aviso del mismo objeto: o el enlazador se lo reenvía, o el modelo declara otro evento, o se
+  abre la puerta de varios suscriptores (en la VM, el evento guarda un receptor y un destino; pasaría a ser una lista,
+  en las dos VMs). Mirarlo con un caso real, `Estacion`.
+- **La cola, de 16:** un bucle que cambia muchas propiedades seguidas (una tabla) puede llenarla antes de que el hilo
+  atienda los manejadores; con la comparación, sólo cuentan las que cambian.
 - **Las listas y las tablas,** enlazadas a una colección: lo más difícil; después.
