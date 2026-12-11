@@ -4,9 +4,12 @@
 > deja para V10, y su diseño **antes** de escribir código. El estado de cada cosa vive en `FICHAS.md`; aquí, la idea y
 > lo que se vaya hablando de ella.
 >
-> **Lo que ya va a V10**, con su ficha: el bajo consumo, dormir y despertar el equipo (`#490`); la segunda vuelta de
-> periféricos, con drivers nuevos (`#939`); y los mensajes de los módulos en varios idiomas (`#927`), que tiene aquí su
-> mecanismo (§E1).
+> **Lo que ya va a V10**, con su ficha, lo dice `FICHAS.md` (las 🧊 «a V10»). El 11-dic eran once: el bajo consumo
+> (`#490`), la segunda vuelta de periféricos (`#939`), los mensajes de los módulos en varios idiomas (`#927`, con su
+> mecanismo aquí, §E1), los comentarios de documentación (`#879`), los objetos por dentro en el depurador (`#952`), el
+> ratón por Bluetooth (`#956`), los ficheros lentos (`#964`), la memoria USB (`#965`), la zona de los packs (`#966`), lo
+> que sigue de los streams (`#979`) y el ARM64 (`#985`); y `#938`, cuando llegue su chip. Las dos ideas de Eduardo del
+> 11-dic, sin ficha todavía: §E2 y §E3.
 
 ---
 
@@ -104,3 +107,67 @@ las fórmulas deberian escribirse siempre igual. Nosotros lo dejamos por defecto
 - Lo fino del formato, para el lector de la VM-C: los comentarios (`#`), los espacios alrededor del `=` y un texto con
   un salto de línea.
 - Cómo se nombra el map en el código, y si el compilador comprueba las claves, como proponía `#927`.
+
+---
+
+## E2 · Los formularios en varios idiomas (Eduardo, 11-dic)
+
+### Lo que dice Eduardo
+
+*«Una idea es sencilla, lo del soporte multi idioma extenderlo a los formularios. Aquí habrá que trabajar un poco pero
+me parece bastante viable.»*
+
+### Con lo que ya hay
+
+- **El formulario ya es un fichero suelto:** el `.win` (JSON, en `resources/`) lo lee `load()` al ejecutar, y viaja con
+  el programa, también en el Run del IDE (`/app/formdemo/main.win`). Sus `.properties` irían a su lado, por el mismo
+  camino, sin tocar el compilador.
+- **Es lo que hace el IDE con sus formularios desde el H7:** uno por defecto, `miform.properties`, y uno por idioma
+  (`miform_en.properties`, `miform_es.properties`).
+- **Los `.win` se escriben a mano:** el IDE los abre como texto, sin diseñador; no hay un editor visual que adaptar.
+- **De la E1 sirve tal cual:** el lector de `.properties` de las dos VMs, el idioma (`language` del ENV), el inglés por
+  defecto y qué pasa si falta un recurso.
+
+### Lo que habrá que decidir, al diseñarlo
+
+- **Cómo marca el `.win` un texto traducible:** con una clave en lugar del texto, o con el texto de siempre, que los
+  `.properties` sólo sustituyen. Con lo segundo, un formulario sin traducir sigue como hoy, y si falta una traducción se
+  ve el texto original, no uno vacío.
+- **Cuándo se elige el idioma:** al cargar el formulario, lo sencillo; cambiarlo con el formulario abierto obliga a
+  reponer todos sus textos.
+- **Las letras:** con español e inglés, nada; un idioma con otro alfabeto pide fuentes de LVGL con sus caracteres, y
+  eso es flash.
+
+---
+
+## E3 · Los datos de un formulario, que se refrescan solos (Eduardo, 11-dic)
+
+### Lo que dice Eduardo
+
+*«La otra idea es sencilla de explicar pero no tanto de programar. La idea es que en las pantallas ( los formularios )
+los datos se actualicen ( se refresquen ) de forma automática, es lo que en Java con Swing se hace con los binding.
+Aquí podríamos aprovechar un evento que diseñamos genérico para avisar de cambios. Esto habrá que estudiarlo, hasta que
+punto es viable.»*
+
+### Con lo que ya hay
+
+- **Los hilos, resueltos por el lenguaje:** `raise` encola el evento y el manejador corre en el hilo que lo recibe; en
+  la GUI, en el de la GUI (manual, §15.3). Un hilo que lee un sensor y avisa del cambio no toca LVGL: el formulario lo
+  recibe en su hilo. Es lo que en Swing obliga a `invokeLater`.
+- **El enlace por nombre:** `load()` ya suscribe los eventos que nombra el `.win` (`"clic": "onPulsar"`), resolviendo
+  el nombre al ejecutar. Un dato enlazado sería lo mismo con una propiedad.
+- **Las `property` de BP,** con su `get`/`set` (automáticos, o propios con `field`): el `set` es el sitio natural del
+  aviso, y el compilador podría escribirlo en las que se marquen.
+- **El camino de vuelta,** de la pantalla al dato: `Gui.Component` ya tiene `onChange`.
+- **El evento genérico:** en la stdlib no hay uno (los que hay son los de la GUI, el teclado y el ratón). Sería nuevo,
+  como el `PropertyChangeEvent` de Java: quién cambió y qué propiedad.
+
+### Lo que habrá que estudiar
+
+- **La frecuencia:** un dato que cambia cien veces por segundo no puede encolar cien eventos ni repintar cien veces
+  (LVGL refresca, por defecto, cada 33 ms): el último valor de cada propiedad, una vez por vuelta de la GUI. Si no, la
+  cola crece.
+- **Cerrar un formulario:** sus suscripciones se van con él; si no, cada vez que se abre suma suscriptores.
+- **El formato:** un número en una etiqueta necesita el suyo (`{0} °C`), y con la E2, traducido.
+- **Los bucles:** el `set` avisa sólo si el valor cambia; si no, la pantalla y el dato se reenvían el cambio sin fin.
+- **Las listas y las tablas,** enlazadas a una colección: lo más difícil; después.
