@@ -772,9 +772,12 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   When reading, if it is not in that folder, it is looked up in the packs. One that does not fit in 255 bytes, with
   the folder in front, fails («path too long»). And one with <code>..</code> (<code>"../x"</code>,
   <code>"/data/../x"</code>) is not supported, for now: it fails («path with '..'»), also in <code>fileExists</code>
-  and in <code>IO.pathAbsolute</code>; to leave the program's folder, an absolute path. <em>Changed in V9</em>:
-  before, on a board, it was written at the root of the flash and looked up, when reading, in the folder, at the root
-  and in <code>/app</code>, and <code>readFile</code> could read a file other than the one just written.<br>
+  and in <code>IO.pathAbsolute</code>; to leave the program's folder, an absolute path. And the separator is
+  <code>/</code>: one with <code>\</code> (<code>"d\\x"</code>) is not supported, it fails («path with '\'»), on a
+  board and on the PC (before, in a board's flash it was a letter of the name, and on the PC and on the SD card, a
+  separator). <em>Changed in V9</em>: before, on a board, it was written at the root of the flash and looked up, when
+  reading, in the folder, at the root and in <code>/app</code>, and <code>readFile</code> could read a file other than
+  the one just written.<br>
   <strong>For a program's data, a path in <code>/data</code></strong>, each program in its own folder
   (<code>"/data/Thermostat/readings.csv"</code>): it is the same file on a board, in the IDE and in a PC VM, and the IDE
   never touches it. <em>V8</em>.
@@ -813,14 +816,14 @@ m.unlock()              <span class="comment">// releases and hands off to the f
       <td>Extension without the dot. <code>""</code> if there is none.</td></tr>
   <tr><td><code>pathAbsolute(p): string</code></td>
       <td>The name the FS is going to use. A <strong>pure</strong> function of
-          (<code>p</code>, <code>App.projectPath()</code>): if <code>p</code> starts
-          with <code>/</code> or has a scheme (<code>x:</code>), as is; if there is a
-          project, <code>&lt;projectPath&gt;/p</code>; otherwise as is (relative stays
-          relative). It does <strong>not</strong> look at the disk or normalize
-          <code>.</code>: that way it answers the same on the PC and on the board. It
-          is the file that the file functions use with that path (<em>V9</em>); if it
-          does not fit in 255 bytes, «path too long»; with <code>..</code>, which is
-          not supported, «path with '..'» (<em>V9</em>).
+          (<code>p</code>, <code>App.projectPath()</code>): if <code>p</code> starts with
+          <code>/</code> or has a scheme (<code>x:</code>), as is; if there is a project,
+          <code>&lt;projectPath&gt;/p</code>; otherwise as is (relative stays relative).
+          It does <strong>not</strong> look at the disk or normalize <code>.</code>: that
+          way it answers the same on the PC and on the board. It is the file that the file
+          functions use with that path (<em>V9</em>); if it does not fit in 255 bytes,
+          «path too long»; with <code>..</code> or with <code>\</code>, which are not
+          supported, «path with '..'» or «path with '\'» (<em>V9</em>).
           <em>Changed in V6</em> (it used to return the PC's OS path).</td></tr>
   <tr><td><code>mkdir(p)</code></td>
       <td>Creates the directory (and any missing intermediates). Does not fail if it already exists.</td></tr>

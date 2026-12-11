@@ -359,14 +359,14 @@ y que vayan apareciendo los problemas»*):
 `ArithmeticError`, `NullReferenceError`, `IndexError`, `CastError` e `IOError` (con su hija `EncodingError`), todas
 hijas de `RuntimeError` (manual §11). Siguen siendo un `RuntimeError` a secas, a propósito: los pines y los buses, la
 red, el heap lleno y la pila desbordada (en Java, `Error`, que no conviene atrapar), `parseInt` de algo que no es un
-número, un array de tamaño negativo, y un `path demasiado largo` o un `path con '..'` de `pathAbsolute` (no toca
-ficheros). Con un `Core` de antes (una placa sin la imagen de V8/H7.5), todo sale como `RuntimeError`, con el mismo
-mensaje. (El `throw` de una excepción `null`, que no se atrapaba, es desde el 7-nov un `NullReferenceError` del propio
-`throw`: `#806`.) Una referencia a un objeto que ya no existe (caducada: no es null, su objeto se soltó) da un
-`NullReferenceError` «referencia a objeto eliminado (use-after-free)» al usarla: en los opcodes, a la entrada de un
-builtin (sus parámetros string, `#805`, y desde el 13-nov también los arrays y los objetos, `#807`) y a la entrada de
-una native (`#805`). Lo que todavía no: dentro de una native, una referencia que no venga de sus argumentos (un campo
-leído allí: circula sin su generación).
+número, un array de tamaño negativo, y un `path demasiado largo`, un `path con '..'` o un `path con '\'` de
+`pathAbsolute` (no toca ficheros). Con un `Core` de antes (una placa sin la imagen de V8/H7.5), todo sale como
+`RuntimeError`, con el mismo mensaje. (El `throw` de una excepción `null`, que no se atrapaba, es desde el 7-nov un
+`NullReferenceError` del propio `throw`: `#806`.) Una referencia a un objeto que ya no existe (caducada: no es null,
+su objeto se soltó) da un `NullReferenceError` «referencia a objeto eliminado (use-after-free)» al usarla: en los
+opcodes, a la entrada de un builtin (sus parámetros string, `#805`, y desde el 13-nov también los arrays y los
+objetos, `#807`) y a la entrada de una native (`#805`). Lo que todavía no: dentro de una native, una referencia que no
+venga de sus argumentos (un campo leído allí: circula sin su generación).
 
 ### Los errores de la VM con su código: los que aún no lo llevan (V9 `#931`, 5-dic)
 

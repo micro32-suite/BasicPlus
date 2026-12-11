@@ -27,6 +27,26 @@
 
 ## Última sesión
 
+> **11-dic (tarde; `#984`, la «\»)** — **`#984`, CERRADA: una ruta con `\` no se admite, en las dos VMs y en la placa (`8617115` de `runtime`, `d636d32` de `toolchain`).**
+> - Eduardo, a las tres salidas: *«yo creo que una \ es un error»*. Antes de hacerlo, mirado lo que da
+>   `App.projectPath()` en el PC: con `--workdir` o `--basedir` fuera de la flash, la carpeta de Windows, con `\`;
+>   pero `C:\…` es una dirección con esquema (`#362`) y no se mira. Con `bp run`, `""`; en el IDE, la de la placa.
+> - Lo que decidí yo al hacerlo (dicho a Eduardo): 60038, como «..» (`IOError` en las funciones de ficheros,
+>   `RuntimeError` en `pathAbsolute`); «..» se mira antes, así que `..\x` sigue siendo 60037; una con esquema no se
+>   mira.
+> - Visto de paso: en la placa, la flash (LittleFS) y la SD (FatFs) no coincidían con la `\`: en la flash, una letra;
+>   en la SD, una barra, como en Windows.
+> - `RutaFueraFlash`, con tres rutas con `\` y los destinos de `rename` y `copyFile`; `rutas_smoke` y SQLite, en el
+>   micro simulado, rojos con el de antes.
+> - La red, VERDE (23 min: el corpus 236 en MOD9, 227 y los 9 SKIP de siempre en MOD8, 236 con dos workers; las
+>   pruebas de C, 118; el micro simulado, 17; `rutas_smoke`, 30).
+> - La placa, la S31: la imagen nueva (los packs sellados, sin regrabar), 22 de 22 por el cable, y `RutaFueraFlash`,
+>   con los mismos códigos que en el PC. En ella queda lo de antes (`/app/RutaFueraFlash.mod`, reescrito).
+> - **Lo siguiente:** `#958`, la propuesta de cómo se pide el RS485 en BP; `#921`, con Eduardo, esta tarde; `#982`; la
+>   parte 4 del paso 2 de `#931`; que Eduardo cambie `Estacion` a `/estacion.db`, y entonces la P4.
+> - **Lo que acecha:** un programa con una `\` en una ruta ahora falla (en la placa era un nombre; en el PC y en la
+>   SD, una carpeta), como uno con «..» (`#983`). La P4, todavía sin `#981`, `#983` ni `#984`.
+
 > **11-dic (mediodía; `#983`, «..»)** — **`#983`, CERRADA: una ruta con «..» no se admite, de momento, en las dos VMs y en la placa (`a4d7a38` de `runtime`, `264e0a2` de `toolchain`).**
 > - Eduardo, a las dos salidas: *«De momento no soportamos '..' . O se indica el path absoluto, o el relativo de './'
 >   en adelante.»* Ni una ni otra: «..», ni en una relativa ni en una absoluta.

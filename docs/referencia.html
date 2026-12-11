@@ -773,9 +773,11 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
   leer, si no está en esa carpeta, se busca en los packs. Una que no cabe, con la carpeta delante, en 255 bytes, falla
   («path demasiado largo»). Y una con <code>..</code> (<code>"../x"</code>, <code>"/data/../x"</code>) no se admite,
   de momento: falla («path con '..'»), también en <code>fileExists</code> y en <code>IO.pathAbsolute</code>; para
-  salir de la carpeta del programa, una ruta absoluta. <em>Cambió en V9</em>: antes, en la placa, se escribía en la
-  raíz de la flash y al leer se buscaba en la carpeta, en la raíz y en <code>/app</code>, y <code>readFile</code>
-  podía leer otro fichero que el que se acababa de escribir.<br>
+  salir de la carpeta del programa, una ruta absoluta. Y la barra es <code>/</code>: una con <code>\</code>
+  (<code>"d\\x"</code>) no se admite, falla («path con '\'»), en la placa y en el PC (antes, en la flash de la placa
+  era una letra del nombre, y en el PC y en la SD, una barra). <em>Cambió en V9</em>: antes, en la placa, se escribía
+  en la raíz de la flash y al leer se buscaba en la carpeta, en la raíz y en <code>/app</code>, y
+  <code>readFile</code> podía leer otro fichero que el que se acababa de escribir.<br>
   <strong>Para los datos de un programa, una ruta de <code>/data</code></strong>, cada programa en su carpeta
   (<code>"/data/Termostato/lecturas.csv"</code>): es el mismo fichero en la placa, en el IDE y en una VM del PC, y el IDE
   no la toca nunca. <em>V8</em>.
@@ -813,16 +815,16 @@ m.unlock()              <span class="comment">// libera y hand-off al primer wai
   <tr><td><code>pathExtension(p): string</code></td>
       <td>Extensión sin el punto. <code>""</code> si no hay.</td></tr>
   <tr><td><code>pathAbsolute(p): string</code></td>
-      <td>El nombre que el FS va a usar. Función <strong>pura</strong> de
-          (<code>p</code>, <code>App.projectPath()</code>): si <code>p</code> empieza
-          por <code>/</code> o lleva esquema (<code>x:</code>), tal cual; si hay
-          proyecto, <code>&lt;projectPath&gt;/p</code>; si no, tal cual (lo relativo se
-          queda relativo). <strong>No</strong> mira el disco ni normaliza
-          <code>.</code>: así responde lo mismo en el PC y en la placa.
-          Es el fichero que usan las funciones de ficheros con esa ruta (<em>V9</em>); si
-          no cabe en 255 bytes, «path demasiado largo»; con <code>..</code>, que no se
-          admite, «path con '..'» (<em>V9</em>).
-          <em>Cambió en V6</em> (antes devolvía la ruta del SO del PC).</td></tr>
+      <td>El nombre que el FS va a usar. Función <strong>pura</strong> de (<code>p</code>,
+          <code>App.projectPath()</code>): si <code>p</code> empieza por <code>/</code> o
+          lleva esquema (<code>x:</code>), tal cual; si hay proyecto,
+          <code>&lt;projectPath&gt;/p</code>; si no, tal cual (lo relativo se queda
+          relativo). <strong>No</strong> mira el disco ni normaliza <code>.</code>: así
+          responde lo mismo en el PC y en la placa. Es el fichero que usan las funciones
+          de ficheros con esa ruta (<em>V9</em>); si no cabe en 255 bytes,
+          «path demasiado largo»; con <code>..</code> o con <code>\</code>, que no se
+          admiten, «path con '..'» o «path con '\'» (<em>V9</em>). <em>Cambió en V6</em>
+          (antes devolvía la ruta del SO del PC).</td></tr>
   <tr><td><code>mkdir(p)</code></td>
       <td>Crea el directorio (y los intermedios que falten). No falla si ya existe.</td></tr>
   <tr><td><code>rmdir(p)</code></td>

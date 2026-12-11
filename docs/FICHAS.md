@@ -2609,7 +2609,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#984` — una ruta con `\`: en la placa, una letra del nombre; en el PC con Windows, las dos VMs la toman por una barra (`d\b.txt`: en la placa, un fichero suelto; en el PC, dentro de `d`) (abierta el 11-dic, de paso, con `#983` · Eduardo, el mismo día: *«yo creo que una \ es un error»* · **decidida**: la (a))
+#### ✅ `#984` — una ruta con `\`: en la placa, una letra del nombre; en el PC con Windows, las dos VMs la toman por una barra (`d\b.txt`: en la placa, un fichero suelto; en el PC, dentro de `d`) (abierta el 11-dic, de paso, con `#983` · Eduardo, el mismo día: *«yo creo que una \ es un error»* · **hecha y CERRADA el 11-dic**, la (a), en las dos VMs, el micro simulado y la S31: `8617115` de `runtime`, `d636d32` de `toolchain`)
 
 - **Lo visto** (11-dic, al probar `..\x` para `#983`): un programa en `/app/rutas` con `writeFile("c\\b984.txt", …)`
   y, tras `IO.mkdir("d")`, `writeFile("d\\b984.txt", …)` (en BP, `"\\"` es una `\`). En el micro simulado (LittleFS,
@@ -2630,6 +2630,36 @@ mantiene sola.»*
   `App.projectPath()` da la carpeta de Windows, con `\` (en la prueba, `<tmp>\wd_c\sub`). Una ruta absoluta hecha con
   ella (lo de `#981`: *«que el programador se encargue de convertir los path relativos en absolutos»*) no puede fallar
   por eso: qué hacen hoy las dos VMs con una así, y si la carpeta tiene que salir con `/`.
+- **Mirado** (11-dic, antes de hacerlo): con `bp run` y en el IDE, `App.projectPath()` no lleva `\` (con `bp run`,
+  `""`; en el IDE, `/app/<proyecto>`). Con `--workdir` y con `--basedir` fuera de la flash, sí (la VM-Java la da con
+  `\` aunque se le pase con `/`; la VM-C, como se le da), y una ruta absoluta hecha con ella vale en las dos: `C:\…`
+  es una dirección con esquema (`#362`: *«de regalo, en el host un "C:/..." no es relativo»*), que no se mira, como
+  con «..». No hacía falta tocar la carpeta.
+- **Hecho** (11-dic), la misma regla en las dos VMs: una `\` en la ruta de un programa (`conBarraInvertida` en la
+  VM-Java, `bpvm_fs_con_barra_invertida` en la VM-C; una con esquema, `pack:P/x` o en el PC `C:\…`, no se mira). «..»
+  se mira antes: `..\x` sigue siendo «path con '..'» (60037). Las funciones de ficheros lanzan un `IOError`
+  «path con '\'», con su número, 60038 (el siguiente de `ficheros.properties`), antes de buscar la ruta en ningún
+  sitio, también `fileExists` e `isDirectory`; `IO.pathAbsolute`, un `RuntimeError` con el mismo número. Una imagen o
+  una fuente, sin cargar; una base de SQLite, sin abrir. En la VM-C (`8617115`), `read_bp_ruta_leer` da -3 y
+  `mensaje_de_ruta` pone el mensaje, en `throw_ruta` y en `pathAbsolute`; `bpvm_fs_resolve` y la BIOS, NULL. En la
+  VM-Java (`d636d32`), en los cuatro sitios de «..». El mensaje, en `Vm` (la `\`, escapada en el `.properties`; las
+  tablas de la C, regeneradas). La documentación: la referencia (§13.11, en las dos lenguas: la barra es `/`; y
+  `pathAbsolute`), `BUILTINS` (la 68) y `PENDIENTES` (`pathAbsolute`, entre los `RuntimeError` a secas).
+- **Probado:** `RutaFueraFlash`, con tres rutas más (`c\x`, `/data\x`, `\x`) y la `\` también de destino de `rename` y
+  `copyFile`, cada ruta con su código: 121 `IOError` 60037 y 53 con 60038, 7 `RuntimeError` 60037 y 3 con 60038, igual
+  en las dos VMs. `rutas_smoke`: una relativa con `\` en los ocho sitios de `RutasRel` (60038), y una imagen con `\`,
+  relativa y absoluta, sin cargar, en los de `RutasPlaca`; con el micro simulado de antes, rojo: en la flash escribía
+  `c\r984.txt` como nombre, y en la SD fallaba al escribir (60024) y cargaba la imagen. La fachada (`test_fs_vfs`,
+  84). SQLite, en un micro simulado con base de datos: con `\`, relativa o absoluta, no se abre ni deja nada (el de
+  antes las abría, con la `\` en el nombre). Las 98 pruebas de la VM-Java. La red, VERDE (23 min: el corpus 236 en
+  MOD9, 227 y los 9 SKIP de siempre en MOD8, 236 con dos workers; las pruebas de C, 118; el micro simulado, 17;
+  `rutas_smoke`, 30).
+- **Visto de paso:** en la propia placa no coincidían la flash y la SD. En la flash (LittleFS), la `\` era una letra
+  del nombre; en la SD (FatFs), una barra, como en Windows. Con la regla, lo mismo en todas partes.
+- **En la placa** (11-dic, la S31, en la misma tarea de las rutas): la imagen nueva, con `nm` antes de grabar (los
+  packs sellados, sin regrabar). Por el cable (`rutas_placa.py`), 22 de 22: la `\`, 60038 en `/app/rutas`, en `/app` y
+  en la SD, y la imagen con `\`, sin cargar en los cinco sitios de `RutasPlaca`, también en la SD. `RutaFueraFlash`,
+  por `bp run --placa`: los mismos códigos que en el PC, línea a línea (197 líneas). En la flash, nada con `\`.
 
 #### ✅ `#983` — `"../x"`: la VM-C la resuelve, sube a la carpeta de arriba (en la flash y, desde `#981`, en la SD), y la VM-Java la rechaza (`sandbox: path escapa del workdir`, con código 0); la referencia dice que falla en la placa (abierta el 11-dic, en la placa de `#981` · Eduardo, 11-dic: *«De momento no soportamos '..'»* · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y la S31: `a4d7a38` de `runtime`, `264e0a2` de `toolchain`)
 
