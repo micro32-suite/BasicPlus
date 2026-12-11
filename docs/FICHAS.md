@@ -4815,7 +4815,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; quedan el 5 y el 6, y de lo que asomó, el 3 y el 4, por ver con Eduardo)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); quedan el 5 y el 6, y ver el 10 con Eduardo)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -4965,8 +4965,13 @@ su `bin/` (sin ventana).
   del proyecto la encuentra y compila; con el jar de antes, las tres del silencio fallan. Y con `bp run --sim`,
   `hello.bp` sin nada del AOT y con la salida de antes, y `Bench.bp` con su aviso. La red (20:48 a 21:19), VERDE.
 - **La red** (1-dic): VERDE salvo `test-cola`, cortada por su tope (`#918`); sola, PASS. El 4-dic, con el 7: VERDE.
-- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); del 10, verlo con
-  Eduardo; y de lo que asomó con el 7, el 3 y el 4, que lo decida él.
+- **El 3 y el 4 de lo que asomó, resueltos por `#981`** (11-dic, comprobado antes de verlo con Eduardo): la VM-Java
+  haciendo de placa, arrancada como la arranca el panel (`--listen --placa`, la raíz en una carpeta vacía), y un
+  programa suelto por `bp run --placa`: `App.projectPath()`, `/app`; `App.mainModulePath()`, `/app/Rutas921.mod`;
+  `IO.pathAbsolute("x")`, `/app/x`; y lo que escribe con una relativa, en `/app` (no en la raíz). Lo mismo que en una
+  placa (la S31, con `#981`: un programa suelto en `/app` escribe en `/app`). No queda nada que decidir de los dos.
+- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); y del 10, verlo con
+  Eduardo (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
