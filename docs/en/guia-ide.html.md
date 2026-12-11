@@ -7,10 +7,16 @@ BpIde is the BasicPlus development environment: editor, compiler, local and remo
 <a id="arrancar"></a>
 ## 1. Starting the IDE
 
-**There is no installer**: unzip it wherever you like and run it. The only thing you need already in place is **Java**.
+**There is no installer**: unzip it wherever you like and run it. The only thing you need already in place is **Java**. The ZIP is the same for Windows and for Linux.
 
 ```
 bpide.bat
+```
+
+On Linux:
+
+```
+./bpide
 ```
 
 or, by hand:
@@ -19,7 +25,9 @@ or, by hand:
 java -jar BpIde-8.5.jar
 ```
 
-And for the command line, in the same folder, `bp`: `bp run samples/blink.bp` compiles and runs, and `bp help` tells the rest ([reference §16](referencia.html.md#cli)).
+And for the command line, in the same folder, `bp` (on Linux, `./bp`): `bp run samples/blink.bp` compiles and runs, and `bp help` tells the rest ([reference §16](referencia.html.md#cli)).
+
+On Linux, unzip it with `unzip` or with the desktop's archive manager: they give `bpide`, `bp` and the ones in `bin/` their execute permission. The ones in `bin/` (the simulated micro and the C VM) are for a PC (x86-64) and need glibc 2.35 or later (Ubuntu 22.04, Debian 12 and later); the IDE, the compiler and the Java VM are Java, and run on any.
 
 Next to the `.jar` travel the folders the IDE finds by itself, **with nothing to configure**: the pack library (`packs/`, §10), the simulated micro (`bin/`, §6.1), the documentation (`docs/`, what **Help → Documentación** opens with F1) and the boards' firmware images (`firmware/`). Move the bare jar somewhere else and it stops finding them — what you move is the whole folder.
 
@@ -455,7 +463,7 @@ An AI assistant (Claude Code, for instance) can drive the IDE: open a source, co
 - **IA → Cómo conectar…** tells where it listens and the command to connect Claude Code, once: `claude mcp add --transport http basicplus http://127.0.0.1:7340/mcp`.
 - **The order** (V8.5): first the server, with its folder, and then the AI, opened in that folder. The AI reads the guide the IDE leaves there when it starts: opened before, it does not see it. And tell it to do it with BasicPlus: otherwise, with an ESP32 board it may go for Espressif's tools.
 
-**If it is the AI that opens the IDE**, it opens it with `--ia` and the folder it works in:
+**If it is the AI that opens the IDE**, it opens it with `--ia` and the folder it works in (on Linux, with `./bpide`):
 
 ```
 bpide.bat --ia=C:\work\with-the-ai

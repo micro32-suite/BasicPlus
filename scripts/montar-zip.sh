@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ============================================================================
 # montar-zip.sh — arma el ZIP de distribución de la suite (Micro32 Suite: BasicPlus y JC,
-# el IDE, las dos VMs y el firmware) para Windows. Hasta V8.0 se llamaba BasicPlus-X-win.
+# el IDE, las dos VMs y el firmware), UNO para Windows y Linux (V9 #921; hasta la 8.5,
+# Micro32-Suite-X-win, sólo de Windows). Hasta V8.0 se llamaba BasicPlus-X-win.
 #
 # POR QUÉ UN SCRIPT Y NO A MANO: el ZIP es lo que se prueba en H13 y lo que se
 # publica, y tiene que ser el MISMO. Montarlo a mano una vez para probar y otra
@@ -13,6 +14,7 @@
 #   guiones/     IdePrefs.installSubdir("guiones")    → los guiones del IDE (V9 #891)
 #   bin/         SimRunner.locateExe                  → micro simulado + SDL2
 #                FrmMain (Run Window), Bp.laVmC        → la VM-C con ventana (V9 #853)
+#                IdePrefs.ejecutable                   → los de Linux, sin .exe (V9 #921)
 #   bp, bp.bat   (la documentación: `bp build`, `bp run`) → la línea de órdenes (V9 #853)
 #   bpgenvm-c/   AotBuild.autodetectBpgenvm           → include/ + src/ del AOT
 #   docs/        IdePrefs.docsDir()                   → la ayuda (F1)
@@ -20,6 +22,7 @@
 # Si alguien cambia esas rutas en el código, este script deja de servir — y se
 # nota en la prueba de instalación (bloque J del guión), que es su red.
 #
+#   python -I -X utf8 scripts/linux_bin.py      (antes: los de Linux, en la Ubuntu 22.04 de WSL)
 #   bash scripts/montar-zip.sh
 # ============================================================================
 set -euo pipefail
@@ -28,7 +31,8 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 VER="$(sed -n "s@.*<version>\(.*\)</version>.*@\1@p" "$RAIZ/toolchain/BpIde/pom.xml" | head -1)"
 # V9 #853 — la etiqueta del ZIP: la versión, o la de MONTAR_ETIQUETA para uno de prueba (el jar sigue siendo el de VER).
 ETIQUETA="${MONTAR_ETIQUETA:-$VER}"
-NOMBRE="Micro32-Suite-${ETIQUETA}-win"     # V8.1 (#802): el nombre de la suite (hasta V8.0, BasicPlus-X-win)
+# V9 #921: uno para Windows y Linux, sin -win (hasta la 8.5, Micro32-Suite-X-win; hasta V8.0, BasicPlus-X-win)
+NOMBRE="Micro32-Suite-${ETIQUETA}"
 OUT="$RAIZ/dist/$NOMBRE"
 JAR="$RAIZ/toolchain/BpIde/target/BpIde-${VER}.jar"
 
@@ -37,11 +41,14 @@ echo "== Micro32 Suite $ETIQUETA =="
 # V9 #853 — UN ZIP PUBLICADO NO SE PISA: es lo que se bajó la gente y el oráculo de «¿lo he roto yo hoy?», y esto
 # empieza con un `rm -rf` de su carpeta. Publicado = su .sha256 está en git (se sube al publicar). Con la versión de
 # uno publicado en el pom (entre dos versiones, el pom sigue en la última), un ZIP de prueba lleva otra etiqueta.
-if git -C "$RAIZ" ls-files --error-unmatch "dist/$NOMBRE.zip.sha256" >/dev/null 2>&1; then
-    echo "dist/$NOMBRE.zip está PUBLICADO (su .sha256 está en git): no se pisa."
-    echo "Para un ZIP de prueba:  MONTAR_ETIQUETA=${VER}-prueba bash scripts/montar-zip.sh"
-    exit 1
-fi
+# V9 #921 — y con el nombre de hasta la 8.5 (-win): la 8.5 se publicó así, y un Micro32-Suite-8.5.zip sería otra 8.5.
+for publicado in "$NOMBRE" "$NOMBRE-win"; do
+    if git -C "$RAIZ" ls-files --error-unmatch "dist/$publicado.zip.sha256" >/dev/null 2>&1; then
+        echo "dist/$publicado.zip está PUBLICADO (su .sha256 está en git): no se pisa."
+        echo "Para un ZIP de prueba:  MONTAR_ETIQUETA=${VER}-prueba bash scripts/montar-zip.sh"
+        exit 1
+    fi
+done
 
 # El jar manda: si no está, no hay nada que empaquetar (y la versión sale del pom,
 # así que un jar viejo con otro nombre se detecta aquí y no en la release).
@@ -148,6 +155,18 @@ if ! strings "$RAIZ/bpgenvm-c/build/bpgenvm-c.exe" 2>/dev/null | grep -qx "SDL2.
     exit 1
 fi
 cp "$RAIZ/bpgenvm-c/build/bpgenvm-c.exe" "$OUT/bin/"
+
+# --- la VM-C y el micro simulado de Linux (V9 #921): el ZIP es el mismo para los dos sistemas --------------------
+# Los compila scripts/linux_bin.py en una Ubuntu 22.04 de WSL: un binario de Linux pide la glibc con que se compiló,
+# y la de allí, la 2.35, es la de Ubuntu 22.04, Debian 12 y las de estos años (compilados en la Ubuntu 26.04, pedían
+# la 2.43). Aquí se mira que estén, que sean de x86-64 y de esa glibc, y que salgan de las fuentes de hoy (como en
+# Windows, con SQLite en el simulado). Sin LVGL, por ahora: la ventana en Linux es el 5 de #921.
+# Y los copia él, NO `cp`: en este bash, con bin/bpvm-sim.exe al lado, `cp … bin/` escribe bpvm-sim en bpvm-sim.exe
+# (la magia del .exe de Cygwin), y pisaba los de Windows con los de Linux (11-dic; lo cazó zip_con_permisos.py).
+if ! python -I -X utf8 "$RAIZ/scripts/linux_bin.py" --copiar "$OUT/bin"; then
+    echo "ERROR: la VM-C y el micro simulado de Linux no están, o no son los de hoy" >&2
+    exit 1
+fi
 
 # --- AOT: sólo include/ + src/, que es lo que comprueba looksLikeBpgenvm ------
 mkdir -p "$OUT/bpgenvm-c"
@@ -502,13 +521,13 @@ rm -f "$NOMBRE.zip"
 # de ZipFile en .NET Framework, que es lo que trae PS 5.1). El estándar ZIP manda `/`.
 # Windows lo tolera, pero quien lo descomprima en Linux o Mac —para leer los docs o
 # coger las imágenes de firmware— se encuentra ficheros llamados "BasicPlus-4.0-win\bin\
-# bpvm-sim.exe", todos en el mismo montón. El `jar` del JDK siempre escribe `/`, y el
-# JDK está garantizado: sin él no hay IDE que empaquetar.
-if command -v zip >/dev/null 2>&1; then
-    zip -qr "$NOMBRE.zip" "$NOMBRE"
-else
-    jar cfM "$NOMBRE.zip" "$NOMBRE"
-fi
+# bpvm-sim.exe", todos en el mismo montón.
+# V9 #921 — y con los permisos de Unix: en Linux, bp, bpide y los de bin/ tienen que salir ejecutables, y eso lo dice el
+# ZIP. Hasta la 8.5 lo escribía `jar` (en el bash de Git no hay `zip`), que no los guarda: en Linux, `./bp` daba
+# «Permission denied». Lo escribe scripts/zip_con_permisos.py, con la lista de lo que se ejecuta: un fichero que empiece
+# como un ejecutable de Unix (#! o ELF) y no esté en ella, y el ZIP no se escribe.
+python -I -X utf8 "$RAIZ/scripts/zip_con_permisos.py" "$NOMBRE" "$NOMBRE.zip" \
+    bp bpide bin/bpvm-sim bin/bpgenvm-c
 
 # Guardián de lo anterior: un solo `\` dentro de un nombre y el paquete no vale.
 if jar tf "$NOMBRE.zip" | grep -q '\\'; then
@@ -601,6 +620,15 @@ fi
 echo "-- las pruebas de ejemplo (bp test), con las VMs del ZIP --"
 if ! ( cd "$PRUEBA/$NOMBRE/samples/pruebas" && "$PRUEBA/$NOMBRE/bp" test ); then
     echo "  no pasan — no se monta el ZIP"
+    rm -rf "$PRUEBA" "$NOMBRE.zip"; exit 1
+fi
+
+# V9 #921 — y el mismo ZIP en Linux, como lo usaría quien lo baja: en la Ubuntu 22.04 de WSL, descomprimido con unzip
+# (que pone los permisos), `bp run` con las dos VMs desde una carpeta sin BpVM.cfg (la VM-C, la de Linux de bin/) y las
+# pruebas de ejemplo.
+echo "-- y en Linux (WSL): unzip, los permisos, bp run con las dos VMs y bp test --"
+if ! python -I -X utf8 "$RAIZ/scripts/linux_bin.py" --probar-zip "$RAIZ/dist/$NOMBRE.zip"; then
+    echo "  no va en Linux — no se monta el ZIP"
     rm -rf "$PRUEBA" "$NOMBRE.zip"; exit 1
 fi
 

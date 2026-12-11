@@ -27,6 +27,23 @@
 
 ## Última sesión
 
+> **11-dic (tarde, después; `#921`, el 6: un ZIP para Windows y Linux)** — **El 6 de `#921`, hecho (`8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus): un ZIP, `Micro32-Suite-X.Y.zip`, para los dos sistemas, con los permisos de Unix.**
+> - Eduardo, a las preguntas: un ZIP para los dos, *«si»*; una Ubuntu 22.04 en WSL, *«hecho»* (sus paquetes, después:
+>   la primera vez fueron a la 26.04). La 3, el ARM64 de su Raspberry, sin contestar.
+> - Lo de Linux, compilado en la 22.04 (`scripts/linux_bin.py`): en la 26.04 pedía la glibc 2.43; en la 22.04, la 2.34.
+>   El ZIP lo escribe `scripts/zip_con_permisos.py`, con los modos de Unix, y su guardián cazó en el primer montaje que
+>   el `cp` del bash de Git escribía los de Linux dentro de los `.exe` de Windows (la magia del `.exe` de Cygwin).
+> - Probado: el ZIP de prueba (`dist/Micro32-Suite-v9-prueba.zip`), sus guardianes en verde, y en la Ubuntu 22.04 y en
+>   la 26.04, `unzip`, los permisos, `bp run` con las dos VMs y `bp test`.
+> - **Lo siguiente:** que Eduardo decida lo que asomó con el 6 (el guardián del `aot_SQLite.c`, la ruta larga de
+>   `test/main.c` y el ARM64) y vea el IDE de este ZIP en su Ubuntu, con el 10; el 5 (la ventana en Linux); `#958`,
+>   cuando llegue el adaptador; `#982`; la parte 4 del paso 2 de `#931`; y la P4, cuando `Estacion` abra `/estacion.db`.
+> - **Lo que acecha:** montar el ZIP pide ahora la Ubuntu 22.04 de WSL con sus paquetes (`build-essential`, `unzip` y
+>   Java) y lo de Linux compilado antes (`linux_bin.py`); sin ellos, no se monta, a propósito. El `aot_SQLite.c` de
+>   `build/sql`, regenerado (no está en git). `build/`, otra vez en el sabor de la red (sin LVGL). En el árbol, sin
+>   commitear: `packs/Stdlib.pack` (ya lo estaba; ahora, el de `bpstdlib/out`, que pide `montar-zip.sh`) y
+>   `docs/iconos/uC32_icon.zip`.
+
 > **11-dic (tarde; `#984`, la «\»)** — **`#984`, CERRADA: una ruta con `\` no se admite, en las dos VMs y en la placa (`8617115` de `runtime`, `d636d32` de `toolchain`).**
 > - Eduardo, a las tres salidas: *«yo creo que una \ es un error»*. Antes de hacerlo, mirado lo que da
 >   `App.projectPath()` en el PC: con `--workdir` o `--basedir` fuera de la flash, la carpeta de Windows, con `\`;

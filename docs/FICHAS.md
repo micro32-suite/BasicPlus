@@ -4815,7 +4815,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); quedan el 5 y el 6, y ver el 10 con Eduardo)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; quedan el 5 y ver el 10 con Eduardo, y lo que asomó con el 6, por decidir)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -4970,8 +4970,42 @@ su `bin/` (sin ventana).
   programa suelto por `bp run --placa`: `App.projectPath()`, `/app`; `App.mainModulePath()`, `/app/Rutas921.mod`;
   `IO.pathAbsolute("x")`, `/app/x`; y lo que escribe con una relativa, en `/app` (no en la raíz). Lo mismo que en una
   placa (la S31, con `#981`: un programa suelto en `/app` escribe en `/app`). No queda nada que decidir de los dos.
-- **Queda:** el 5, el 6 (ojo: `zip` y `jar` no guardan el permiso de ejecución de `bp` y `bpide`); y del 10, verlo con
-  Eduardo (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+- **El 6, hecho** (11-dic; Eduardo, a las preguntas: un ZIP para los dos sistemas, *«si»*; una Ubuntu 22.04 en WSL para
+  compilar lo de Linux, *«hecho»*), `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus:
+  - **Un ZIP**, `Micro32-Suite-X.Y.zip`, sin `-win`: en `bin/`, los de Windows y, al lado, los de Linux (`bpvm-sim` y
+    `bpgenvm-c`, de x86-64); cada sistema coge el suyo por el nombre, con `.exe` sólo en Windows (`IdePrefs.ejecutable`,
+    `Bp.nombreDeLaVmC`), sin tocar el IDE. `montar-zip.sh` no monta una 8.5 sin `-win` (la 8.5 se publicó con él).
+  - **Los de Linux, de la Ubuntu 22.04 de WSL** (`scripts/linux_bin.py`): un binario de Linux pide la glibc con que se
+    compiló, o una posterior; compilados en la Ubuntu 26.04, pedían la 2.43, y en casi ninguna otra arrancaban. En la
+    22.04 piden la 2.34; el tope que se mira, la 2.35 (Ubuntu 22.04, Debian 12 y posteriores). Se compilan las fuentes
+    como están (`git stash create`), con SQLite en el simulado, como en Windows; sin LVGL: es el 5. `montar-zip.sh`
+    los mete si son de x86-64, de esa glibc y de las fuentes de hoy (`fuente.txt`).
+  - **Los permisos** (`scripts/zip_con_permisos.py`): el ZIP lo escribe Python, con los modos de Unix que `unzip` y los
+    gestores de archivos ponen al descomprimir (`bp`, `bpide` y los dos de Linux, 755; lo demás, 644). Y un guardián:
+    si falta un ejecutable de la lista, o un fichero empieza como uno de Unix (`#!` o ELF) y no está en ella, no hay
+    ZIP. **Lo cazó en el primer montaje:** el `cp` del bash de Git, con `bin/bpvm-sim.exe` ya copiado, escribió el
+    `bpvm-sim` de Linux DENTRO del `.exe` (la magia del `.exe` de Cygwin); sin él, el ZIP salía con los de Linux en el
+    sitio de los de Windows. Ahora los copia `linux_bin.py --copiar`.
+  - **La prueba de Linux, en `montar-zip.sh`:** el ZIP, en la 22.04, como lo usaría quien lo baja: `unzip`, los
+    permisos, `bp run` con las dos VMs desde una carpeta sin `BpVM.cfg` y `bp test` de las pruebas de ejemplo.
+  - La documentación: la guía del IDE (§1 y §13), en los dos idiomas (`./bpide`, `unzip` y la glibc); la guía para IA
+    del ZIP (`bp` y `bpide --ia` en Linux); `PUBLICAR.md` (el paso de los de Linux, el nombre nuevo y los README de la
+    9.0); y `rendimiento_versiones.py`, con el nombre nuevo desde la 9.0.
+  - **Probado:** un ZIP de prueba (`MONTAR_ETIQUETA=v9-prueba`) con los guardianes de siempre en verde; por dentro, 917
+    entradas, y en `bin/`, los `.exe` (PE) y los de Linux (ELF, 755). En la Ubuntu 22.04 (glibc 2.35) y en la 26.04
+    (2.43): `unzip`, los permisos, `bp run` con las dos VMs y `bp test`, bien. El IDE de este ZIP en Linux, por ver con
+    Eduardo, con el 10.
+  - **Lo que asomó con el 6** (por decidir, con Eduardo): 1) el `aot_SQLite.c` de `bpgenvm-c/build/sql`, del que salen
+    los simulados del ZIP (los de los dos sistemas), era del 27-oct, de antes de `#931`, y nada lo regenera (el
+    `Makefile` sólo avisa si falta); con el emisor de hoy cambian dos funciones que SQLite no llama, así que el
+    simulado se portaba igual. Regenerado (no está en git). Propuesto: que `montar-zip.sh` lo regenere aparte y lo
+    compare, como `docs_md.py --comprobar`. 2) `gcc` avisa en `test/main.c` (`del_pc`): una ruta de más de unos 1 096
+    caracteres se cortaría al ponerle `pc:` delante, sin decirlo; y si la absoluta de `--basedir` no cabe,
+    `absoluta()` se queda con la relativa, también sin decirlo. Propuesto: que la VM-C lo diga y salga. 3) El ARM64
+    (la Raspberry de Eduardo), con un compilador cruzado y probado en ella: por decidir si entra.
+- **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
+  de Windows); del 10, verlo con Eduardo, y de paso el IDE del ZIP nuevo (`./bpide`); y lo que asomó con el 6, por
+  decidir (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 

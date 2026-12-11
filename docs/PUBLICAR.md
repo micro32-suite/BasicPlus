@@ -17,8 +17,8 @@ Lo que cambia al publicar:
   BasicPlus (`git submodule status` dice cuáles), y en BasicPlus sobre su commit publicado.
 - **El push, de dentro afuera:** primero `toolchain` y `runtime` (la rama y la etiqueta), después BasicPlus.
   Al revés, un `git clone --recursive` de BasicPlus pediría commits que todavía no están en GitHub.
-- **La release, en BasicPlus**, con `Micro32-Suite-X.Y-win.zip`; `toolchain` y `runtime` llevan sólo la
-  etiqueta.
+- **La release, en BasicPlus**, con `Micro32-Suite-X.Y.zip` (desde la 9.0, uno para Windows y Linux, `#921`;
+  hasta la 8.5, `Micro32-Suite-X.Y-win.zip`); `toolchain` y `runtime` llevan sólo la etiqueta.
 - **Pages**, en `micro32-suite.github.io/BasicPlus/`; las direcciones de `legio-e.github.io/BasicPlus/`,
   con una redirección desde `legio-e/legio-e.github.io` (GitHub no redirige Pages al transferir).
 - **La prueba del clon limpio:** `git clone --recursive` en una carpeta nueva, y allí compilar todo, la red
@@ -385,6 +385,14 @@ vez**.
       `cd bpgenvm-c && make LVGL=1`, junto con la del simulado y antes de montar el ZIP
       (los dos `make` comparten el sabor: el segundo no recompila). El empaquetador
       para si `build/bpgenvm-c.exe` no importa `SDL2.dll`, como con el simulado.
+- [ ] **La VM-C y el micro simulado de Linux** (V9 `#921`: el ZIP es uno para Windows y Linux, y van en
+      `bin/`, sin `.exe`): `python -I -X utf8 scripts/linux_bin.py` los compila en la Ubuntu 22.04 de WSL,
+      porque un binario de Linux pide la glibc con que se compiló: la de allí, la 2.35, es la de Ubuntu 22.04,
+      Debian 12 y posteriores (compilados en la 26.04, pedían la 2.43). De las fuentes de hoy y, como en
+      Windows, con SQLite en el simulado; sin LVGL, por ahora (la ventana en Linux es el 5 de `#921`). El
+      empaquetador para si no son de x86-64, si piden una glibc posterior o si las fuentes han cambiado
+      después. La 22.04, con lo suyo: `sudo apt update && sudo apt install -y build-essential unzip
+      openjdk-8-jre-headless` (`unzip` y Java, porque el empaquetador prueba allí el ZIP).
 - [ ] **Las placas con `tanda.py`** — la prueba de que la imagen que se publica
       CORRE, no solo que compila: con la placa conectada,
       `python bpgenvm-c/tools/tanda.py --lista bpgenvm-c/tools/tanda_v7.json
@@ -402,8 +410,10 @@ vez**.
       escribir está en git, el empaquetador para. Entre dos versiones el pom sigue en
       la última publicada: un ZIP de prueba lleva otra etiqueta,
       `MONTAR_ETIQUETA=8.1-prueba bash scripts/montar-zip.sh` (el jar es el mismo).
-      Y comprueba `bp run` con las dos VMs desde una carpeta sin `BpVM.cfg`.
-      ⚠️ **Con su carpeta libre**: el script empieza borrando `dist/BasicPlus-<v>-win`,
+      Y comprueba `bp run` con las dos VMs desde una carpeta sin `BpVM.cfg`; y en Linux (V9 `#921`), en
+      la Ubuntu 22.04 de WSL, el mismo ZIP descomprimido con `unzip` (los permisos), `bp run` con las dos
+      VMs y `bp test`.
+      ⚠️ **Con su carpeta libre**: el script empieza borrando `dist/Micro32-Suite-<v>`,
       y si un proceso la tiene de carpeta de trabajo (el IDE lanzado desde allí, o la
       ventana `cmd` que lo lanzó), se lleva el contenido y no puede quitar la carpeta
       (12-oct). Antes: ningún Java en marcha, y la carpeta se deja renombrar (`mv` y
@@ -412,7 +422,9 @@ vez**.
       (hallazgo 35) · hay un `.mod` sin su `.bp` en `bpstdlib/` · la ayuda tiene
       enlaces rotos · el paquete no compila con su propia stdlib · **algún
       fichero de proyecto (`.bpbuild`/`.bpproject`) no abre** (hallazgo 42) · el
-      simulado no lleva LVGL · un pack lleva un `.mod` viejo.
+      simulado no lleva LVGL · un pack lleva un `.mod` viejo · un fichero empieza como un
+      ejecutable de Unix (`#!` o ELF) y no está en la lista de los que se ejecutan
+      (`zip_con_permisos.py`) · el ZIP no va en Linux.
       ℹ️ El de los proyectos mira **sólo la sintaxis**: que al proyecto le falte el
       `.mod` por compilar es normal en un paquete recién montado y NO es fallo.
       📌 **Si se rehace después de probarlo**, se compara con el probado: los dos
@@ -453,6 +465,9 @@ El proyecto tiene **dos portadas distintas**, y hay que tocar las dos:
 Y la de Pages viaja **además** dentro del ZIP: es la documentación que abre
 el IDE. Si cambias `docs/`, **hay que rehacer el ZIP**; el `README.md` no
 viaja, así que ése no obliga.
+
+📌 **Desde la 9.0 (`#921`), los README dicen el ZIP nuevo**: `Micro32-Suite-X.Y.zip`, sin `-win`, y que
+es el mismo en Linux, donde el IDE se arranca con `./bpide` (hasta la 8.5, sólo `bpide.bat`).
 
 ⚠️ **Por eso el número de versión de las portadas se sube ANTES de montar el
 ZIP.** El 22-ago se hizo al revés: las cuatro portadas seguían en `v4.0`, se

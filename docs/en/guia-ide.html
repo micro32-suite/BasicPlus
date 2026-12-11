@@ -218,14 +218,25 @@
 <h2 id="arrancar">1. Starting the IDE</h2>
 <p>
   <strong>There is no installer</strong>: unzip it wherever you like and run it.
-  The only thing you need already in place is <strong>Java</strong>.
+  The only thing you need already in place is <strong>Java</strong>. The ZIP is the same
+  for Windows and for Linux.
 </p>
 <pre><code>bpide.bat</code></pre>
+<p>On Linux:</p>
+<pre><code>./bpide</code></pre>
 <p>or, by hand:</p>
 <pre><code>java -jar BpIde-8.5.jar</code></pre>
 <p>
-  And for the command line, in the same folder, <code>bp</code>: <code>bp run samples/blink.bp</code>
-  compiles and runs, and <code>bp help</code> tells the rest (<a href="referencia.html#cli">reference §16</a>).
+  And for the command line, in the same folder, <code>bp</code> (on Linux, <code>./bp</code>):
+  <code>bp run samples/blink.bp</code> compiles and runs, and <code>bp help</code> tells the rest
+  (<a href="referencia.html#cli">reference §16</a>).
+</p>
+<p>
+  On Linux, unzip it with <code>unzip</code> or with the desktop's archive manager: they give
+  <code>bpide</code>, <code>bp</code> and the ones in <code>bin/</code> their execute permission. The
+  ones in <code>bin/</code> (the simulated micro and the C VM) are for a PC (x86-64) and need glibc
+  2.35 or later (Ubuntu 22.04, Debian 12 and later); the IDE, the compiler and the Java VM are Java,
+  and run on any.
 </p>
 <p>
   Next to the <code>.jar</code> travel the folders the IDE finds by itself,
@@ -1365,7 +1376,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 </ul>
 <p>
   <strong>If it is the AI that opens the IDE</strong>, it opens it with <code>--ia</code> and
-  the folder it works in:
+  the folder it works in (on Linux, with <code>./bpide</code>):
 </p>
 <pre><code>bpide.bat --ia=C:\work\with-the-ai</code></pre>
 <p>

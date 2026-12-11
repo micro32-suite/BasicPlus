@@ -218,14 +218,25 @@
 <h2 id="arrancar">1. Arrancar el IDE</h2>
 <p>
   <strong>No hay instalador</strong>: se descomprime el ZIP donde quieras y se
-  arranca. Lo único que hace falta tener puesto es <strong>Java</strong>.
+  arranca. Lo único que hace falta tener puesto es <strong>Java</strong>. El ZIP es el
+  mismo para Windows y para Linux.
 </p>
 <pre><code>bpide.bat</code></pre>
+<p>En Linux:</p>
+<pre><code>./bpide</code></pre>
 <p>o, si lo prefieres a mano:</p>
 <pre><code>java -jar BpIde-8.5.jar</code></pre>
 <p>
-  Y para la línea de órdenes, en la misma carpeta, <code>bp</code>: <code>bp run samples/blink.bp</code>
-  compila y ejecuta, y <code>bp help</code> cuenta lo demás (<a href="referencia.html#cli">referencia §16</a>).
+  Y para la línea de órdenes, en la misma carpeta, <code>bp</code> (en Linux, <code>./bp</code>):
+  <code>bp run samples/blink.bp</code> compila y ejecuta, y <code>bp help</code> cuenta lo demás
+  (<a href="referencia.html#cli">referencia §16</a>).
+</p>
+<p>
+  En Linux, descomprímelo con <code>unzip</code> o con el gestor de archivos del escritorio: ponen
+  el permiso de ejecución a <code>bpide</code>, a <code>bp</code> y a los de <code>bin/</code>. Los de
+  <code>bin/</code> (el micro simulado y la VM-C) son de un PC (x86-64) y piden la glibc 2.35 o
+  posterior (Ubuntu 22.04, Debian 12 y posteriores); el IDE, el compilador y la VM Java son de Java,
+  y van en cualquiera.
 </p>
 <p>
   Junto al <code>.jar</code> viajan las carpetas de las que el IDE tira solo,
@@ -1358,7 +1369,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 </ul>
 <p>
   <strong>Si es la IA la que abre el IDE</strong>, lo abre con <code>--ia</code> y la carpeta
-  en la que trabaja:
+  en la que trabaja (en Linux, con <code>./bpide</code>):
 </p>
 <pre><code>bpide.bat --ia=C:\trabajo\con-la-ia</code></pre>
 <p>

@@ -31,7 +31,7 @@ the IDE's language.
 
 ## Compile and run on the PC (no board, no IDE)
 
-`bp` is at the root of the installation: `@INSTALACION@bp.bat` on Windows, `@INSTALACION@bp` for bash.
+`bp` is at the root of the installation: `@INSTALACION@bp.bat` on Windows, `@INSTALACION@bp` for bash and on Linux.
 
 ```
 bp build X.bp        # compiles: out/X.mod next to the source. A project: bp build App.bpbuild
@@ -109,9 +109,9 @@ code. Files on the PC: only inside the folder the user allowed.
 - **The server is off until the user allows it.** If it does not answer: with the IDE open, the user turns it on (menu
   IA); with the IDE closed, open it yourself, in the background (it is a window):
   `@INSTALACION@bpide.bat --ia=<the absolute path of your working folder>` (from bash, if both paths have spaces, cmd
-  cannot start it: use PowerShell). The IDE first asks the user, and writes how it went in one line of its output, in
-  its language: `[ia] AI server at …` (`[ia] servidor para la IA en …`) if allowed, another `[ia] …` line if not. Then
-  connect (or reconnect).
+  cannot start it: use PowerShell; on Linux, `@INSTALACION@bpide --ia=<…>`). The IDE first asks the user, and writes
+  how it went in one line of its output, in its language: `[ia] AI server at …` (`[ia] servidor para la IA en …`) if
+  allowed, another `[ia] …` line if not. Then connect (or reconnect).
 - **Connecting says the version of the board's firmware** (`image 8.5`) and warns if it is not this installation's; one
   that does not say it is older than 8.5 (`image earlier than 8.5`). With an older one, new things may not link or not
   work: the user has to flash this installation's (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
