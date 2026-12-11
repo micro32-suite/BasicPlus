@@ -34,8 +34,11 @@
 > - Probado con `montar-zip.sh`: para en los cuatro casos (el del 27-oct, uno posterior al simulado, un simulado sin
 >   SQLite, los de Linux de otro puente) y, con todo al día, monta el ZIP de prueba entero.
 > - La red, en verde (23 min; lo mismo que la anterior, línea a línea: en MOD8, los 9 SKIP de siempre).
-> - Eduardo, al acabar: *«Vamos a descansar de los pendientes, llevamos todo el día»*; y habló de un experimento para
->   V10: ver hasta qué punto sería viable un tercer lenguaje, un Python (de una charla suya con Claude esa mañana).
+> - Eduardo, al acabar: *«Vamos a descansar de los pendientes, llevamos todo el día»*. Y habló de lo que viene: V10,
+>   de uno a dos meses, la última con novedades (dos ideas suyas, en `V10_IDEAS.md`: los formularios en varios
+>   idiomas, E2, y sus datos, que se refrescan solos, E3; `d636611d` y `616e0f61`); y, publicadas V9 y V10, un
+>   experimento en una bifurcación: un Python que por debajo es BP, y luego variables sin tipo en la VM. Si rinde
+>   mucho más que MicroPython, sigue; si no, el proyecto pasa a mantenimiento (los fallos y alguna placa).
 > - **Lo siguiente:** que Eduardo decida el 4 de lo que asomó con el 6 (el porqué de una carga, cortado con una ruta
 >   larga); el 5 de `#921` (la ventana en Linux); `#958`, cuando llegue el adaptador; `#982`; la parte 4 del paso 2 de
 >   `#931`; y la P4, cuando `Estacion` abra `/estacion.db`. En las pruebas finales, con Eduardo: el 10 de `#921` y el
