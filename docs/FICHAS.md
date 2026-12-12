@@ -2894,7 +2894,7 @@ mantiene sola.»*
   SD, y la imagen con «..», sin cargar, en los cinco sitios de `RutasPlaca`. Y `RutaFueraFlash`, por `bp run --placa`:
   los mismos códigos que en el PC, línea a línea (136 líneas; el texto, en inglés: la placa no tiene `language`).
 
-#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812`)
+#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812` · el 12-dic, mirada, y no se reproduce: el caso G dice ya lo de cada RUN, `eb48077` de `runtime`; **pendiente** de la próxima vez que salga rojo)
 
 - **Lo visto** (10-dic, 22:38, en la red de `#980`): el sim, 15/16, ROJO sólo por el caso G (1,48 s contra 0,52). Solo,
   dos veces seguidas, con la máquina quieta (la CPU en reposo; el temporizador de Windows, en 15,625 ms): 1,53 contra
@@ -2907,6 +2907,22 @@ mantiene sola.»*
   13-nov, con la máquina quieta, un RUN costaba 1,1 ms con la tarea y 1,35 con `--run-viejo`; hoy, 7,5 y 2,7.
 - **Por mirar:** el tiempo de cada RUN, uno a uno (el medidor de `#812`, `mide_run.py`, ya no está): si unos esperan
   ~15 ms y otros nada (una espera con plazo que el temporizador de 15,6 ms alarga) o todos un poco más (la CPU).
+- **Lo mirado** (12-dic; Eduardo: *«OK, la #982 está bien»*): leído el relevo entero de la tarea `run` —el programa
+  que `io` cuelga en la cola, el fin, el despertar de `io` (con la marca de `#812`) y el semáforo `hecho`—: ningún
+  aviso se pierde, y en un RUN normal no vence ninguna espera con plazo. Y medido RUN a RUN, con un medidor en el
+  scratchpad (el cable del smoke y el `elapsedMs` del EXITED), en las condiciones del caso G: la mediana, 2,5 ms con
+  la tarea y 2,6 con `--run-viejo`; lo mismo con el temporizador de Windows a 15,625 ms (el del 10-dic) que a 1, y
+  con la Ubuntu de WSL en marcha. Con el sim en el modo de eficiencia de Windows (EcoQoS), o en los núcleos E (la
+  CPU, una i9-12900HK, híbrida), los dos modos, más lentos, pero por igual. En todo, la VM, de 0 a 2 ms por RUN. No
+  se reprodujo; el PC, sin batería y en el modo equilibrado.
+- **Hecho** (Eduardo: *«ok»*, a que el caso G lo diga): el caso G dice, de los dos modos, lo de cada RUN —la mediana,
+  el p90, el máximo, cuántos pasan de 5 ms y lo que tarda la VM (`elapsedMs`)— y el temporizador de Windows en ese
+  momento (`eb48077` de `runtime`); lo que juzga, igual. Probado: el smoke, en verde (49 comprobaciones); y
+  saboteado sin tocar el código, rojo las dos veces y diciendo dónde: con `--ensayo-hecho=5` (`run` tarda 5 ms en
+  avisar, como un despertar que falla), la VM, mediana 12 ms; con el sim en el modo de eficiencia, la VM, mediana 1
+  (el tiempo, fuera). Y el frente del sim de la red (`check-sim`), en verde.
+- **Lo que queda:** que vuelva a salir rojo, y leer en su línea dónde se va el tiempo. El temporizador cambia solo
+  (el 12-dic, en una hora, de 1 ms a 15,625 y vuelta): lo pide algún programa del PC; por eso se lee en cada medida.
 
 #### ✅ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y una placa, la S31: `d9bd0c1` y `4c96ecf` de `runtime`, `d65d9a3` de `toolchain`; a la P4, cuando `Estacion` abra `/estacion.db`)
 
