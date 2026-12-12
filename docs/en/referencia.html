@@ -2166,8 +2166,9 @@ out.flush()                                  <span class="comment">// without fl
   («<code>PIO 0, máquina 1: el pin 2 es del SPI 0</code>»), and while it runs, whoever asks for one gets the reason
   («<code>el pin 6 es de la PIO 0</code>»). For now, 0 to 31: with one from 32 to 47 —the extra ones of the Metro's
   RP2350B—, the machine does not start («<code>… no se pudo arrancar</code>»; the reason, in the diagnostics). A
-  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) uses a machine of PIO 0, and its program; the
-  Metro's own NeoPixel, from startup.
+  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) uses a machine, the first free one starting with
+  PIO 0, and in that PIO its program, 4 instructions long, until its last strip there is released; the Metro's own
+  NeoPixel, one of PIO 0, from startup.
 </p>
 
 <h4>Your own program: <code>Program</code>, <code>PIO</code> and <code>StateMachine</code></h4>
@@ -2857,10 +2858,12 @@ out.flush()                                  <span class="comment">// without fl
   constructor raises <code>RuntimeError</code> ("no implementado en esta plataforma"). The pin is
   validated against the micro's table: one that does not exist, belongs to a bus, to the flash, to
   the IDE cable or to the screen raises a <code>RuntimeError</code> with the reason. As many strips fit at once as the
-  micro has channels (4 on the RP2350 —the machines of PIO 0, the same ones <code>modPio</code> hands out,
-  <a href="#stdlib-pio">§14.5b</a>—, the S3, the P4 and the S31; 2 on the C3, C5 and C6); one more raises
-  <code>RuntimeError</code> ("no se pudo iniciar: …"). Framebuffer pattern: the <code>set*</code> calls
-  write to memory and <code>show()</code> flushes the whole strip.
+  micro has channels (12 on the RP2350 —the 4 machines of each of its 3 PIOs, starting with PIO 0: the same ones
+  <code>modPio</code> hands out, <a href="#stdlib-pio">§14.5b</a>, so fewer with the ones it uses—; 4 on the S3, the
+  P4 and the S31; 2 on the C3, C5 and C6); one more raises <code>RuntimeError</code> ("no se pudo iniciar: …").
+  Framebuffer pattern: the <code>set*</code> calls write to memory and <code>show()</code> flushes the whole strip,
+  and returns with the frame already on the LEDs: one strip after another, each <code>show()</code> waits for its own
+  (on the RP2350, a 256-LED matrix, about 8 ms).
 </p>
 <pre><code><span class="kw">import</span> Neopixel
 

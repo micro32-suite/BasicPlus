@@ -2153,8 +2153,9 @@ sal.flush()                                  <span class="comment">// sin flush,
   («<code>PIO 0, máquina 1: el pin 2 es del SPI 0</code>»), y mientras corre, quien pida uno recibe el porqué
   («<code>el pin 6 es de la PIO 0</code>»). Por ahora, del 0 al 31: con uno del 32 al 47 —los que el RP2350B de la
   Metro tiene de más—, la máquina no arranca («<code>… no se pudo arrancar</code>»; el porqué, en el diagnóstico). Un
-  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) usa una máquina de la PIO 0, y su programa; la
-  NeoPixel de la Metro, desde el arranque.
+  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) usa una máquina, la primera libre empezando por la
+  PIO 0, y en esa PIO su programa, de 4 instrucciones, hasta que se suelta su última tira; la NeoPixel de la Metro,
+  una de la PIO 0, desde el arranque.
 </p>
 
 <h4>Un programa propio: <code>Program</code>, <code>PIO</code> y <code>StateMachine</code></h4>
@@ -2838,10 +2839,12 @@ sal.flush()                                  <span class="comment">// sin flush,
   constructor lanza <code>RuntimeError</code> («no implementado en esta plataforma»). El pin se valida
   contra la tabla del micro: uno que no existe, que es de un bus, de la flash, del cable del IDE o de la pantalla da
   un <code>RuntimeError</code> con el motivo. A la vez caben tantas tiras como canales tiene el micro
-  (4 en el RP2350 —las máquinas de la PIO 0, las mismas que reparte <code>modPio</code>,
-  <a href="#stdlib-pio">§14.5b</a>—, la S3, el P4 y la S31; 2 en la C3, la C5 y la C6); con una más,
-  <code>RuntimeError</code> («no se pudo iniciar: …»). Patrón framebuffer: los <code>set*</code> escriben en memoria y
-  <code>show()</code> vuelca la tira entera.
+  (12 en el RP2350 —las 4 máquinas de cada una de sus 3 PIO, empezando por la 0: las mismas que reparte
+  <code>modPio</code>, <a href="#stdlib-pio">§14.5b</a>, así que con las que use, menos—; 4 en la S3, el P4 y la
+  S31; 2 en la C3, la C5 y la C6); con una más, <code>RuntimeError</code> («no se pudo iniciar: …»). Patrón
+  framebuffer: los <code>set*</code> escriben en memoria y <code>show()</code> vuelca la tira entera, y vuelve con la
+  trama ya en los LEDs: una tira tras otra, cada <code>show()</code> espera al suyo (en el RP2350, una matriz de 256
+  LEDs, unos 8 ms).
 </p>
 <pre><code><span class="kw">import</span> Neopixel
 

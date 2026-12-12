@@ -3645,7 +3645,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   C3, la C5 y la C6, en las pruebas finales. **En la P4, sin probar:** con `radio=c6` en su ENV (8-dic, con el OK de
   Eduardo), su Bluetooth no enciende si la WiFi no se ha encendido antes: `#962`, que lleva las tres pruebas.
 
-#### ⏳ `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta · **en curso** desde el 12-dic, con la matriz de 16x16 de Eduardo en la Pico 2: hecho el 1, el reset, `34f196e` de `runtime`)
+#### ⏳ `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta · **en curso** desde el 12-dic, con la matriz de 16x16 de Eduardo en la Pico 2: hechos el 1, el reset, `34f196e` de `runtime`, y el 2, hasta 12 tiras, `d0b1e6c`)
 
 - **Para qué** (Eduardo, 7-dic): *«Tengo un proyecto en mente con matrices de leds de 16x16 leds en las que tengo
   pensado utilizar varios canales neopixel.»* Una matriz, 256 LEDs.
@@ -3678,15 +3678,28 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   tras cada `show()`: *«si ahora si, tarda entre 2 y 3 segundos»*. Las tramas iban pegadas, sin el reset. `show()`
   espera ahora, como la ESP32 (el contrato de `bpvm_neopixel.h`), a que la trama salga y 300 µs en bajo; `release()`,
   igual. Un `show()` de 256, de 7680 a 8140 µs (el reset y lo del intérprete, que antes se solapaba con la cola).
+- **El 2, más tiras, hecho** (12-dic, `d0b1e6c` de `runtime`; Eduardo, con los pines de la Pico 2: *«La pico está todo
+  libre»*, y con la matriz: *«Si vi los 3»*). Una tira nueva va a la primera PIO con una máquina libre y sitio para
+  el programa ws2812, empezando por la 0 (hasta 4 tiras, donde siempre): 12, menos las máquinas que use `modPio`.
+  El programa entra en una PIO con su primera tira y sale con la última: sus 4 instrucciones, de vuelta para
+  `modPio` (antes se quedaba en la PIO 0 para siempre). El error, «ninguna PIO tiene sitio (12 tiras, menos las de
+  modPio)»: el de antes no cabía en los 90 bytes de un error sin atrapar («… (at most 4 at a t»).
+  - **Probado** en la Pico 2, con la matriz en el GP0 y 11 tiras de relleno en pines sin nada (del GP2 al GP12),
+    mirando lo que le queda a cada PIO con `modPio` (`NpDoce` y `NpConPio`, en el `/app` de la placa): con la imagen
+    de antes, la quinta tira lanza; con ésta, la matriz en la PIO 1 (en azul) y en la última máquina de la PIO 2 (en
+    rojo), la decimotercera con su error, y todas sueltas, las tres PIO con sus 4 máquinas y sus 32 instrucciones.
+    Con un programa de `modPio` de 30 instrucciones en la PIO 0, la matriz, a la PIO 1 (en verde), y la PIO 0 con
+    sus 3 máquinas libres. Un `show()` de cada una de las 12 (256 LEDs cada una): 97 ms por vuelta.
+  - La referencia (§14.13 y §14.5b, en los dos idiomas) y `BUILTINS.md`, al día: las 12 tiras, que `modPio` las
+    comparte, y que `show()` vuelve con la trama ya en los LEDs.
 - **Lo demás, propuesto** (12-dic; por decidir, Eduardo):
-  - El 2, **más tiras**: hasta 12 en la RP2350, la primera PIO con una máquina libre (como `modPio`). Para probarlo,
-    12 pines libres de la Pico 2: la prueba los saca como salidas.
   - El 3, **`show()` que no espera**: por DMA, con un búfer por tira (4 bytes por LED) y un canal (la RP2350 tiene
     16), y todas las tiras a la vez; la ESP32, lo mismo con su RMT: cambia el contrato en las dos familias. Con lo
-    medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar).
+    medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar). Con doce, mandarlas, de 97 ms a unos
+    8 (sin probar); llenarlas desde BP, unos 172 (14 por matriz), sin cambio: eso es el 4.
   - El 4, **lo de BP**: un `setPixels(colores)` de golpe, o una clase `Matrix` con `x, y` y el zigzag; a diseñar con
     Eduardo, con su programa de las matrices delante.
-  - Y la referencia (§14.13), al acabar: los números nuevos, y la S31.
+  - Y la referencia (§14.13), con cada uno.
 
 #### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente**)
 
