@@ -2655,6 +2655,13 @@ mantiene sola.»*
   llamada); lo que hay que fijar, el orden de los LEDs en cada matriz, según el cableado. Y con una máquina de la
   PIO por tira, el tope de la RP2350 son 12; una sola puede llevar más si van en pines seguidos (el ejemplo
   `ws2812_parallel` de `pico-examples`: en cada palabra de 32 bits, un bit de cada tira, reordenados por la CPU).
+- **Para cerrar lo de las bandas** (Eduardo, 12-dic): *«si la banda es de 16 * 16 y led RGB ocupa un 1cm2 tenemos
+  un mural de 192cm en horizontal con la altura que deseemos y 12 bandas verticales. A ver para muchos casos es mas
+  que suficiente.»* Con más de doce, dos caminos: *«tal como vayan terminando una banda habría que avanzar a las
+  siguientes»*, o varias tiras en una máquina de la PIO, en pines seguidos (*«también es una buena opción»*). La
+  altura se paga en imágenes por segundo: cada matriz más en una banda, unos 7,7 ms más por imagen (con seis, un
+  metro de alto, unos 46 ms, unas 21 por segundo); y en RAM, 4 bytes por LED en los búferes de las tiras, y otros
+  tantos la imagen en BP (con seis matrices por banda, 72 KB cada uno).
 - Y la referencia (§14.13), con cada uno.
 
 #### ✅ `#988` — en el PC con Windows, la VM-C no abre un fichero cuya ruta entera pase de 260 caracteres, y la VM-Java, sí: le falta `longPathAware` en su manifiesto (abierta el 12-dic, de `#987` · Eduardo: *«Si, abre una ficha, no es nada urgente.»*; una suelta · **hecha y CERRADA** el mismo día: `01fd0a8` de `runtime`)
