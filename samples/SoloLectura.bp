@@ -1,0 +1,46 @@
+// SoloLectura.bp — V9 #990: las properties de sólo lectura, en sus dos formas: la larga con get y sin set, y la corta,
+// `property const` (un get implícito). Las asigna su clase —o, la de módulo, su módulo—; desde fuera, se leen. La de
+// siempre, con get y set, se asigna desde donde sea. (Asignarlas desde fuera, en samples/errores/SoloLecturaMal.bp; la
+// interfaz que pide una sólo para leerla, en samples/SoloLecturaInterfaz.bp.)
+module SoloLectura
+
+  public property const version: string := "1.0"      // de módulo, corta: la asigna este módulo
+
+  public class Contador
+    var pasos: integer
+    public property metros: integer                   // larga, con get y sin set
+      get
+        return this.pasos * 10
+      endget
+    endprop
+    public property const estado: string := "nuevo"   // corta, con const
+    public property nombre: string := "c1"            // la de siempre: get y set
+    public property const Contador.creados: integer   // estática, corta
+    public function Contador()
+      this.pasos := 0
+      Contador.creados += 1                           // su clase, sí
+    end Contador
+    public function avanza()
+      this.pasos += 1
+      this.estado := "en marcha"                      // su clase, sí
+    end avanza
+  end Contador
+
+  public function subeVersion()
+    version := "1.1"                                  // su módulo, sí
+  end subeVersion
+
+  function main()
+    print "version", version
+    subeVersion()
+    print "version", version
+    var c: Contador := Contador()
+    print c.nombre, c.estado, c.metros
+    c.avanza()
+    c.avanza()
+    c.nombre := "c2"                                  // la de siempre, desde fuera
+    print c.nombre, c.estado, c.metros
+    var d: Contador := Contador()
+    print "creados", Contador.creados, d.estado
+  end main
+end SoloLectura

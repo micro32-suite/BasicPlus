@@ -218,7 +218,10 @@ interface_def ::= 'interface' name [ 'extends' type_name { ',' type_name } ] NEW
 
 iface_member  ::= { annotation } [ 'public' ]
                   ( 'function' name '(' [ params ] ')' [ ':' type ] NEWLINE
-                  | 'property' name ':' type NEWLINE ) ;
+                  | 'property' [ 'const' ] name ':' type NEWLINE ) ;
+
+(* 'property const' (V9 #990): la interfaz la pide sólo para leer. La implementa una property
+   con 'set' o sin él; por la interfaz, asignarla es un error. Sin 'const', pide los dos. *)
 
 (* 'root' (H1 P3, V7): la clase no desciende de nada. Palabra CONTEXTUAL (solo delante de
    'class'; 'root' sigue siendo un identificador valido en cualquier otro sitio) y solo
@@ -343,6 +346,7 @@ member    ::= { annotation } [ 'public' ] ( const_decl | var_decl | property_def
    valor inicial opcional, y accesores 'get'/'set' implícitos.
 
    - Forma corta:    los accesores son auto-generados (lectura y escritura).
+   - Forma corta con 'const' (V9 #990): sólo el 'get' auto-generado; de solo lectura.
    - Forma extendida: cualquiera de los dos accesores se puede sobreescribir.
 
    Dentro de los bloques 'get'/'set':
@@ -352,12 +356,15 @@ member    ::= { annotation } [ 'public' ] ( const_decl | var_decl | property_def
    El 'set' requiere un parámetro explícito que recibe el valor entrante.
    Su tipo se infiere del tipo de la propiedad (no se declara).
 
-   Si en la forma extendida se omite 'get', la propiedad es de solo escritura.
-   Si se omite 'set', la propiedad es de solo lectura.                     *)
+   Si en la forma extendida se omite 'get', el compilador pone el automático (devuelve
+   'field'): se lee y se escribe.
+   Si se omite 'set', la propiedad es de solo lectura (V9 #990): la asigna sólo su clase
+   —no sus hijas— o, si es de módulo, su módulo; desde fuera, asignarla es un error. La
+   corta con 'const' es lo mismo; 'const' no va en la extendida (ahí, se omite el 'set').  *)
 
-property_def ::= [ 'final' ] 'property' decl_name ':' type [ ':=' expr ]
-                 ( ( ';' | NEWLINE )                         (* forma corta, get/set implícitos *)
-                 | NEWLINE
+property_def ::= [ 'final' ] 'property' [ 'const' ] decl_name ':' type [ ':=' expr ]
+                 ( ( ';' | NEWLINE )                         (* forma corta; con 'const', sólo get *)
+                 | NEWLINE                                   (* sin 'const' *)
                    [ getter ]
                    [ setter ]
                    'endprop' NEWLINE                         (* forma extendida *)

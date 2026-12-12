@@ -347,10 +347,10 @@ namespace Cs2Jc
         }
 
         /// Una interfaz de C# (H7.3, `#756`): la de JC, `interface IForma : IBase { function double Area(); string Nombre
-        /// { get; set; } }`. Sus métodos, sólo la firma; sus propiedades, con los dos accesores (en JC una propiedad siempre
-        /// los tiene, y una de sólo lectura de C# nadie la escribe por la interfaz: la prueba compila en C#); de las que
-        /// hereda, las del programa. Lo demás —genérica, sus eventos e indexadores, un miembro con cuerpo (C# 8) o
-        /// estático, una de .NET de padre—, rechazado con su motivo.
+        /// { get; } }`. Sus métodos, sólo la firma; sus propiedades, como en C#: `{ get; set; }`, o `{ get; }` la
+        /// de sólo lectura (V9 #990; antes, en JC, una de interfaz tenía siempre los dos, y quien la implementaba sin
+        /// set ya no casa); de las que hereda, las del programa. Lo demás —genérica, sus eventos e indexadores, un
+        /// miembro con cuerpo (C# 8) o estático, una de .NET de padre—, rechazado con su motivo.
         void EmiteInterfaz(INamedTypeSymbol s)
         {
             claseActual = s;
@@ -395,7 +395,8 @@ namespace Cs2Jc
                 {
                     var s = m.GetDeclaredSymbol(p);
                     if (s.IsStatic || !s.IsAbstract) { Rechaza(p, Porque.Pendiente("una propiedad de interfaz con cuerpo o estática (C# 8)")); return; }
-                    Linea(Tipo(s.Type, p.Type) + " " + NombreDe(s) + " { get; set; }");
+                    var accesores = s.SetMethod == null ? " { get; }" : " { get; set; }";   // V9 #990: como en C#
+                    Linea(Tipo(s.Type, p.Type) + " " + NombreDe(s) + accesores);
                     return;
                 }
                 case IndexerDeclarationSyntax ix:

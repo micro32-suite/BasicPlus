@@ -136,7 +136,7 @@ module CsSystem
    {
       function bool MoveNext();
       function void Reset();
-      Object Current { get; set; }
+      Object Current { get; }
    }
 
    public interface IEnumerable

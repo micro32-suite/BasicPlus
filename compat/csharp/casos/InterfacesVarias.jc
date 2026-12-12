@@ -17,7 +17,7 @@ module CsInterfacesVarias
 
    interface IC : IA, IB
    {
-      string Nombre { get; set; }
+      string Nombre { get; }
    }
 
    interface ISuma

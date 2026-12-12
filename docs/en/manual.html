@@ -1853,6 +1853,33 @@ end Perro</code></pre>
   <code>getX</code>/<code>setX</code>. From code it is accessed like a field
   (<code>p.x</code>, <code>p.x := 5</code>).
 </p>
+<p id="props-solo-lectura">
+  With its <code>get</code> and <strong>without a <code>set</code></strong>, it is <strong>read-only</strong>: it is
+  read from anywhere, and only its class assigns it —not its subclasses, as with <code>private</code>—; a module
+  property, only its module. Its short form is <strong><code>property const</code></strong>: an implicit
+  <code>get</code>, and its initial value if it has one. From outside, assigning it is a compile error: with
+  <code>:=</code>, with <code>+=</code>, by parts (<code>{ a, b } := f()</code>) or by passing it to a
+  <code>var</code> parameter, which would assign it. An interface asks for it with its set (<code>property x</code>)
+  or only to read it (<code>property const x</code>, <a href="#interfaces-clase">§9.8</a>), and a redefinition
+  neither removes nor adds the set (V9, <code>#990</code>: the compiler used to give it an automatic set, and
+  <code>u.baudrate := 9600</code> compiled, the property said 9600 and the UART stayed at 115200). A <code>.mod</code>
+  compiled before, which assigned it, does not link with the new one: the error says what is missing and to recompile.
+</p>
+<pre><code><span class="kw">public class</span> Sensor
+  <span class="kw">public property</span> lectura: <span class="type">integer</span>      <span class="comment">// get and no set: read-only</span>
+    <span class="kw">get</span>
+      <span class="kw">return</span> <span class="kw">field</span>
+    <span class="kw">endget</span>
+  <span class="kw">endprop</span>
+  <span class="kw">public property const</span> modelo: <span class="type">string</span> := <span class="str">"BME280"</span>   <span class="comment">// the short one: the same</span>
+  <span class="kw">public function</span> mide()
+    <span class="kw">this</span>.lectura := <span class="num">42</span>             <span class="comment">// its class, yes</span>
+  <span class="kw">end</span> mide
+<span class="kw">end</span> Sensor
+
+s.mide()
+<span class="kw">print</span> s.lectura                       <span class="comment">// reading it, from anywhere</span>
+s.lectura := <span class="num">7</span>                       <span class="comment">// error: the property 'lectura' of 'Sensor' is read-only</span></code></pre>
 <p>
   Inside its <code>get</code>/<code>set</code>, <code>field</code> is that backing field, with the
   property's type: whatever is assigned to it is converted as in any assignment (<code>field := 7</code>
@@ -2098,7 +2125,9 @@ Counter.bump()</code></pre>
 e.etiqueta := <span class="str">"cuadrado de 2"</span>              <span class="comment">// the property, through the interface</span></code></pre>
 <ul>
   <li><strong>What an interface carries:</strong> instance methods, only their signature, and properties in short
-      form (their name and their type: the class will have their getter and setter). There is no need for
+      form (their name and their type: the class will have their getter and setter; with <code>property const</code>,
+      it asks for it only to read it: the class has it with a set or without one, and through the interface it is not
+      assigned, V9 <code>#990</code>). There is no need for
       <code>public</code>: everything in an interface is public. It carries no fields, constants, events,
       constructors or anything <code>static</code>, nor <code>final</code>, <code>private</code>, <code>native</code>
       or <code>owner</code>: what it carries is what a class exports.</li>

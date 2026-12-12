@@ -75,12 +75,12 @@ module CsExplicitas
 
    interface IP
    {
-      string IP_Spec { get; set; }
+      string IP_Spec { get; }
    }
 
    interface IQ : IP
    {
-      string IQ_Spec { get; set; }
+      string IQ_Spec { get; }
    }
 
    class Concreta : IQ

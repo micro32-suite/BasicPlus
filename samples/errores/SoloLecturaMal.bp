@@ -1,0 +1,106 @@
+// SoloLecturaMal.bp — V9 #990: una property sin `set` es de sólo lectura (como decía la gramática; antes el
+// compilador le ponía un set automático, y `u.baudrate := 9600` compilaba y la UART seguía a 115200). La asigna sólo
+// su clase: ni desde fuera —con :=, con +=, por un parámetro var—, ni desde una hija; `property const`, igual.
+// Una interfaz que la pide con su set no se implementa con una de sólo lectura; la que la pide sólo para leerla
+// (`property const`), por ella no se asigna; y una redefinición no le quita el set. Leerla, sí, desde donde sea.
+module SoloLecturaMal
+
+  public class Sensor
+    public property lectura: integer
+      get
+        return field
+      endget
+    endprop
+    public property cuenta: integer
+      get
+        return field
+      endget
+    endprop
+    public property nivel: integer
+      get
+        return field
+      endget
+    endprop
+    public property ajuste: integer
+      get
+        return field
+      endget
+    endprop
+    public property const serie: string := "A1"
+    public function Sensor()
+      this.lectura := 0                  // su clase, sí
+    end Sensor
+    public function mide()
+      this.lectura := 42                 // su clase, sí: con :=, con += y por un var
+      this.cuenta += 1
+      pon(this::nivel, 3)
+    end mide
+  end Sensor
+
+  public class SensorDoble extends Sensor
+    public function SensorDoble()
+    end SensorDoble
+    public function falsea()
+      this.ajuste := 99                  // ERROR: es de Sensor; una hija no la asigna
+    end falsea
+  end SensorDoble
+
+  public interface Nombrado
+    property nombre: string
+  end Nombrado
+
+  public class Placa implements Nombrado
+    @implement{ Nombrado }
+    public property nombre: string       // ERROR: la interfaz la pide con su set
+      get
+        return "S31"
+      endget
+    endprop
+    public function Placa()
+    end Placa
+  end Placa
+
+  public interface Medible
+    property const valor: integer
+  end Medible
+
+  public class Termometro implements Medible
+    @implement{ Medible }
+    public property valor: integer := 21  // con get y set: la implementa
+    public function Termometro()
+    end Termometro
+  end Termometro
+
+  public class Base
+    public property modo: integer
+    public function Base()
+    end Base
+  end Base
+
+  public class Fija extends Base
+    public property modo: integer        // ERROR: redefine la de Base y le quita el set
+      get
+        return 1
+      endget
+    endprop
+    public function Fija()
+    end Fija
+  end Fija
+
+  public function pon(var n: integer, v: integer)
+    n := v
+  end pon
+
+  function main()
+    var s: Sensor := Sensor()
+    s.mide()
+    print s.lectura                      // leerla, sí
+    s.lectura := 7                       // ERROR: desde fuera de su clase
+    s.cuenta += 1                        // ERROR: tampoco con +=
+    pon(s::nivel, 7)                     // ERROR: ni por un parámetro var, que la asignaría
+    s.serie := "B2"                      // ERROR: la corta, property const, igual
+    var m: Medible := Termometro()
+    print m.valor                        // leerla por la interfaz, sí
+    m.valor := 5                         // ERROR: la interfaz la pide sólo para leerla
+  end main
+end SoloLecturaMal

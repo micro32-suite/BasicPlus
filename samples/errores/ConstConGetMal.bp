@@ -1,0 +1,19 @@
+// ConstConGetMal.bp — V9 #990: `property const` es la forma corta de sólo lectura (un get implícito, y su valor
+// inicial si lo lleva). Con su get o su set, un error que lo dice: la larga de sólo lectura es la que no lleva set.
+module ConstConGetMal
+
+  public class Sensor
+    public property const lectura: integer
+      get                                // ERROR: const es la corta, sin get ni set
+        return field
+      endget
+    endprop
+    public function Sensor()
+    end Sensor
+  end Sensor
+
+  function main()
+    var s: Sensor := Sensor()
+    print s.lectura
+  end main
+end ConstConGetMal

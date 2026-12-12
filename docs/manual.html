@@ -1849,6 +1849,33 @@ end Perro</code></pre>
   <code>getX</code>/<code>setX</code>. Desde código se accede como un campo
   (<code>p.x</code>, <code>p.x := 5</code>).
 </p>
+<p id="props-solo-lectura">
+  Con su <code>get</code> y <strong>sin <code>set</code></strong>, es <strong>de sólo lectura</strong>: se lee
+  desde donde sea, y la asigna sólo su clase —no sus hijas, como lo <code>private</code>—; si es de módulo, sólo su
+  módulo. Su forma corta es <strong><code>property const</code></strong>: un <code>get</code> implícito, y su valor
+  inicial si lo lleva. Desde fuera, asignarla es un error de compilación: con <code>:=</code>, con <code>+=</code>,
+  por partes (<code>{ a, b } := f()</code>) o pasándola a un parámetro <code>var</code>, que la asignaría. Una
+  interfaz la pide con su set (<code>property x</code>) o sólo para leerla (<code>property const x</code>,
+  <a href="#interfaces-clase">§9.8</a>), y una redefinición no le quita ni le pone el set (V9, <code>#990</code>:
+  antes el compilador le ponía un set automático, y <code>u.baudrate := 9600</code> compilaba, la property decía
+  9600 y la UART seguía a 115200). Un <code>.mod</code> de antes que la asignaba no enlaza con el nuevo: el error
+  dice qué falta y que se recompile.
+</p>
+<pre><code><span class="kw">public class</span> Sensor
+  <span class="kw">public property</span> lectura: <span class="type">integer</span>      <span class="comment">// con get y sin set: de sólo lectura</span>
+    <span class="kw">get</span>
+      <span class="kw">return</span> <span class="kw">field</span>
+    <span class="kw">endget</span>
+  <span class="kw">endprop</span>
+  <span class="kw">public property const</span> modelo: <span class="type">string</span> := <span class="str">"BME280"</span>   <span class="comment">// la corta: lo mismo</span>
+  <span class="kw">public function</span> mide()
+    <span class="kw">this</span>.lectura := <span class="num">42</span>             <span class="comment">// su clase, sí</span>
+  <span class="kw">end</span> mide
+<span class="kw">end</span> Sensor
+
+s.mide()
+<span class="kw">print</span> s.lectura                       <span class="comment">// leerla, desde donde sea</span>
+s.lectura := <span class="num">7</span>                       <span class="comment">// error: la property 'lectura' de 'Sensor' es de sólo lectura</span></code></pre>
 <p>
   Dentro de su <code>get</code>/<code>set</code>, <code>field</code> es ese campo respaldo, con el tipo
   de la property: lo que se le asigna se convierte como en cualquier asignación (<code>field := 7</code>
@@ -2098,7 +2125,9 @@ Counter.bump()</code></pre>
 e.etiqueta := <span class="str">"cuadrado de 2"</span>              <span class="comment">// la property, por la interfaz</span></code></pre>
 <ul>
   <li><strong>Lo que lleva una interfaz:</strong> métodos de instancia, sólo su firma, y properties en forma
-      corta (su nombre y su tipo: la clase tendrá su getter y su setter). No hace falta <code>public</code>: todo
+      corta (su nombre y su tipo: la clase tendrá su getter y su setter; con <code>property const</code>, la pide
+      sólo para leerla: la clase la tiene con set o sin él, y por la interfaz no se asigna, V9 <code>#990</code>).
+      No hace falta <code>public</code>: todo
       lo de una interfaz es público. No lleva campos, constantes, eventos, constructores ni nada
       <code>static</code>, ni <code>final</code>, <code>private</code>, <code>native</code> u <code>owner</code>:
       lo que lleva es lo que una clase exporta.</li>

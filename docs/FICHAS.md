@@ -2640,9 +2640,24 @@ mantiene sola.»*
     negativo no se pide»; en los tres repositorios nadie pasa -1 a una UART); y la velocidad por defecto, 9600.
 - **El diseño, en tres pasos** (uno cada vez, con la red en cada uno):
   1. **El lenguaje:** una propiedad sin `set`, de sólo lectura. Asignarla desde fuera de su clase es un error de
-     compilación, también desde otro módulo (una marca nueva en la línea `prop` del `.bpi`, que los lectores de
-     antes se saltan); dentro, `this.x := v` la escribe, que es como la inicializa el constructor. Un `.mod` ya
-     compilado que la asigne deja de enlazar, con un error que la nombra. `StaticPropTest.bp`, a cambiar.
+     compilación, también desde otro módulo (una línea aparte en el `.bpi`, `readonly prop x`, la versión 14, que
+     los lectores de antes se saltan: una marca en la línea `prop` la rechazan); dentro, `this.x := v` la escribe,
+     que es como la inicializa el constructor. Un `.mod` ya compilado que la asigne deja de enlazar, con un error
+     que la nombra. `StaticPropTest.bp`, a cambiar.
+     - **Y su forma corta, y las interfaces** (12-dic): la prueba de C# cayó entera (`CsSystem.jc` no compilaba).
+       Una interfaz de C# pide a menudo una propiedad sólo para leer (`string Nombre { get; }`); JC no sabía
+       escribirlo, el traductor ponía `{ get; set; }`, y la clase que la implementa sin `set` ya no casaba. Eduardo:
+       *«yo haría las dos formas, con get + set , con get, con property p:int ( get y set implícitos ) y con
+       property const p:int ( un get implícito ) . En JC igual que en C#»*. Así:
+       - `property const x: T`, la corta de sólo lectura (un `get` implícito, y su valor inicial si lo lleva); con
+         su `get` o su `set`, un error: la larga de sólo lectura es la que no lleva `set`. `const` ya era palabra
+         del lenguaje.
+       - En una interfaz, `property const x: T` la pide sólo para leerla: la implementa una con `set` o sin él, y
+         por la interfaz no se asigna. El `set` de la que la implementa no lleva el bit «implementa» (con él, el
+         cargador diría E12: la interfaz no lo tiene).
+       - JC, como C#: `T x { get; }`, en una clase y en una interfaz. El traductor de C# lo escribe en las
+         interfaces, y `CsSystem`, en `IEnumerator.Current`. El de BP a JC y vuelta, `property const` ⇄
+         `{ get; }`; y `bp api` escribe `property const` en las de sólo lectura (las dos formas).
   2. **La UART**, en la base `Uart.UART`, para que valga en `HardUART`, `PcUART`, `PioUART` y en una propia:
      - `Uart.HardUART(id, tx := -1, rx := -1, baudrate := 9600, dataBits := 8, stopBits := 1, parity := …,
        open := true)`; `modPcUart.PcUART(portName, baudrate := 9600, …, open := true)`; y
@@ -2668,10 +2683,19 @@ mantiene sola.»*
          DK2.
        - ESP32: la matriz lleva cualquier UART a cualquier pin; no hay pines del micro por defecto, sólo los de la
          placa.
+     - Al rehacer `Uart.mod`, la stdlib entera: hoy (visto el 12-dic, al comparar los `.mod` del paso 1) `modPio`
+       apunta la interfaz de `Uart` de antes de `#958`, y `Air` y `Log`, una de `IO` anterior. En MOD9 sólo da un
+       diagnóstico («compilado contra otra interfaz»), pero el `.mod` no es el que sale de su fuente.
   3. **Los demás dispositivos** (lo que le propuse; Eduardo, 12-dic: *«ok»*): sus propiedades que mienten, de
      sólo lectura —las del periférico y sus pines, y las que sólo lee el constructor—; las que funcionan al
      asignarlas, porque las lee cada operación (`baudrate` y `mode` de `Spi.Device`…), como están. El patrón
      —`open`, `close`, `isOpen`, `configure` y la tabla de pines— en el I2C, el SPI y los demás, a V10, en `#939`.
+- **Hecho, el paso 1** (12-dic; `941d65a` en `toolchain`): lo de arriba, con su forma corta y las interfaces. Con el
+  compilador de antes y con éste, 802 fuentes: cambian sólo los tres `.mod` con una property sin `set` (`EvFull`,
+  `EvSubs` y `StaticPropTest`), y la stdlib sale igual; de JC, sólo los cinco casos de C# que llevan una. Los casos
+  de C#, 63 bien; `samples/SoloLectura.bp` y `SoloLecturaInterfaz.bp`, al corpus; `samples/errores/SoloLecturaMal.bp`
+  y `ConstConGetMal.bp`; 16 sabotajes, cazados. La red, verde (en MOD8, un SKIP más, el declarado de
+  `SoloLecturaInterfaz`), y `check-jc` también. Quedan el 2 y el 3.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

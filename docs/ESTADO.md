@@ -27,6 +27,44 @@
 
 ## Última sesión
 
+> **12-dic (todo el día; `#921`, `#954`, `#986`, `#987`, `#988`, `#982`, `#958` y `#990`)** — **Cerradas cinco (`#954`, `#958`, `#986`, `#987` y `#988`; las tres últimas, abiertas hoy); abiertas `#989` (V10) y `#990`, de la que está hecho el paso 1: las properties de sólo lectura, sin `set` o `property const` (`941d65a` de `toolchain`).**
+> - Por la mañana: el 4 de `#921`, el porqué de una carga, entero (`779ad23` de `runtime`: de 256 a 512, y
+>   `test-loaderr` a la red); el NeoPixel de la RP2350, con su reset y hasta 12 tiras (`34f196e` y `d0b1e6c`), y
+>   `#954` cerrada, con el 3 y el 4 a V10, en `#989`; `Overlay.load` con una ruta larga, el mismo error en las dos VMs
+>   (`#987`, `96295e3`); 16 de las 19 pruebas del Makefile de la VM-C que no corría ninguna red, a la red, que ahora
+>   las cuenta sola (`#986`, `6700314`); y la VM-C del PC con Windows, con rutas de más de 260 caracteres (`#988`,
+>   `01fd0a8`; `RutaHonda.bp`, al corpus).
+> - `#982`, mirada: no se reproduce, y el caso G de `run_tarea_smoke` dice ya lo de cada RUN (`eb48077`). Sigue
+>   abierta.
+> - `#958`, el modo RS-485 de la UART, `rs485` y `dirPin` (`6f2889c` y `981301c` de `toolchain`, `1b83cfd` de
+>   `runtime`), probado en la S31; cerrada. Lo que queda (el control de flujo, y el RTS y el DTR a mano), a V10, en
+>   `#939`; reconfigurar, en `#990`.
+> - Eduardo, de lo que entra: *«las ideas que se me ocurran, todas a v10 o a donde sea pero dejemos v9 tranquilo. Los
+>   bugs que aparecen se arreglan como siempre hemos hecho. Nos concentramos en ir cerrando las que tenemos y ya
+>   bajarán. Lo de cerrar una y que aparezca otra es mas preocupante, no se si las soluciones que proponemos son las
+>   buenas, igual las tenemos que pensar un poco mas.»*
+> - `#990`, abierta al cerrar `#958`: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200
+>   (unas 70 propiedades de 18 clases), y una property sin `set` se podía asignar. El diseño, de Eduardo (en la ficha,
+>   con sus palabras), en tres pasos. El 1: el compilador la rechaza fuera de su clase; el `.bpi` 14 lo lleva
+>   (`readonly prop x`); un `.mod` de antes que la asigna no enlaza (probado en las dos VMs). Con la red en verde, la
+>   prueba de C# (sus 63 casos, que la red no corre) cayó entera: una interfaz de C# pide una propiedad sólo para leer
+>   (`{ get; }`), JC no sabía escribirlo, y la clase sin `set` ya no la implementaba. Eduardo: las dos formas, larga y
+>   corta, y *«En JC igual que en C#»*. Así, `property const x: T` (la corta de sólo lectura); en una interfaz, la pide
+>   sólo para leerla; en JC, `{ get; }`; el traductor de C# lo escribe, y `bp api` dice `property const`. Con el
+>   compilador de antes y con éste, 802 fuentes: cambian sólo los tres `.mod` con una property sin `set`, y la stdlib
+>   sale igual; los casos de C#, 63 bien. `samples/SoloLectura.bp` y `SoloLecturaInterfaz.bp`, al corpus;
+>   `samples/errores/SoloLecturaMal.bp` y `ConstConGetMal.bp`, nuevos; `StaticPropTest.bp`, con la suya escrita por su
+>   clase; el manual, §9.5 y §9.8; y la gramática, que decía «de solo escritura» de una sin `get` (tiene el automático).
+> - Las placas: la Pico 2, grabada tres veces (la última, con `d0b1e6c`); la S31, con `#958` y el pack de la stdlib
+>   nuevo.
+> - La red, verde (37 min): la paridad, 240; en MOD8, 230 y los 10 SKIP declarados (el nuevo, `SoloLecturaInterfaz`,
+>   como `Interfaces`); dos workers, 240; las pruebas de C, 135; la cápsula, 59; y `check-jc`, el corpus en JC, 238 y
+>   sus 2 SKIP.
+> - **Lo siguiente:** el paso 2 de `#990`, la UART (con el OK de Eduardo para grabar), y el 3; y las abiertas de V9.
+> - **Lo que acecha:** al rehacer la stdlib en el paso 2, `modPio`, `Air` y `Log` apuntan una interfaz vieja (en
+>   MOD9, sólo un diagnóstico). La P4, sin grabar, hasta que `Estacion` abra `/estacion.db`. Nada subido (V9,
+>   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **11-dic (noche; `#921`: el puente de SQLite del simulado, una vez por versión)** — **El 1 de lo que asomó con el 6 de `#921`, hecho (`702c4f9` de `runtime` y los scripts en BasicPlus): `make aot-sqlite`, un paso de `PUBLICAR.md`, y `montar-zip.sh` no monta con un puente que no sea el de hoy.**
 > - Eduardo preguntó cómo podía haber un SQLite desfasado: no el motor, sino el puente (`build/sql/aot_SQLite.c`, el C
 >   de las `function native` de `SQLite.bp`), una copia guardada que sólo usa el simulado. Su decisión: *«una vez por

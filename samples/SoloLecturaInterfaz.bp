@@ -1,0 +1,65 @@
+// mod8: fuera — las interfaces son del enlace tardío (MOD9)
+// SoloLecturaInterfaz.bp — V9 #990: una interfaz pide una property sólo para leerla, `property const`. La implementan
+// una larga con get y sin set, una con get y set y una corta con const: cualquiera vale, y por la interfaz sólo se lee
+// (asignarla por ella, en samples/errores/SoloLecturaMal.bp). Sin const, la pide con su set.
+module SoloLecturaInterfaz
+
+  public interface Medible
+    property const valor: integer                     // sólo para leerla
+    property unidad: string                           // con su set
+  end Medible
+
+  public class Contador implements Medible
+    var pasos: integer
+    @implement{ Medible }
+    public property valor: integer                    // larga, con get y sin set
+      get
+        return this.pasos * 10
+      endget
+    endprop
+    @implement{ Medible }
+    public property unidad: string := "dm"
+    public function Contador()
+      this.pasos := 2
+    end Contador
+  end Contador
+
+  public class Termometro implements Medible
+    @implement{ Medible }
+    public property valor: integer := 21              // con get y set: también
+    @implement{ Medible }
+    public property unidad: string := "C"
+    public function Termometro()
+    end Termometro
+  end Termometro
+
+  public class Fijo implements Medible
+    @implement{ Medible }
+    public property const valor: integer := 7         // corta, con const
+    @implement{ Medible }
+    public property unidad: string := "u"
+    public function Fijo()
+    end Fijo
+    public function pon(v: integer)
+      this.valor := v                                 // su clase, sí
+    end pon
+  end Fijo
+
+  function muestra(m: Medible)
+    print m.valor, m.unidad                           // por la interfaz, se lee
+  end muestra
+
+  function main()
+    var t: Termometro := Termometro()
+    t.valor := 25                                     // ésta tiene set: desde fuera, también
+    var f: Fijo := Fijo()
+    f.pon(9)
+    var m: Medible := Contador()
+    muestra(m)
+    m.unidad := "cm"                                  // la que la interfaz pide con su set, por ella
+    muestra(m)
+    muestra(t)
+    muestra(f)
+    muestra(Fijo())
+  end main
+end SoloLecturaInterfaz

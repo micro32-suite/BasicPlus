@@ -1081,6 +1081,27 @@ public property y: integer
 
 A `property` synthesizes a backing field and two methods `getX`/`setX`. From code it is accessed like a field (`p.x`, `p.x := 5`).
 
+<a id="props-solo-lectura"></a>
+With its `get` and **without a `set`**, it is **read-only**: it is read from anywhere, and only its class assigns it —not its subclasses, as with `private`—; a module property, only its module. Its short form is **`property const`**: an implicit `get`, and its initial value if it has one. From outside, assigning it is a compile error: with `:=`, with `+=`, by parts (`{ a, b } := f()`) or by passing it to a `var` parameter, which would assign it. An interface asks for it with its set (`property x`) or only to read it (`property const x`, [§9.8](#interfaces-clase)), and a redefinition neither removes nor adds the set (V9, `#990`: the compiler used to give it an automatic set, and `u.baudrate := 9600` compiled, the property said 9600 and the UART stayed at 115200). A `.mod` compiled before, which assigned it, does not link with the new one: the error says what is missing and to recompile.
+
+```
+public class Sensor
+  public property lectura: integer      // get and no set: read-only
+    get
+      return field
+    endget
+  endprop
+  public property const modelo: string := "BME280"   // the short one: the same
+  public function mide()
+    this.lectura := 42             // its class, yes
+  end mide
+end Sensor
+
+s.mide()
+print s.lectura                       // reading it, from anywhere
+s.lectura := 7                       // error: the property 'lectura' of 'Sensor' is read-only
+```
+
 Inside its `get`/`set`, `field` is that backing field, with the property's type: whatever is assigned to it is converted as in any assignment (`field := 7` in a `long` property), and assigning another type is a compile error (`#547`, V7).
 
 ```
@@ -1257,7 +1278,7 @@ var e: Etiquetado := Etiquetado(f)
 e.etiqueta := "cuadrado de 2"              // the property, through the interface
 ```
 
-- **What an interface carries:** instance methods, only their signature, and properties in short form (their name and their type: the class will have their getter and setter). There is no need for `public`: everything in an interface is public. It carries no fields, constants, events, constructors or anything `static`, nor `final`, `private`, `native` or `owner`: what it carries is what a class exports.
+- **What an interface carries:** instance methods, only their signature, and properties in short form (their name and their type: the class will have their getter and setter; with `property const`, it asks for it only to read it: the class has it with a set or without one, and through the interface it is not assigned, V9 `#990`). There is no need for `public`: everything in an interface is public. It carries no fields, constants, events, constructors or anything `static`, nor `final`, `private`, `native` or `owner`: what it carries is what a class exports.
 - **The class complies:** it has every method of its interfaces —and of those they inherit from— with the same name, the same parameters and the same return type, and every property with the same name and the same type, all of them `public`. If one is missing, it is a compile error that says which.
 - **`@implement{ A, B }`, mandatory** on what the class declares that implements a member of an interface: it names one or several of the interfaces the class implements, and each one has to have that member (in the example, `area` belongs to `Forma`, and `@implement{ Poligono }` is valid, because `Poligono` inherits it). What is inherited from the parent is not marked.
 - **`@override{}`, optional**, on what overrides a method or a property of the parent: it changes nothing, it just leaves it written; if it overrides nothing, it is an error. A declaration can carry several annotations, each one once (`@implement{ Forma }` and `@override{}`, for example).

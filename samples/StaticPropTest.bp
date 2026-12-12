@@ -1,7 +1,8 @@
 // StaticPropTest.bp — L6: static property de clase.
 // Backing = global cualificado Cls.__prop_x; accesores = funciones cualificadas
 // Cls.__prop_get_x / Cls.__prop_set_x (emitidas tras endClass, como los métodos
-// estáticos). Cubre: auto get/set, setter custom (con `field`), getter custom,
+// estáticos). Cubre: auto get/set, setter custom (con `field`), getter custom (sin
+// set: de sólo lectura, la escribe su clase; V9 #990),
 // compound +=, acceso cualificado (Counter.total), acceso sin cualificar desde
 // método estático y desde método de instancia, y tipo long (8 bytes).
 // Esperado:
@@ -26,12 +27,17 @@ module StaticPropTest
       endset
     endprop
 
-    // getter custom: formatea (lee field = backing de fmtN)
+    // getter custom: formatea (lee field = backing de fmtN). Sin set, de sólo lectura
+    // (V9 #990): sólo la escribe su clase, aquí con ponFmt
     public property Counter.fmtN: integer
       get
         return field
       endget
     endprop
+
+    public function Counter.ponFmt(v: integer)
+      Counter.fmtN := v
+    end Counter.ponFmt
 
     // static property long (backing de 8 bytes)
     public property Counter.big: long
@@ -59,7 +65,7 @@ module StaticPropTest
     Counter.doubled := 42                    // setter custom
     print "doble =", Counter.doubled
 
-    Counter.fmtN := 3                        // getter custom (set auto)
+    Counter.ponFmt(3)                        // getter custom: la escribe su clase
     print "fmt = [" + intToString(Counter.fmtN) + "]"
 
     Counter.bumpStatic()                     // 10 + 1

@@ -193,6 +193,15 @@ ComoSeEscribe|parseInt(s)
 ComoSeEscribe|falta import Math
 ComoSeEscribe|para escribir en la consola, print x
 ComoSeEscribe|blico de 'Cuenta' es total()
+SoloLecturaMal|la property 'lectura' de 'Sensor' es de s
+SoloLecturaMal|la property 'cuenta' de 'Sensor' es de s
+SoloLecturaMal|lo lectura: no puede ir a un par
+SoloLecturaMal|la property 'ajuste' de 'Sensor' es de s
+SoloLecturaMal|implementa 'Nombrado.nombre' y es de s
+SoloLecturaMal|la property 'modo' redefine la de 'Base'
+SoloLecturaMal|la property 'serie' de 'Sensor' es de s
+SoloLecturaMal|la property 'valor' de la interfaz 'Medible' es de s
+ConstConGetMal|una property const es la forma corta, sin get ni set
 "
 
 ok=0; mal=0

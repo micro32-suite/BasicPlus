@@ -3,7 +3,7 @@ module CsInterfaces
    interface IForma
    {
       function int Area();
-      string Nombre { get; set; }
+      string Nombre { get; }
    }
 
    interface IConLados : IForma
