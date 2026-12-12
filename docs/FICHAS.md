@@ -2609,6 +2609,23 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### ✅ `#991` — los 63 casos del traductor de C# no los corre ninguna red: en `#990` la red salió verde y los 63 cayeron, y se vio al correrlos a mano (abierta el 12-dic, al acabar el paso 1 de `#990` · Eduardo: *«OK, añadelos a la red»* · **hecha y CERRADA** el 13-dic, de madrugada)
+
+- **Lo visto** (12-dic): `cs2jc --casos` (`compat/csharp/cs2jc`, H7.3 `#756`) traduce los casos de
+  `compat/csharp/casos`, compara el JC con el que tienen al lado y lo ejecuta en las dos VMs; pero sólo a mano. En
+  `#990`, con el compilador nuevo, la red salió verde y `CsSystem.jc` ya no compilaba: los 63, en rojo. Y, al mirarlo
+  para meterlos en la red, otra cosa: `cs2jc` lanzaba las dos VMs sin `--flash-dir`, con la flash del usuario
+  (`~/.basicplus/flash`, con su `/lib` y su `/app`), lo que la red no hace desde `#808`.
+- **Hecho** (13-dic):
+  - `compat.sh check-cs`, un frente nuevo de la red, en el grupo C (acababa en 1:40: no la alarga), y en
+    `check-serie`. Compila el traductor (`dotnet build`; si no cambió nada, unos segundos) y corre los casos, con
+    60 s de plazo por VM (el de 10 podría no bastar con los otros grupos corriendo). Sin el SDK de .NET, en rojo:
+    una guarda que no mira no da verde. Lo que no casa sale con su porqué.
+  - `cs2jc` da a cada ejecución su flash nueva y vacía (`<salida>/.flash/<módulo>.<vm>`), como `run_vm`.
+- **Probado:** solo, 63 bien en 34 s, y la flash del usuario sin tocar; en rojo con un `.jc` esperado que no casa
+  (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
+  como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
+
 #### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»*)
 
 - **Lo visto** (12-dic, en las dos VMs):

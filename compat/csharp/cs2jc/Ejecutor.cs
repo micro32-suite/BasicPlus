@@ -1,5 +1,6 @@
 // Compilar el JC y ejecutarlo en las dos VMs (V8/H6, docs/V8_IDEAS.md §E9), como compat.sh: la stdlib al lado del
-// .mod, cada VM desde su carpeta, la salida sin el banner de la VM, y el código de salida también es paridad.
+// .mod, cada VM desde su carpeta y con su flash nueva y vacía (V9 #991), la salida sin el banner de la VM, y el código
+// de salida también es paridad.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -81,11 +82,26 @@ namespace Cs2Jc
                 return r;
             }
             r.Compila = true;
-            var j = Corre("java", new[] { "-Djava.awt.headless=true", "-jar", vmJava, modulo + ".mod" }, Trabajo, Plazo);
-            var k = Corre(vmC, new[] { modulo + ".mod" }, Trabajo, Plazo);
+            // V9 #991 — cada ejecución, con su flash nueva y vacía, como las de la red (run_vm, #808): sin
+            // --flash-dir, las VMs del PC usan la del usuario (~/.basicplus/flash), y lo que haya en su /lib o su
+            // /app lo vería la prueba
+            string flashJ = Flash(modulo, "java"), flashC = Flash(modulo, "c");
+            var j = Corre("java", new[] { "-Djava.awt.headless=true", "-jar", vmJava, "--flash-dir=" + flashJ,
+                                          modulo + ".mod" }, Trabajo, Plazo);
+            var k = Corre(vmC, new[] { "--flash-dir=" + flashC, modulo + ".mod" }, Trabajo, Plazo);
             r.RcJava = j.Rc; r.SalidaJava = Filtra(j.Salida); r.ErrJava = j.Error; r.PlazoJava = j.FueraDePlazo;
             r.RcC = k.Rc; r.SalidaC = Filtra(k.Salida); r.ErrC = k.Error; r.PlazoC = k.FueraDePlazo;
             return r;
+        }
+
+        /// La flash de una ejecución (V9 #991): `<trabajo>/.flash/<módulo>.<vm>`, nueva y vacía; una por módulo y
+        /// por VM, que el lote corre varias pruebas a la vez. Con `/`, como la de la red (cygpath -m).
+        string Flash(string modulo, string vm)
+        {
+            string d = Path.Combine(Trabajo, ".flash", modulo + "." + vm);
+            if (Directory.Exists(d)) Directory.Delete(d, true);
+            Directory.CreateDirectory(d);
+            return d.Replace('\\', '/');
         }
 
         sealed class Proceso

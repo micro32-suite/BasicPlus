@@ -6,8 +6,9 @@
 //   cs2jc --casos [carpeta] [--salida carpeta]          los casos del traductor (compat/csharp/casos): cada .cs da su
 //                                                       .jc (o sus .rechazos), y el .jc funciona
 //
-// La salida (el .jc, el .mod y la stdlib que necesitan las VMs al lado), por defecto en %TEMP%\cs2jc. Sale con 0 si la
-// prueba funciona (o si todos los casos están bien), con 1 si no, y con 2 si no se pudo ni empezar.
+// La salida (el .jc, el .mod y la stdlib que necesitan las VMs al lado, y en .flash la de cada ejecución), por
+// defecto en %TEMP%\cs2jc. Sale con 0 si la prueba funciona (o si todos los casos están bien), con 1 si no, y con 2
+// si no se pudo ni empezar. Los casos los corre la red (compat.sh check-cs, V9 #991).
 using System;
 using System.Collections.Generic;
 using System.IO;

@@ -74,6 +74,14 @@
 #                           escribe por lo acordado lo declara el sample, con
 #                           `// jc: fuera — por que` (#775); sin la marca, FAIL.
 #
+# V9 #991 (12-dic) — LOS CASOS DEL TRADUCTOR DE C# (compat/csharp, H7.3 #756):
+#
+#   ./compat.sh check-cs    Los de compat/csharp/casos, con `cs2jc --casos`: cada .cs
+#                           da el .jc que tiene al lado (o sus .rechazos), y ese JC
+#                           compila y dice lo mismo en las dos VMs. Entra en check
+#                           (Eduardo, 12-dic: «OK, añadelos a la red»): en #990 la red
+#                           salió verde y los 63 cayeron, y se vio al correrlos a mano.
+#
 # V8 #775 (3-nov) — EN NINGUNA PASADA UN SAMPLE DEL CORPUS QUE NO COMPILA ES UN SKIP: es un FAIL, con su error. Un
 # SKIP es sólo lo que el sample declara en su cabecera (`// mod8: fuera`, `// smp: fuera`, `// jc: fuera`), a la vista.
 #
@@ -1514,6 +1522,40 @@ check_mensajes() {
   python "$ROOT/scripts/gen_mensajes.py"
 }
 
+# V9 #991 (12-dic) — los casos del traductor de C# a JC (compat/csharp/casos, H7.3 #756), con `cs2jc --casos`: cada .cs
+# da el .jc que tiene al lado (o sus .rechazos), y ese JC, con las librerías de compat/csharp/lib, compila y dice lo
+# mismo en las dos VMs, cada una con su flash nueva y vacía (como run_vm, #808). No los corría ninguna red: en #990 la
+# red salió verde y los 63 cayeron (CsSystem.jc ya no compilaba). El traductor se compila aquí (`dotnet build`: si no
+# cambió nada, unos segundos); sin el SDK de .NET, ROJO: una guarda que no mira no da verde. Un .jc que no casa deja el
+# que sale al lado, en X.jc.nuevo. El plazo, 60 s por VM: con los otros grupos corriendo, el de 10 podría no bastar.
+check_cs() {
+  echo "-- C#: los casos del traductor (compat/csharp/casos): su JC, el esperado; y en las dos VMs, lo mismo --"
+  local dir="$ROOT/compat/csharp/cs2jc" exe sal rc resumen
+  if ! command -v dotnet >/dev/null 2>&1; then
+    echo "  ✗ C#: sin dotnet (el SDK de .NET 10), los casos no se pueden comprobar"
+    return 1
+  fi
+  if ! ( cd "$dir" && dotnet build -c Release ) > "$WORK/.cs2jc.build" 2>&1; then
+    echo "  ✗ C#: el traductor no compila (dotnet build en compat/csharp/cs2jc):"
+    grep -E "error" "$WORK/.cs2jc.build" | head -6 | sed 's/^/       /'
+    return 1
+  fi
+  exe="$(ls -t "$dir"/bin/Release/*/cs2jc.exe 2>/dev/null | head -1)"
+  [ -n "$exe" ] || { echo "  ✗ C#: no está cs2jc.exe en compat/csharp/cs2jc/bin/Release"; return 1; }
+  sal="$WORK/cs2jc"; command -v cygpath >/dev/null 2>&1 && sal="$(cygpath -m "$sal")"
+  "$exe" --casos --salida "$sal" --plazo 60 > "$WORK/.cs2jc.log" 2>&1; rc=$?
+  resumen="$(grep -E '^casos: ' "$WORK/.cs2jc.log" | tail -1 | tr -d '\r')"
+  # lo que no casa, con su porqué (las líneas que no son de un caso bien ni el resumen)
+  grep -av -E '^  ok   |^casos: ' "$WORK/.cs2jc.log" | head -40 | tr -d '\r' | sed 's/^/  /'
+  resumen="${resumen#casos: }"
+  if [ "$rc" -eq 0 ] && [ -n "$resumen" ]; then
+    echo "  C#: $resumen"
+    return 0
+  fi
+  echo "  ✗ C#: ${resumen:-el traductor no acabó los casos} (rc $rc)"
+  return 1
+}
+
 # check_behaviour / check_opcodes / check_emit se conservan intactas arriba: son
 # el registro de lo que se verificaba contra V2 y siguen siendo reutilizables si
 # algun dia hay algo que comparar. Desde V4 NO se llaman (ver el aviso de abajo).
@@ -1577,7 +1619,8 @@ check_serie() {
   check_packs_abi || fails=$((fails+1))
   check_mods_embebidos || fails=$((fails+1))
   check_mensajes || fails=$((fails+1))
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes VERDE' || echo "$fails frente(s) en ROJO") =="
+  check_cs || fails=$((fails+1))   # V9 #991
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1590,7 +1633,8 @@ check_serie() {
 #   A  el corpus: MOD9, MOD8 y dos workers, en ese orden —las dos últimas comparan su stdout con el de MOD9 sample a
 #      sample, y por eso van detrás y en el mismo grupo—;
 #   B  las pruebas de C: comparten bpgenvm-c/build y las fixtures de bpgenvm-c/samples/, y siguen de una en una;
-#   C  lo demás: la cápsula V6, hacia delante, la norma, packs-abi y la stdlib embebida.
+#   C  lo demás: la cápsula V6, hacia delante, la norma, packs-abi, la stdlib embebida, los mensajes y los casos de
+#      C# (V9 #991).
 # ANTES, en serie, `make`: los .o de la VM-C los usan el sim (C) y las pruebas de C (B) —si hubiera que compilarlos, a
 # la vez se pisarían—, y diez pruebas de C dependen del binario de la VM que el corpus (A) está ejecutando: tiene que
 # estar hecho antes. Con el host compilado con LVGL no se compila nada (cada frente lo dice, como siempre). DESPUÉS,
@@ -1623,7 +1667,8 @@ frente() {   # $1=grupo $2=fichero, sin extension $3=nombre para el progreso $4.
 }
 mmss() { printf '%d:%02d' $(( $1 / 60 )) $(( $1 % 60 )); }
 seg_de() { cat "$LOGS/$1.seg" 2>/dev/null || echo 0; }
-FRENTES="01-paridad 02-mod7 03-fwd 04-norma 05-sim 06-testc 07-sombra 08-mod8 09-smp 10-estres 11-packs-abi 12-embebidos 13-mensajes"
+FRENTES="01-paridad 02-mod7 03-fwd 04-norma 05-sim 06-testc 07-sombra 08-mod8 09-smp 10-estres 11-packs-abi"
+FRENTES="$FRENTES 12-embebidos 13-mensajes 14-cs"
 check() {
   aviso_v2
   exec 3>&1   # el progreso (progreso()): a la salida de `check`, no al registro de cada frente
@@ -1653,6 +1698,7 @@ check() {
     frente C 11-packs-abi "packs-abi" check_packs_abi
     frente C 12-embebidos "stdlib embebida" check_mods_embebidos
     frente C 13-mensajes "mensajes" check_mensajes
+    frente C 14-cs "C#" check_cs   # V9 #991
     echo $(( SECONDS - t0 )) > "$LOGS/grupoC.seg" ) & pc=$!
   # Un Ctrl-C para los tres: en un script sin control de trabajos, lo que va con `&` no recibe el SIGINT.
   trap 'kill $pa $pb $pc 2>/dev/null; rm -rf "$WORK"; exit 130' INT TERM
@@ -1667,7 +1713,7 @@ check() {
     [ "$(cat "$LOGS/$f.rc" 2>/dev/null)" = 0 ] || fails=$((fails+1))
   done
   echo "  (en tres grupos a la vez: A, el corpus, $(mmss "$(seg_de grupoA)"); B, las pruebas de C, $(mmss "$(seg_de grupoB)"); C, lo demas, $(mmss "$(seg_de grupoC)"); y despues, solos, el sim, la sombra y el estres. En total, $(mmss $(( SECONDS - t0 ))))"
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes VERDE' || echo "$fails frente(s) en ROJO") =="
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1693,5 +1739,6 @@ case "${1:-}" in
                                 # de cada sample (el de la VM-Java) queda en <dir>: el antes y el después de un cambio, que
                                 # la paridad sola no ve (si las dos VMs cambian igual, sigue verde)
   check-jc)   check_jc ;;          # V8 #698 (18-oct): el corpus, también en JC
-  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-mods-embebidos|check-mensajes|check-paridad|check-jc}"; exit 2 ;;
+  check-cs)   check_cs ;;          # V9 #991 (12-dic): los casos del traductor de C#
+  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-mods-embebidos|check-mensajes|check-paridad|check-jc|check-cs}"; exit 2 ;;
 esac

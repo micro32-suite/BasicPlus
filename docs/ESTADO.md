@@ -27,7 +27,7 @@
 
 ## Última sesión
 
-> **12-dic (todo el día; `#921`, `#954`, `#986`, `#987`, `#988`, `#982`, `#958` y `#990`)** — **Cerradas cinco (`#954`, `#958`, `#986`, `#987` y `#988`; las tres últimas, abiertas hoy); abiertas `#989` (V10) y `#990`, de la que está hecho el paso 1: las properties de sólo lectura, sin `set` o `property const` (`941d65a` de `toolchain`).**
+> **12-dic (todo el día, hasta la madrugada; `#921`, `#954`, `#986`, `#987`, `#988`, `#982`, `#958`, `#990` y `#991`)** — **Cerradas seis (`#954`, `#958`, `#986`, `#987`, `#988` y `#991`; las cuatro últimas, abiertas hoy); abiertas `#989` (V10) y `#990`, de la que está hecho el paso 1: las properties de sólo lectura, sin `set` o `property const` (`941d65a` de `toolchain`).**
 > - Por la mañana: el 4 de `#921`, el porqué de una carga, entero (`779ad23` de `runtime`: de 256 a 512, y
 >   `test-loaderr` a la red); el NeoPixel de la RP2350, con su reset y hasta 12 tiras (`34f196e` y `d0b1e6c`), y
 >   `#954` cerrada, con el 3 y el 4 a V10, en `#989`; `Overlay.load` con una ruta larga, el mismo error en las dos VMs
@@ -64,8 +64,10 @@
 >   que pensar un poco mas»*): quién usa hoy esas propiedades en la stdlib y en `bpdevices`; qué hacen `open`, `close`
 >   y `configure` en cada familia y en el PC; los pines y el RS-485 al cerrar y volver a abrir; y los riesgos. Con su
 >   OK, el código (y otro OK para grabar); luego, el 3; y las abiertas de V9.
-> - **Pendiente de Eduardo:** si los 63 casos del traductor de C# (`cs2jc --casos`) van a la red. Hoy no los corre, y
->   por eso lo de las interfaces salió después de una red verde. Mientras, tras tocar el compilador, a mano.
+> - **Los casos de C#, a la red** (Eduardo, al final: *«OK, añadelos a la red»*): `#991`, hecha y cerrada ya de
+>   madrugada. `compat.sh check-cs`, en el grupo C: compila el traductor y corre los 63 (sin el SDK de .NET, en
+>   rojo); y `cs2jc` da a cada ejecución su flash nueva y vacía (usaba la del usuario, `~/.basicplus/flash`). La
+>   red, verde (23:45; el frente, 38 s).
 > - **Lo que acecha:** al rehacer la stdlib en el paso 2, `modPio`, `Air` y `Log` apuntan una interfaz vieja (en
 >   MOD9, sólo un diagnóstico). La P4, sin grabar, hasta que `Estacion` abra `/estacion.db`. Nada subido (V9,
 >   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
