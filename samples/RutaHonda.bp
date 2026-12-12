@@ -1,0 +1,50 @@
+// RutaHonda.bp — V9 #988 (12-dic): una ruta de más de 260 caracteres en el PC con Windows (su MAX_PATH). La VM-Java
+// la abre siempre (le pone el prefijo \\?\); la VM-C, con `longPathAware` en su manifiesto (y el ajuste del sistema,
+// LongPathsEnabled), y lista con _findfirst: el opendir de MinGW, en una así, no ve nada, o ve otra carpeta. Cuatro
+// carpetas de 50 bytes, una dentro de otra, y en la última un fichero de 46: 250 bytes, que con la carpeta del
+// programa delante pasan de 260 en cualquier PC. Por cada función de ficheros de las VMs: se crea, se escribe, se
+// lee, se lista, se copia, se renombra y se borra todo.
+module RutaHonda
+  import IO
+
+  public function main()
+    var c: string := "una_carpeta_de_cincuenta_bytes_para_la_ruta_honda"   // 49, y su número: 50
+    var d: string := c + "1/" + c + "2/" + c + "3/" + c + "4"
+    var f: string := d + "/el_fichero_al_fondo_de_la_ruta_honda_de_BP.txt"
+    var g: string := d + "/renombrado_al_fondo_de_la_ruta_honda_de_BP.txt"
+    var h: string := d + "/y_la_copia_al_fondo_de_la_ruta_honda_de_BP.txt"
+    print "la carpeta:", len(d), "bytes; los ficheros:", len(f), len(g), len(h)
+
+    IO.mkdir(d)
+    print "mkdir:", IO.dirExists(d), IO.isDirectory(d)
+    writeFile(f, "hola desde el fondo")
+    print "writeFile:", fileExists(f), IO.fileSize(f), IO.lastModified(f) > 0
+    print "readFile: " + readFile(f)
+    var t: IO.TextFile := IO.TextFile(f, "a")
+    t.write(", y algo más")
+    t.close()
+    print "TextFile: " + readFile(f)
+    IO.copyFile(f, h)
+    IO.rename(f, g)
+    var nombres: string[] := listDir(d)
+    print "listDir:", len(nombres)
+    for n in nombres do
+      print "  " + n
+    next n
+    try
+      readFile(d + "/no_esta.txt")
+      print "readFile de uno que no está: no lanzó"
+    catch e: RuntimeError
+      print "readFile de uno que no está: " + intToString(e.code)
+    endtry
+
+    IO.removeFile(g)
+    IO.removeFile(h)
+    print "removeFile:", fileExists(g), fileExists(h), len(listDir(d))
+    IO.rmdir(d)
+    IO.rmdir(c + "1/" + c + "2/" + c + "3")
+    IO.rmdir(c + "1/" + c + "2")
+    IO.rmdir(c + "1")
+    print "rmdir:", IO.dirExists(c + "1")
+  end main
+end RutaHonda

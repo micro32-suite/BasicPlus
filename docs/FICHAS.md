@@ -2616,9 +2616,9 @@ mantiene sola.»*
   dos pasos arregla un fallo (con los de `#954`, una tira y una matriz van bien): dan velocidad, sobre todo con
   varias matrices.
 - **De dónde se parte** (medido en `#954`, el 12-dic, en la Pico 2 con una matriz de 16x16, 256 LEDs): llenar una
-  imagen desde BP (256 `setPixel`), 14,4 ms; mandarla (`show()`), 8,1, con el programa parado todo ese rato (con un
-  run, el de por defecto, todos sus hilos). Con una imagen ya hecha, unas 44 por segundo con una matriz, 11 con
-  cuatro y 4 con doce (12 tiras en la RP2350, una por pin; 4 en la S3, la P4 y la S31; 2 en la C3, la C5 y la C6).
+  imagen desde BP (256 `setPixel`), 14,4 ms; mandarla (`show()`), 8,1, con su run parado todo ese rato (los hilos
+  de BP que lleve; el otro run sigue). Con una imagen ya hecha, unas 44 por segundo con una matriz, 11 con cuatro
+  y 4 con doce (12 tiras en la RP2350, una por pin; 4 en la S3, la P4 y la S31; 2 en la C3, la C5 y la C6).
 - **El 3, `show()` que no espera**: por DMA, con un búfer por tira (4 bytes por LED) y un canal (la RP2350 tiene
   16), y todas las tiras a la vez; la ESP32, lo mismo con su RMT: cambia el contrato en las dos familias. Con lo
   medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar). Con doce, mandarlas, de 97 ms a unos
@@ -2627,13 +2627,37 @@ mantiene sola.»*
 - **El 4, lo de BP**: un `setPixels(colores)` de golpe, o una clase `Matrix` con `x, y` y el zigzag; a diseñar con
   Eduardo, con su programa de las matrices delante. Con una imagen ya hecha, llenarla pasaría de 14 ms a casi nada.
 - **Las bandas de Eduardo, con lo que hay** (12-dic, leído en el código; sin probar): una banda, una tira en su
-  pin. Hoy cada `show()` espera a su trama, y las bandas salen una tras otra: cuatro de 256 tardan lo mismo que una
-  cadena de cuatro matrices, unos 32 ms; a la vez, con el 3. Llenarlas a la vez, un hilo de BP por banda: en la
-  Pico, por turnos en un núcleo, salvo con `vm.runs=2` en el ENV (dos a la vez, en los dos núcleos; con la
-  NeoPixel, sin probar). Con el 4, llenar una imagen ya hecha casi no cuesta.
+  pin. Hoy cada `show()` espera a su trama: las bandas salen una tras otra, y cuatro de 256 tardan lo mismo que una
+  cadena de cuatro matrices, unos 32 ms; a la vez, con el 3. Llenarlas a la vez, un hilo de BP por banda: la Pico 2
+  lleva dos runs, los de por defecto (uno por núcleo; su INFO, `runs: 2`), y llenan dos a la vez, uno en cada
+  núcleo; con más hilos que runs, por turnos. Mandarlas a la vez, no: el builtin de `show()` pasa los píxeles por la
+  zona compartida de los builtins (`__npShow`, en `builtins.c`), y con dos runs el segundo `show()` espera a que el
+  primero la suelte (lo mira cada 5 ms). Con el 4, llenar una imagen ya hecha casi no cuesta. (Corregido el mismo
+  día: ponía que la Pico 2 corre con un run por defecto, y que los hilos se turnan en un núcleo salvo con
+  `vm.runs=2` en el ENV.)
+- **La idea de Eduardo** (12-dic, para discutir): *«llenar un buffer, dejar que la pio vaya enviando los bytes,
+  cambio de thread, hace lo mismo con su pin y su buffer y así sucesivamente.»* Es el 3, con la trama entera por
+  DMA: la FIFO de la PIO guarda 8 LEDs (240 µs, lo que tardan unos cuatro `setPixel` desde BP), y un cambio de
+  hilo o una colecta dejarían la tira sin datos más que su reset (50 µs en los WS2812 viejos, 280 en los de hoy):
+  se quedaría con media imagen. Lo que sale de ahí (leído en el código, sin probar): con el DMA, un hilo basta para
+  mandar a la vez (doce `show()` seguidos vuelven enseguida, y las doce salen en unos 8 ms); los hilos ayudan a
+  llenar, hasta los runs. Un búfer por tira, del driver (4 bytes por LED), no la zona compartida, que pararía a las
+  demás; con esa copia, el programa puede tocar su imagen mientras sale la anterior (lo por decidir del 3). Si se
+  llenan todas y luego se mandan todas, cambian a la vez; si cada hilo manda la suya al acabar, en momentos
+  distintos. La única espera, la de un `show()` sobre una tira que aún no ha acabado, puede dormir el hilo como un
+  `sleep`, sin parar a los demás. En la ESP32, lo mismo: `rmt_transmit` ya vuelve sin esperar, y la espera pasaría
+  al `show()` siguiente de esa tira.
+  Y Eduardo, después: *«coger una imagen, descomponerla en bandas para enviarlas a una línea de varias matrices de
+  por ejemplo 16 x 16 leds es un algoritmo sencillo y tenemos el máximo de paralelismo que se puede tener.»* El
+  tiempo de una imagen, el de la banda más larga (30 µs por LED: una matriz, 8 ms; dos, 16; cuatro, 31): tantas
+  bandas como pines, y cortas. Repartirla desde BP, píxel a píxel, es lo caro (doce matrices, 172 ms, veinte veces
+  lo que tardan en salir): va en el native, con el 4 (la imagen entera y cómo están puestas las matrices, en una
+  llamada); lo que hay que fijar, el orden de los LEDs en cada matriz, según el cableado. Y con una máquina de la
+  PIO por tira, el tope de la RP2350 son 12; una sola puede llevar más si van en pines seguidos (el ejemplo
+  `ws2812_parallel` de `pico-examples`: en cada palabra de 32 bits, un bit de cada tira, reordenados por la CPU).
 - Y la referencia (§14.13), con cada uno.
 
-#### 🔵 `#988` — en el PC con Windows, la VM-C no abre un fichero cuya ruta entera pase de 260 caracteres, y la VM-Java, sí: le falta `longPathAware` en su manifiesto (abierta el 12-dic, de `#987` · Eduardo: *«Si, abre una ficha, no es nada urgente.»*; una suelta, **pendiente**)
+#### ✅ `#988` — en el PC con Windows, la VM-C no abre un fichero cuya ruta entera pase de 260 caracteres, y la VM-Java, sí: le falta `longPathAware` en su manifiesto (abierta el 12-dic, de `#987` · Eduardo: *«Si, abre una ficha, no es nada urgente.»*; una suelta · **hecha y CERRADA** el mismo día: `01fd0a8` de `runtime`)
 
 - **Lo visto** (12-dic, con `PathLargo` en una carpeta de 133 caracteres, la de las pruebas en el scratchpad): su
   fichero de 128 bytes, en la VM-C del PC, «error de escritura»; en la VM-Java, escrito. La ruta entera, la carpeta
@@ -2650,6 +2674,27 @@ mantiene sola.»*
   de Java (el prefijo, en la capa de ficheros del PC), si Eduardo lo quiere.
 - **Hecho cuando:** en un PC con el ajuste puesto, las dos VMs escriben, leen y listan un fichero cuya ruta entera
   pasa de 260.
+- **Hecho** (12-dic; Eduardo: *«OK, que la red las cuente y luego 988»*): medido antes, con un programa de prueba
+  en el scratchpad y una carpeta de 331 caracteres: con `longPathAware`, las funciones de `msvcrt` que usa la VM-C
+  (`fopen`, `_stat`, `_mkdir`, `_rmdir`, `rename` y `remove`) pasan de 260; sin él, ninguna. Todas menos una: el
+  `opendir` de MinGW copia la ruta absoluta en un búfer de MAX_PATH y, con una más larga, abre sin quejarse y no
+  ve nada, o ve otra carpeta. En `runtime`, pues: `longPathAware` en `win/utf8.manifest` (lo enlazan el CLI y el
+  simulador), y `host_list` (`fs_host.c`), en Windows, con `_findfirst` y `_findnext`, lo que usaba el `readdir`
+  de MinGW por dentro, sin su búfer; los nombres y su orden, los de antes. En Linux, como estaba.
+- **Probado:** `samples/RutaHonda.bp`, nuevo, en el corpus: cuatro carpetas de 50 bytes, una dentro de otra, y
+  en la última un fichero de 46 (250 bytes, que con la carpeta del programa delante pasan de 260 en cualquier PC);
+  se crea, se escribe, se lee, se lista, se copia, se renombra y se borra todo. Antes, en la VM-C, el primer
+  `mkdir`, un `Core.IOError`; con el manifiesto nuevo y el listado de antes, todo como en la VM-Java menos
+  `listDir`: 0 entradas, y luego 3 en una carpeta vacía. Con los dos, igual byte a byte, desde una carpeta de 120
+  caracteres (la ruta entera, 370), dos veces seguidas. Y `PathLargo`, con el que asomó, desde una de 155 (su
+  fichero de 128 bytes, a 284): igual en las dos. La red, en verde (24 min): el corpus, 237 de 237, uno más; en
+  MOD8, 228 y los 9 SKIP de siempre; con dos workers, 237; las pruebas de C, 135 de 135, con la cuenta; el sim, la
+  sombra y `rutas_smoke`, como siempre.
+- **Lo que no cubre:** con el ajuste apagado, el de un Windows recién instalado, Windows no lo da aunque lo pida
+  el manifiesto: la VM-C sigue sin pasar de 260, con su error, como sin el manifiesto (medido así; el ajuste no se
+  tocó); la VM-Java, sí, con el prefijo `\\?\`. Lo mismo en la VM-C pediría las funciones «W» en
+  `fs_host.c` (cada ruta, a UTF-16, y con el prefijo). No se hace: Eduardo, el 12-dic, a la propuesta de no
+  hacerlo (en una placa no pasa, y en el PC, sólo con una carpeta muy honda y el ajuste apagado): *«OK»*.
 
 #### ✅ `#987` — `Overlay.load` con una ruta de más de 255 bytes: la VM-C la corta sin decirlo, y busca otra; la VM-Java la usa entera (abierta el 12-dic, de `#921`, con el 4 de lo que asomó con el 6 · Eduardo: *«OK»* a que las dos lancen el mismo error, como `#980` · **hecha y CERRADA** el mismo día, en las dos VMs: `96295e3` de `runtime`, `cd4db2e` de `toolchain`)
 
@@ -2716,8 +2761,13 @@ mantiene sola.»*
   y el 2b con un `.mdn` de ARM (1). La red, en verde: las pruebas de C, 135 de 135 (16 más); el corpus, 236 de
   236 (en MOD8, sus 9 SKIP de siempre); 25 min (la red16, 23). La anterior, en rojo por mí: al meter el
   comentario en `compat.sh`, junté los dos primeros nombres de la lista.
-- **Lo por decidir** (que la red cuente sola las `test-*` del Makefile contra su lista y sus excluidas):
-  preguntado a Eduardo el 12-dic, con la propuesta de hacerlo (unas 10 líneas en `compat.sh`), en un commit aparte.
+- **Lo por decidir** (que la red cuente sola las `test-*` del Makefile contra su lista y sus excluidas): Eduardo,
+  el 12-dic: *«OK, que la red las cuente»*. **Hecho** (`0b8feedb`): en `check_testc`, antes de las pruebas, cada
+  `test-*` del Makefile, en la lista o en `fuera` (las 4 de hoy, con su porqué en los comentarios); una que no esté
+  en ninguna, en rojo, con su nombre; y también si una de la lista no se ve en el Makefile (una regla escrita de
+  otra manera dejaría la cuenta ciega). Probado en una copia de `compat.sh` sin las pruebas, con tres Makefiles:
+  tal cual, en verde; con una `test-*` nueva y con «`test-bios :`», en rojo. Y con `check-testc`: «138 test-*, 134
+  en la lista y 4 fuera», y las pruebas de C, 135 de 135.
 
 #### 🧊 `#985` — el ZIP en un Linux de ARM64, como la Raspberry de Eduardo: la VM-C y el micro simulado, compilados para él (abierta el 11-dic, de `#921`, con el 6 · 🧊 **para V10**, Eduardo: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC.»*)
 
