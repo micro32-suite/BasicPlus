@@ -2609,7 +2609,25 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#987` — `Overlay.load` con una ruta de más de 255 bytes: la VM-C la corta sin decirlo, y busca otra; la VM-Java la usa entera (abierta el 12-dic, de `#921`, con el 4 de lo que asomó con el 6 · Eduardo: *«OK»* a que las dos lancen el mismo error, como `#980`)
+#### 🔵 `#988` — en el PC con Windows, la VM-C no abre un fichero cuya ruta entera pase de 260 caracteres, y la VM-Java, sí: le falta `longPathAware` en su manifiesto (abierta el 12-dic, de `#987` · Eduardo: *«Si, abre una ficha, no es nada urgente.»*; una suelta, **pendiente**)
+
+- **Lo visto** (12-dic, con `PathLargo` en una carpeta de 133 caracteres, la de las pruebas en el scratchpad): su
+  fichero de 128 bytes, en la VM-C del PC, «error de escritura»; en la VM-Java, escrito. La ruta entera, la carpeta
+  y la del programa, pasaba de los 260 de Windows (MAX_PATH). En una placa no pasa: una ruta, 255 bytes como mucho,
+  sin carpeta del PC delante. Sí, a quien descomprima el ZIP en una carpeta muy honda.
+- **Por qué** (Eduardo: *«En windows no puede haber un path mas grande de 256? Creo que es configurable»*): desde
+  Windows 10 (1607), el límite se quita con dos cosas a la vez: el ajuste del sistema, `LongPathsEnabled` (en el PC
+  de Eduardo, a 1; en un Windows recién instalado, a 0), y que el programa lo declare en su manifiesto
+  (`longPathAware`). La VM-C lleva el de UTF-8 (`win/utf8.manifest`, `#763`), sin él. Java no depende de ninguno
+  de los dos: a una ruta larga le pone el prefijo `\\?\`.
+- **Lo que pediría:** `longPathAware` en `win/utf8.manifest` (el CLI y el simulador), y probarlo con `PathLargo`
+  desde una carpeta larga, en las dos VMs. Por ver: si `fopen`, `stat` y `opendir` de la biblioteca de C (las
+  funciones «A» de Windows) lo respetan todas. Con el ajuste apagado seguiría fallando, con su error; para eso, lo
+  de Java (el prefijo, en la capa de ficheros del PC), si Eduardo lo quiere.
+- **Hecho cuando:** en un PC con el ajuste puesto, las dos VMs escriben, leen y listan un fichero cuya ruta entera
+  pasa de 260.
+
+#### ✅ `#987` — `Overlay.load` con una ruta de más de 255 bytes: la VM-C la corta sin decirlo, y busca otra; la VM-Java la usa entera (abierta el 12-dic, de `#921`, con el 4 de lo que asomó con el 6 · Eduardo: *«OK»* a que las dos lancen el mismo error, como `#980` · **hecha y CERRADA** el mismo día, en las dos VMs: `96295e3` de `runtime`, `cd4db2e` de `toolchain`)
 
 - **Lo visto** (12-dic, leyendo el código; sin probar): `overlay_load` (`builtins.c`) lee la ruta con
   `read_bp_string` en un búfer de `BPVM_FS_PATH_MAX` (256): la corta en 255 bytes, en el límite de un carácter, y
@@ -2618,6 +2636,19 @@ mantiene sola.»*
 - **Lo que pediría:** como `#980` con `IO.pathAbsolute`: con una ruta de más de 255 bytes, `pathDemasiadoLargo`
   (60032), con el mismo texto en las dos VMs, antes de buscar nada; y un caso en el corpus.
 - **Hecho cuando:** un programa que carga con una ruta de 300 bytes recibe en las dos VMs el mismo error, en la red.
+- **Hecho** (12-dic): en las dos VMs, lo segundo de `Overlay.load`, tras mirar que se llama desde Main y antes de
+  buscar nada: si la ruta no cabe en el tope de un path (256 bytes con el NUL), `pathDemasiadoLargo` (60032), un
+  `RuntimeError` como los demás de `Overlay.load`. La VM-C la lee con `read_bp_path` (`#456`), como las funciones
+  de ficheros; la VM-Java, con `PATH_MAX_BYTES`, como `pathAbsoluteBp` (`#980`).
+- **Probado:** `PathLargo` (en el corpus), con dos casos nuevos: la de 256, que lanza, y una de 255 con su `/`
+  delante, que se busca y no está (el texto, con la ruta entera). Igual en las dos VMs, en español y en inglés, y
+  por `bp run`; con las de antes, «no encuentro» en las dos, con 256 x en la VM-Java y 255 en la C.
+  La red (`compat.sh check`), en verde y como la anterior: el corpus, 236 de 236 (en MOD8, sus 9 SKIP de
+  siempre), y las pruebas de C, 119 de 119, una más: es la primera con `test-loaderr` (`#921`).
+- **De paso** (no es de esta ficha): en una carpeta de 133 caracteres (la de las pruebas, en el scratchpad),
+  `PathLargo` no pudo escribir su fichero de 128 bytes en la VM-C del PC y en la VM-Java, sí: la ruta entera
+  pasaba de los 260 caracteres de Windows; abierta como `#988`. Y el micro simulado de este PC no corrió
+  `PathLargo`: su flash tiene una `Stdlib` de antes de `getCode` (`#931`).
 
 #### 🔵 `#986` — 19 pruebas del Makefile de la VM-C que no corre ninguna red: 17 de antes del 2-oct, cuando `#629` iba a meterlas todas, y 2 del 6-nov (abierta el 12-dic, al meter `test-loaderr` en la red, con el 4 de lo que asomó con el 6 de `#921` · Eduardo: *«OK»*)
 

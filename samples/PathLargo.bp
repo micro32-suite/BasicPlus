@@ -2,8 +2,10 @@
 // no de la VM-C. Las dos VMs lo rechazan con el mismo texto, y listDir() —que faltaba en la
 // VM-C— lista igual en las dos: ordenado por bytes, y error si el directorio no existe.
 // V9 #980 (10-dic): también IO.pathAbsolute, con su código; antes la VM-Java devolvía la ruta tal cual.
+// V9 #987 (12-dic): y Overlay.load; antes la VM-C la cortaba sin decirlo y buscaba otra.
 module PathLargo
   import IO
+  import Overlays
 
   public function main()
     var largo: string := "x"
@@ -34,6 +36,21 @@ module PathLargo
       print "pathAbsolute: " + intToString(e2.code) + ": " + e2.msg
     endtry
     print "pathAbsolute de 255:", len(IO.pathAbsolute("/" + substring(largo, 0, 254)))
+    // V9 #987 (12-dic): Overlay.load, igual, antes de buscar nada (la VM-C la cortaba sin decirlo y buscaba otra). La
+    // de 255 cabe: se busca, y no está (en el texto, la ruta entera; aquí, sin sus 254 x).
+    var ov: Overlays.Overlay := Overlays.Overlay()
+    try
+      ov.load(largo)
+      print "Overlay.load: no lanzó"
+    catch e3: RuntimeError
+      print "Overlay.load: " + intToString(e3.code) + ": " + e3.msg
+    endtry
+    try
+      ov.load("/" + substring(largo, 0, 254))
+      print "Overlay.load de 255: no lanzó"
+    catch e4: RuntimeError
+      print "Overlay.load de 255: " + intToString(e4.code) + ": " + replace(e4.msg, substring(largo, 0, 254), "<254 x>")
+    endtry
     var corto: string := "x"
     i := 0
     while i < 7 do
