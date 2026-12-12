@@ -1059,7 +1059,10 @@ senal_testc() {
     test-fsvfs)      echo '^VFS B1\.3 OK' ;;
     test-fslfsmt)    echo '^fs-mt: threads=8 .*corrupciones=0 \(VERDE\)' ;;
     test-fspos)      echo '^--- [0-9]+/[0-9]+ OK, 0 FALLO\(S\) ---$' ;;
-    test-sd-turnos-control) echo 'el control falla, como debe \[status=OK\]$' ;;
+    test-sd-turnos-control|test-arbitro-control) echo 'el control falla, como debe \[status=OK\]$' ;;
+    test-cables|test-wifi) echo ' buenas, 0 fallos +\[status=OK\]$' ;;   # V9 #986: su veredicto, al final de la línea
+    test-guidrop)    echo '^PASS$' ;;
+    test-sdsc)       echo '^TODO OK$' ;;
     check-builtins)  echo '^  [0-9]+ builtins en Core\.bp .* generados hasta hoy' ;;
     *)               echo '^\[status=OK\]|^OK: ' ;;
   esac
@@ -1117,7 +1120,17 @@ check_testc() {
   # mentira: los 14 que le quedan al programa, lo que admite cada papel, y las erratas de las cuatro líneas—.
   # V9 #921 (12-dic): y test-loaderr —el porqué de una carga, entero, con una ruta larga y en los dos idiomas—, que no
   # estaba en ninguna red desde que se hizo (#421, 16-ago).
-  local lista="test-ejecutor test-aotdirecta test-mdnv3 test-aotgc test-aotnew test-aotswitch test-aotstr test-aotarr test-aotanida test-aotpuente test-aottryvm test-aottry test-aotnombres test-aotprivado test-aotestrecha test-aoterrores test-aottuplas test-aotglobales test-aotcede test-aotexpropia test-aotkill test-aotpesada test-aotbuiltin test-aotcompara test-aotdo test-aotcompuestos test-packtexto test-sqltexto test-sonido test-hid test-bt test-aotfloat test-wirerecorte test-salida test-mods test-guilleno test-guipack test-sd-turnos test-debug test-debug-mt test-listen test-kill test-dbgkill test-tablasim test-sinmemoria test-flash test-heapdescarrilado test-compactsmp test-smpfallo test-oqentero test-net test-iomt test-smphandles test-freelist test-packhelp test-mem test-utf8 test-malnacida test-raices test-part test-bmgr test-pack test-npack test-sqlmem test-boot2 test-env test-mdnreceta test-callbp test-xmodule test-throwmsg test-throwuser test-method test-bytenat test-xmodnat test-compressnat test-oom test-excmsggc test-lfs test-lfsfile test-lfsfault test-fslfs test-fscursor test-fsvfs test-fslfsmt test-fspos test-blk test-sdio test-listdir test-boot test-crc test-fsfallo test-gchole test-gchondo test-ownerhondo test-coresiempre test-anidadalarga test-trazasbus test-runtrasrun test-importhondo test-hilos test-cola test-nat2runs test-logmt test-logsw test-reserva test-palabras test-frcond test-rand test-runguard test-sd-turnos-control test-suelta test-destruirpoca test-destruyefinal test-censo test-bus test-arbitro test-placa test-loaderr check-builtins"
+  # V9 #986 (12-dic): y 16 de las 19 que ninguna red corría —17 de antes del 2-oct, que #629 iba a meter, y 2 del
+  # 6-nov—: test-bios, test-driverspi, test-fsfb, test-longnat, test-packres, test-packskip, test-sd y test-xmethodnat,
+  # con la señal de siempre; test-arbitro-control (el control del árbitro: sin él, la cinta sale mezclada),
+  # test-cables, test-wifi, test-guidrop y test-sdsc, con la suya; test-lfsdirty (el banco de #328: littlefs con un
+  # borrado que miente), que ahora la dice; y dos que estaban en rojo, arregladas: test-modhdr (no sabía de MOD9, desde
+  # el 17-sep; ahora mira también la huella de los .mdn de SQLite que se versionan) y test-mdnscan (buscaba un .mdn
+  # que ya no estaba; ahora, el versionado de ARM). Fuera, con su porqué: test-aotgc-control (un alias: depende de
+  # test-aotgc, que ya está, y no hace nada más), test-listtrunc (check-sim ya corre su list_trunc_smoke.py) y
+  # test-sqldemo (test-sqltexto corre el mismo SqlDemo con el compilador y el puente de hoy; ésta, con un
+  # aot_SQLite.c guardado y los .mod que haya en build/sql: un verde suyo no dice nada de lo de hoy).
+  local lista="test-ejecutor test-aotdirecta test-mdnv3 test-aotgc test-aotnew test-aotswitch test-aotstr test-aotarr test-aotanida test-aotpuente test-aottryvm test-aottry test-aotnombres test-aotprivado test-aotestrecha test-aoterrores test-aottuplas test-aotglobales test-aotcede test-aotexpropia test-aotkill test-aotpesada test-aotbuiltin test-aotcompara test-aotdo test-aotcompuestos test-packtexto test-sqltexto test-sonido test-hid test-bt test-aotfloat test-wirerecorte test-salida test-mods test-guilleno test-guipack test-sd-turnos test-debug test-debug-mt test-listen test-kill test-dbgkill test-tablasim test-sinmemoria test-flash test-heapdescarrilado test-compactsmp test-smpfallo test-oqentero test-net test-iomt test-smphandles test-freelist test-packhelp test-mem test-utf8 test-malnacida test-raices test-part test-bmgr test-pack test-npack test-sqlmem test-boot2 test-env test-mdnreceta test-callbp test-xmodule test-throwmsg test-throwuser test-method test-bytenat test-xmodnat test-compressnat test-oom test-excmsggc test-lfs test-lfsfile test-lfsfault test-fslfs test-fscursor test-fsvfs test-fslfsmt test-fspos test-blk test-sdio test-listdir test-boot test-crc test-fsfallo test-gchole test-gchondo test-ownerhondo test-coresiempre test-anidadalarga test-trazasbus test-runtrasrun test-importhondo test-hilos test-cola test-nat2runs test-logmt test-logsw test-reserva test-palabras test-frcond test-rand test-runguard test-sd-turnos-control test-suelta test-destruirpoca test-destruyefinal test-censo test-bus test-arbitro test-placa test-loaderr test-bios test-driverspi test-fsfb test-longnat test-packres test-packskip test-sd test-sdsc test-xmethodnat test-arbitro-control test-cables test-wifi test-guidrop test-lfsdirty test-mdnscan test-modhdr check-builtins"
   n=$(echo $lista | wc -w)
   local hechos=0
   for t in $lista; do

@@ -2674,7 +2674,7 @@ mantiene sola.»*
   pasaba de los 260 caracteres de Windows; abierta como `#988`. Y el micro simulado de este PC no corrió
   `PathLargo`: su flash tiene una `Stdlib` de antes de `getCode` (`#931`).
 
-#### 🔵 `#986` — 19 pruebas del Makefile de la VM-C que no corre ninguna red: 17 de antes del 2-oct, cuando `#629` iba a meterlas todas, y 2 del 6-nov (abierta el 12-dic, al meter `test-loaderr` en la red, con el 4 de lo que asomó con el 6 de `#921` · Eduardo: *«OK»*)
+#### ✅ `#986` — 19 pruebas del Makefile de la VM-C que no corre ninguna red: 17 de antes del 2-oct, cuando `#629` iba a meterlas todas, y 2 del 6-nov (abierta el 12-dic, al meter `test-loaderr` en la red, con el 4 de lo que asomó con el 6 de `#921` · Eduardo: *«OK»* · **hecha y CERRADA** el mismo día: 16, a la red, y 3, fuera con su porqué; `6700314` de `runtime`)
 
 - **Lo visto** (12-dic): de las 138 pruebas `test-*` del Makefile de `runtime`, la red corre 118 (con
   `test-loaderr`, desde hoy). Fuera, 20: `test-compressbench`, a propósito (una medida: su prueba es
@@ -2690,6 +2690,34 @@ mantiene sola.»*
   Y, por decidir: que la red cuente sola las `test-*` del Makefile contra su lista y sus excluidas, y se ponga en
   rojo con una nueva que no esté en ninguna.
 - **Hecho cuando:** las 19, en la red o fuera con su porqué.
+- **Hecho** (12-dic), con las 19 corridas una a una:
+  - 14 salieron en verde, y a la red (la lista de `check_testc`, en `compat.sh`): `test-bios`, `test-driverspi`,
+    `test-fsfb`, `test-longnat`, `test-packres`, `test-packskip`, `test-sd` y `test-xmethodnat`, con la señal de
+    siempre; `test-arbitro-control`, `test-cables`, `test-wifi`, `test-guidrop` y `test-sdsc`, con la suya (en
+    `senal_testc`); y `test-lfsdirty`, que no decía nada al final (su veredicto era un texto fijo, de julio):
+    ahora dice `[status=OK]` o `[status=FAIL]`, con lo que cuenta.
+  - 2, en rojo, arregladas y a la red: `test-modhdr`, en rojo desde el 17-sep (no sabía de MOD9): ahora recorre
+    también la subtabla `refs`, y la huella de la receta (`#441`) la mira con los `.mdn` de SQLite que se
+    versionan, los de hoy; en un blob de un `.mod` sólo informa (`NatNew8` lleva la de su día, el 15-sep). Y
+    `test-mdnscan`, que buscaba un `.mdn` de la ABI 3 que ya no estaba: ahora, el versionado de ARM; en el PC no
+    carga (el gate de arquitectura, del 6-sep), y se pide que lo diga; el «no enganchó ni uno», con un `.mdn` de
+    la arquitectura del PC.
+  - 3, fuera, con su porqué en `compat.sh`: `test-aotgc-control` (un alias de `test-aotgc`, que ya está),
+    `test-listtrunc` (`check-sim` ya corre su `list_trunc_smoke.py`) y `test-sqldemo` (`test-sqltexto` corre el
+    mismo `SqlDemo` con el compilador y el puente de hoy; ésta, con un `aot_SQLite.c` guardado y los `.mod` que
+    haya en `build/sql`; lo dice también el Makefile).
+
+  Del Makefile, hoy: 138 `test-*`; la red corre 134, y las 4 de fuera (con `test-compressbench`) dicen su porqué.
+  Si cambia la receta de `bpvm_aot_recetas.h`, `test-modhdr` se pone en rojo hasta que se rehagan los `.mdn` de
+  SQLite, como `packs-abi` con la ABI: con otra receta, la placa los rechaza. Y `test-longnat` rehace
+  `test/aot_LongNat.c` con el compilador de hoy, como el 24-sep (`0b3205c`), del que era el de antes.
+- **Probado:** cada arreglo, saboteado: `Collections.mod` con una `ref` de más en la cuenta, y `SQLite.mdn.ARMV8`
+  con un bit de la huella cambiado (`test-modhdr`, en rojo); un pack sin `SQLite.mdn` (`test-mdnscan`, 7 fallos),
+  y el 2b con un `.mdn` de ARM (1). La red, en verde: las pruebas de C, 135 de 135 (16 más); el corpus, 236 de
+  236 (en MOD8, sus 9 SKIP de siempre); 25 min (la red16, 23). La anterior, en rojo por mí: al meter el
+  comentario en `compat.sh`, junté los dos primeros nombres de la lista.
+- **Lo por decidir** (que la red cuente sola las `test-*` del Makefile contra su lista y sus excluidas):
+  preguntado a Eduardo el 12-dic, con la propuesta de hacerlo (unas 10 líneas en `compat.sh`), en un commit aparte.
 
 #### 🧊 `#985` — el ZIP en un Linux de ARM64, como la Raspberry de Eduardo: la VM-C y el micro simulado, compilados para él (abierta el 11-dic, de `#921`, con el 6 · 🧊 **para V10**, Eduardo: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC.»*)
 
