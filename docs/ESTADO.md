@@ -60,7 +60,12 @@
 > - La red, verde (37 min): la paridad, 240; en MOD8, 230 y los 10 SKIP declarados (el nuevo, `SoloLecturaInterfaz`,
 >   como `Interfaces`); dos workers, 240; las pruebas de C, 135; la cápsula, 59; y `check-jc`, el corpus en JC, 238 y
 >   sus 2 SKIP.
-> - **Lo siguiente:** el paso 2 de `#990`, la UART (con el OK de Eduardo para grabar), y el 3; y las abiertas de V9.
+> - **Lo siguiente:** el paso 2 de `#990`, la UART. Antes de programar, el análisis, para Eduardo (*«igual las tenemos
+>   que pensar un poco mas»*): quién usa hoy esas propiedades en la stdlib y en `bpdevices`; qué hacen `open`, `close`
+>   y `configure` en cada familia y en el PC; los pines y el RS-485 al cerrar y volver a abrir; y los riesgos. Con su
+>   OK, el código (y otro OK para grabar); luego, el 3; y las abiertas de V9.
+> - **Pendiente de Eduardo:** si los 63 casos del traductor de C# (`cs2jc --casos`) van a la red. Hoy no los corre, y
+>   por eso lo de las interfaces salió después de una red verde. Mientras, tras tocar el compilador, a mano.
 > - **Lo que acecha:** al rehacer la stdlib en el paso 2, `modPio`, `Air` y `Log` apuntan una interfaz vieja (en
 >   MOD9, sólo un diagnóstico). La P4, sin grabar, hasta que `Estacion` abra `/estacion.db`. Nada subido (V9,
 >   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
