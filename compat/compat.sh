@@ -1131,6 +1131,25 @@ check_testc() {
   # test-sqldemo (test-sqltexto corre el mismo SqlDemo con el compilador y el puente de hoy; ésta, con un
   # aot_SQLite.c guardado y los .mod que haya en build/sql: un verde suyo no dice nada de lo de hoy).
   local lista="test-ejecutor test-aotdirecta test-mdnv3 test-aotgc test-aotnew test-aotswitch test-aotstr test-aotarr test-aotanida test-aotpuente test-aottryvm test-aottry test-aotnombres test-aotprivado test-aotestrecha test-aoterrores test-aottuplas test-aotglobales test-aotcede test-aotexpropia test-aotkill test-aotpesada test-aotbuiltin test-aotcompara test-aotdo test-aotcompuestos test-packtexto test-sqltexto test-sonido test-hid test-bt test-aotfloat test-wirerecorte test-salida test-mods test-guilleno test-guipack test-sd-turnos test-debug test-debug-mt test-listen test-kill test-dbgkill test-tablasim test-sinmemoria test-flash test-heapdescarrilado test-compactsmp test-smpfallo test-oqentero test-net test-iomt test-smphandles test-freelist test-packhelp test-mem test-utf8 test-malnacida test-raices test-part test-bmgr test-pack test-npack test-sqlmem test-boot2 test-env test-mdnreceta test-callbp test-xmodule test-throwmsg test-throwuser test-method test-bytenat test-xmodnat test-compressnat test-oom test-excmsggc test-lfs test-lfsfile test-lfsfault test-fslfs test-fscursor test-fsvfs test-fslfsmt test-fspos test-blk test-sdio test-listdir test-boot test-crc test-fsfallo test-gchole test-gchondo test-ownerhondo test-coresiempre test-anidadalarga test-trazasbus test-runtrasrun test-importhondo test-hilos test-cola test-nat2runs test-logmt test-logsw test-reserva test-palabras test-frcond test-rand test-runguard test-sd-turnos-control test-suelta test-destruirpoca test-destruyefinal test-censo test-bus test-arbitro test-placa test-loaderr test-bios test-driverspi test-fsfb test-longnat test-packres test-packskip test-sd test-sdsc test-xmethodnat test-arbitro-control test-cables test-wifi test-guidrop test-lfsdirty test-mdnscan test-modhdr check-builtins"
+  # V9 #986 (12-dic) — Y LA CUENTA (Eduardo: «que la red las cuente»): cada test-* del Makefile de runtime, en la
+  # lista o en `fuera`, con su porqué escrito aquí arriba (test-compressbench, con #629; las otras tres, con #986).
+  # Una que no esté en ninguna de las dos pone la red en rojo: así se juntaron las 19 de #986. Y también si alguna
+  # de la lista no se ve en el Makefile: una regla escrita de otra manera dejaría la cuenta ciega, y callada.
+  local fuera="test-compressbench test-aotgc-control test-listtrunc test-sqldemo" sueltas="" nl=0 nf=0 nt cuenta=0
+  for t in $(grep -o -E "^test-[a-z0-9-]+:" "$ROOT/bpgenvm-c/Makefile" | tr -d ':' | sort -u); do
+    case " $lista " in
+      *" $t "*) nl=$((nl+1)) ;;
+      *) case " $fuera " in *" $t "*) nf=$((nf+1)) ;; *) sueltas="$sueltas $t" ;; esac ;;
+    esac
+  done
+  nt=$(printf '%s\n' $lista | grep -c '^test-')
+  if [ -z "$sueltas" ] && [ "$nl" -eq "$nt" ]; then
+    echo "  ok  la cuenta del Makefile: $((nl+nf)) test-*, $nl en la lista y $nf fuera, con su porqué"
+  else
+    cuenta=1
+    [ -n "$sueltas" ] && echo "  ✗ la cuenta del Makefile: ni en la lista ni fuera, con su porqué:$sueltas"
+    [ "$nl" -ne "$nt" ] && echo "  ✗ la cuenta del Makefile: de las $nt test-* de la lista, sólo ve la regla de $nl"
+  fi
   n=$(echo $lista | wc -w)
   local hechos=0
   for t in $lista; do
@@ -1155,7 +1174,7 @@ check_testc() {
     fi
   done
   echo "  pruebas de C: $((n - fails))/$n"
-  [ "$fails" -eq 0 ]
+  [ "$fails" -eq 0 ] && [ "$cuenta" -eq 0 ]
 }
 
 # ---------------------------------------------------------------- check-sombra
