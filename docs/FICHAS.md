@@ -2609,6 +2609,33 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#987` — `Overlay.load` con una ruta de más de 255 bytes: la VM-C la corta sin decirlo, y busca otra; la VM-Java la usa entera (abierta el 12-dic, de `#921`, con el 4 de lo que asomó con el 6 · Eduardo: *«OK»* a que las dos lancen el mismo error, como `#980`)
+
+- **Lo visto** (12-dic, leyendo el código; sin probar): `overlay_load` (`builtins.c`) lee la ruta con
+  `read_bp_string` en un búfer de `BPVM_FS_PATH_MAX` (256): la corta en 255 bytes, en el límite de un carácter, y
+  nadie mira lo que devuelve. Con la ruta cortada, la carga dice «no encuentro» de una ruta que no es la pedida, o,
+  si hay un fichero con ese nombre, carga ése. La VM-Java (`overlayLoad`) usa la ruta entera.
+- **Lo que pediría:** como `#980` con `IO.pathAbsolute`: con una ruta de más de 255 bytes, `pathDemasiadoLargo`
+  (60032), con el mismo texto en las dos VMs, antes de buscar nada; y un caso en el corpus.
+- **Hecho cuando:** un programa que carga con una ruta de 300 bytes recibe en las dos VMs el mismo error, en la red.
+
+#### 🔵 `#986` — 19 pruebas del Makefile de la VM-C que no corre ninguna red: 17 de antes del 2-oct, cuando `#629` iba a meterlas todas, y 2 del 6-nov (abierta el 12-dic, al meter `test-loaderr` en la red, con el 4 de lo que asomó con el 6 de `#921` · Eduardo: *«OK»*)
+
+- **Lo visto** (12-dic): de las 138 pruebas `test-*` del Makefile de `runtime`, la red corre 118 (con
+  `test-loaderr`, desde hoy). Fuera, 20: `test-compressbench`, a propósito (una medida: su prueba es
+  `test-compressnat`; lo dice `compat.sh`), y 19 sin su porqué:
+  - de antes del 2-oct: `test-aotgc-control`, `test-arbitro-control`, `test-bios`, `test-driverspi`, `test-fsfb`,
+    `test-guidrop`, `test-lfsdirty`, `test-listtrunc`, `test-longnat`, `test-mdnscan`, `test-modhdr`,
+    `test-packres`, `test-packskip`, `test-sd`, `test-sdsc`, `test-sqldemo` y `test-xmethodnat`;
+  - del 6-nov: `test-cables` y `test-wifi`.
+
+  Una prueba que no corre ninguna red se rompe sin que nadie lo vea: `test-bmgr`, dos veces (`#629`).
+- **Lo que pediría:** correrlas; las que salgan en verde, a la red (con su señal en `senal_testc`, si no es la de
+  siempre); de las demás, el porqué: arreglarla, o fuera, con él escrito en `compat.sh`, como `test-compressbench`.
+  Y, por decidir: que la red cuente sola las `test-*` del Makefile contra su lista y sus excluidas, y se ponga en
+  rojo con una nueva que no esté en ninguna.
+- **Hecho cuando:** las 19, en la red o fuera con su porqué.
+
 #### 🧊 `#985` — el ZIP en un Linux de ARM64, como la Raspberry de Eduardo: la VM-C y el micro simulado, compilados para él (abierta el 11-dic, de `#921`, con el 6 · 🧊 **para V10**, Eduardo: *«Lo de la Raspberry lo dejamos para V10. De momento lo probamos en el PC.»*)
 
 - **Hoy:** el ZIP (`#921`, el 6) lleva en `bin/` los de Windows y los de Linux de x86-64, compilados en la Ubuntu 22.04
@@ -3618,7 +3645,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   C3, la C5 y la C6, en las pruebas finales. **En la P4, sin probar:** con `radio=c6` en su ENV (8-dic, con el OK de
   Eduardo), su Bluetooth no enciende si la WiFi no se ha encendido antes: `#962`, que lleva las tres pruebas.
 
-#### 🔵 `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta, **pendiente**)
+#### ⏳ `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta · **en curso** desde el 12-dic, con la matriz de 16x16 de Eduardo en la Pico 2: hecho el 1, el reset, `34f196e` de `runtime`)
 
 - **Para qué** (Eduardo, 7-dic): *«Tengo un proyecto en mente con matrices de leds de 16x16 leds en las que tengo
   pensado utilizar varios canales neopixel.»* Una matriz, 256 LEDs.
@@ -3641,6 +3668,25 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   - Lo de BP: 256 `setPixel` por matriz e imagen; y el orden de los LEDs en la matriz (en zigzag, en muchas).
   - En el PC una tira no existe: `Strip` lanza en las dos VMs (`#469`; Eduardo, 8-sep: *«si alguien lo pide y no
     está, que salte una excepción»*). Las animaciones, hoy, sólo se prueban en la placa.
+- **Medido** (12-dic, en la Pico 2, con la matriz de 16x16 de Eduardo en el GP0 —*«en la pico tienes una matriz de
+  leds de 16x16 conectados en GP0»*—, y una fuente de 5 A: los 256 en verde tenue, 0,22 A): un `show()` de 256 LEDs,
+  7680 µs, justo la trama (256 × 30: ningún hueco entre una y la siguiente); 256 `setPixel` desde BP, una imagen,
+  14 350 (56 cada uno: las llamadas del intérprete); `setColor`, 7800; una imagen y su `show()`, 22 000. Con cuatro
+  matrices, unos 88 ms por imagen: 11 por segundo; llenar cuesta casi el doble que mandar.
+- **El 1, el reset, hecho** (12-dic, `34f196e` de `runtime`; Eduardo, con la matriz: *«OK, se ve bien»*). Antes, la
+  matriz llenada LED a LED, con un `show()` tras cada `setPixel`: *«varios bloques parpadeando»*; con un `sleep(2)`
+  tras cada `show()`: *«si ahora si, tarda entre 2 y 3 segundos»*. Las tramas iban pegadas, sin el reset. `show()`
+  espera ahora, como la ESP32 (el contrato de `bpvm_neopixel.h`), a que la trama salga y 300 µs en bajo; `release()`,
+  igual. Un `show()` de 256, de 7680 a 8140 µs (el reset y lo del intérprete, que antes se solapaba con la cola).
+- **Lo demás, propuesto** (12-dic; por decidir, Eduardo):
+  - El 2, **más tiras**: hasta 12 en la RP2350, la primera PIO con una máquina libre (como `modPio`). Para probarlo,
+    12 pines libres de la Pico 2: la prueba los saca como salidas.
+  - El 3, **`show()` que no espera**: por DMA, con un búfer por tira (4 bytes por LED) y un canal (la RP2350 tiene
+    16), y todas las tiras a la vez; la ESP32, lo mismo con su RMT: cambia el contrato en las dos familias. Con lo
+    medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar).
+  - El 4, **lo de BP**: un `setPixels(colores)` de golpe, o una clase `Matrix` con `x, y` y el zigzag; a diseñar con
+    Eduardo, con su programa de las matrices delante.
+  - Y la referencia (§14.13), al acabar: los números nuevos, y la S31.
 
 #### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente**)
 
@@ -4824,7 +4870,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y lo que asomó con el 4, por decidir)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y lo que asomó con el 4, abierta como `#987`)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -5067,12 +5113,13 @@ su `bin/` (sin ventana).
     los marcos, casi al byte. Y un `MethodCall.mod` cortado, en una ruta de 205 bytes: el EXITED trae el porqué
     entero, 301 bytes («…does not match its header: truncated or from another version»); antes, 261, cortado en
     «its h».
-  - **Asomó** (por decidir): `Overlay.load` con una ruta de más de 255 bytes; la VM-C la corta sin decirlo
-    (`read_bp_string`, en un búfer de 256), y la VM-Java la usa entera. Como `#980` con `IO.pathAbsolute`.
+  - **Asomó**: `Overlay.load` con una ruta de más de 255 bytes; la VM-C la corta sin decirlo (`read_bp_string`, en
+    un búfer de 256), y la VM-Java la usa entera. Como `#980` con `IO.pathAbsolute`; abierta como `#987` (Eduardo,
+    12-dic: *«OK»* a que las dos lancen el mismo error).
 - **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
   de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
-  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y lo que asomó con el 4 de lo que asomó con el 6,
-  por decidir (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+  de ver el ZIP lo podemos hacer durante las pruebas finales»*) (lo que asomó con el 4 de lo que asomó con el 6, en
+  `#987`; lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
