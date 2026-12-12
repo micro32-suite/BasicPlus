@@ -9,7 +9,7 @@
 > mecanismo aquí, §E1), los comentarios de documentación (`#879`), los objetos por dentro en el depurador (`#952`), el
 > ratón por Bluetooth (`#956`), los ficheros lentos (`#964`), la memoria USB (`#965`), la zona de los packs (`#966`), lo
 > que sigue de los streams (`#979`) y el ARM64 (`#985`); y `#938`, cuando llegue su chip. Las dos ideas de Eduardo del
-> 11-dic, sin ficha todavía: §E2 y §E3.
+> 11-dic, sin ficha todavía: §E2 y §E3. El 12-dic, una más: lo que sigue de `#954`, las matrices de LEDs (`#989`).
 
 ---
 

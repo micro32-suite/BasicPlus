@@ -2609,6 +2609,30 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
+
+- **Para qué** (Eduardo, 12-dic, después del «OK»): *«Había pensado en crear bandas de matrices e ir llenándolas en
+  paralelo para acelerar la carga de una imagen.»* Y en `#954` (7-dic): *«varios canales neopixel»*. Ninguno de los
+  dos pasos arregla un fallo (con los de `#954`, una tira y una matriz van bien): dan velocidad, sobre todo con
+  varias matrices.
+- **De dónde se parte** (medido en `#954`, el 12-dic, en la Pico 2 con una matriz de 16x16, 256 LEDs): llenar una
+  imagen desde BP (256 `setPixel`), 14,4 ms; mandarla (`show()`), 8,1, con el programa parado todo ese rato (con un
+  run, el de por defecto, todos sus hilos). Con una imagen ya hecha, unas 44 por segundo con una matriz, 11 con
+  cuatro y 4 con doce (12 tiras en la RP2350, una por pin; 4 en la S3, la P4 y la S31; 2 en la C3, la C5 y la C6).
+- **El 3, `show()` que no espera**: por DMA, con un búfer por tira (4 bytes por LED) y un canal (la RP2350 tiene
+  16), y todas las tiras a la vez; la ESP32, lo mismo con su RMT: cambia el contrato en las dos familias. Con lo
+  medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar). Con doce, mandarlas, de 97 ms a unos
+  8 (sin probar); llenarlas desde BP, unos 172 (14 por matriz), sin cambio: eso es el 4. Por decidir: qué pasa si
+  el programa toca la imagen mientras sale.
+- **El 4, lo de BP**: un `setPixels(colores)` de golpe, o una clase `Matrix` con `x, y` y el zigzag; a diseñar con
+  Eduardo, con su programa de las matrices delante. Con una imagen ya hecha, llenarla pasaría de 14 ms a casi nada.
+- **Las bandas de Eduardo, con lo que hay** (12-dic, leído en el código; sin probar): una banda, una tira en su
+  pin. Hoy cada `show()` espera a su trama, y las bandas salen una tras otra: cuatro de 256 tardan lo mismo que una
+  cadena de cuatro matrices, unos 32 ms; a la vez, con el 3. Llenarlas a la vez, un hilo de BP por banda: en la
+  Pico, por turnos en un núcleo, salvo con `vm.runs=2` en el ENV (dos a la vez, en los dos núcleos; con la
+  NeoPixel, sin probar). Con el 4, llenar una imagen ya hecha casi no cuesta.
+- Y la referencia (§14.13), con cada uno.
+
 #### 🔵 `#988` — en el PC con Windows, la VM-C no abre un fichero cuya ruta entera pase de 260 caracteres, y la VM-Java, sí: le falta `longPathAware` en su manifiesto (abierta el 12-dic, de `#987` · Eduardo: *«Si, abre una ficha, no es nada urgente.»*; una suelta, **pendiente**)
 
 - **Lo visto** (12-dic, con `PathLargo` en una carpeta de 133 caracteres, la de las pruebas en el scratchpad): su
@@ -3676,7 +3700,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   C3, la C5 y la C6, en las pruebas finales. **En la P4, sin probar:** con `radio=c6` en su ENV (8-dic, con el OK de
   Eduardo), su Bluetooth no enciende si la WiFi no se ha encendido antes: `#962`, que lleva las tres pruebas.
 
-#### ⏳ `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta · **en curso** desde el 12-dic, con la matriz de 16x16 de Eduardo en la Pico 2: hechos el 1, el reset, `34f196e` de `runtime`, y el 2, hasta 12 tiras, `d0b1e6c`)
+#### ✅ `#954` — el NeoPixel en la RP2350: su driver sólo usa la PIO 0 (4 tiras, 3 en la Metro; el micro da para 12), y `show()` vuelve con la trama aún saliendo y sólo espera 60 µs (abierta el 7-dic, al cerrar el H6 · Eduardo preguntó por varias tiras a la vez · Eduardo, 7-dic: *«Si abre una ficha y lo modificaremos mas adelante»*; una suelta · **hecha y CERRADA** el 12-dic, con la matriz de 16x16 de Eduardo en la Pico 2: el 1, el reset, `34f196e` de `runtime`, y el 2, hasta 12 tiras, `d0b1e6c`; el 3 y el 4, a V10, en `#989`)
 
 - **Para qué** (Eduardo, 7-dic): *«Tengo un proyecto en mente con matrices de leds de 16x16 leds en las que tengo
   pensado utilizar varios canales neopixel.»* Una matriz, 256 LEDs.
@@ -3723,14 +3747,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     sus 3 máquinas libres. Un `show()` de cada una de las 12 (256 LEDs cada una): 97 ms por vuelta.
   - La referencia (§14.13 y §14.5b, en los dos idiomas) y `BUILTINS.md`, al día: las 12 tiras, que `modPio` las
     comparte, y que `show()` vuelve con la trama ya en los LEDs.
-- **Lo demás, propuesto** (12-dic; por decidir, Eduardo):
-  - El 3, **`show()` que no espera**: por DMA, con un búfer por tira (4 bytes por LED) y un canal (la RP2350 tiene
-    16), y todas las tiras a la vez; la ESP32, lo mismo con su RMT: cambia el contrato en las dos familias. Con lo
-    medido, cuatro matrices, de unos 88 ms por imagen a unos 58 (sin probar). Con doce, mandarlas, de 97 ms a unos
-    8 (sin probar); llenarlas desde BP, unos 172 (14 por matriz), sin cambio: eso es el 4.
-  - El 4, **lo de BP**: un `setPixels(colores)` de golpe, o una clase `Matrix` con `x, y` y el zigzag; a diseñar con
-    Eduardo, con su programa de las matrices delante.
-  - Y la referencia (§14.13), con cada uno.
+- **Lo demás, a V10** (12-dic, en `#989`): el 3, `show()` que no espera, y el 4, lo de BP. Eduardo: *«OK,
+  entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*
+  Ninguno arregla un fallo: con el 1 y el 2, una tira y una matriz van bien; dan velocidad con varias matrices.
 
 #### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente**)
 
