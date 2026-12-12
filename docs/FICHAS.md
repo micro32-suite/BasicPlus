@@ -4824,7 +4824,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y el 4 de lo que asomó con el 6, por decidir)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y lo que asomó con el 4, por decidir)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -5013,7 +5013,7 @@ su `bin/` (sin ventana).
     Eduardo), con un compilador cruzado y probado en ella: **a V10**, `#985`. 4) Asomó con el 2: el porqué de una
     carga que falla (el `fallo` del entry, `include/bpvm_entry.h`, de 256) se corta, sin decirlo, con una ruta de más
     de 166 bytes en inglés y 168 en español: *«no encuentro '…»*, sin el final. En el PC, la ruta va entera delante
-    (la pone `test/main.c`); en la placa, el RUN del REPL manda sólo el porqué. Por decidir.
+    (la pone `test/main.c`); en la placa, el RUN del REPL manda sólo el porqué. **Hecho** (abajo).
 - **El 2 de lo que asomó con el 6, hecho** (11-dic, `69d27a9` de `runtime`): el corte de verdad no estaba en
   `test/main.c` (allí, a los 1 096 bytes), sino en la VM, a los 255, y en los dos sistemas: el `.mod` y la carpeta de
   `--basedir` se guardan, absolutos y, fuera de Windows, con `pc:` delante, en búferes de 256 (`g_basedir` y
@@ -5043,10 +5043,36 @@ su `bin/` (sin ventana).
     simulado, un simulado sin SQLite, y los de Linux de otro puente), y con todo al día monta el ZIP de prueba entero
     (917 entradas; los dos simulados, con el puente; en la Ubuntu 22.04, bien). La red, en verde (23 min; lo mismo
     que la anterior, línea a línea).
+- **El 4 de lo que asomó con el 6, hecho** (12-dic, `779ad23` de `runtime`; Eduardo, a que no se corte nunca, con 512:
+  *«si»*): el porqué de una carga, entero. Mirado otra vez: en la placa, el «no encuentro» no sale (el RUN mira antes
+  que el fichero exista y contesta «fichero no existe»); lo que se cortaba allí eran los demás mensajes de carga con
+  la ruta, que se forman en el `load_error` de la VM y se copian al `fallo`, los dos de 256: el de un `.mod` que no
+  cuadra con su cabecera, con una ruta de más de unos 165 bytes; el que añade el motivo de un módulo («no hay memoria
+  del sistema…»), desde unos 110; el de 0 bytes, desde unos 220. Y en el PC, además, el «no encuentro», desde 166.
+  - `BPVM_FALLO_MAX` (`bpvm.h`), 512: la ruta más larga (`BPVM_FS_PATH_MAX`, 256) y 256 para lo demás (lo más largo
+    de hoy, con el nombre de módulo más largo, unos 220); como `link_error` (`#523`), entero, como en miVM. De él,
+    `load_error` y `fallo`; lo que los copia ya iba con `sizeof` (el mensaje del RUN, el `det` de la carga, el motivo
+    de un overlay), y el de `Overlay.load`, de 320 a `BPVM_FALLO_MAX + 128`. Un aserto de compilación en `bpvm.c`,
+    en C99 puro, por si la ruta más larga crece (con 500, no compila).
+  - El coste, en la pila: cada nivel lleva su copia del porqué. En el PC (`-fstack-usage`): `bpvm_repl_run`, de 1488
+    a 2000 bytes, durante todo el programa (en la placa, en la tarea `vm`); la carga, 512 más mientras dura; y
+    `Overlay.load`, en la tarea `run`, 1344 más mientras dura. La VM, 256 bytes más de `malloc`.
+  - Probado: `test-loaderr` (la de `#421`), con cuatro casos nuevos: un `.mod` cortado por la mitad en una ruta de
+    200 bytes y uno que no existe de 244, en los dos idiomas; comparan el `fallo` con el mensaje formado entero con
+    la misma tabla y miran que pase de 255. Rojos con la VM-C de antes (los cuatro, cortados), verdes con ésta. Y a
+    la red, donde no estaba desde que se hizo (16-ago). Compilan la Pico, la C3 y la Nucleo. La red, en verde (24
+    min; sin ella en su lista: `test-loaderr`, aparte, como la corre la red, en verde).
+  - En la Pico 2, con la imagen del 10-dic y con ésta: el ejemplo de `samples/overlay`, igual que en el PC, byte a
+    byte; a la tarea `run` le sobran 7164 bytes de 16 KB (antes, 8496), y a `vm`, 7928 (antes, 8952): lo que crecen
+    los marcos, casi al byte. Y un `MethodCall.mod` cortado, en una ruta de 205 bytes: el EXITED trae el porqué
+    entero, 301 bytes («…does not match its header: truncated or from another version»); antes, 261, cortado en
+    «its h».
+  - **Asomó** (por decidir): `Overlay.load` con una ruta de más de 255 bytes; la VM-C la corta sin decirlo
+    (`read_bp_string`, en un búfer de 256), y la VM-Java la usa entera. Como `#980` con `IO.pathAbsolute`.
 - **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
   de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
-  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y el 4 de lo que asomó con el 6, por decidir (lo de
-  lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+  de ver el ZIP lo podemos hacer durante las pruebas finales»*); y lo que asomó con el 4 de lo que asomó con el 6,
+  por decidir (lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
