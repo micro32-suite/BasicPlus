@@ -2609,6 +2609,70 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»*)
+
+- **Lo visto** (12-dic, en las dos VMs):
+  - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
+    115200: sólo cuenta el constructor. Igual, unas 70 propiedades de 18 clases de la stdlib y de `bpdevices` (la
+    UART, el I2C, el SPI, `Gpio.Pin`, el PWM, el contador, el frecuencímetro, el ADC, el NeoPixel, el perro
+    guardián…): las de la forma corta, con su `get` y su `set`. Asignar su `id` o un pin deja al objeto hablando con
+    un periférico que nunca abrió.
+  - La gramática dice que una propiedad sin `set` es de sólo lectura, pero el compilador (`MivmEmitter`, «3) Setter
+    (custom o auto)») le pone siempre uno: sin el bloque `set`, el automático. Si su `get` devuelve un campo privado,
+    `c.x := 9` compila y no hace nada; si devuelve `field`, la cambia (de 5 a 9). En los tres repositorios, sólo 3
+    propiedades no tienen `set`, y `samples/StaticPropTest.bp` prueba justo ese `set` automático
+    (`Counter.fmtN := 3`).
+  - Por el código, sin verlo en una placa: el RP2350 y la STM32 aceptan para una UART cualquier pin, y si no la
+    lleva, se queda muda sin error. El RP2350 le pone la función UART (en el pin 2, la del CTS de la UART 0), y la
+    STM32, la AF7 a cualquier pin de la USART2, cuando en la U575 el PA15 es su RX con la AF3 (lo dice el código de
+    CubeMX de la Nucleo).
+- **Lo decidido** (Eduardo, 12-dic):
+  - *«En Linux los dispositivos son archivos, y se abren y cierran igual. Sin embargo hay una función especial donde
+    se puede cambiar la configuración del dispositivo. Creo que si seguimos un patrón similar lo podemos aplicar en
+    casi todos los sitios.»*
+  - *«El constructor de la clase, si es de hardware se ha de indicar como mínimo el número de uart, en el PC el nombre
+    del puerto. El resto de parámetros ( pines, velocidad , etc) o se indican o los valores por defecto. Cuando se
+    crea la clase un parámetro por defecto que indique si se abre o todavía no, por defecto se abre por
+    compatibilidad con lo que ya hay. Comandos: open close isOpen configure.»*
+  - *«Si, los puede dar la placa, pero también el micro. En el RP2350 y en los STM cada uart tiene como unos pines ya
+    asignados pero se permiten 2 o 3 pines alternativos.»* Y, a lo que le propuse, sí: la clave `uartN=tx:N,rx:N`
+    del ENV; un pin -1, «el de por defecto», y `Uart.UART.NO_PIN`, «sin ese pin» (hoy, en la referencia, «un pin
+    negativo no se pide»; en los tres repositorios nadie pasa -1 a una UART); y la velocidad por defecto, 9600.
+- **El diseño, en tres pasos** (uno cada vez, con la red en cada uno):
+  1. **El lenguaje:** una propiedad sin `set`, de sólo lectura. Asignarla desde fuera de su clase es un error de
+     compilación, también desde otro módulo (una marca nueva en la línea `prop` del `.bpi`, que los lectores de
+     antes se saltan); dentro, `this.x := v` la escribe, que es como la inicializa el constructor. Un `.mod` ya
+     compilado que la asigne deja de enlazar, con un error que la nombra. `StaticPropTest.bp`, a cambiar.
+  2. **La UART**, en la base `Uart.UART`, para que valga en `HardUART`, `PcUART`, `PioUART` y en una propia:
+     - `Uart.HardUART(id, tx := -1, rx := -1, baudrate := 9600, dataBits := 8, stopBits := 1, parity := …,
+       open := true)`; `modPcUart.PcUART(portName, baudrate := 9600, …, open := true)`; y
+       `modPio.PioUART(pio, tx, rx, baudrate := 9600, …, open := true)`, con los pines siempre: la PIO no tiene.
+     - Los constructores de hoy se quedan: con el mismo número de argumentos, el compilador elige el exacto, y los
+       `.mod` ya compilados siguen enlazando. Un parámetro `open` y el método `open()` conviven. Las dos cosas,
+       probadas en las dos VMs.
+     - `open()`; `close()`, que la para y suelta sus pines (se puede volver a abrir); `isOpen()`; y
+       `configure(baudrate, dataBits, stopBits, parity)`: cerrada, la guarda; abierta, la aplica en el momento, sin
+       perder `rs485`. `release()`, como hoy.
+     - `id`, `tx`, `rx`, `baudrate`, `dataBits`, `stopBits` y `parity`, de sólo lectura; `rs485` y `dirPin`, con su
+       `set`. Cerrada, `write`, `read` y `available` dan «la UART 1 no está abierta» (70027); `open()`, abierta,
+       «ya está abierta».
+     - **Los pines de un -1:** los de la placa (la línea `uartN` del ENV); si no, los del micro, el primer par de su
+       tabla; si tampoco, un error con nombre («la UART 1 no tiene pines por defecto en esta placa: dalos en el
+       constructor»). Un pin que no está en la tabla del micro, otro («la UART 1 no va por el pin 2 en el RP2350: su
+       tx, en 4, 8, 20 o 24»). La tabla, en la de cada micro (`bpvm_caps_t`), y la misma en la VM-Java (el perfil
+       del RP2350A):
+       - RP2350 (del pico-sdk, la función UART): la UART 0, tx 0, 12, 16 y 28, y rx 1, 13, 17 y 29 (la B, además,
+         32/33 y 44/45); la UART 1, tx 4, 8, 20 y 24, y rx 5, 9, 21 y 25 (la B, además, 36/37 y 40/41). Por
+         defecto, 0/1 y 4/5. Los de la función AUX (tx y rx en los pines del CTS y el RTS), a V10.
+       - STM32: la de cada chip, de su hoja de datos, con la AF de cada pin: la U575 de la Nucleo y la U5G9J de la
+         DK2.
+       - ESP32: la matriz lleva cualquier UART a cualquier pin; no hay pines del micro por defecto, sólo los de la
+         placa.
+  3. **Los demás dispositivos** (lo que le propuse; Eduardo, 12-dic: *«ok»*): sus propiedades que mienten, de
+     sólo lectura —las del periférico y sus pines, y las que sólo lee el constructor—; las que funcionan al
+     asignarlas, porque las lee cada operación (`baudrate` y `mode` de `Spi.Device`…), como están. El patrón
+     —`open`, `close`, `isOpen`, `configure` y la tabla de pines— en el I2C, el SPI y los demás, a V10, en `#939`.
+
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
 - **Para qué** (Eduardo, 12-dic, después del «OK»): *«Había pensado en crear bandas de matrices e ir llenándolas en
@@ -3664,7 +3728,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Hecho cuando:** las cuatro, compiladas y probadas con el 6.1.1 (la tanda y la batería), y QIO, medido en las que lo
   admitan y decidido por Eduardo; en la P4, lo mismo con su flash.
 
-#### 🔵 `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»* · el modo RS-485 de la UART, `rs485` y `dirPin`, **hecho y probado el 12-dic**: en la S31 con el adaptador, en los dos sentidos · lo demás de lo decidido el 11-dic —el control de flujo, el RTS y el DTR a mano, reconfigurar al cambiar la velocidad—, **por decidir dónde va**)
+#### ✅ `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»* · el modo RS-485 de la UART, `rs485` y `dirPin`, **hecho y probado el 12-dic**: en la S31 con el adaptador, en los dos sentidos · **CERRADA** el 12-dic: toolchain `6f2889c` y `981301c`, runtime `1b83cfd`, BasicPlus `0f4529b1` · lo demás de lo decidido el 11-dic: reconfigurar al cambiar la velocidad, en `#990` (`configure`), y el control de flujo y el RTS y el DTR a mano, a V10, en `#939`)
 
 - **Lo que hay** (el H9, pasos 7 y 8; `#940`): la línea `rs485=tx:6,rx:7,dir:61` del ENV; los tres pines, sólo para
   una UART, y enteros; `bpvm_placa_rs485()` (`bpvm_machine.c`) los da, y `uart.c` sólo la usa para exigir el TX y el
@@ -3746,7 +3810,8 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - Tras un reset, arranca como siempre; la imagen deja el `Uart.mod` nuevo en `/lib`, y `packRamBase`, el de antes.
   - **Lo que queda**, de lo decidido el 11-dic: `flowControl` (RTS/CTS por hardware), `rts` y `dtr` a mano, sus pines,
     y que las de siempre (`baudrate`, `parity`…) reconfiguren la UART al cambiarlas (hoy sólo cuenta el constructor).
-    Por decidir dónde va (Eduardo).
+    **Dónde va** (Eduardo, 12-dic, al decidir `#990`): reconfigurar, con `configure`, en `#990`, donde esas
+    propiedades pasan a ser de sólo lectura; el control de flujo y el RTS y el DTR a mano, a V10, en `#939`.
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 
@@ -4333,7 +4398,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **La S31** (8-dic, al acabar su imagen en el H9): su CPU, fija a 320 MHz, como la P4 a 360: `gpio_esp32.c` sólo le
   da la de la imagen (`s_cpu_mhz`), y el IDF le da también 240 (`Kconfig.cpu`). Cambiarla, con lo de aquí.
 
-#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»*)
+#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»* · y, de `#958`, el control de flujo de la UART y el RTS y el DTR a mano, 12-dic)
 
 - **El IMU:** un QMI8658 (giróscopo y acelerómetro) en el I2C del táctil, en las dos: en la C5, en los GPIO 0 y 1 (su
   tabla, la que llevó a compartir ese bus, `#669`); en la S31, en el I2C 0 (sda 0, scl 1), en la 0x6B (0x6A si no),
@@ -4350,6 +4415,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **El CAN de la S31** (TX 4, RX 5, con su transceptor): tampoco tiene driver; el micro tiene dos controladores CAN FD
   (TWAI), y BasicPlus no tiene CAN en ninguna familia. Sin probar (Eduardo, 6-dic: *«el bus CAN no lo probamos, no
   tenemos periféricos ni driver»*); sus pines, en la línea `can` del ENV, no son de nadie.
+- **Lo que queda de `#958`** (12-dic, al cerrarla): en la UART, el control de flujo (`flowControl`, RTS/CTS por
+  hardware) y el RTS y el DTR a mano, con sus pines. Lo decidido el 11-dic: las opciones de un periférico, como
+  propiedades con su `set`, que reconfiguran (no una clase por modo).
 
 #### 🧊 `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*)
 
