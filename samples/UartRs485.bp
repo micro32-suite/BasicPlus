@@ -1,0 +1,112 @@
+// UartRs485.bp — V9 #958 (12-dic): el modo RS-485 de la UART (un RS485 de dos hilos: half-duplex, con una línea para
+// la dirección), con rs485 y dirPin. En el PC, simulado: el pin de la dirección pasa a ser de la UART, como el tx y el
+// rx, hasta volver a ser una UART normal, soltarla o abrirla otra vez; y la VM lo dice por la salida. Los errores, con
+// su código. Lo de la placa —la dirección del RS485 del ENV, cuando no se da el pin— lo prueba la VM-C (test-placa); y
+// en la S31, con un adaptador USB-RS485.
+module UartRs485
+  import Gpio
+  import Uart
+
+  // Una UART propia, sin el modo RS-485: lo dice al pedírselo.
+  public class UartSinNada extends Uart.UART
+    public function UartSinNada()
+    end UartSinNada
+  end UartSinNada
+
+  // ¿Se puede pedir el pin como un Gpio.Pin? Si no, por qué.
+  function libre(pin: integer): string
+    try
+      var p: Gpio.Pin := Gpio.Pin(pin, Gpio.Pin.OUTPUT)
+      p.release()
+      return "libre"
+    catch e: RuntimeError
+      return e.msg
+    endtry
+  end libre
+
+  public function main()
+    var u: Uart.HardUART := Uart.HardUART(1, 4, 5, 9600, 8, 1, Uart.UART.PARITY_NONE)
+    print "1. al abrirla: rs485 ", u.rs485, ", dirPin ", u.dirPin
+
+    // 2. sin el pin de la dirección: en el PC no hay placa que lo diga
+    try
+      u.rs485 := true
+      print "2. sin dirPin: sí"
+    catch e: RuntimeError
+      print "2. sin dirPin: ", e.code, " ", e.msg
+    endtry
+    print "   rs485 ", u.rs485
+
+    // 3. el pin, sin el modo RS-485: sólo se apunta
+    u.dirPin := 6
+    print "3. dirPin ", u.dirPin, "; el 6: ", libre(6)
+
+    // 4. el modo RS-485: el 6 pasa a ser de la UART
+    u.rs485 := true
+    print "4. rs485 ", u.rs485, "; el 6: ", libre(6)
+
+    // 5. otro pin con el modo RS-485: se reconfigura, y el 6 queda libre
+    u.dirPin := 7
+    print "5. dirPin ", u.dirPin, "; el 6: ", libre(6), "; el 7: ", libre(7)
+
+    // 6. uno que no vale (su rx, uno que no existe): sigue el que había
+    try
+      u.dirPin := 5
+      print "6. dirPin 5: sí"
+    catch e: RuntimeError
+      print "6. dirPin 5: ", e.code, " ", e.msg
+    endtry
+    try
+      u.dirPin := 40
+      print "   dirPin 40: sí"
+    catch e: RuntimeError
+      print "   dirPin 40: ", e.code, " ", e.msg
+    endtry
+    print "   dirPin ", u.dirPin, "; el 7: ", libre(7)
+
+    // 7. escribe como siempre
+    u.write([0x48, 0x44], 2)
+
+    // 8. de vuelta a una UART normal: el 7, libre; y otra vez el modo RS-485
+    u.rs485 := false
+    print "8. rs485 ", u.rs485, "; el 7: ", libre(7)
+    u.rs485 := true
+
+    // 9. release() suelta también el de la dirección; después, un error con nombre
+    u.release()
+    print "9. tras release(), el 7: ", libre(7)
+    try
+      u.rs485 := false
+      print "   rs485 tras release(): sí"
+    catch e: RuntimeError
+      print "   rs485 tras release(): ", e.code, " ", e.msg
+    endtry
+
+    // 10. abrirla otra vez con los mismos pines la deja sin el modo RS-485: el de la dirección, libre
+    var a: Uart.HardUART := Uart.HardUART(0, 0, 1, 9600, 8, 1, Uart.UART.PARITY_NONE)
+    a.dirPin := 2
+    a.rs485 := true
+    Uart.init(0, 0, 1, 115200, 8, 1, Uart.PARITY_NONE())
+    print "10. abierta otra vez: el 2: ", libre(2)
+    a.release()
+
+    // 11. la primitiva, con una UART que no está abierta
+    try
+      Uart.__uartRs485(1, true, 3)
+      print "11. la UART 1 sin abrir: sí"
+    catch e: RuntimeError
+      print "11. la UART 1 sin abrir: ", e.code, " ", e.msg
+    endtry
+
+    // 12. una UART que no lo tiene lo dice al pedírselo (y volver a una UART normal, sí)
+    var s: Uart.UART := UartSinNada()
+    try
+      s.rs485 := true
+      print "12. una UART propia: sí"
+    catch e: RuntimeError
+      print "12. una UART propia: ", e.code, " ", e.msg
+    endtry
+    s.rs485 := false
+    print "    rs485 ", s.rs485
+  end main
+end UartRs485

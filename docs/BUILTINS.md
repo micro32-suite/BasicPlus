@@ -7,9 +7,10 @@ cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
 con sus ids detrás de los que tenía `Core.bp` entonces; y las de un módulo que no se quieren
 en `Core` (V9 H10: las de los streams de un socket, en `Net.bp`; en `Core`, sus 40 módulos
-cambiarían). Hoy son **366** (0–365): 346 en `Core.bp` (0–344 y, desde V9 `#931`, 358), 18
-en `modPio.bp` (345–357; desde el 6-dic, 359–362; y desde el 7-dic, 363) y 2 en `Net.bp`
-(364–365, desde el 10-dic). Cada builtin tiene:
+cambiarían; y V9 `#958`, la del modo RS-485 de la UART, en `Uart.bp`). Hoy son **367** (0–366):
+346 en `Core.bp` (0–344 y, desde V9 `#931`, 358), 18 en `modPio.bp` (345–357; desde el 6-dic,
+359–362; y desde el 7-dic, 363), 2 en `Net.bp` (364–365, desde el 10-dic) y 1 en `Uart.bp`
+(366, desde el 12-dic). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -965,6 +966,30 @@ backends no cambian: `bpvm_net_recv` ya distinguía el final (`BPVM_NET_CLOSED`)
 (las ESP32) ya lo dan. Se declaran en `Net.bp` (`PROPIAS` de `gen_builtins.py`) y no en `Core`, que cambiaría sus 40
 módulos. Las pruebas: `bpgenvm-c/samples/TcpStreamTest.bp`, contra el eco de `test/test_net.c` (`make test-net`, en
 la red); y los streams sin red, `samples/StreamsMemoria.bp` (el corpus).
+
+---
+
+## 366 — el modo RS-485 de una UART, en `Uart.bp`  *(V9, `#958`, 12-dic)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 366 | `__uartRs485` | `(bus: integer, on: boolean, dirPin: integer)` | la UART `bus`, abierta, al modo RS-485 (`on`: half-duplex, con la dirección en el pin `dirPin`; -1, la del RS485 de la placa, si la UART está en él), o de vuelta a una UART normal |
+
+La usan las propiedades `rs485` de `Uart.UART` y `dirPin` de `Uart.HardUART` (`referencia.html` §14.5). El pin de la
+dirección es de la UART mientras está en el modo RS-485 («el pin 61 es de la UART 1»), y lo suelta al volver, al
+cambiarlo, con `release()`, al abrirla otra vez y al final del RUN. En una placa con `rs485=tx:…,rx:…,dir:…` en el ENV,
+la dirección de ese RS485 es la única para él (sin `dirPin`, ésa; con otro, `uart.rs485Dir`) y sólo para él (desde
+otra UART, el error de los pines del RS485); y mientras no la lleva ninguna UART, es una salida baja, escuchando: al
+arrancar y tras todo lo que la suelta (en la S31, el 61 tiene un pull-up: suelto, dejaba el transceptor transmitiendo
+y la placa no oía nada). Así, en el RS485 de la placa, una UART sin el modo RS-485 recibe, pero lo que escribe no sale
+al bus. Los errores, con su código: una UART cerrada, `uart.noAbierta` (70027); sin pin, `uart.sinDir` (70028); en el
+RS485 de la placa, otro pin, `uart.rs485Dir` (70029); una familia sin el modo RS-485 —la Pico y la STM32, de momento—,
+`uart.rs485No` (70030); los del pin, los de siempre. En las ESP32, el modo RS485 half-duplex del IDF (`uart_set_mode`,
+y la dirección en la señal RTS de la UART, en el pin con `uart_set_pin`): el periférico la sube al transmitir y la
+baja cuando ha salido el último bit. En el PC, la línea `[uart] rs485 bus=1 dir=6 on` (y `… off`), igual en las dos
+VMs. Se declara en `Uart.bp` (`PROPIAS` de `gen_builtins.py`) y no en `Core`. Las pruebas: `samples/UartRs485.bp` (el
+corpus), `make test-placa` (la regla de la dirección, con una UART y una GPIO de mentira) y `make test-boot2` (la
+dirección, baja al arrancar); en una placa, la S31 con un adaptador USB-RS485.
 
 ---
 

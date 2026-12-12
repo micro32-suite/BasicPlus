@@ -2051,6 +2051,23 @@ sal.flush()                                  <span class="comment">// sin flush,
   el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede usar los del conector y los del RS485
   de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo demás de la placa, no.
 </p>
+<p>
+  <strong>El modo RS-485</strong> (V9, <code>#958</code>): la propiedad <code>rs485</code> de un <code>Uart.UART</code>
+  (<code>false</code> al abrirla) la pone a hablar por turnos por el mismo par de hilos (half-duplex), como un RS485 de
+  dos hilos, con una línea para la dirección del transceptor: sube mientras transmite y baja en cuanto ha salido el
+  último bit; con ella alta, la UART no escucha. Con <code>false</code>, vuelve a ser una UART normal. En una
+  <code>HardUART</code>, la dirección va en el pin <code>dirPin</code> (-1 al abrirla, ninguno), que es de la UART
+  mientras está en el modo RS-485; en el RS485 de la placa (sus <code>tx</code> y <code>rx</code>, los del ENV), sin
+  <code>dirPin</code>, la de la placa, y sólo ésa. Mientras no la lleva ninguna UART, la dirección del RS485 de la placa
+  está baja: escuchando. Por eso, en el RS485 de la placa, una UART sin <code>rs485 := true</code> recibe, pero lo que
+  escribe no sale al bus. Hoy lo hacen las ESP32, con su UART; en la Pico 2 y la STM32, todavía no
+  («<code>la UART 1: rs485, todavía no en …</code>»). En el PC, una <code>HardUART</code> simulada escribe la línea
+  <code>[uart] rs485 …</code>, y una <code>PcUART</code> lo admite sin tocar el puerto: un adaptador USB-RS485 cambia de
+  sentido solo.
+</p>
+<pre><code><span class="kw">var</span> bus: Uart.HardUART := Uart.HardUART(<span class="num">1</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
+bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S31, el RS485 de la placa: la dirección es el 61</span>
+<span class="comment">// en otros pines, con el suyo:  bus.dirPin := 21  y  bus.rs485 := true</span></code></pre>
 
 <h4 id="stdlib-pcuart">14.5.1 <code>modPcUart</code> — la UART del PC (V9)</h4>
 <p>

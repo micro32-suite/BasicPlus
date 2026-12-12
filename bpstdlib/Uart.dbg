@@ -5,323 +5,365 @@ lines
 0 0
 29 0
 40 0
-43 189
-49 0
-53 0
-56 195
-62 0
-66 0
-69 200
-75 0
-79 0
-82 209
-91 210
-105 210
-138 0
-143 211
-157 0
-162 0
-165 217
-174 218
-188 218
-221 0
-226 219
-240 0
-245 0
-248 228
-260 229
-267 230
-281 230
-293 0
-299 232
-306 233
-315 234
-329 234
-341 0
-346 235
-360 235
-372 0
-385 232
-392 233
-401 234
-415 234
-427 0
-432 235
-446 235
-458 0
+43 222
+56 0
+60 0
+67 225
+76 226
+87 227
+95 0
+98 0
+101 198
+107 0
+111 0
+114 204
+120 0
+124 0
+127 209
+133 0
+137 0
+140 235
+149 236
+163 236
+196 0
+201 237
+215 0
+220 0
+223 243
+232 244
+246 244
+279 0
+284 245
+298 0
+303 0
+306 254
+318 255
+325 256
+339 256
+351 0
+357 258
+364 259
+373 260
+387 260
+399 0
+404 261
+418 261
+430 0
+443 258
+450 259
+459 260
+473 260
 485 0
-488 241
-497 0
-508 0
-511 248
-521 0
-526 0
-532 0
-535 255
-546 255
-565 0
-573 0
-593 0
-617 0
+490 261
+504 261
+516 0
+543 0
+546 267
+555 0
+566 0
+569 274
+579 0
+584 0
+590 0
+593 281
+604 281
+623 0
 631 0
-648 0
-667 0
-681 0
-700 0
-722 0
-737 0
-751 0
-766 0
-780 0
+634 286
+641 286
+660 0
+668 0
+688 0
+712 0
+726 0
+743 0
+762 0
+776 0
 795 0
-809 0
-824 0
-838 0
-853 0
-867 0
-882 0
-896 0
-911 0
-925 0
-928 293
-937 294
-959 0
-963 0
-966 299
-975 300
-999 0
-1003 0
-1006 305
-1015 306
-1032 0
+817 0
+832 0
+846 0
+861 0
+875 0
+890 0
+904 0
+919 0
+933 0
+948 0
+962 0
+977 0
+991 0
+1006 0
+1020 0
+1023 315
 1036 0
-1039 312
-1050 313
-1057 314
-1083 0
-1091 0
-1094 319
-1120 0
-1125 0
-1128 280
-1139 281
-1150 282
-1161 283
-1172 284
-1183 285
-1194 286
-1205 287
-1224 288
-1231 0
-1234 0
-1278 0
-1306 0
-1330 0
-1347 0
-1369 0
-1372 339
-1398 0
-1403 0
-1406 335
-1430 0
-1433 0
-1477 0
-1505 0
-1508 365
-1520 366
-1529 366
+1040 0
+1047 318
+1056 319
+1067 319
+1082 0
+1087 320
+1095 0
+1098 0
+1101 341
+1110 342
+1132 0
+1136 0
+1139 347
+1148 348
+1172 0
+1176 0
+1179 353
+1188 354
+1205 0
+1209 0
+1212 360
+1223 361
+1230 362
+1256 0
+1264 0
+1267 367
+1293 0
+1298 0
+1301 372
+1321 0
+1324 0
+1327 327
+1338 328
+1349 329
+1360 330
+1371 331
+1382 332
+1393 333
+1404 334
+1412 335
+1431 336
+1438 0
+1441 0
+1485 0
+1513 0
 1537 0
-1542 367
-1556 367
-1570 0
-1575 368
-1594 369
-1615 370
-1624 370
-1644 0
-1649 371
-1652 372
-1662 373
-1687 374
-1693 0
-1695 376
-1704 0
-1708 0
-1711 380
-1723 0
-1726 0
-1729 360
-1738 0
-1741 0
-1744 396
-1758 396
-1772 0
-1777 397
-1780 398
-1790 399
-1807 400
-1810 401
-1820 402
-1847 403
-1853 0
-1855 405
-1875 406
-1885 407
-1910 0
-1915 409
-1922 0
-1928 0
-1931 414
-1943 0
-1946 0
-1949 391
-1958 0
-1961 0
-1964 90
-1983 0
-1986 0
-1989 94
-2006 0
-2010 0
-2013 98
-2032 0
-2036 0
-2039 102
-2051 0
-2055 0
-2058 107
-2066 0
-2070 0
-2073 110
-2081 0
-2085 0
-2088 115
-2096 0
-2100 0
-2103 118
-2111 0
-2115 0
-2118 121
-2126 0
-2130 0
-2133 126
-2145 0
-2149 0
-2152 129
-2164 0
+1554 0
+1576 0
+1579 392
+1605 0
+1610 0
+1613 388
+1637 0
+1640 0
+1684 0
+1712 0
+1715 418
+1727 419
+1736 419
+1744 0
+1749 420
+1763 420
+1777 0
+1782 421
+1801 422
+1822 423
+1831 423
+1851 0
+1856 424
+1859 425
+1869 426
+1894 427
+1900 0
+1902 429
+1911 0
+1915 0
+1918 433
+1930 0
+1933 0
+1936 413
+1945 0
+1948 0
+1951 449
+1965 449
+1979 0
+1984 450
+1987 451
+1997 452
+2014 453
+2017 454
+2027 455
+2054 456
+2060 0
+2062 458
+2082 459
+2092 460
+2117 0
+2122 462
+2129 0
+2135 0
+2138 467
+2150 0
+2153 0
+2156 444
+2165 0
 2168 0
-2171 132
-2183 0
-2187 0
-2190 135
-2202 0
-2206 0
-2209 138
-2221 0
-2225 0
-2228 141
-2240 0
-2244 0
-2247 144
-2259 0
-2263 0
-2266 147
-2278 0
-2282 0
-2339 0
-2406 0
+2171 98
+2190 0
+2193 0
+2196 102
+2213 0
+2217 0
+2220 106
+2239 0
+2243 0
+2246 110
+2258 0
+2262 0
+2265 115
+2273 0
+2277 0
+2280 118
+2288 0
+2292 0
+2295 123
+2303 0
+2307 0
+2310 126
+2318 0
+2322 0
+2325 129
+2333 0
+2337 0
+2340 134
+2352 0
+2356 0
+2359 137
+2371 0
+2375 0
+2378 140
+2390 0
+2394 0
+2397 143
+2409 0
+2413 0
+2416 146
+2428 0
+2432 0
+2435 149
+2447 0
+2451 0
+2454 152
+2466 0
+2470 0
+2473 155
+2485 0
+2489 0
+2546 0
+2613 0
 vars
 func __init 0
 func __startup 29
-func UART.write 40
+func UART.getRs485 40
+this -20 8 0 ref
+func UART.setRs485 60
+this -24 8 0 ref
+v 0 4 0 boolean
+func UART.write 98
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func UART.read 53
+func UART.read 111
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func UART.available 66
+func UART.available 124
 this -20 8 0 ref
-func UART.getInputStream 79
+func UART.getInputStream 137
 this -20 8 0 ref
-func UART.getOutputStream 162
+func UART.getOutputStream 220
 this -20 8 0 ref
-func UART.release 245
+func UART.release 303
 this -20 8 0 ref
-func UART.__dtor 485
+func UART.__dtor 543
 this -20 8 0 ref
-func UART.name_ 508
+func UART.name_ 566
 this -20 8 0 ref
-func UART.close_ 526
+func UART.close_ 584
 this -20 8 0 ref
-func UART.vivo_ 532
+func UART.vivo_ 590
 this -20 8 0 ref
-func __cls_new_UART() 573
-func __cls_m_UART#read([iii)i 593
+func UART.ponRs485_ 631
+this -24 8 0 ref
+v -16 4 0 boolean
+func __cls_new_UART() 668
+func __cls_m_UART#read([iii)i 688
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func __cls_m_UART#release()V 617
+func __cls_m_UART#release()V 712
 this -20 8 0 ref
-func __cls_m_UART#available()i 631
+func __cls_m_UART#available()i 726
 this -20 8 0 ref
-func __cls_m_UART#getInputStream()LIO/InputStream; 648
+func __cls_m_UART#getInputStream()LIO/InputStream; 743
 this -20 8 0 ref
-func __cls_m_UART#__dtor()V 667
+func __cls_m_UART#__dtor()V 762
 this -20 8 0 ref
-func __cls_m_UART#getOutputStream()LIO/OutputStream; 681
+func __cls_m_UART#getOutputStream()LIO/OutputStream; 776
 this -20 8 0 ref
-func __cls_m_UART#write([ii)i 700
+func __cls_m_UART#write([ii)i 795
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func HardUART.getId 722
+func HardUART.getId 817
 this -20 8 0 ref
-func HardUART.setId 737
+func HardUART.setId 832
 this -24 8 0 ref
-func HardUART.getTx 751
+func HardUART.getTx 846
 this -20 8 0 ref
-func HardUART.setTx 766
+func HardUART.setTx 861
 this -24 8 0 ref
-func HardUART.getRx 780
+func HardUART.getRx 875
 this -20 8 0 ref
-func HardUART.setRx 795
+func HardUART.setRx 890
 this -24 8 0 ref
-func HardUART.getBaudrate 809
+func HardUART.getBaudrate 904
 this -20 8 0 ref
-func HardUART.setBaudrate 824
+func HardUART.setBaudrate 919
 this -24 8 0 ref
-func HardUART.getDataBits 838
+func HardUART.getDataBits 933
 this -20 8 0 ref
-func HardUART.setDataBits 853
+func HardUART.setDataBits 948
 this -24 8 0 ref
-func HardUART.getStopBits 867
+func HardUART.getStopBits 962
 this -20 8 0 ref
-func HardUART.setStopBits 882
+func HardUART.setStopBits 977
 this -24 8 0 ref
-func HardUART.getParity 896
+func HardUART.getParity 991
 this -20 8 0 ref
-func HardUART.setParity 911
+func HardUART.setParity 1006
 this -24 8 0 ref
-func HardUART.write 925
+func HardUART.getDirPin 1020
+this -20 8 0 ref
+func HardUART.setDirPin 1040
+this -24 8 0 ref
+v 0 4 0 integer
+func HardUART.write 1098
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func HardUART.read 963
+func HardUART.read 1136
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func HardUART.available 1003
+func HardUART.available 1176
 this -20 8 0 ref
-func HardUART.close_ 1036
+func HardUART.close_ 1209
 this -20 8 0 ref
-func HardUART.name_ 1091
+func HardUART.name_ 1264
 this -20 8 0 ref
-func HardUART.__init 1125
+func HardUART.ponRs485_ 1298
+this -24 8 0 ref
+v -16 4 0 boolean
+func HardUART.__init 1324
 this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
@@ -330,7 +372,7 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_new_HardUART(iiiiiii) 1234
+func __cls_new_HardUART(iiiiiii) 1441
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -338,7 +380,7 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_init_HardUART(iiiiiii) 1278
+func __cls_init_HardUART(iiiiiii) 1485
 this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
@@ -347,20 +389,20 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_m_HardUART#read([iii)i 1306
+func __cls_m_HardUART#read([iii)i 1513
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func __cls_m_HardUART#available()i 1330
+func __cls_m_HardUART#available()i 1537
 this -20 8 0 ref
-func __cls_m_HardUART#write([ii)i 1347
+func __cls_m_HardUART#write([ii)i 1554
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func Port.name_ 1369
+func Port.name_ 1576
 this -20 8 0 ref
-func Port.__init 1403
+func Port.__init 1610
 this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
@@ -369,7 +411,7 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_new_Port(iiiiiii) 1433
+func __cls_new_Port(iiiiiii) 1640
 id -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -377,7 +419,7 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_init_Port(iiiiiii) 1477
+func __cls_init_Port(iiiiiii) 1684
 this -48 8 0 ref
 id -40 4 0 integer
 tx -36 4 0 integer
@@ -386,7 +428,7 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func UartInputStream.readRaw_ 1505
+func UartInputStream.readRaw_ 1712
 this -36 8 0 ref
 b -28 8 0 ref
 off -20 4 0 integer
@@ -395,12 +437,12 @@ hay 4 4 0 integer
 k 8 4 0 integer
 r 12 4 0 integer
 i 16 4 0 integer
-func UartInputStream.closeRaw_ 1708
+func UartInputStream.closeRaw_ 1915
 this -20 8 0 ref
-func UartInputStream.__init 1726
+func UartInputStream.__init 1933
 this -28 8 0 ref
 u -20 8 0 ref
-func UartOutputStream.writeRaw_ 1741
+func UartOutputStream.writeRaw_ 1948
 this -36 8 0 ref
 b -28 8 0 ref
 off -20 4 0 integer
@@ -409,12 +451,12 @@ hechos 0 4 0 integer
 k 4 4 0 integer
 i 8 4 0 integer
 r 12 4 0 integer
-func UartOutputStream.closeRaw_ 1928
+func UartOutputStream.closeRaw_ 2135
 this -20 8 0 ref
-func UartOutputStream.__init 1946
+func UartOutputStream.__init 2153
 this -28 8 0 ref
 u -20 8 0 ref
-func init 1961
+func init 2168
 bus -40 4 0 integer
 tx -36 4 0 integer
 rx -32 4 0 integer
@@ -422,44 +464,44 @@ baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func write 1986
+func write 2193
 bus -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
-func read 2010
+func read 2217
 bus -32 4 0 integer
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func available 2036
+func available 2243
 bus -16 4 0 integer
-func BUS0 2055
-func BUS1 2070
-func PARITY_NONE 2085
-func PARITY_ODD 2100
-func PARITY_EVEN 2115
-func BAUD_9600 2130
-func BAUD_19200 2149
-func BAUD_38400 2168
-func BAUD_57600 2187
-func BAUD_115200 2206
-func BAUD_230400 2225
-func BAUD_460800 2244
-func BAUD_921600 2263
-func __strconcat 2282
+func BUS0 2262
+func BUS1 2277
+func PARITY_NONE 2292
+func PARITY_ODD 2307
+func PARITY_EVEN 2322
+func BAUD_9600 2337
+func BAUD_19200 2356
+func BAUD_38400 2375
+func BAUD_57600 2394
+func BAUD_115200 2413
+func BAUD_230400 2432
+func BAUD_460800 2451
+func BAUD_921600 2470
+func __strconcat 2489
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat3 2339
+func __strconcat3 2546
 s0 -36 8 0 ?
 s1 -28 8 0 ?
 s2 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat4 2406
+func __strconcat4 2613
 s0 -44 8 0 ?
 s1 -36 8 0 ?
 s2 -28 8 0 ?

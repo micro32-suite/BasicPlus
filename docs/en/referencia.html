@@ -2064,6 +2064,23 @@ out.flush()                                  <span class="comment">// without fl
   and those of the board's RS485, these whole —tx and rx, the line's—; the LED, the CAN and the rest of the board's,
   no.
 </p>
+<p>
+  <strong>The RS-485 mode</strong> (V9, <code>#958</code>): the <code>rs485</code> property of a <code>Uart.UART</code>
+  (<code>false</code> when it is opened) makes it talk in turns over the same pair of wires (half-duplex), like a
+  two-wire RS485, with a line for the transceiver's direction: it goes up while transmitting and down as soon as the
+  last bit is out; while it is up, the UART does not listen. With <code>false</code>, it is a normal UART again. In a
+  <code>HardUART</code>, the direction goes on the <code>dirPin</code> pin (-1 when it is opened, none), which belongs
+  to the UART while it is in the RS-485 mode; on the board's RS485 (its <code>tx</code> and <code>rx</code>, the
+  ENV's), without <code>dirPin</code>, the board's, and only that one. While no UART drives it, the direction of the
+  board's RS485 is low: listening. That is why, on the board's RS485, a UART without <code>rs485 := true</code>
+  receives, but what it writes does not reach the bus. Today the ESP32s do it, with their UART; the Pico 2 and the
+  STM32, not yet («<code>the UART 1: rs485 is not available on … yet</code>»). On the PC, a simulated
+  <code>HardUART</code> writes the line <code>[uart] rs485 …</code>, and a <code>PcUART</code> accepts it without
+  touching the port: a USB-RS485 adapter switches direction by itself.
+</p>
+<pre><code><span class="kw">var</span> bus: Uart.HardUART := Uart.HardUART(<span class="num">1</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
+bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S31, the board's RS485: the direction is pin 61</span>
+<span class="comment">// on other pins, with its own:  bus.dirPin := 21  and  bus.rs485 := true</span></code></pre>
 
 <h4 id="stdlib-pcuart">14.5.1 <code>modPcUart</code> — the PC's UART (V9)</h4>
 <p>

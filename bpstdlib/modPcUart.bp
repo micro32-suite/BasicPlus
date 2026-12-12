@@ -23,6 +23,9 @@
 // monitor serie, otro PcUART), un error que lo dice. Al abrir, DTR y RTS a 1, como el IDE: en una
 // ESP32, otra combinación reinicia la placa o la deja esperando a que la graben.
 //
+// rs485 (V9 #958) se admite y no cambia el puerto: en el PC, el sentido lo cambia el adaptador
+// (un USB-RS485 pasa a transmitir solo, mientras le llegan bytes).
+//
 // Va en su módulo, opcional, para que no lo pague quien no lo usa (las placas).
 // ============================================================
 module modPcUart
@@ -130,6 +133,10 @@ module modPcUart
         __close(h)
       endif
     end close_
+
+    // V9 #958 — el modo RS-485: lo hace el adaptador (ver la cabecera); el puerto, igual.
+    function ponRs485_(v: boolean)
+    end ponRs485_
 
     // 8N1, 7E2…
     function formato_(): string

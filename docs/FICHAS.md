@@ -3664,7 +3664,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Hecho cuando:** las cuatro, compiladas y probadas con el 6.1.1 (la tanda y la batería), y QIO, medido en las que lo
   admitan y decidido por Eduardo; en la P4, lo mismo con su flash.
 
-#### 🔵 `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»*; no está hecho: falta hacerlo, y probarlo con el adaptador · **pendiente**)
+#### 🔵 `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»* · el modo RS-485 de la UART, `rs485` y `dirPin`, **hecho y probado el 12-dic**: en la S31 con el adaptador, en los dos sentidos · lo demás de lo decidido el 11-dic —el control de flujo, el RTS y el DTR a mano, reconfigurar al cambiar la velocidad—, **por decidir dónde va**)
 
 - **Lo que hay** (el H9, pasos 7 y 8; `#940`): la línea `rs485=tx:6,rx:7,dir:61` del ENV; los tres pines, sólo para
   una UART, y enteros; `bpvm_placa_rs485()` (`bpvm_machine.c`) los da, y `uart.c` sólo la usa para exigir el TX y el
@@ -3703,6 +3703,50 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   `parity`…), que hoy, al cambiarlas, no hacen nada (sólo cuenta el constructor), también la reconfiguren. **Cuándo**
   (Eduardo, a si todo o primero el half-duplex): *«Esperamos a tener el adaptador»* (*«en teoría llega mañana»*): con
   él, la S31 en los dos sentidos.
+- **Hecho, 12-dic** (Eduardo, a las tres recomendaciones —primero sólo el half-duplex y su pin; la dirección, de la
+  placa; y escuchando al arrancar—: *«ok»*). Y su corrección del diseño, esa tarde, con `halfDuplex` y `rtsPin` ya
+  hechos: *«agregamos una propiedad a la clase UART (o HardUart) que fuese modo RS-485. Eso implicaría que hay una línea
+  que controla la dirección y que la UART trabaja en modo half-duplex»*; pasaron a ser `rs485` y `dirPin` (*«Es una
+  corrección del diseño de UART que estamos haciendo en esta V9 así que se queda en V9»*). `rs485` en `Uart.UART`
+  (`false` al abrirla) y `dirPin` en `HardUART` (-1, ninguno), con la primitiva 366 (`__uartRs485`, declarada en
+  `Uart.bp`) en las dos VMs.
+  - El pin de la dirección, de la UART mientras está en el modo RS-485; lo suelta al volver, al cambiarlo, con
+    `release()`, al abrirla otra vez y al final del RUN.
+  - En el RS485 de la placa (sus tx y rx, los del ENV), sin `dirPin`, la dirección de la placa (`dir:`), y sólo ésa
+    (con otra, `uart.rs485Dir`; Eduardo, a quitar esa comprobación: *«En teoría si, pero dejalo estar, no hagamos mas
+    cambios.»*); desde otra UART, no (el error de los pines del RS485).
+  - Mientras no la lleva ninguna UART, la dirección del RS485 de la placa, una salida baja (escuchando): al arrancar
+    (el común, tras los pines de la placa) y tras todo lo que la suelta. Lo de esta mañana, con la imagen de antes: el
+    PC → la S31, sólo con el botón BOOT pulsado (el 61 tiene un pull-up: suelto, el transceptor transmitía).
+  - Escribir en el RS485 de la placa sin el modo: lo escrito no sale al bus, y no es un error. Eduardo: *«No hagas
+    nada, el programador es quien tiene que hacerlo bien. Se documenta»* (la referencia, §14.5).
+  - En las ESP32, el modo RS485 half-duplex del IDF (`uart_set_mode`, y la dirección en la señal RTS de la UART con
+    `uart_set_pin`): el periférico la sube al transmitir y la baja cuando ha salido el último bit. En la Pico 2 y la
+    STM32, todavía no (`uart.rs485No`). En el PC, la línea `[uart] rs485 …`; una `PcUART` lo admite sin tocar el
+    puerto (el adaptador USB-RS485 cambia de sentido solo).
+  - Los errores, con código: 70027 (`uart.noAbierta`), 70028 (`uart.sinDir`), 70029 (`uart.rs485Dir`) y 70030
+    (`uart.rs485No`).
+  - Las pruebas: `samples/UartRs485.bp` (el corpus, en las dos VMs), `make test-placa` (la regla de la dirección, con
+    una UART y una GPIO de mentira; 4 sabotajes, y otros 3 tras el cambio de nombres: todos cazados) y
+    `make test-boot2` (el caso 10: la dirección, baja al arrancar; 2 sabotajes, cazados).
+  - De paso, el compilador: en MOD8, un `get` o un `set` que llama a un método de su clase no compilaba («Método no
+    encontrado en UART: vivo_»), y la stdlib no compilaba en MOD8 (la red, en rojo). Las ranuras de los métodos, antes
+    de los cuerpos de los accesores; MOD9, igual byte a byte.
+  - La red, en verde (25 min: el corpus, 238 de 238; en MOD8, 229 y los 9 SKIP de siempre; con dos workers, 238; las
+    pruebas de C, 135 de 135).
+  - **En la placa** (Eduardo: *«OK, puedes grabar cuando quieras»*): la S31 con la imagen de hoy (sólo la app;
+    `imageCrc` f4f5422c; las páginas del texto y del rodata, las mismas) y el `Stdlib` nuevo, y el adaptador USB-RS485
+    en el PC; los programas, por `bp run --placa`.
+    - Sin el modo, la S31 recibe lo que manda el PC sin tocar BOOT: 100 líneas de 100 (2090 bytes, nada raro). Y lo
+      que escribe no sale al bus (al PC, 0 bytes): lo documentado.
+    - Con `rs485 := true`, al PC llegan las 10 líneas, 260 bytes justos: el 0x00 que llegaba esta mañana al abrir la
+      UART, ya no.
+    - El eco, en los dos sentidos: el PC manda una línea y la S31 la contesta; en 30 s, 301 de 301, ninguna perdida
+      ni mal (la ida y vuelta, 100 ms: el plazo del `read` del programa).
+    - Tras un reset, arranca como siempre; la imagen deja el `Uart.mod` nuevo en `/lib`, y `packRamBase`, el de antes.
+  - **Lo que queda**, de lo decidido el 11-dic: `flowControl` (RTS/CTS por hardware), `rts` y `dtr` a mano, sus pines,
+    y que las de siempre (`baudrate`, `parity`…) reconfiguren la UART al cambiarlas (hoy sólo cuenta el constructor).
+    Por decidir dónde va (Eduardo).
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 

@@ -7,7 +7,9 @@
 //
 // Ambos extremos acuerdan baudrate, formato de carácter (data bits,
 // stop bits, parity) y, opcionalmente, flow control (no soportado en
-// esta v1 — sólo 3 wire TX/RX/GND).
+// esta v1 — sólo 3 wire TX/RX/GND). V9 #958: y el modo RS-485 (un
+// RS485 de dos hilos: half-duplex, con una línea para la dirección):
+// rs485 y dirPin; hoy, en las ESP32.
 //
 // Útil para:
 //   - Diálogo con módulos baratos (GPS NMEA, GSM/LTE AT, ESP-AT,
@@ -84,6 +86,12 @@ module Uart
   public function releasePort(bus: integer, tx: integer, rx: integer)
     inline CALL_BUILTIN 281
   end releasePort
+  // V9 #958 (12-dic): el modo RS-485 (on) o una UART normal, con la dirección en dirPin (-1: la del RS485 de la
+  // placa, si la UART está en él). La usa HardUART: su rs485 y su dirPin. Es de Uart y no de Core (sus 40 módulos
+  // cambiarían).
+  public function __uartRs485(bus: integer, on: boolean, dirPin: integer)
+    inline CALL_BUILTIN 366
+  end __uartRs485
 
   // ---- Funciones top-level de compatibilidad ----
   public function init(bus: integer, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
@@ -180,6 +188,7 @@ module Uart
     // clase ya declarada).
     private var entrada_: IO.InputStream
     private var salida_: IO.OutputStream
+    var rs485_: boolean        // V9 #958: la propiedad rs485
 
     // ---- lo que pone cada UART
 
@@ -201,6 +210,23 @@ module Uart
     end available
 
     // ---- lo que se hace igual en todas
+
+    // V9 #958 (12-dic) — EL MODO RS-485 (un RS485 de dos hilos): half-duplex, los dos sentidos por el mismo par
+    // de hilos, por turnos, con una línea para la dirección del transceptor, que sube mientras se transmite y baja
+    // en cuanto ha salido el último bit; mientras está alta, la UART no escucha. Con true, la UART se reconfigura
+    // así; con false, vuelve a ser una UART normal (full-duplex: los dos sentidos a la vez). Cómo, lo pone cada
+    // UART: la del micro, con su dirPin; la del PC, el adaptador (un USB-RS485 cambia de sentido solo). La que no
+    // lo tiene, lo dice al pedírselo.
+    public property rs485: boolean
+      get
+        return this.rs485_
+      endget
+      set(v)
+        this.vivo_()
+        this.ponRs485_(v)
+        this.rs485_ := v
+      endset
+    endprop
 
     // V9 H10 (#723) — el stream para leer de la UART: el mismo cada vez (con dos, lo que uno
     // tuviera en su buffer no lo vería el otro). Leer de él y con read a la vez no: lo que esté en
@@ -255,6 +281,11 @@ module Uart
       if this.closed_ then throw RuntimeError(this.name_() + ": ya se soltó con release()")
     end vivo_
 
+    // V9 #958 — pasar al modo RS-485 (true) o volver (false): lo pone cada UART que lo tiene.
+    function ponRs485_(v: boolean)
+      if v then throw RuntimeError(this.name_() + ": no admite rs485")
+    end ponRs485_
+
   end UART
 
   // ============================================================
@@ -273,6 +304,22 @@ module Uart
     public property parity:   integer    // UART.PARITY_NONE / ODD / EVEN
     // V7 #667: lo que tomó es suyo (se lo dieron: el constructor no lanzó).
     var tomado_: boolean
+    var dirPin_: integer
+
+    // V9 #958 (12-dic) — el pin de la dirección para rs485, que pasa a ser de la UART mientras está en el modo
+    // RS-485; -1, ninguno: en el RS485 de la placa (sus tx y rx, los del ENV), el de la placa. Cambiarlo con
+    // rs485 puesto reconfigura la UART. En el RS485 de la placa, sin rs485 la dirección está baja: la UART
+    // escucha, pero lo que escribe no sale al bus.
+    public property dirPin: integer
+      get
+        return this.dirPin_
+      endget
+      set(v)
+        this.vivo_()
+        if this.rs485_ then __uartRs485(this.id, true, v)
+        this.dirPin_ := v
+      endset
+    endprop
 
     // Constructor: configura la UART. El backend del host loguea pero no aborta, para que la VM
     // del PC se pueda usar sin hardware.
@@ -284,6 +331,7 @@ module Uart
       this.dataBits := dataBits
       this.stopBits := stopBits
       this.parity   := parity
+      this.dirPin_  := -1
       initPort(id, tx, rx, baudrate, dataBits, stopBits, parity)
       this.tomado_ := true
     end HardUART
@@ -318,6 +366,11 @@ module Uart
     function name_(): string
       return "UART " + intToString(this.id)
     end name_
+
+    // V9 #958 — la del micro: la VM, con su dirPin (y, sin él, la dirección del RS485 de la placa).
+    function ponRs485_(v: boolean)
+      __uartRs485(this.id, v, this.dirPin_)
+    end ponRs485_
 
   end HardUART
 

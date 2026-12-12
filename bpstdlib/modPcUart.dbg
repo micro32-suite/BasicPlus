@@ -15,100 +15,101 @@ lines
 159 0
 174 0
 188 0
-191 99
-200 100
-216 101
-225 101
+191 102
+200 103
+216 104
+225 104
 243 0
-248 102
+248 105
 257 0
 261 0
-264 106
-273 107
-291 108
-300 108
+264 109
+273 110
+291 111
+300 111
 318 0
-323 109
+323 112
 332 0
 336 0
-339 113
-348 114
-359 115
-368 115
+339 116
+348 117
+359 118
+368 118
 386 0
-391 116
+391 119
 400 0
 404 0
-407 122
+407 125
 429 0
 434 0
-437 127
-450 128
-458 129
-465 130
+437 130
+450 131
+458 132
+465 133
 472 0
 480 0
-483 136
-488 137
-502 137
-507 0
-512 138
-526 138
-532 0
-537 139
-573 0
-578 0
-606 0
-618 77
-630 78
-641 79
-652 80
-663 81
-674 82
-712 82
-719 0
-724 83
-733 83
-760 0
-765 84
-798 84
-825 0
-830 85
-854 85
-881 0
-886 86
-911 86
-938 0
-943 87
-959 88
-972 88
-979 0
-984 89
-993 89
-1012 0
-1017 90
-1030 90
-1049 0
-1054 91
-1067 91
-1101 0
-1106 92
-1115 92
-1134 0
-1139 93
-1147 0
-1150 0
-1185 0
-1226 0
-1245 0
-1270 0
-1294 0
-1311 0
-1333 0
-1390 0
-1457 0
-1542 0
-1645 0
+486 0
+489 143
+494 144
+508 144
+513 0
+518 145
+532 145
+538 0
+543 146
+579 0
+584 0
+612 0
+624 80
+636 81
+647 82
+658 83
+669 84
+680 85
+718 85
+725 0
+730 86
+739 86
+766 0
+771 87
+804 87
+831 0
+836 88
+860 88
+887 0
+892 89
+917 89
+944 0
+949 90
+965 91
+978 91
+985 0
+990 92
+999 92
+1018 0
+1023 93
+1036 93
+1055 0
+1060 94
+1073 94
+1107 0
+1112 95
+1121 95
+1140 0
+1145 96
+1153 0
+1156 0
+1191 0
+1232 0
+1251 0
+1276 0
+1300 0
+1317 0
+1339 0
+1396 0
+1463 0
+1548 0
+1651 0
 vars
 func __init 0
 func __startup 29
@@ -151,14 +152,17 @@ this -20 8 0 ref
 func PcUART.close_ 434
 this -20 8 0 ref
 h 0 4 0 integer
-func PcUART.formato_ 480
+func PcUART.ponRs485_ 480
+this -24 8 0 ref
+v -16 4 0 boolean
+func PcUART.formato_ 486
 this -20 8 0 ref
 p 8 8 0 string
-func PcUART.__init 578
+func PcUART.__init 584
 this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func PcUART.__init$siiii 606
+func PcUART.__init$siiii 612
 this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
@@ -166,58 +170,58 @@ dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
 h 4 4 0 integer
-func __cls_new_PcUART(si) 1150
+func __cls_new_PcUART(si) 1156
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func __cls_new_PcUART(siiii) 1185
+func __cls_new_PcUART(siiii) 1191
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_init_PcUART(si) 1226
+func __cls_init_PcUART(si) 1232
 this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func __cls_init_PcUART(siiii) 1245
+func __cls_init_PcUART(siiii) 1251
 this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_m_PcUART#read([iii)i 1270
+func __cls_m_PcUART#read([iii)i 1276
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func __cls_m_PcUART#available()i 1294
+func __cls_m_PcUART#available()i 1300
 this -20 8 0 ref
-func __cls_m_PcUART#write([ii)i 1311
+func __cls_m_PcUART#write([ii)i 1317
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func __strconcat 1333
+func __strconcat 1339
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat3 1390
+func __strconcat3 1396
 s0 -36 8 0 ?
 s1 -28 8 0 ?
 s2 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat4 1457
+func __strconcat4 1463
 s0 -44 8 0 ?
 s1 -36 8 0 ?
 s2 -28 8 0 ?
 s3 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat5 1542
+func __strconcat5 1548
 s0 -52 8 0 ?
 s1 -44 8 0 ?
 s2 -36 8 0 ?
@@ -225,7 +229,7 @@ s3 -28 8 0 ?
 s4 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strequals 1645
+func __strequals 1651
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
