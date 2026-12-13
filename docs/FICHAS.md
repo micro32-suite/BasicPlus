@@ -2889,7 +2889,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»*)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939`)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -2963,9 +2963,12 @@ mantiene sola.»*
          DK2.
        - ESP32: la matriz lleva cualquier UART a cualquier pin; no hay pines del micro por defecto, sólo los de la
          placa.
-         - **Propuesta, por decidir aquí** (13-dic, con `#1000`, al ver Eduardo que la 0 tiene sus pines): los del
-           IOMUX de cada UART, como los del micro —la 0, en todas; la 1, en la S3 y la P4; la de bajo consumo—, y
-           los de la placa delante. La tabla, en `#1000`.
+         - **Decidido** (Eduardo, 13-dic, con `#1000`: *«En las ESP32, salvo la UART0 las otras UARTs no tienen pin
+           por defecto»*; y, al ver que el IDF da también los de la 1 en la S3 y la P4: *«OK, vale, las que tengan
+           pines por defecto se mantienen, las que no los tengan hay que indicar los pines que vayan a utilizar»*):
+           los del IDF (`uart_pins.h` de cada chip, los de su IOMUX), como los del micro —la 0, en todas; la 1, en
+           la S3 y la P4; la de bajo consumo, los suyos—, con los de la placa delante; las demás, sin ninguno: sus
+           pines, en el constructor. La tabla, en `#1000`.
      - Al rehacer `Uart.mod`, la stdlib entera: hoy (visto el 12-dic, al comparar los `.mod` del paso 1) `modPio`
        apunta la interfaz de `Uart` de antes de `#958`, y `Air` y `Log`, una de `IO` anterior. En MOD9 sólo da un
        diagnóstico («compilado contra otra interfaz»), pero el `.mod` no es el que sale de su fuente.
@@ -2973,12 +2976,15 @@ mantiene sola.»*
      sólo lectura —las del periférico y sus pines, y las que sólo lee el constructor—; las que funcionan al
      asignarlas, porque las lee cada operación (`baudrate` y `mode` de `Spi.Device`…), como están. El patrón
      —`open`, `close`, `isOpen`, `configure` y la tabla de pines— en el I2C, el SPI y los demás, a V10, en `#939`.
+     **Todo el paso, a V10** (13-dic), en `#939`.
 - **Hecho, el paso 1** (12-dic; `941d65a` en `toolchain`): lo de arriba, con su forma corta y las interfaces. Con el
   compilador de antes y con éste, 802 fuentes: cambian sólo los tres `.mod` con una property sin `set` (`EvFull`,
   `EvSubs` y `StaticPropTest`), y la stdlib sale igual; de JC, sólo los cinco casos de C# que llevan una. Los casos
   de C#, 63 bien; `samples/SoloLectura.bp` y `SoloLecturaInterfaz.bp`, al corpus; `samples/errores/SoloLecturaMal.bp`
   y `ConstConGetMal.bp`; 16 sabotajes, cazados. La red, verde (en MOD8, un SKIP más, el declarado de
   `SoloLecturaInterfaz`), y `check-jc` también. Quedan el 2 y el 3.
+- **El paso 3, a V10** (Eduardo, 13-dic: *«De 990 el paso 3 nos lo saltamos, lo puedes pasar a V10 pero no quiero
+  abrir mas cosas en V9.»*): en `#939`, la segunda vuelta de periféricos. En V9 queda el paso 2, la UART.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
@@ -4705,7 +4711,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **La S31** (8-dic, al acabar su imagen en el H9): su CPU, fija a 320 MHz, como la P4 a 360: `gpio_esp32.c` sólo le
   da la de la imagen (`s_cpu_mhz`), y el IDF le da también 240 (`Kconfig.cpu`). Cambiarla, con lo de aquí.
 
-#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»* · y, de `#958`, el control de flujo de la UART y el RTS y el DTR a mano, 12-dic)
+#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»* · y, de `#958`, el control de flujo de la UART y el RTS y el DTR a mano, 12-dic · y, de `#990`, su paso 3: las propiedades que mienten de los demás dispositivos, 13-dic)
 
 - **El IMU:** un QMI8658 (giróscopo y acelerómetro) en el I2C del táctil, en las dos: en la C5, en los GPIO 0 y 1 (su
   tabla, la que llevó a compartir ese bus, `#669`); en la S31, en el I2C 0 (sda 0, scl 1), en la 0x6B (0x6A si no),
@@ -4725,6 +4731,14 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Lo que queda de `#958`** (12-dic, al cerrarla): en la UART, el control de flujo (`flowControl`, RTS/CTS por
   hardware) y el RTS y el DTR a mano, con sus pines. Lo decidido el 11-dic: las opciones de un periférico, como
   propiedades con su `set`, que reconfiguran (no una clase por modo).
+- **Lo que queda de `#990`, su paso 3** (13-dic; Eduardo: *«De 990 el paso 3 nos lo saltamos, lo puedes pasar a V10
+  pero no quiero abrir mas cosas en V9.»*): las propiedades que mienten de los demás dispositivos (de las unas 70 de
+  `#990`, las que no son de la UART: el I2C, el SPI, `Gpio.Pin`, el PWM, el contador, el frecuencímetro, el ADC, el
+  NeoPixel, el perro guardián…), de sólo lectura —las del periférico y sus pines, y las que sólo lee el
+  constructor—; las que funcionan al asignarlas, porque las lee cada operación (`baudrate` y `mode` de
+  `Spi.Device`…), como están (Eduardo, 12-dic: *«ok»*). Y el patrón de la UART —`open`, `close`, `isOpen`,
+  `configure` y la tabla de pines— en el I2C, el SPI y los demás. El mecanismo, del paso 1 de `#990`, ya está: una
+  propiedad sin `set` es de sólo lectura.
 
 #### 🧊 `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*)
 
