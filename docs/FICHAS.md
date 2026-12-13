@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · **y de la parte 3, cada familia, las ESP32**: todas las del micro, y el RS-485 que el micro no da, su error, `16a54a3` de `runtime` y `ff1187a` de `toolchain`, vistas en la S31 y la P4 · lo siguiente, la Pico y luego las STM32)
+#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · **y de la parte 3, cada familia, las ESP32**: todas las del micro, y el RS-485 que el micro no da, su error, `16a54a3` de `runtime` y `ff1187a` de `toolchain`, vistas en la S31 y la P4 · **la Pico 2**, probada en la placa, sin cambios · lo siguiente, las STM32)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2897,6 +2897,16 @@ mantiene sola.»*
       5; lo encontró un barrido de pines), a 115200 y a 9600: la 5, consigo misma, 200 de 200 en los dos sentidos; y
       cruzada con la 3, que tiene otro reloj, la 5 manda y la 3 lee, y al revés, 200 de 200 (su reloj, el bueno).
     - De paso: un pin de la placa o de un bus que la UART no puede tomar da su error sin código (0); es de `#931`.
+- **El paso 2, la parte 3, la Pico 2: probada, sin cambios** (13-dic, con la imagen de `16a54a3`, grabada con el OK
+  de Eduardo; el USB-TTL del PC, el COM18, en el GP0 y el GP1, cruzado por Eduardo). Dos vueltas iguales:
+  - `uarts()`, la 0 y la 1. No tiene UART del sistema (su cable es el USB): la 0 se abre. A 100 baudios y a 10
+    millones, 70032, y el 0 y el 1, libres; a 9 millones, sí; a 144, sí, y a 143, no (la cuenta de la parte 2). La 1,
+    en el 4 y el 5, se abre; la 0, abierta, otra vez: «ocupada» (70031).
+  - Con datos, la 0 de eco contra el PC, dos pasadas: a 115200, 195 líneas de 195, iguales; a 9600, 154 de 154 y 155
+    de 155.
+  - De paso, un 0x00 que le llegaba al PC antes del primer eco: era la propia prueba, que, para ver si el GP0 quedaba
+    libre, lo tomaba como salida, a 0 (uno cada vez, medido). Soltar la UART y abrirla 10 veces no deja nada en la
+    línea.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
 - **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 
