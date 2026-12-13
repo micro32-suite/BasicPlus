@@ -27,6 +27,40 @@
 
 ## Última sesión
 
+> **13-dic (todo el día; `#1000`, `#990` y FICHAS, la única fuente)** — **`#1000`, abierta y CERRADA: todas las UART del micro, en las tres familias, con «ocupada» la del sistema y la ya abierta; y de paso, en las STM32, el fallo de CubeMX, el VDDIO2, la carrera de la HAL en el I2C y el I2C6 de la DK2. Por la mañana, FICHAS, la única fuente: lo que V8 dejó abierto, a V10.**
+> - FICHAS (`e28b7a90`; Eduardo: *«hasta que no estén en fichas no es oficial»*): lo que V8 dejó abierto, a V10, en
+>   un bloque al principio de §ABIERTAS (once fichas archivadas sin cerrar, y ocho temas sin número, ahora `#992` a
+>   `#999`); rescatadas `#1001` a `#1004`; y `#1000`, en V9 (*«este tema se arregla en V9»*).
+> - `#1000`, por los pasos de Eduardo (el número primero; luego, usarlas todas, con «ocupada»): el 1, el número, de la
+>   fuente de cada fabricante —el IDF, el CMSIS, el SDK de la Pico— (`6b52bf9` de `runtime`, `180f630` de
+>   `toolchain`); el 2, en tres partes: las dos VMs del PC (`6765da3`, `b3a6ad0`), la VM-C de las placas (`b18eb25`,
+>   `9debc42`) y cada familia —las ESP32 (`16a54a3`, `ff1187a`; en la S31 y la P4), la Pico 2 (probada, sin cambios)
+>   y las STM32 (`02bc5e4`; en la Nucleo y la DK2)—. La red, verde con las partes 1 y 2 y con la de las ESP32 (23,
+>   23 y 25 min); lo de las STM32 es sólo de `stm32/`, que la red no compila.
+> - En las STM32 salieron tres que no eran de la UART: el `MspInit` de CubeMX ponía sus pines al abrir el port una
+>   instancia (Eduardo, en CubeMX: *«Activo un dispositivo de cada, y luego se pueden desactivar al arrancar»*; se
+>   regenera por comandos, la receta en `#1000`); el VDDIO2 (el puerto G, aislado); y una carrera de la HAL en el
+>   sondeo del I2C: `I2c.scan()` en la DK2 daba direcciones vacías y se saltaba el GT911. Eduardo: *«Puede ser un
+>   problema de pull-ups?»*. No: medido antes y después, de 11 fallos en 300 vueltas a 0 en 1.300, dos veces.
+> - Al cerrarla (Eduardo: *«cierra #1000»*; de los demás buses: *«Si quedó este pues se arregla.»*), el I2C6 de la
+>   DK2 (`f9ae9c6`), y el generador de `buses.json`, con él y con la LPUART1 (`508a907a`). Visto de paso: en las STM32,
+>   unos pines llevan su bus con otra AF, y el port no mira los pines de ningún bus; a `#990` (la UART) y a `#939`.
+> - `#990`: su paso 3, a V10, en `#939` (Eduardo: *«…no quiero abrir mas cosas en V9»*); y decidido, para su paso 2,
+>   que en las ESP32 los pines por defecto de una UART sean los del IDF (`eb46316e`).
+> - Las placas, grabadas con el OK del día: la S31, la P4 Waveshare (sin el arranque de `Estacion`) y la Pico 2, con
+>   `16a54a3`; la Nucleo, con `02bc5e4`; la DK2, con `f9ae9c6`. Puentes de las pruebas: en la DK2, del PC10 al PC11;
+>   en la Nucleo, del PB4 al PB5 y del PG7 al PG8; en la P4, del 47 al 48; en la Pico 2, el USB-TTL (COM18) en el GP0
+>   y el GP1; y la S31, por su RS485, al adaptador (COM19).
+> - El recuento, al final: 11 abiertas en V9 (por la mañana, 12). Eduardo: *«Al menos hemos dejado las UARTs mejor
+>   de lo que estaban. De lo que falta algunas entradas son pequeñas bombas de relojería, con mucho trabajo por
+>   delante.»*
+> - **Lo siguiente:** lo elige Eduardo entre las 11. El paso 2 de `#990`, la UART, es el que seguía en el plan; hoy,
+>   al final, no.
+> - **Lo que acecha:** los errores con código 0 (`#931`, su parte 4) salen en las pruebas de hoy: la UART que no
+>   existe, el pin de la placa o de otro bus. Sin probar, el RELOAD del I2C de las STM32 (más de 255 bytes de una
+>   vez). En `PLACAS.md`, la Nucleo y la DK2, con su lectura del 25-nov, hasta el lote. Nada subido (V9, abierta). En
+>   el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **12-dic (todo el día, hasta la madrugada; `#921`, `#954`, `#986`, `#987`, `#988`, `#982`, `#958`, `#990` y `#991`)** — **Cerradas seis (`#954`, `#958`, `#986`, `#987`, `#988` y `#991`; las cuatro últimas, abiertas hoy); abiertas `#989` (V10) y `#990`, de la que está hecho el paso 1: las properties de sólo lectura, sin `set` o `property const` (`941d65a` de `toolchain`).**
 > - Por la mañana: el 4 de `#921`, el porqué de una carga, entero (`779ad23` de `runtime`: de 256 a 512, y
 >   `test-loaderr` a la red); el NeoPixel de la RP2350, con su reset y hasta 12 tiras (`34f196e` y `d0b1e6c`), y
