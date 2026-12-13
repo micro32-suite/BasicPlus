@@ -2058,8 +2058,9 @@ out.flush()                                  <span class="comment">// without fl
   <code>Uart.init</code> check that they exist and that nobody is using them —the system, a <code>Gpio.Pin</code>, a bus
   or another UART—, and while it is open, whoever asks for one gets the reason («<code>the pin 4 belongs to the UART
   1</code>»). If one is not valid, it keeps none; a negative pin is not asked for. <code>release()</code> and the end of
-  the RUN free them. The same UART, opened again with the same pins, is configured again (another speed, for example);
-  with others, it is an error («<code>the UART 1 is already open, with tx 4 and rx 5: release() it first</code>»). On a
+  the RUN free them. The same UART, opened again —from another object or with <code>Uart.init</code>, with the same
+  pins or with others—, is an error, «<code>the UART 1 is busy</code>» (<code>e.code</code> 70031; V9,
+  <code>#1000</code>): two objects are not two ports. <code>release()</code> it first. On a
   board with its pins in the ENV (<a href="#env">appendix A</a>, «The board's pins»), a UART can use the connector's
   and those of the board's RS485, these whole —tx and rx, the line's—; the LED, the CAN and the rest of the board's,
   no.

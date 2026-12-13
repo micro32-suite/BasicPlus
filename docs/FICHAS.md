@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · lo siguiente, el paso 2: usarlas todas)
+#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · lo siguiente, la parte 2: la VM-C de las placas)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2811,14 +2811,45 @@ mantiene sola.»*
   LPUART1) se abre sin error y no toca el micro: `write` y `read` dan -1 (visto en la S31, con la 3). Y en
   `docs/PLACAS.md`, la fila de la S31, al día; la de la P4 Waveshare, la del 25-nov («1, 2»): con la imagen nueva habla
   inglés y `PinesPlaca` pierde los pines del sistema (`#929`); las demás, hasta su lote.
-- **Lo siguiente, el paso 2: usarlas todas.** Que el código de cada familia las abra: en las ESP32, la 0 donde el
-  sistema no la usa (la P4X), la 3 y la 4 (sus tablas son de 3) y la de bajo consumo, con sus pines; en las STM32, la
-  LPUART1 (su reloj, su AF8, `LPUART1_IRQn`) y sus pines en `scripts/placas/buses.json`. La del sistema y una ya
-  abierta, «ocupada»: una clave nueva con su código (del grupo 7), la misma para las dos (hoy, una abierta con otros
-  pines da `uart.yaAbierta`, sin código). Las ranuras de recepción de las STM32 y la Pico (`BPVM_UART_RX_SLOTS`, el
-  fallo vecino). Y que `PinesPlaca` diga cuál es la del sistema. Va con el paso 2 de `#990` (`open`, `close`, `isOpen`,
-  `configure`), que toca el mismo código: su «ya está abierta» será «ocupada». Después, «el resto»: los demás buses y
-  dispositivos de cada placa.
+- **El paso 2, usarlas todas: analizado** (13-dic, sin tocar código; Eduardo: *«Si»*):
+  - **«Ocupada», lo primero.** Hoy la del sistema no se mira: la 0 de la S31 se abre sin error y no hace nada, porque
+    la familia no la traduce; en cuanto la abra, un programa cortaría el cable del IDE. Un solo error, «la UART 0 está
+    ocupada» (`uart.ocupada`, 70031), para la del sistema y para una ya abierta, en las dos VMs.
+  - **La del sistema, la de cada imagen al compilarse:** el cable (S3, P4, S31), la consola del IDF (C3, C5, C6), la
+    USART1 (STM32); en la P4X, la Pico y el PC, ninguna.
+  - **Lo que falta en cada familia.** ESP32: la 0 de la P4X, la 3 y la 4 (sus tablas son de 3) y la de bajo consumo,
+    con sus límites —en la C5 y la C6, los pines 5 y 4; en la P4 y la S31, sus pines de bajo consumo (16 y 8); sólo
+    el modo normal, sin RS-485 (lo dice el IDF); su FIFO, de 16; su reloj—. STM32: la LPUART1 —su reloj (con PCLK3 a
+    160 MHz y sin divisor, no baja de unos 39 kbaud: los 9600 no salen), la AF8, `LPUART1_IRQn` y sus pines en
+    `scripts/placas/buses.json`—; en la Nucleo, CubeMX la deja iniciada en PA2 y PA3, y nadie la usa. RP2350: nada.
+  - **Tres fallos vecinos, a la vez** (si no, el paso 2 abriría otros): el micro que dice que no al abrirla (el
+    `init` de cada familia es `void`: el IDF y el HAL lo dicen y nadie lo mira); las ranuras de recepción de las STM32
+    y la Pico (una por cada UART del micro; las `PioUART`, de las que sobren, con su error); y los pines que no valen
+    en las STM32 (ya pasa hoy), con la tabla de `#990`, justo después.
+  - **El orden:** las dos VMs del PC; la VM-C de las placas; cada familia; y en placa, una de cada familia, con un
+    cable de TX a RX. Luego, el paso 2 de `#990` (`open`, `close`, `isOpen`, `configure`): su «ya está abierta» será
+    «ocupada». Y que `PinesPlaca` diga cuál es la del sistema. Después, «el resto»: los demás buses y dispositivos.
+- **Decidido** (Eduardo, 13-dic): una UART abierta da «ocupada» también con los mismos pines (hasta hoy, `#940`, la
+  reconfiguraba): *«Son 2 objetos diferentes y el programador se pensará que está utilizando 2 puertos diferentes y es
+  falso.»* Para cambiarle la velocidad, `configure()` (`#990`). Un objeto cuyo constructor falla no suelta la de otro:
+  su destructor sólo suelta lo que tomó (`tomado_`, `#668`).
+- **Los pines de la UART 0 de las ESP32** (Eduardo, 13-dic: *«No se si realmente se pueden cambiar o son fijos»*): se
+  pueden cambiar. En el IDF, cada UART normal, la 0 también, va por la matriz a cualquier pin; los de por defecto son
+  los de su IOMUX, el camino directo: la 0, en la S3 43 y 44 (TX, RX), en la C3 21 y 20, en la C5 11 y 12, en la C6
+  16 y 17, en la P4 37 y 38, en la S31 58 y 59; la 1, en la S3 17 y 18, en la P4 10 y 11; las demás, ninguno. Fijos,
+  sólo los de la de bajo consumo de la C5 y la C6. En la P4X, la 0, libre en cualquier pin (en los suyos, la ROM
+  escribe al arrancar).
+- **El paso 2, la parte 1, las dos VMs del PC: hecha** (13-dic, `6765da3` de `runtime` y `b3a6ad0` de `toolchain`).
+  Una UART abierta, desde otro objeto o con `Uart.init`, con los mismos pines o con otros, da «la UART 1 está
+  ocupada» (`uart.ocupada`, 70031) en las dos VMs. Se van la reconfiguración con los mismos pines (`#940`) y, con
+  ella, lo de quitarle el modo RS-485 al reabrirla (`#958`): sigue en él. `bpvm_uart_tomar` da el código (`int32_t*
+  cod`). Los dos samples del corpus, al día: `UartPines.bp` (el caso 2, los tres intentos, con `e.code`) y
+  `UartRs485.bp` (el 10); `make test-placa`, con los suyos; y la referencia, en las dos lenguas. Ningún programa ni
+  driver abría dos veces la misma UART: sólo estos dos samples. Probado: las dos VMs, lo mismo; `test-placa`, 100
+  bien; la red, VERDE (23 min, con las cifras de la anterior: la paridad, 240; en MOD8, 230 y los 10 SKIP
+  declarados; las pruebas de C, 135; C#, 63); y `check-jc`, 238 y sus 2 SKIP. Lo siguiente, la parte 2, la VM-C de
+  las placas: la del sistema, «ocupada»; el `init` de cada familia, con su error; y una ranura de recepción por cada
+  UART del micro.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
 - **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 
@@ -2913,6 +2944,9 @@ mantiene sola.»*
          DK2.
        - ESP32: la matriz lleva cualquier UART a cualquier pin; no hay pines del micro por defecto, sólo los de la
          placa.
+         - **Propuesta, por decidir aquí** (13-dic, con `#1000`, al ver Eduardo que la 0 tiene sus pines): los del
+           IOMUX de cada UART, como los del micro —la 0, en todas; la 1, en la S3 y la P4; la de bajo consumo—, y
+           los de la placa delante. La tabla, en `#1000`.
      - Al rehacer `Uart.mod`, la stdlib entera: hoy (visto el 12-dic, al comparar los `.mod` del paso 1) `modPio`
        apunta la interfaz de `Uart` de antes de `#958`, y `Air` y `Log`, una de `IO` anterior. En MOD9 sólo da un
        diagnóstico («compilado contra otra interfaz»), pero el `.mod` no es el que sale de su fuente.

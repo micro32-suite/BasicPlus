@@ -2046,8 +2046,9 @@ sal.flush()                                  <span class="comment">// sin flush,
   <code>Uart.init</code> comprueban que existen y que nadie los usa —el sistema, un <code>Gpio.Pin</code>, un bus u otra
   UART—, y mientras está abierta, quien pida uno recibe el porqué («<code>el pin 4 es de la UART 1</code>»). Si uno no
   vale, no se queda con ninguno; un pin negativo no se pide. <code>release()</code> y el final del RUN los sueltan. La
-  misma UART, abierta otra vez con los mismos pines, se vuelve a configurar (otra velocidad, por ejemplo); con otros, es
-  un error («<code>la UART 1 ya está abierta, con tx 4 y rx 5: primero release()</code>»). En una placa con sus pines en
+  misma UART, abierta otra vez —desde otro objeto o con <code>Uart.init</code>, con los mismos pines o con otros—, es
+  un error, «<code>la UART 1 está ocupada</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): dos objetos no
+  son dos puertos. Antes, <code>release()</code>. En una placa con sus pines en
   el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede usar los del conector y los del RS485
   de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo demás de la placa, no.
 </p>

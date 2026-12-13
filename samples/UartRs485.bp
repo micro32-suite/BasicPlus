@@ -1,6 +1,7 @@
 // UartRs485.bp — V9 #958 (12-dic): el modo RS-485 de la UART (un RS485 de dos hilos: half-duplex, con una línea para
 // la dirección), con rs485 y dirPin. En el PC, simulado: el pin de la dirección pasa a ser de la UART, como el tx y el
-// rx, hasta volver a ser una UART normal, soltarla o abrirla otra vez; y la VM lo dice por la salida. Los errores, con
+// rx, hasta volver a ser una UART normal o soltarla; y la VM lo dice por la salida. Abrirla otra vez es «ocupada» (V9
+// #1000), y sigue en el modo RS-485. Los errores, con
 // su código. Lo de la placa —la dirección del RS485 del ENV, cuando no se da el pin— lo prueba la VM-C (test-placa); y
 // en la S31, con un adaptador USB-RS485.
 module UartRs485
@@ -82,12 +83,18 @@ module UartRs485
       print "   rs485 tras release(): ", e.code, " ", e.msg
     endtry
 
-    // 10. abrirla otra vez con los mismos pines la deja sin el modo RS-485: el de la dirección, libre
+    // 10. abrirla otra vez, aunque sea con los mismos pines, es «ocupada» (V9 #1000; antes la reconfiguraba, sin el
+    //     modo RS-485): sigue en él, y el de la dirección sigue siendo suyo
     var a: Uart.HardUART := Uart.HardUART(0, 0, 1, 9600, 8, 1, Uart.UART.PARITY_NONE)
     a.dirPin := 2
     a.rs485 := true
-    Uart.init(0, 0, 1, 115200, 8, 1, Uart.PARITY_NONE())
-    print "10. abierta otra vez: el 2: ", libre(2)
+    try
+      Uart.init(0, 0, 1, 115200, 8, 1, Uart.PARITY_NONE())
+      print "10. abierta otra vez: sí"
+    catch e: RuntimeError
+      print "10. abierta otra vez: ", e.code, " ", e.msg
+    endtry
+    print "10. el 2: ", libre(2)
     a.release()
 
     // 11. la primitiva, con una UART que no está abierta

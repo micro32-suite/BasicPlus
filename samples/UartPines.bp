@@ -1,8 +1,8 @@
 // UartPines.bp — V9 #940 (6-dic): la UART comprueba sus pines, como el SPI y el I2C. Tienen que existir y estar libres,
 // y mientras la UART está abierta son suyos: un Gpio.Pin, un bus u otra UART que pida uno recibe «el pin 4 es de la
-// UART 1»; si uno no vale, no se queda con ninguno; y release() los suelta. Abrirla otra vez con los mismos pines la
-// vuelve a configurar; con otros, un error con nombre. En el PC, el perfil RP2350A: 30 pines y las UART 0 y 1. Lo de la
-// placa —el RS485 entero, el LED, el CAN y el conector, del ENV— lo prueba la VM-C (test-placa).
+// UART 1»; si uno no vale, no se queda con ninguno; y release() los suelta. Abrirla otra vez, con los pines que sea, es
+// «la UART 1 está ocupada» (V9 #1000, 70031). En el PC, el perfil RP2350A: 30 pines y las UART 0 y 1. Lo de la placa
+// —el RS485 entero, el LED, el CAN, el conector, del ENV, y la UART del sistema— lo prueba la VM-C (test-placa).
 module UartPines
   import Gpio
   import Spi
@@ -37,14 +37,29 @@ module UartPines
     dos.release()
     cero.release()
 
-    // 2. la misma UART: con los mismos pines se vuelve a configurar; con otros, no
-    Uart.init(1, 4, 5, 115200, 8, 1, Uart.PARITY_NONE())
+    // 2. la misma UART, abierta: «ocupada» (V9 #1000) —otro objeto con los mismos pines, con otros, o Uart.init—.
+    //    Eduardo: «Son 2 objetos diferentes y el programador se pensará que está utilizando 2 puertos diferentes»
+    try
+      var misma: Uart.HardUART := Uart.HardUART(1, 4, 5, 115200, 8, 1, Uart.UART.PARITY_NONE)
+      print "UART 1 en 4 y 5, otra vez: sí"
+    catch e: RuntimeError
+      print "UART 1 en 4 y 5, otra vez: ", e.code, " ", e.msg
+    endtry
     try
       var otra: Uart.HardUART := Uart.HardUART(1, 6, 7, 9600, 8, 1, Uart.UART.PARITY_NONE)
       print "UART 1 en 6 y 7: sí"
     catch e: RuntimeError
-      print "UART 1 en 6 y 7: " + e.msg
+      print "UART 1 en 6 y 7: ", e.code, " ", e.msg
     endtry
+    try
+      Uart.init(1, 4, 5, 115200, 8, 1, Uart.PARITY_NONE())
+      print "Uart.init(1, 4, 5): sí"
+    catch e: RuntimeError
+      print "Uart.init(1, 4, 5): ", e.code, " ", e.msg
+    endtry
+    var p6: Gpio.Pin := Gpio.Pin(6, Gpio.Pin.OUTPUT)
+    print "Pin(6), libre: sí"
+    p6.release()
 
     // 3. un pin que no existe, y uno en uso (y el otro, libre después)
     try
