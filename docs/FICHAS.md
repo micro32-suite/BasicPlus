@@ -2907,6 +2907,53 @@ mantiene sola.»*
   - De paso, un 0x00 que le llegaba al PC antes del primer eco: era la propia prueba, que, para ver si el GP0 quedaba
     libre, lo tomaba como salida, a 0 (uno cada vez, medido). Soltar la UART y abrirla 10 veces no deja nada en la
     línea.
+- **El paso 2, la parte 3, las STM32: hecha** (13-dic, `02bc5e4` de `runtime`; la Nucleo y la DK2, grabadas con el
+  OK de Eduardo).
+  - **El fallo de CubeMX:** el HAL llama al `HAL_xxx_MspInit` global de cada instancia, y el de CubeMX ponía SUS pines
+    al abrir el port esa instancia, aunque el programa pidiera otros. En la Nucleo, con la imagen de antes: con el PD5
+    de un `Gpio.Pin` del programa a 0, abrir la UART 2 en el PA2 y el PA3 se lo quedaba (el PD6, unido a él, leía 1).
+    **Hecho** (Eduardo, en el CubeMX de las dos: *«Activo un dispositivo de cada, y luego se pueden desactivar al
+    arrancar»*): las UART del programa, fuera de CubeMX; quedan un I2C y un SPI sin llamar a su init («Do Not
+    Generate Function Call»), para que se compile su HAL, y el port registra en sus handles unos MspInit vacíos
+    (`USE_HAL_I2C/SPI_REGISTER_CALLBACKS`, con un `#error` si no). En la DK2, fuera también el I2C1, el SPI2 y el
+    SPI3; el I2C2 (el del táctil) y el SPI1 se quedan; el HSPI1 (la memoria), como estaba (al quitar los demás se fue
+    con ellos, y Eduardo eligió devolverlo). Lo que CubeMX regeneraba encima de lo escrito a mano (la base de tiempos
+    en el TIM17, los manejadores de FreeRTOS) sale ya del `.ioc`, y lo escrito a mano, de sus secciones USER CODE:
+    regenerar no deshace nada. Se regenera con su línea de comandos (`STM32CubeMX.exe -q`: `config load` y `project
+    generate`), con CubeMX cerrado.
+  - **La LPUART1** (la 6 en la Nucleo, la 7 en la DK2), abierta: su reloj, el PCLK3 entre 16 (de 2.442 a 3.333.333
+    baudios), AF8 y su interrupción.
+  - **Un 0xFF al abrir, como `#978` en la Pico:** con la primera imagen nueva, el eco de la UART 2 empezaba por un 255:
+    el RX se conectaba después de `HAL_UART_Init`. Ahora, antes; el TX, después.
+  - **El VDDIO2:** del PG2 al PG15, aislados hasta validarlo, y lo validaba el código de CubeMX sólo si un periférico
+    suyo usaba un pin del G (en la Nucleo, el I2C1, en el PG13 y el PG14); en la DK2, sin sus UART, ninguno. Lo hace
+    el port al encender el reloj del puerto G.
+  - **El I2C, una carrera en la HAL** (de junio, `de8b23a`): en la DK2, `I2c.scan()` daba direcciones vacías (30, 23,
+    8 y 10) y se saltaba el GT911 (93), que sí contestaba a la lectura de su id. Eduardo: *«Puede ser un problema de
+    pull-ups?»*. No: el sondeo (0 bytes) era `HAL_I2C_Master_Transmit`, que mira el NACK sólo mientras espera el STOP;
+    si a la tarea la paran más de lo que dura la dirección (a 100 kHz, unos 100 µs: la salida del print, que va por
+    otra tarea), al volver el STOP ya está: dice «sí» sin mirarlo y deja el NACKF puesto, y la operación siguiente
+    falla aunque el dispositivo conteste. Medido, por vuelta `isPresent(8)` (nadie), `isPresent(93)` y el id: sin
+    imprimir, 0 de 500; imprimiendo, 11 «sí» del 8 en 300, y 11 «no» del 93, los 11 justo detrás de uno; el id, bien
+    las 1.300 (con unas pull-ups flojas, fallaría también). **Hecho:** escribir, leer y el sondeo (`.sondeo`, `#888`),
+    por la transacción del port, que mira el NACK también tras el STOP y, con un «no», espera a su STOP antes de
+    limpiar (el primer intento no lo hacía: el STOP llegaba después, la siguiente lo tomaba por suyo y fallaban 499 de
+    500). Después, 0 de 1.300, dos veces; la búsqueda, el 93; y el táctil, 3 pulsaciones de 3.
+  - **En placa**, dos vueltas iguales:
+    - La Nucleo: `uarts()`, de la 1 a la 6; la 1, «ocupada» (70031); la 2, de 2.442 a 10 millones de baudios (a 2.441
+      y a 11 millones, 70032, y sus pines, libres); la 3, la 4 y la 5 se abren; la 6 (la LPUART1), de 2.442 a
+      3.333.333 (a 3,4 millones, no); la 7 no existe. Con datos, por puentes de Eduardo: la UART 2 en el PD5 y el PD6,
+      de eco; la 6 en el PG7 y el PG8 (el D1 y el D0 del conector Arduino), a 9600, 115200 y 3.333.333; el SPI 1 y el
+      3 en el SPI_B (el PB3, el PB5 y el PB4), modos 0 y 3, a 1, 4 y 10 MHz, iguales, y sus pines, libres al cerrar.
+    - La DK2: `uarts()`, de la 1 a la 7; la 1, «ocupada»; los mismos límites (la 7, la LPUART1); la 8 no existe. Con
+      datos, por un puente del PC10 al PC11: la UART 3 y la 4, a 9600, 115200 y 1 millón. El I2C 2 (el del táctil):
+      la búsqueda, el 93; el id del GT911, «911»; lecturas de 200 bytes, iguales. El puerto G: el PG14 y el PG9 siguen
+      a su pull-up y a su pull-down.
+  - **Sin probar:** una lectura I2C de más de 255 bytes de una vez (su RELOAD): en el bus del táctil, a 100 kHz, no
+    cabe en los 20 ms que la fachada deja a una transacción; hace falta un dispositivo en un bus más rápido.
+  - De paso: con el RX al aire (el puente en otro sitio), al abrir llegaba un byte: el pin, sin pull-up (como lo deja
+    CubeMX); con algo conectado, la línea en reposo está alta. Y el error de la UART que no existe, sin código (0): es
+    de `#931`.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
 - **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 
