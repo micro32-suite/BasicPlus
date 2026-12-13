@@ -2063,10 +2063,12 @@ out.flush()                                  <span class="comment">// without fl
   <code>#1000</code>): two objects are not two ports. <code>release()</code> it first. The system's, busy too: on the
   ESP32, the 0 (the IDE cable's or the console's; on the P4X, none); on the STM32, the 1 (the USART1, the cable's). And
   if the micro does not open it —a speed its clock cannot give—, «<code>the UART 1 could not be opened at 100 baud (tx
-  4, rx 5)</code>» (<code>e.code</code> 70032, only on a board), keeping nothing. On a
-  board with its pins in the ENV (<a href="#env">appendix A</a>, «The board's pins»), a UART can use the connector's
-  and those of the board's RS485, these whole —tx and rx, the line's—; the LED, the CAN and the rest of the board's,
-  no.
+  4, rx 5)</code>» (<code>e.code</code> 70032, only on a board), keeping nothing. On the ESP32s that have one, the
+  low-power one comes after the normal ones —the 2 on the C5 and the C6, the 4 on the S31, the 5 on the P4— and only
+  goes out through its pins: on the C5 and the C6, the fixed ones (tx 5, rx 4); on the S31 and the P4, the low-power
+  ones; with others, that same error. On a board with its pins in the ENV (<a href="#env">appendix A</a>, «The board's
+  pins»), a UART can use the connector's and those of the board's RS485, these whole —tx and rx, the line's—; the
+  LED, the CAN and the rest of the board's, no.
 </p>
 <p>
   <strong>The RS-485 mode</strong> (V9, <code>#958</code>): the <code>rs485</code> property of a <code>Uart.UART</code>
@@ -2077,10 +2079,12 @@ out.flush()                                  <span class="comment">// without fl
   to the UART while it is in the RS-485 mode; on the board's RS485 (its <code>tx</code> and <code>rx</code>, the
   ENV's), without <code>dirPin</code>, the board's, and only that one. While no UART drives it, the direction of the
   board's RS485 is low: listening. That is why, on the board's RS485, a UART without <code>rs485 := true</code>
-  receives, but what it writes does not reach the bus. Today the ESP32s do it, with their UART; the Pico 2 and the
-  STM32, not yet («<code>the UART 1: rs485 is not available on … yet</code>»). On the PC, a simulated
-  <code>HardUART</code> writes the line <code>[uart] rs485 …</code>, and a <code>PcUART</code> accepts it without
-  touching the port: a USB-RS485 adapter switches direction by itself.
+  receives, but what it writes does not reach the bus. Today the ESP32s do it, with their UART, except the low-power
+  one, which does not have it («<code>the UART 4 could not be put in RS-485 mode</code>», <code>e.code</code> 70033,
+  only on a board; and it stays as it was); the Pico 2 and the STM32, not yet («<code>the UART 1: rs485 is not
+  available on … yet</code>»). On the PC, a simulated <code>HardUART</code> writes the line <code>[uart] rs485
+  …</code>, and a <code>PcUART</code> accepts it without touching the port: a USB-RS485 adapter switches direction by
+  itself.
 </p>
 <pre><code><span class="kw">var</span> bus: Uart.HardUART := Uart.HardUART(<span class="num">1</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
 bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S31, the board's RS485: the direction is pin 61</span>

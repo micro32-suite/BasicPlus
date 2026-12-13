@@ -2051,9 +2051,12 @@ sal.flush()                                  <span class="comment">// sin flush,
   son dos puertos. Antes, <code>release()</code>. La del sistema, también ocupada: en las ESP32, la 0 (la del cable del
   IDE o la de la consola; en la P4X, ninguna); en las STM32, la 1 (la USART1, la del cable). Y si el micro no la abre
   —una velocidad que su reloj no da—, «<code>la UART 1 no se ha podido abrir a 100 baudios (tx 4, rx 5)</code>»
-  (<code>e.code</code> 70032, sólo en una placa), sin quedarse con nada. En una placa con sus pines en
-  el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede usar los del conector y los del RS485
-  de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo demás de la placa, no.
+  (<code>e.code</code> 70032, sólo en una placa), sin quedarse con nada. En las ESP32 que la tienen, la de bajo
+  consumo va detrás de las normales —la 2 en la C5 y la C6, la 4 en la S31, la 5 en la P4— y sólo sale por sus
+  pines: en la C5 y la C6, los fijos (tx 5, rx 4); en la S31 y la P4, los de bajo consumo; con otros, ese mismo
+  error. En una placa con sus pines en el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede
+  usar los del conector y los del RS485 de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo
+  demás de la placa, no.
 </p>
 <p>
   <strong>El modo RS-485</strong> (V9, <code>#958</code>): la propiedad <code>rs485</code> de un <code>Uart.UART</code>
@@ -2064,10 +2067,11 @@ sal.flush()                                  <span class="comment">// sin flush,
   mientras está en el modo RS-485; en el RS485 de la placa (sus <code>tx</code> y <code>rx</code>, los del ENV), sin
   <code>dirPin</code>, la de la placa, y sólo ésa. Mientras no la lleva ninguna UART, la dirección del RS485 de la placa
   está baja: escuchando. Por eso, en el RS485 de la placa, una UART sin <code>rs485 := true</code> recibe, pero lo que
-  escribe no sale al bus. Hoy lo hacen las ESP32, con su UART; en la Pico 2 y la STM32, todavía no
-  («<code>la UART 1: rs485, todavía no en …</code>»). En el PC, una <code>HardUART</code> simulada escribe la línea
-  <code>[uart] rs485 …</code>, y una <code>PcUART</code> lo admite sin tocar el puerto: un adaptador USB-RS485 cambia de
-  sentido solo.
+  escribe no sale al bus. Hoy lo hacen las ESP32, con su UART, salvo la de bajo consumo, que no lo tiene («<code>la
+  UART 4 no se ha podido pasar al modo RS-485</code>», <code>e.code</code> 70033, sólo en una placa; y sigue como
+  estaba); en la Pico 2 y la STM32, todavía no («<code>la UART 1: rs485, todavía no en …</code>»). En el PC, una
+  <code>HardUART</code> simulada escribe la línea <code>[uart] rs485 …</code>, y una <code>PcUART</code> lo admite sin
+  tocar el puerto: un adaptador USB-RS485 cambia de sentido solo.
 </p>
 <pre><code><span class="kw">var</span> bus: Uart.HardUART := Uart.HardUART(<span class="num">1</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
 bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S31, el RS485 de la placa: la dirección es el 61</span>

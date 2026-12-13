@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · lo siguiente, la parte 3: cada familia)
+#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · **y de la parte 3, cada familia, las ESP32**: todas las del micro, y el RS-485 que el micro no da, su error, `16a54a3` de `runtime` y `ff1187a` de `toolchain`, vistas en la S31 y la P4 · lo siguiente, la Pico y luego las STM32)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2869,6 +2869,34 @@ mantiene sola.»*
     red, VERDE (23 min, con las cifras de la anterior: la paridad, 240; en MOD8, 230 y los 10 SKIP declarados; las
     pruebas de C, 135; C#, 63); y la referencia, en las dos lenguas. En placa, con la parte 3. Lo siguiente, la
     parte 3: cada familia.
+- **El paso 2, la parte 3, las ESP32: hecha** (13-dic, `16a54a3` de `runtime` y `ff1187a` de `toolchain`). Eduardo:
+  *«Hagamos las ESP32. Primero, despues la Pico y por último las STM32. Vaya cerrando cosas»*.
+  - **Todas las del micro.** El número de la UART en BP es el `uart_port_t` del IDF: las normales desde la 0 y, detrás,
+    la de bajo consumo (la 2 en la C5 y la C6, la 4 en la S31, la 5 en la P4); sus tablas, de `UART_NUM_MAX`. Se
+    abren ya la 0 de la P4X, la 3 de la S31 y de la P4, la 4 de la P4 y la de bajo consumo, ésta con su reloj (comparte
+    campo con el de las normales, y con ése el IDF tomaría otro).
+  - **La de bajo consumo, con los límites del IDF:** sólo sale por sus pines (en la C5 y la C6, los fijos, tx 5 y rx
+    4; en la S31 y la P4, los de bajo consumo); con otros, «no se ha podido abrir» (70032).
+  - **El RS-485 que el micro no da, con su error:** «la UART 4 no se ha podido pasar al modo RS-485»
+    (`uart.rs485NoPasa`, 70033, sólo de la VM-C), y como estaba: su dirección de antes, si la tenía, y el pin nuevo,
+    libre. La de bajo consumo no tiene el modo (lo dice el IDF); hasta hoy, sólo lo decía el log. El `rs485` de la
+    familia dice si lo consigue (era `void`).
+  - **Probado:** `test-placa`, 116 bien (el RS-485 que el micro no da); compilan las 7 imágenes; la red, VERDE
+    (25 min, con las cifras de la anterior: la paridad, 240; en MOD8, 230 y los 10 SKIP declarados; las pruebas de
+    C, 135; C#, 63); y la referencia, en las dos lenguas.
+  - **En placa** (la S31 y la P4, grabadas con el OK del día), dos vueltas iguales:
+    - La S31: `uarts()`, de la 0 a la 4; la 0, «ocupada»; la 1, la 2 y la 3 se abren; la 4 en el 48 y el 49, 70032, y
+      los dos, libres; en el RS485 de la placa (el 6 y el 7), la 4 se abre y su RS-485 da 70033 (y `rs485`, `false`).
+      Con datos, por el adaptador USB-RS485 del PC (COM19): la 3, en el modo RS-485, de eco, 149 líneas de 149,
+      iguales; la 4 recibe 38 de 38, enteras (su reloj, el bueno). En la S31, la de bajo consumo sólo cabe en ese
+      RS485: sus otros pines son el I2C 0 (el 0 y el 1) y el CAN (el 4 y el 5) de la placa.
+    - La P4: `uarts()`, de la 0 a la 5; la 0, «ocupada»; de la 1 a la 4 se abren; la 5 en el 20 y el 21, 70032, y en
+      el 4 y el 5, sí; su RS-485, 70033, con el 6 (la dirección) libre después; la 3, en el 4 y el 5, con el RS-485.
+      Con datos, por el puente del 47 al 48 (Eduardo): de la 1 a la 4, 200 bytes de 200, iguales, en los dos sentidos;
+      la 5 no llega a esos pines (70032). Y por uno entre dos de bajo consumo, el 4 y el 3 (el que se pensaba del 4 al
+      5; lo encontró un barrido de pines), a 115200 y a 9600: la 5, consigo misma, 200 de 200 en los dos sentidos; y
+      cruzada con la 3, que tiene otro reloj, la 5 manda y la 3 lee, y al revés, 200 de 200 (su reloj, el bueno).
+    - De paso: un pin de la placa o de un bus que la UART no puede tomar da su error sin código (0); es de `#931`.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
 - **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 
