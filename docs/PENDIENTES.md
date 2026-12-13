@@ -455,8 +455,8 @@ interesante pero hay que pensarlo un poco mas.»* Para pensarlo:
 
 Lo que V8 deja para V9: los streams y los dispositivos, y lo que se aplazó al cerrar V8; el
 bajo consumo, para V10. No son bugs: son piezas que no están, o que están a medias. El estado
-de cada una, en su ficha (`docs/FICHAS.md`, o su archivo, `docs/HECHO_V8_FICHAS.md`); aquí,
-lo que cambia al escribir un programa.
+de cada una, en su ficha, en `docs/FICHAS.md` (el 13-dic, buena parte, a V10); aquí, lo que
+cambia al escribir un programa.
 
 - **No hay bajo consumo** (`#490`, para V10). El micro nunca duerme: sin nada que hacer sigue
   girando (y en el STM32 la tarea ociosa ni siquiera llega a correr). No existe un
@@ -480,10 +480,10 @@ lo que cambia al escribir un programa.
   Con dos hilos, la de dos núcleos gana en las dos (×1,68 en la Pico 2, ×1,75 en la Metro).
   `vm.runs=1` quita lo que cuesta el segundo run; lo de la imagen sólo se recupera con la de
   un núcleo, que se compila aparte (`cmake .. -DBPVM_PICO_NUM_CORES=1`). Por qué imprimir va
-  tan lento en la Pico 2 se investiga en V9; lo que se gana con dos hilos, en el manual
+  tan lento en la Pico 2, en V10 (`#665`); lo que se gana con dos hilos, en el manual
   §14.6.
 - **Un fallo fatal reinicia la placa entera, y el autorun no se lanza** (que el fallo de un
-  run no la tumbe es de V9). Un error del programa es una excepción y, como mucho, acaba su
+  run no la tumbe, `#997`, es de V10). Un error del programa es una excepción y, como mucho, acaba su
   hilo; un fallo *fatal* —un HardFault, la memoria del sistema agotada, una comprobación
   interna que falla— es del sistema. La placa deja el informe en el log —en una RAM que
   sobrevive al reinicio—, se reinicia sola, lo dice al arrancar («fallo fatal» en
@@ -498,8 +498,8 @@ lo que cambia al escribir un programa.
   («boot: causa del reset = …») quedan en el log aunque esté apagado (`#837`, `#838`). El
   perro guardián de tareas del módulo `Wdt` no es un fallo fatal: tras él, el autorun sí se lanza (y
   si el programa vuelve a caer, la salida es la ventana del autorun: con el IDE conectado,
-  al arrancar da unos segundos para pararlo con *Stop*). Para V9 (la tabla de la robustez,
-  18-nov): terminar sólo el run que falla y que `io` siga, el MPU protegiendo la memoria
+  al arrancar da unos segundos para pararlo con *Stop*). Para V10 (`#997`, la tabla de la
+  robustez del 18-nov): terminar sólo el run que falla y que `io` siga, el MPU protegiendo la memoria
   del sistema, un contador de reinicios contra el bucle del autorun, un perro guardián del
   sistema para `io` y el informe del *panic* de las ESP32 en el log.
 - **Dentro de una `native`, un error no dice su línea** (`#582`; una limitación conocida,
@@ -511,7 +511,7 @@ lo que cambia al escribir un programa.
   para la placa que tiene delante y funde en el `.mod` el bloque nativo de su familia;
   llevado a mano a una placa de otra familia, el programa corre igual, pero sus `native` van
   interpretadas (la placa tolera el bloque ajeno). El `.mod` multifamilia —el mismo fichero
-  para varias familias— es de V9, y sólo dentro de un proyecto que diga qué familias lleva.
+  para varias familias— es de V10 (`#584`), y sólo dentro de un proyecto que diga qué familias lleva.
 - **El depurador no despliega los objetos** (`M5`). Un local que es un objeto sale como
   `@<valor>`, sin sus campos ni sus properties (heredadas o no). La información ya está en
   la interfaz de cada clase, en el módulo; usarla y una vista en árbol en el IDE: V10 (`#952`).
@@ -523,15 +523,16 @@ lo que cambia al escribir un programa.
   el suyo. Lo que funciona con un run: mirar `available()` y, si no hay nada, `sleep`. En
   V9, con los streams (`#723`), esas esperas cederán el hilo, como `sleep`. *(10-dic: los
   streams ya lo hacen: los de un socket, `Net.Tcp.getInputStream()`, y los de una UART,
-  `getInputStream()`, que leen sólo lo que dice `available()`; el `read` con plazo, no.)*
+  `getInputStream()`, que leen sólo lo que dice `available()`; el `read` con plazo, no: en
+  V10, `#999`.)*
 - **La C3 va justa de memoria.** Su heap de BP es de 96 KB desde V8 —eran 48: las pilas de
   los hilos BP salen ahora del heap (`#740`)—, y lo que no quepa ahí no corre en ella
   (`docs/MEMORIA.md`). Optimizarla —coser sus dos regiones de memoria, o controlar la
-  reserva de memoria del IDF para evitar el hueco— es de V9.
+  reserva de memoria del IDF para evitar el hueco— es de V10 (`#992`).
 - **Lo que el silicio tiene y la HAL aún no da**: la PIO del RP2350, programable desde BP, y
   más UART en las ESP32 (hoy un programa tiene, como mucho, la 1 y la 2: las de más de la
-  P4 y la de bajo consumo de la C5, la C6 y la P4, todavía no). Las dos, con los streams y
-  los dispositivos, en V9.
+  P4 y la de bajo consumo de la C5, la C6 y la P4, todavía no). Las dos, en V9: la PIO, hecha
+  (`modPio`, el H6); las UART, con `#1000`.
 - **Un proyecto compilado con una versión anterior puede no enlazar** (`#917`, en lo publicado;
   a V9). Al compilar un proyecto, un módulo importado cuyo `.mod` de `out/` es más nuevo que su
   fuente no se vuelve a compilar, aunque sea de un formato anterior; y al ejecutarlo: «ERROR DE

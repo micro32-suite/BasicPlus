@@ -25,6 +25,11 @@
 > fichas que citaba `ESTADO`, **49 eran una segunda copia de las de aquí**. Eduardo:
 > *«me estoy volviendo loco con cosas que aparecen y desaparecen»*.
 >
+> **Lo que no está aquí no es oficial** (Eduardo, 13-dic, al aparecer pendientes que no estaban aquí: en el archivo de
+> V8, en otros documentos y en la conversación): *«Nuestra fuente de verdad para las pendientes es fichas, punto. Me
+> parece bien que se revisen otros documentos y se rescaten cosas pero hasta que no estén en fichas no es oficial.»* Lo
+> que se rescata de otro sitio se trae aquí, con su número; hasta entonces, no cuenta.
+>
 > **Dónde vive.** `docs/FICHAS.md`, **versionado en git desde el 17-ago**. Estuvo en
 > `notas/` (ignorado por git) mientras era material de la versión en curso, pero una
 > fuente de verdad sin historial no tiene red: los commits de esa sesión no pudieron
@@ -37,8 +42,9 @@
 > **El archivo (6-dic-2026).** Lo de V8 hacia atrás está en `docs/HECHO_V8_FICHAS.md`, tal cual estaba aquí: las
 > versiones publicadas de la 8.1 a la 6, §ABIERTAS hasta V8 (los bloques de V7 y de V8, con sus hitos) y las cerradas
 > de V6 y de V5. Eduardo: *«De fichas, todo lo que sea de la V8 hacia atrás se puede archivar»*. Aquí queda V9, con
-> la 8.5. Una ficha de antes se busca allí por su número; las que seguían abiertas se archivaron sin cerrar, y sus
-> números están al principio de §ABIERTAS: si una vuelve, se abre aquí.
+> la 8.5. Una ficha de antes se busca allí por su número. Las que seguían abiertas se archivaron sin cerrar, con sus
+> números al principio de §ABIERTAS «por si vuelven», y así salieron del recuento: fue un error. **Lo abierto no se
+> archiva**: el 13-dic volvieron aquí, a V10 (al principio de §ABIERTAS). Al archivar una versión, sólo lo cerrado.
 
 ---
 
@@ -151,14 +157,119 @@ para publicar: *«OK, adelante»*.
 
 ## ABIERTAS
 
-> **Desde el 6-dic-2026, sólo V9:** sus hitos, cada uno con sus fichas, y las sueltas, en el bloque de abajo. Lo de V8
+> **Desde el 6-dic-2026, sólo V9:** sus hitos, cada uno con sus fichas, y las sueltas, en el bloque de V9. Lo de V8
 > hacia atrás, en `docs/HECHO_V8_FICHAS.md` (arriba, «El archivo»). Allí quedaron, sin cerrar, las que seguían
-> abiertas, casi todas pasadas a V9 en noviembre: `#584` (el `.mod` multifamilia), `#615` (la Pico sobre el FreeRTOS
-> común), `#665` (la imagen de dos núcleos de la RP2350, más lenta), `#708` (el sonido de la C5), `#710` y `#821` (la
-> RAM interna de las ESP32 con PSRAM), `#719` (la división quirúrgica de la RP2350), `#738` (la caché del XIP de la
-> Metro), `#782` (los recursos, fuera del bloque de datos), `#819` (el programa de configuración del Bluetooth) y
-> `#825` (la P4, colgada una vez en `GuiShot`). `#728` sigue aquí: es el H2. Dos, archivadas con ellas, volvieron el
-> mismo día (abajo): `#723`, los streams, que es el H10, y `#490`, el bajo consumo, para V10.
+> abiertas, casi todas pasadas a V9 en noviembre. `#728` siguió aquí (es el H2), y dos volvieron el mismo día: `#723`,
+> los streams, que es el H10, y `#490`, el bajo consumo, para V10. **Las demás, el 13-dic, a V10**, con los temas sin
+> número que V8 había mandado a V9: el bloque de abajo.
+
+### ═══ LO QUE V8 DEJÓ ABIERTO — A V10 (13-DIC-2026) ═══
+
+> Lo que en noviembre V8 pasó a V9 y el 6-dic se archivó sin cerrar (arriba, «El archivo»): once fichas con su número
+> y, en la lista «Lo que ya es de V8» de su bloque, ocho temas sin él. Así salieron del recuento; el 13-dic, al contar,
+> aparecieron. Eduardo: *«Ahora lo que haremos es pasar esas pendientes de V8 a V10, salvo el tema de las UARTs.»* Las
+> once, con su número de siempre; los ocho, con uno nuevo. Su historia, en el archivo: por su número, o en esa lista.
+> Las UART que el silicio tiene y un programa no puede usar, en V9: `#1000`. Lo demás de aquella lista, hecho o ya
+> registrado: la PIO (el H6), los streams (el H10), `#663` (quitada en V9), el depurador que despliega objetos
+> (`#952`) y la prueba de resistencia (hecha en V8). Y dos que el archivo tiene sin cerrar y no son pendientes, sino
+> decisiones de no hacerlo, que siguen así: `#460` (la herencia entre módulos, en suspenso) y `#488` (el AOT para el
+> Xtensa de la S3: *«de momento no»*).
+
+#### 🧊 `#584` — el `.mod` multifamilia: el mismo programa con las natives de varias familias, sólo dentro de un proyecto que dice cuáles (de V8, abierta el 27-sep · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo. Decidido (Eduardo, 14-nov: *«lo haremos solamente dentro de un proyecto con las opciones de
+  las natives que queremos soportar»*). Hoy, un `.mod` llevado a otra familia corre con sus natives interpretadas.
+
+#### 🧊 `#615` — la Pico sobre el backend común de FreeRTOS: `PrintBench`, un 10,8 % más lento, sin saber por qué (de V8, abierta el 1-oct · aparcada sin fecha · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** la causa, partiendo el código por la mitad (Eduardo, 30-sep). La herramienta para seguir,
+  `BPVM_PICO_PLATFORM_COMUN` (apagada) y `pico/platform_pico_hw.c`.
+
+#### 🧊 `#665` — la imagen de dos núcleos de la RP2350, más lenta que la de uno: en la Pico 2, lo que imprime mucho (de V8, abierta el 6-oct · a V9 el 15-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** por qué imprimir va tan lento con dos núcleos en la Pico 2: `PrintBench`, un 77 % más lento (el
+  15-nov); en la Metro, casi a la par (+3,5 %). Va con `#719`.
+
+#### 🧊 `#708` — el sonido de la C5 (de V8: del H4 de V8, el sonido; la C5, a V9 el 15-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** lo suyo, sin probar en la placa: el amplificador, por el expansor, y su ES8311 sin MCLK. La cintura
+  del sonido ya es de la familia (6-dic, con la S31).
+
+#### 🧊 `#710` — con el IDF 6.1, en las placas con PSRAM, el mínimo histórico de RAM interna baja de 34 a 56 KB desde el arranque (de V8, abierta el 19-oct · a V9 el 14-nov, con `#821` · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** de quién es esa RAM, con `#821`; sin efecto en las pruebas. Bajar a la SRAM la pila del hilo
+  activo, mirado el 14-nov: no compensa (un techo del 4–7 %).
+
+#### 🧊 `#719` — la división quirúrgica en la RP2350: lo más usado de la VM y de FreeRTOS, en la SRAM; el resto, en la flash (de V8, abierta el 22-oct · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** afinarla, y la Pico 2: lo grueso ya está en la Metro (su firmware M). Va con `#665`.
+
+#### 🧊 `#738` — en la Metro, copiar y poner a cero las cadenas grandes sin pasar por la caché del XIP (de V8, abierta el 27-oct · medida y congelada el 4-nov · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo (el alias sin caché o el DMA). Eduardo, 4-nov: *«De momento los strings lo daría por
+  terminado.»*
+
+#### 🧊 `#782` — los recursos: lo grande (un texto, una tabla) fuera del bloque de datos del módulo, cargado al heap cuando se usa (de V8, abierta el 3-nov · decidida sin fecha · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** diseñarlos y hacerlos.
+
+#### 🧊 `#819` — el programa de configuración del Bluetooth, en BasicPlus: los aparatos recordados y la búsqueda (de V8, abierta el 14-nov, el paso 6 de su H2 · a V9 el mismo día · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo; lo que necesita ya está (`Air.Bluetooth` y `/sys/bluetooth.json`). Mientras, se empareja con
+  unas líneas de BP (`referencia.html` §14.19).
+
+#### 🧊 `#821` — la S3: mientras se conectan el teclado y el ratón, la mínima de RAM interna baja a 7,9 KB (de V8, abierta el 14-nov · a V9 el mismo día, con `#710` · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** de quién es el pico (unos 28 KB): el controlador al arrancar, o los avisos que acumula mientras
+  espera a los aparatos recordados. Sin fallos.
+
+#### 🧊 `#825` — la P4 se colgó una vez en `GuiShot`: ni EXITED, ni tras el KILL, ni con el RESET (de V8, abierta el 15-nov · un error esporádico, una vez: apuntada por si vuelve · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** si vuelve, buscarlo; la tanda deja rastro (el PING antes del KILL y el log entero). La prueba
+  larga, 200 parejas y 500 capturas, no lo repitió.
+
+#### 🧊 `#992` — la C3, optimizada: su memoria, en dos regiones, y el hueco que deja la reserva del IDF (de V8, sin número: «la C3, optimizada» · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo. Eduardo, 14-nov: *«Hay que investigar si se puede controlar la reserva de memoria de idf
+  para ver si podemos evitar ese hueco.»* O coser sus dos regiones (de 136 a unos 250 KB). Su heap de BP, 96 KB.
+
+#### 🧊 `#993` — el DMA de la UART, donde la familia lo tenga (de V8, sin número · a V9 el 7-nov, con los streams · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo. Hoy, en todas, un anillo por interrupción, que basta para las velocidades de hoy; con el
+  DMA, la CPU no atendería cada byte.
+
+#### 🧊 `#994` — en las ESP32, enviar por el RMT: más puertos serie de los que tiene el silicio (de V8, sin número, dentro de «más puertos serie en las ESP32» · a V9 el 7-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** estudiarlo (Eduardo, 2-oct: *«El RMT para enviar se puede estudiar»*); el `Neopixel` de la
+  familia ya va por él. Las UART que el silicio sí tiene, en V9: `#1000`.
+
+#### 🧊 `#995` — el simulador con disfraces: lo que distingue a cada familia y sus tiempos; y pulsar en la GUI de la placa desde el cable (de V8, sin número · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo: un `--familia=` que imite a cada familia (el bloque de borrado, la GUI, el AOT); el disfraz
+  de los tiempos (lo que cuestan en la placa un cerrojo, despertar una tarea o parar el mundo, como un retraso en el
+  PC); y un verbo del cable que pulse en la GUI de la placa, para que la tanda conduzca allí las pruebas gráficas.
+
+#### 🧊 `#996` — el micro simulado con periféricos: su `Uart`, a un puerto serie del PC, y una ventana del IDE para configurarlo (de V8, sin número · a V9 el 7 y el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo. Hoy se configura con opciones de la línea de órdenes (`--mem`, `--flash`, `--sd`,
+  `--board`…). Va con `#995`.
+
+#### 🧊 `#997` — la robustez en campo: que el fallo de un run no tumbe la placa (de V8, sin número: su tabla de la robustez, a V9 el 18-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** terminar sólo el run que falla y que `io` siga; el MPU protegiendo la memoria del sistema; un
+  contador de reinicios contra el bucle del autorun; un perro guardián del sistema para `io`; y el informe del *panic*
+  de las ESP32 en el log. Hoy, un fallo fatal reinicia la placa, y el autorun no se lanza.
+
+#### 🧊 `#998` — reservar sin el cerrojo de la VM: un trozo del almacén por run (de V8, sin número · a V9 el 14-nov · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** todo. Con un trozo propio por run (un pedazo del heap y sus números de handle, como el TLAB de
+  Java), reservar sería sin cerrojo. Con dos núcleos, dos hilos que concatenan cadenas no escalaban (×0,65, 5-oct).
+
+#### 🧊 `#999` — que el `read` con plazo de la UART ceda el hilo BP: con un run, mientras espera, los demás hilos se paran (de V8, sin número: «los builtins que esperan» · a V9 el 7-nov, con los streams · 🧊 **para V10**, 13-dic)
+
+- **Lo que queda:** el `read` con plazo de `Uart.Port`. Los streams del H10 ya ceden el hilo (los del socket y los de
+  la UART leen lo que dice `available()`). Con un run, lo que funciona hoy: mirar `available()` y, si no hay nada,
+  `sleep`.
 
 ### ═══ V9 — EN CURSO DESDE EL 21-NOV-2026 ═══
 
@@ -2608,6 +2719,62 @@ mantiene sola.»*
   las 14:56: `test-cola`, `#918`; la de dos workers, `#941`) y ninguno más: MOD9, 227 de 227; MOD8, 218 y sus 9 SKIP.
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
+
+#### 🔵 `#1004` — ¿`check-jc`, el corpus escrito en JC, también a la red? (abierta el 13-dic · la pregunta, del 12-dic, al meter en la red los casos de C#, `#991`; hasta hoy, sólo en la conversación · **por decidir**, Eduardo)
+
+- **Hoy:** la red no lo corre (`compat.sh`, desde V8: «JC es un experimento de V8, y lo que se sube al final se
+  decide al final»); se corre a mano, en unos 13 minutos. En `#990` dio 238 PASS y sus 2 SKIP declarados. Propuesto
+  (12-dic): meterlo, como los casos de C#.
+- **Hecho cuando:** decidido; y, si es que sí, en la red y en verde.
+
+#### 🧊 `#1003` — dos órdenes a la vez a la placa chocan (dos refrescos simultáneos, la mitad de las veces): que el IDE las ponga en fila (de `#868`, cerrada el 22-nov con esto «a la vista, sin decidir» · 🧊 **para V10**, 13-dic: una mejora; el que pierde ya lo sabe)
+
+- **Hoy:** el IDE manda cada acción desde su hilo, y la placa atiende un listado o una transferencia cada vez. El que
+  pierde lo sabe («… basta con repetirlo»), y a la IA se le pide una cada vez. Ponerlas en fila cambia cómo conviven
+  el programa en marcha y su «parar».
+
+#### 🧊 `#1002` — los datos de un formulario, que se refrescan solos, como el *binding* de Swing (idea de Eduardo, 11-dic · 🧊 **para V10** · registrada el 13-dic: hasta entonces, sólo en `V10_IDEAS.md`)
+
+- Su texto, y lo que habrá que estudiar, en `V10_IDEAS.md` §E3.
+
+#### 🧊 `#1001` — los formularios en varios idiomas (idea de Eduardo, 11-dic · 🧊 **para V10** · registrada el 13-dic: hasta entonces, sólo en `V10_IDEAS.md`)
+
+- Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
+
+#### 🔵 `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **por empezar**: el censo)
+
+- **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
+  las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
+  la 2, `esp32_uart_port` sólo traduce la 1 y la 2, y los pines de cada una se guardan en tablas de 3). Se escribió
+  para la S3, que tiene tres, y se adaptó a las que tienen menos (`#465`), no a las que tienen más:
+
+  | micro | sus UART | un programa, hoy | sin poder usar |
+  |---|---|---|---|
+  | P4 | 5, y 1 de bajo consumo | la 1 y la 2 | la 3, la 4 y la de bajo consumo |
+  | S31 | 4, y 1 de bajo consumo | la 1 y la 2 | la 3 y la de bajo consumo |
+  | C5 y C6 | 2, y 1 de bajo consumo | la 1 | la de bajo consumo |
+  | S3 | 3 | la 1 y la 2 | — |
+  | C3 | 2 | la 1 | — |
+
+  La de bajo consumo va por los pines de ese dominio: fijos en la C5 y la C6 (TX 5, RX 4); en la P4 (14 y 15, de
+  serie) y en la S31 (6 y 7, los del RS-485 de la placa), por su matriz de pines de bajo consumo. Lleva otro reloj, y
+  va más despacio.
+- **Un fallo vecino** (13-dic, leído en el código, sin probar en placa): en las STM32 y en la Pico, lo que llega por
+  una UART va a una de dos ranuras (`src/uart.c`, `BPVM_UART_RX_SLOTS`). La Nucleo da cuatro UART (de la 2 a la 5) y
+  la DK2, cinco (de la 2 a la 6): la tercera que se abre no consigue ranura y no recibe nada, y el programa no se
+  entera; sólo lo dice el log, apagado por defecto. En la Pico, igual con una `PioUART` abierta antes que sus dos UART
+  (en el otro orden, la `PioUART` da su error).
+- **Decidido** (Eduardo, 13-dic): *«Las UARTs, a ver hemos creado una ficha para cada placa donde se hace un recuento
+  del número de periféricos: I2C, SPI, Pines, y UARTs. Si tenemos 4 UARTs, se han de poder utilizar todas, y lo mismo
+  con el resto de puertos y dispositivos. Esta versión V9 trataba precisamente de eso, de poder utilizar los
+  dispositivos y mejorar los drivers, así que este tema se arregla en V9.»* La ficha de cada placa es
+  `docs/PLACAS.md`, que sale de lo que contesta la placa (en la P4, «UART 1, 2»).
+- **Lo siguiente:** el censo, placa a placa y por periférico (las UART, el I2C, el SPI, los pines y los demás
+  dispositivos): lo que tiene el micro, lo que usa el sistema (el cable, la flash, la pantalla…) y lo que da hoy a un
+  programa. Sin tocar código. Va con el paso 2 de `#990`, que toca el mismo código y necesita saber qué UART hay para
+  sus pines por defecto.
+- **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
+- **Hecho cuando:** por decidir, con el censo.
 
 #### ✅ `#991` — los 63 casos del traductor de C# no los corre ninguna red: en `#990` la red salió verde y los 63 cayeron, y se vio al correrlos a mano (abierta el 12-dic, al acabar el paso 1 de `#990` · Eduardo: *«OK, añadelos a la red»* · **hecha y CERRADA** el 13-dic, de madrugada)
 

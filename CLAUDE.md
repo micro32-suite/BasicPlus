@@ -187,8 +187,9 @@ Antes de bucear en el código, el doc correcto suele ahorrar el viaje:
   (H3)— y los arreglos, algunos de lo publicado. Antes, la V8.1 (21-nov, tag `v8.1`): la suite (`#802`),
   sin cambios del producto de V8 (20-nov, tag `v8.0`: la red y el Bluetooth, JC y la ESP32-P4X; nueve
   imágenes, once placas). **En curso: V9, desde el 21-nov** (Eduardo: *«Lo de la versión 8 ya es
-  historia»*; sus hitos los nombra él): lo que queda, en `docs/FICHAS.md` §ABIERTAS y en
-  `docs/PENDIENTES.md` («Para V9»); el cuaderno de V8, `docs/V8_IDEAS.md`. Con V9 abierta, nada se
+  historia»*; sus hitos los nombra él): lo que queda, en `docs/FICHAS.md` §ABIERTAS, y sólo allí
+  (Eduardo, 13-dic: *«hasta que no estén en fichas no es oficial»*); el cuaderno de V8,
+  `docs/V8_IDEAS.md`. Con V9 abierta, nada se
   sube a GitHub hasta cerrarla (salvo el parche de un fallo de lo publicado, o una versión intermedia
   como la 8.5, con el OK de Eduardo). V7 se publicó el 13-oct (tag `v7.0`).
   **El proyecto entra en su madurez** (Eduardo, 20-nov): cada vez menos cambios internos;
