@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · **y de la parte 3, cada familia, las ESP32**: todas las del micro, y el RS-485 que el micro no da, su error, `16a54a3` de `runtime` y `ff1187a` de `toolchain`, vistas en la S31 y la P4 · **la Pico 2**, probada en la placa, sin cambios · lo siguiente, las STM32)
+#### ✅ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · **y de la parte 3, cada familia, las ESP32**: todas las del micro, y el RS-485 que el micro no da, su error, `16a54a3` de `runtime` y `ff1187a` de `toolchain`, vistas en la S31 y la P4 · **la Pico 2**, probada en la placa, sin cambios · **y las STM32**, `02bc5e4` de `runtime`, y el I2C6 de la DK2, `f9ae9c6`: **CERRADA** el 13-dic, Eduardo: *«cierra #1000»*; lo que queda, en `#990` y en `#939`)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2954,8 +2954,27 @@ mantiene sola.»*
   - De paso: con el RX al aire (el puente en otro sitio), al abrir llegaba un byte: el pin, sin pull-up (como lo deja
     CubeMX); con algo conectado, la línea en reposo está alta. Y el error de la UART que no existe, sin código (0): es
     de `#931`.
+- **Los demás buses** (Eduardo, 13-dic: *«Lo hemos estado mirando esta mañana y se han arreglado. Si quedó este pues
+  se arregla.»*): quedaba el I2C6 de la DK2. **Hecho** (`f9ae9c6` de `runtime`): el U5G9 tiene seis I2C (su CMSIS) y
+  la imagen daba cinco, porque la lista del port acababa en el 5; y los abría todos con la AF4, y el I2C6 sólo tiene
+  la AF2. Ahora, en la lista y con su AF. `scripts/placas_buses.py`, con él y con la LPUART1 (la UART 6 de la Nucleo,
+  la 7 de la DK2), rehace `buses.json` de los XML de ST que trae CubeMX; `docs/PLACAS.md`, igual hasta su lote
+  (`placas_doc.py --comprobar`: al día). En la DK2 (grabada), sus dos pares son de la placa —el PD0 y el PD1, de la
+  pantalla; el PF0 y el PF1, el I2C 2 del táctil—: `i2cs()` da del 1 al 6; el 6, al abrirlo, dice de quién son sus
+  pines; el 7, que no existe; y el táctil sigue (la búsqueda, el 93).
+- **Visto de paso** (13-dic, en los XML de ST y en el código del port, sin probar en placa): en las dos STM32, unos
+  pines llevan su bus con una AF que la imagen no pone —el I2C4, el PB6 y el PB7 con la AF5, y el PB10 y el PB11 con
+  la AF3; el SPI2, el PA9, el PC1 y el PD3 con la AF3; el SPI3, el PD6 con la AF5; la USART2, el PA15 (su RX) con la
+  AF3—. `PLACAS.md` no los da; y el port no mira los pines: los toma, como cualquiera que no lleve el bus, y les pone
+  la AF de la imagen, que en ellos es la de otro periférico. Es «los pines que no valen en las STM32»: los de la UART,
+  con la tabla del paso 2 de `#990` (la AF de cada pin); los del I2C y el SPI, con la suya, en `#939`.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
-- **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
+- **Hecho:** los dos puntos de Eduardo, en las tres familias y en las dos VMs del PC —el número de las UART, todas las
+  del micro; y todas se abren, con «ocupada» la del sistema y la que ya está abierta, y su error la que el micro no
+  abre—; y de los demás buses, el I2C6. **CERRADA** el 13-dic (Eduardo: *«cierra #1000»*). Lo que queda: en `#990`,
+  su paso 2 (`open`, `close`, `isOpen`, `configure` y la tabla de pines de la UART), donde «ya está abierta» será
+  «ocupada», y que `PinesPlaca` diga cuál es la UART del sistema; y en `#939` (V10), la tabla de pines del I2C y del
+  SPI.
 
 #### ✅ `#991` — los 63 casos del traductor de C# no los corre ninguna red: en `#990` la red salió verde y los 63 cayeron, y se vio al correrlos a mano (abierta el 12-dic, al acabar el paso 1 de `#990` · Eduardo: *«OK, añadelos a la red»* · **hecha y CERRADA** el 13-dic, de madrugada)
 
@@ -3035,7 +3054,7 @@ mantiene sola.»*
        perder `rs485`. `release()`, como hoy.
      - `id`, `tx`, `rx`, `baudrate`, `dataBits`, `stopBits` y `parity`, de sólo lectura; `rs485` y `dirPin`, con su
        `set`. Cerrada, `write`, `read` y `available` dan «la UART 1 no está abierta» (70027); `open()`, abierta,
-       «ya está abierta».
+       «ocupada» (70031, el de `#1000`; antes de ella, «ya está abierta»).
      - **Los pines de un -1:** los de la placa (la línea `uartN` del ENV); si no, los del micro, el primer par de su
        tabla; si tampoco, un error con nombre («la UART 1 no tiene pines por defecto en esta placa: dalos en el
        constructor»). Un pin que no está en la tabla del micro, otro («la UART 1 no va por el pin 2 en el RP2350: su
@@ -3045,7 +3064,8 @@ mantiene sola.»*
          32/33 y 44/45); la UART 1, tx 4, 8, 20 y 24, y rx 5, 9, 21 y 25 (la B, además, 36/37 y 40/41). Por
          defecto, 0/1 y 4/5. Los de la función AUX (tx y rx en los pines del CTS y el RTS), a V10.
        - STM32: la de cada chip, de su hoja de datos, con la AF de cada pin: la U575 de la Nucleo y la U5G9J de la
-         DK2.
+         DK2. La saca de los XML de ST `scripts/placas_buses.py` (en `buses.json`, sólo los pines con la AF de la
+         imagen); con otra, la USART2 también va por el PA15, su RX, con la AF3 (`#1000`).
        - ESP32: la matriz lleva cualquier UART a cualquier pin; no hay pines del micro por defecto, sólo los de la
          placa.
          - **Decidido** (Eduardo, 13-dic, con `#1000`: *«En las ESP32, salvo la UART0 las otras UARTs no tienen pin
@@ -3054,6 +3074,8 @@ mantiene sola.»*
            los del IDF (`uart_pins.h` de cada chip, los de su IOMUX), como los del micro —la 0, en todas; la 1, en
            la S3 y la P4; la de bajo consumo, los suyos—, con los de la placa delante; las demás, sin ninguno: sus
            pines, en el constructor. La tabla, en `#1000`.
+     - **`PinesPlaca` dice cuál es la UART del sistema** (de `#1000`, al cerrarla): hoy da las del micro (`uart: 1, 2,
+       …`) y los pines del sistema con su porqué («PA9-PA10, del cable del IDE»), no el número de la del sistema.
      - Al rehacer `Uart.mod`, la stdlib entera: hoy (visto el 12-dic, al comparar los `.mod` del paso 1) `modPio`
        apunta la interfaz de `Uart` de antes de `#958`, y `Air` y `Log`, una de `IO` anterior. En MOD9 sólo da un
        diagnóstico («compilado contra otra interfaz»), pero el `.mod` no es el que sale de su fuente.
@@ -4823,7 +4845,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   constructor—; las que funcionan al asignarlas, porque las lee cada operación (`baudrate` y `mode` de
   `Spi.Device`…), como están (Eduardo, 12-dic: *«ok»*). Y el patrón de la UART —`open`, `close`, `isOpen`,
   `configure` y la tabla de pines— en el I2C, el SPI y los demás. El mecanismo, del paso 1 de `#990`, ya está: una
-  propiedad sin `set` es de sólo lectura.
+  propiedad sin `set` es de sólo lectura. En las STM32, la tabla, con la AF de cada pin: hoy el port no mira los
+  pines del I2C ni del SPI, y unos llevan su bus con otra AF que la de la imagen (del I2C4, el SPI2 y el SPI3; en
+  `#1000`, al cerrarla).
 
 #### 🧊 `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*)
 
