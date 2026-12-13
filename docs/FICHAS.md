@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### 🔵 `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **por empezar**: el censo)
+#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · lo siguiente, el paso 2: usarlas todas)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2769,12 +2769,58 @@ mantiene sola.»*
   con el resto de puertos y dispositivos. Esta versión V9 trataba precisamente de eso, de poder utilizar los
   dispositivos y mejorar los drivers, así que este tema se arregla en V9.»* La ficha de cada placa es
   `docs/PLACAS.md`, que sale de lo que contesta la placa (en la P4, «UART 1, 2»).
-- **Lo siguiente:** el censo, placa a placa y por periférico (las UART, el I2C, el SPI, los pines y los demás
-  dispositivos): lo que tiene el micro, lo que usa el sistema (el cable, la flash, la pantalla…) y lo que da hoy a un
-  programa. Sin tocar código. Va con el paso 2 de `#990`, que toca el mismo código y necesita saber qué UART hay para
-  sus pines por defecto.
+- **El orden** (Eduardo, 13-dic): *«Lo primero, el número de UARTs de cada micro ha de ser el correcto, para todos los
+  que tenemos hoy en día. Segundo, todas las UARTs deben estar operativas, y si un puerto ya está en uso o reservado se
+  ha de indicar con un error que está ocupado y no se deja utilizar ( la UART 0 de los ESP32 ). Después viene el resto
+  que tenemos pendiente.»* Y por pasos: *«primero que se informe correctamente del número de UARTs. El segundo punto
+  que es la utilización de las UARTs es cuando deben salir si está ocupada o no.»*
+- **La fuente, la de cada fabricante** (Eduardo: *«Mira si el IDF informa de las UARTs que dispone el micro y si es así
+  lo utilizamos como la fuente fiable»*): en las ESP32, el `uart_port_t` del IDF (`UART_NUM_MAX`, el `SOC_UART_NUM` de
+  su `soc_caps.h`): las normales desde la 0, y detrás la de bajo consumo (`LP_UART_NUM_0`); en las STM32, el CMSIS de
+  cada chip (`stm32u575xx.h`, `stm32u5g9xx.h`); en la RP2350, el SDK de la Pico (`NUM_UARTS`, en
+  `hardware/platform_defs.h`).
+- **El censo** (13-dic, de esas fuentes y del código de cada familia):
+
+  | micro (placas) | las del micro | la del sistema | `uarts()`, antes |
+  |---|---|---|---|
+  | RP2350 (Pico 2, Metro) | 0, 1 | — (el cable es el USB) | 0, 1 |
+  | S3 | 0, 1, 2 | 0, el cable del IDE | 1, 2 |
+  | C3 | 0, 1 | 0, la consola del IDF (el cable es el USB) | 1 |
+  | C5 y C6 | 0, 1, y la 2, de bajo consumo | 0, la consola del IDF (el cable es el USB) | 1 |
+  | P4 (Function-EV, Waveshare) | de la 0 a la 4, y la 5, de bajo consumo | 0, el cable del IDE | 1, 2 |
+  | P4X | de la 0 a la 4, y la 5, de bajo consumo | — (el cable es el USB, y sin consola) | 1, 2 |
+  | S31 | de la 0 a la 3, y la 4, de bajo consumo | 0, el cable del IDE | 1, 2 |
+  | U575 (Nucleo) | USART1 a USART3, UART4, UART5, y la 6, la LPUART1 | 1, el cable (el VCP del ST-LINK) | de la 2 a la 5 |
+  | U5G9 (DK2) | USART1 a USART3, UART4, UART5, USART6, y la 7, la LPUART1 | 1, el cable (el VCP del ST-LINK) | de la 2 a la 6 |
+
+- **Decidido también** (Eduardo, 13-dic): la LPUART1 de las STM32, detrás de las normales, como numera el IDF la de
+  bajo consumo; y `Machine.uarts()` da todas las del micro, también la del sistema (*«Es la opción A, lo único es que
+  basta con que el aviso indique 'busy'. Pero lo mismo pasaría si intentamos abrir una UART ya abierta.»*): abrir la
+  del sistema, o una que ya está abierta, da el mismo error, que está ocupada.
+- **El paso 1, el número: hecho** (13-dic, `6b52bf9` de `runtime` y `180f630` de `toolchain`). La lista de cada familia
+  sale de esas fuentes —en las ESP32, de la 0 a `UART_NUM_MAX`; en las STM32, las del CMSIS, la LPUART1 detrás; en la
+  Pico, un `_Static_assert` con las del SDK—, y la dan `Machine.uarts()` y el INFO (`uartIds`). El Info de la placa,
+  en el IDE, en `bp placa info` y en el `placa_info` de la IA, dice cuántas y cuáles (Eduardo: *«Y el Info ha de
+  informar correctamente del número de UARTs»*): «UART        : 6 (0, 1, 2, 3, 4, 5)». Compilan las 7 imágenes de las
+  ESP32, las 2 de las STM32 y la de la Pico. En placa, grabadas con el OK de Eduardo: la S31, `uarts() = [0, 1, 2, 3,
+  4]`, y la P4 Waveshare, `[0, 1, 2, 3, 4, 5]`; las dos, con sus packs sin realojar, y la P4, con su GUI
+  (`GuiStartDemo`). A la P4 se le quitó el arranque de `Estacion` (Eduardo: *«Puedes quitar estación, es un programa de
+  demo»*): borrado `/sys/auto.txt`, que decía `/app/Estacion.mod`; el programa y su base siguen en la placa. Las demás
+  placas, con su lote.
+- **Mientras tanto** (hasta el paso 2): una UART de las nuevas (la 0, la 3, la 4, la de bajo consumo, la USART1, la
+  LPUART1) se abre sin error y no toca el micro: `write` y `read` dan -1 (visto en la S31, con la 3). Y en
+  `docs/PLACAS.md`, la fila de la S31, al día; la de la P4 Waveshare, la del 25-nov («1, 2»): con la imagen nueva habla
+  inglés y `PinesPlaca` pierde los pines del sistema (`#929`); las demás, hasta su lote.
+- **Lo siguiente, el paso 2: usarlas todas.** Que el código de cada familia las abra: en las ESP32, la 0 donde el
+  sistema no la usa (la P4X), la 3 y la 4 (sus tablas son de 3) y la de bajo consumo, con sus pines; en las STM32, la
+  LPUART1 (su reloj, su AF8, `LPUART1_IRQn`) y sus pines en `scripts/placas/buses.json`. La del sistema y una ya
+  abierta, «ocupada»: una clave nueva con su código (del grupo 7), la misma para las dos (hoy, una abierta con otros
+  pines da `uart.yaAbierta`, sin código). Las ranuras de recepción de las STM32 y la Pico (`BPVM_UART_RX_SLOTS`, el
+  fallo vecino). Y que `PinesPlaca` diga cuál es la del sistema. Va con el paso 2 de `#990` (`open`, `close`, `isOpen`,
+  `configure`), que toca el mismo código: su «ya está abierta» será «ocupada». Después, «el resto»: los demás buses y
+  dispositivos de cada placa.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
-- **Hecho cuando:** por decidir, con el censo.
+- **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 
 #### ✅ `#991` — los 63 casos del traductor de C# no los corre ninguna red: en `#990` la red salió verde y los 63 cayeron, y se vio al correrlos a mano (abierta el 12-dic, al acabar el paso 1 de `#990` · Eduardo: *«OK, añadelos a la red»* · **hecha y CERRADA** el 13-dic, de madrugada)
 
@@ -5049,7 +5095,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Cerrada** (8-dic; Eduardo, con el IDE en uso desde entonces: *«930 ya están no? ya he abierto el IDE varias veces y
   he visto el icono»*, el de `#922`).
 
-#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema)
+#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000`)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
   esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
@@ -5071,6 +5117,10 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   `sistema:`, sin decir nada. La S31 habla inglés (sin `language` en su ENV): su tabla de `PLACAS.md` sale sin la fila
   del sistema. Las demás placas se leyeron antes del H8.4, en español; con `placas_doc.py --mira`, una que hable inglés
   saldría «contesta OTRA COSA». Con el paso 2, que mire el código; y después, leer otra vez la S31.
+- **Y en la P4 Waveshare** (13-dic, grabada con la imagen de `#1000`, que habla inglés): igual, sin ninguna línea
+  `sistema:`; en `PLACAS.md` se queda su lectura del 25-nov, y se lee otra vez con la S31. Al leerla: su ENV no lleva
+  `audio` (la placa: «sonido: esta placa no lo tiene»), y los pines del sonido de esa lectura (9, 10, 12, 13 y 53)
+  salen libres.
 
 #### ✅ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas y el método de un null, hechos con `#931`** el 5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`: **CERRADA**)
 

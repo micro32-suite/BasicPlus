@@ -2594,7 +2594,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
       <td>Las <strong>instancias válidas</strong> de cada bus, tal como las toman
           <code>Uart.Port(id, …)</code>, <code>I2c.Bus(id, …)</code>, <code>Spi.Bus(id, …)</code>
           («el número es la longitud del array»): <code>[0, 1]</code> en RP2350; en un ESP32-S3
-          <code>uarts() = [1, 2]</code> (la 0 es el cable del IDE), <code>spis() = [2, 3]</code>.</td></tr>
+          <code>spis() = [2, 3]</code>. Las UART, todas las del micro, también la que usa el sistema: en un
+          ESP32-S3, <code>uarts() = [0, 1, 2]</code> (la 0 es la del cable del IDE).</td></tr>
   <tr><td><code>pins()</code> · <code>analogPins()</code> · <code>pwmPins()</code> · <code>pulsePins()</code> · <code>openDrainPins()</code>: <code>integer[]</code></td>
       <td>El <strong>mapa de pines</strong>: los GPIO que existen, y cuáles pueden leer analógico
           (<code>AnPin</code>), dar PWM, contar pulsos o salir en colector abierto. Lo que en BP se

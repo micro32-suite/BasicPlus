@@ -265,7 +265,7 @@ La imagen: `bpvm_esp32s31_merged.bin`.
 | Colector abierto | 0-1, 48-53, 55 |
 | I2C | 0, 1: cualquiera de los del programa |
 | SPI | 2, 3: cualquiera de los del programa |
-| UART | 1, 2: cualquiera de los del programa |
+| UART | 0, 1, 2, 3, 4: cualquiera de los del programa |
 
 El I2C 0 es de la placa (el táctil, el sonido, el reloj, el IMU y el medidor de la batería), en el 0 (SDA) y el 1 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 0, 1, 100000)` lo usa con ella (sus direcciones, ya cogidas); sale también a los pines 5 y 6 del conector H4, por un adaptador de nivel. Para un sensor tuyo, mejor el I2C 1, en dos de los seis libres del conector (sus pines 11 a 16: los GPIO 48 a 53): `I2c.HardI2C(1, 49, 48, 100000)`. Al sensor, la tensión del pin 3 (3,3 V, de fábrica); el 1 es la ENTRADA de la placa (de 5 a 40 V): nunca a un sensor.
 
