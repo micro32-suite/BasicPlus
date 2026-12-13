@@ -2741,7 +2741,7 @@ mantiene sola.»*
 
 - Su texto, y lo que habrá que decidir, en `V10_IDEAS.md` §E2.
 
-#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · lo siguiente, la parte 2: la VM-C de las placas)
+#### ⏳ `#1000` — las UART del micro no se pueden usar todas: la P4 tiene seis —la 0, el cable del IDE— y un programa sólo puede usar la 1 y la 2; y, por mirar, lo mismo con los demás buses y dispositivos de cada placa (abierta el 13-dic · de V8, sin número, «más puertos serie en las ESP32»: decidido el 2-oct, a V9 el 7-nov, archivado sin número el 6-dic · Eduardo: *«este tema se arregla en V9»* · **el paso 1, el número, hecho** el mismo día: `6b52bf9` de `runtime` y `180f630` de `toolchain` · **del paso 2, usarlas todas, la parte 1, hecha**: una abierta, «ocupada», en las dos VMs del PC, `6765da3` de `runtime` y `b3a6ad0` de `toolchain` · **y la parte 2**, la VM-C de las placas: la del sistema, «ocupada», y la que el micro no abre, su error, `b18eb25` de `runtime` y `9debc42` de `toolchain` · lo siguiente, la parte 3: cada familia)
 
 - **Lo visto** (13-dic, en el código y en los `soc_caps.h` del IDF 6.1). En las ESP32, la 0 es el cable del IDE, y de
   las demás el código de la familia sólo da la 1 y la 2 (`esp32/common/gpio_esp32.c`: la lista de los buses corta en
@@ -2850,6 +2850,25 @@ mantiene sola.»*
   declarados; las pruebas de C, 135; C#, 63); y `check-jc`, 238 y sus 2 SKIP. Lo siguiente, la parte 2, la VM-C de
   las placas: la del sistema, «ocupada»; el `init` de cada familia, con su error; y una ranura de recepción por cada
   UART del micro.
+- **El paso 2, la parte 2, la VM-C de las placas: hecha** (13-dic, `b18eb25` de `runtime` y `9debc42` de `toolchain`).
+  - **La del sistema, «ocupada»** (70031), y sus pines, sin tocar. Cada imagen la dice al arrancar, en su tabla
+    (`bpvm_caps_t.uart_sistema`): en las ESP32, la de su cable (lo dice su transporte: la 0 en la S3, la P4 y la S31)
+    y la de la consola del IDF (la 0 en la C3, la C5 y la C6); en las STM32, la USART1.
+  - **La que el micro no abre, con su error:** «la UART 1 no se ha podido abrir a 100 baudios (tx 4, rx 5)»
+    (`uart.noAbre`, 70032, sólo de la VM-C), y suelta entera; el porqué del IDF o del HAL, al log. El `init` de cada
+    familia dice si la abre (era `void`). En la Pico, cuyo SDK no dice que no a nada (una velocidad que su divisor no
+    da, la deja en su tope, callado), se mira con su misma cuenta: de 144 baudios a unos 9,4 millones. En las STM32,
+    por debajo de unos 2.400 baudios el HAL no la abre: hasta hoy, callado. Y hasta la parte 3, las que la familia
+    aún no abre (la 0 de la P4X; la 3, la 4 y la de bajo consumo de las ESP32; la LPUART1) dan este error: antes, se
+    abrían sin hacer nada.
+  - **Una ranura de recepción por cada UART del micro** (`BPVM_UART_RX_FIJAS`): en las STM32, ocho (unos 3 KB más de
+    SRAM); en la Pico, la de la 0 y la de la 1, y las cuatro `PioUART`, en las otras cuatro. Y la ranura, antes de
+    encender la interrupción (un byte que llegara en medio no tenía dónde ir). Las ESP32 no usan el anillo.
+  - **Probado:** `test-placa`, 111 bien (la del sistema, la que no se abre y las ranuras), y `test-boot2` y
+    `test-suelta`, con el `init` nuevo; compilan las 7 imágenes de las ESP32, las 2 de las STM32 y la de la Pico; la
+    red, VERDE (23 min, con las cifras de la anterior: la paridad, 240; en MOD8, 230 y los 10 SKIP declarados; las
+    pruebas de C, 135; C#, 63); y la referencia, en las dos lenguas. En placa, con la parte 3. Lo siguiente, la
+    parte 3: cada familia.
 - **Fuera de esta ficha, a V10:** enviar por el RMT (`#994`) y el DMA (`#993`).
 - **Hecho cuando:** por decidir (de las UART, los dos puntos de Eduardo; luego, «el resto que tenemos pendiente»).
 

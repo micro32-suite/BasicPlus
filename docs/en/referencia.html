@@ -2060,7 +2060,10 @@ out.flush()                                  <span class="comment">// without fl
   1</code>»). If one is not valid, it keeps none; a negative pin is not asked for. <code>release()</code> and the end of
   the RUN free them. The same UART, opened again —from another object or with <code>Uart.init</code>, with the same
   pins or with others—, is an error, «<code>the UART 1 is busy</code>» (<code>e.code</code> 70031; V9,
-  <code>#1000</code>): two objects are not two ports. <code>release()</code> it first. On a
+  <code>#1000</code>): two objects are not two ports. <code>release()</code> it first. The system's, busy too: on the
+  ESP32, the 0 (the IDE cable's or the console's; on the P4X, none); on the STM32, the 1 (the USART1, the cable's). And
+  if the micro does not open it —a speed its clock cannot give—, «<code>the UART 1 could not be opened at 100 baud (tx
+  4, rx 5)</code>» (<code>e.code</code> 70032, only on a board), keeping nothing. On a
   board with its pins in the ENV (<a href="#env">appendix A</a>, «The board's pins»), a UART can use the connector's
   and those of the board's RS485, these whole —tx and rx, the line's—; the LED, the CAN and the rest of the board's,
   no.

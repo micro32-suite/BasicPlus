@@ -2048,7 +2048,10 @@ sal.flush()                                  <span class="comment">// sin flush,
   vale, no se queda con ninguno; un pin negativo no se pide. <code>release()</code> y el final del RUN los sueltan. La
   misma UART, abierta otra vez —desde otro objeto o con <code>Uart.init</code>, con los mismos pines o con otros—, es
   un error, «<code>la UART 1 está ocupada</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): dos objetos no
-  son dos puertos. Antes, <code>release()</code>. En una placa con sus pines en
+  son dos puertos. Antes, <code>release()</code>. La del sistema, también ocupada: en las ESP32, la 0 (la del cable del
+  IDE o la de la consola; en la P4X, ninguna); en las STM32, la 1 (la USART1, la del cable). Y si el micro no la abre
+  —una velocidad que su reloj no da—, «<code>la UART 1 no se ha podido abrir a 100 baudios (tx 4, rx 5)</code>»
+  (<code>e.code</code> 70032, sólo en una placa), sin quedarse con nada. En una placa con sus pines en
   el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede usar los del conector y los del RS485
   de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo demás de la placa, no.
 </p>
