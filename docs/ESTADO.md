@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **14-dic (mediodía; `#931`, la parte 4b)** — **Los errores de la radio, con su código en las dos VMs: 28 claves más (80008–80035); la tabla del Bluetooth, en su versión 3; y `ErroresDeLaRadio`, al corpus**
+> - Eduardo: *«OK, 4b»*. Propuesto, tras el censo: el código en la tabla del Bluetooth (de la versión 2 a la 3; sólo
+>   la publican el firmware y el PC) y una clave con su código para cada motivo de `/sys/wifi.json`, que estaban
+>   escritos en el código. Eduardo: *«OK, sigue»*.
+> - La 4b (`6efcb72` de `runtime`, `2a537b5` de `toolchain`): en la VM-C, el `int32_t* cod` de la 4a en la capa
+>   común de la radio (`bpvm_wifi.c`, `bpvm_bt.c`) y en la tabla del Bluetooth (el PC, las ESP32 y el enlace de la P4
+>   con su C6); los cuatro builtins, con él. En la VM-Java, el Bluetooth simulado devuelve la clave, y la VM lanza
+>   con ella.
+> - Visto de paso: por `Air.Bluetooth`, un `scan` o un `connect` con el Bluetooth apagado lo para la stdlib antes de
+>   la VM, con su `throw` (sin código, en español): va con `#927`. La prueba, `samples/ErroresDeLaRadio.bp`, llama a
+>   los builtins (como `ErroresConTipo` con el del Mutex): 80008 y 80009, igual en las dos VMs, en los dos idiomas,
+>   en MOD8 y en JC. `test-wifi` mira ahora el código de los motivos del fichero.
+> - Compiladas las nueve imágenes, con los avisos de siempre; la Pico 2, +616 bytes (y 8 de RAM). La red, VERDE
+>   (23 min; 242 en MOD9); el corpus en JC, verde (240).
+> - **Lo siguiente:** la 4c, la carga (los overlays y los errores del enlace del AOT).
+> - **Lo que acecha:** la 4b, sin probar en una placa (la 7, con el OK de Eduardo): la radio de las ESP32 y el enlace
+>   de la P4 compilan con la tabla nueva, pero nadie los ha encendido. Nada subido (V9, abierta). En el árbol, sin
+>   commitear: `docs/iconos/uC32_icon.zip`.
+
 > **14-dic (mañana; `#931`, la parte 4a)** — **Los errores de los pines y los buses, con su código en las dos VMs: 53 claves más (70034–70086), y `ErroresDelMicro`, al corpus**
 > - Eduardo: *«continuamos con #931»*. La parte 4 (las capas de abajo), en cuatro: la 4a, el micro; la 4b, la radio
 >   (la WiFi y el Bluetooth); la 4c, la carga (los overlays y los errores del enlace del AOT); y la 4d, los prefijos

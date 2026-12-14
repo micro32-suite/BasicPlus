@@ -2550,9 +2550,10 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       <code>null</code>); el 3, la GUI; el 5, la carga (un overlay, un pack); el 6, los ficheros; el 7, la E/S del
       micro; el 8, la red; el 9, el sonido… Para saber qué error ha saltado, el código y no el texto. Lo llevan casi
       todos los que lanza la VM (los de los pines y los buses también: 70034, un pin que no existe; 70054, uno que es
-      de un bus); todavía no, los de la radio (la WiFi y el Bluetooth) y los que lanza la stdlib con su
-      <code>throw</code> (<code>IO.File</code>, <code>Json</code>…): 0, hasta que tengan el suyo. Una excepción tuya
-      lleva 0, o el que le des al crearla
+      de un bus; y los de la radio: 80020, encender la WiFi de una placa sin <code>/sys/wifi.json</code>); todavía
+      no, los que lanza la stdlib con su <code>throw</code> (<code>IO.File</code>, <code>Json</code>, un
+      <code>scan</code> con el Bluetooth apagado…): 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que
+      le des al crearla
       (<code>RuntimeError("sin papel", 42)</code>; en una clase tuya, <code>super(m, c)</code>): del 1 al 9 999, o
       con un grupo que no se use (del 100 en adelante).
 <pre><code><span class="kw">try</span>

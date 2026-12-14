@@ -1,0 +1,49 @@
+// ErroresDeLaRadio.bp — V9 #931 (14-dic), la parte 4b: los errores de la radio —la WiFi y el Bluetooth— con su
+// CÓDIGO, en las dos VMs. En el PC salen dos: buscar y conectar con el Bluetooth apagado (bt.scanApagado, 80008, y
+// bt.connectApagado, 80009). Se llaman sus builtins, que son públicos (Air.__btScan y Air.__btConnect), como
+// ErroresConTipo con el del Mutex: Air.Bluetooth mira antes si está encendido y lanza el suyo, sin código (con #927,
+// los throw de la stdlib). Cada uno se mira por su código (e.code), no por su texto, que cambia con el idioma; el
+// texto sale en la línea, y la paridad de las dos VMs lo compara. Una línea FALLO pone la red en rojo.
+// Lo demás —una placa sin radio, un /sys/wifi.json que no vale, la radio que no arranca— no sale en el PC: lo prueba
+// la VM-C (test-wifi), y en las placas, la parte 7.
+module ErroresDeLaRadio
+  import Core
+  import Air
+
+  var malas: integer := 0
+
+  function mira(que: string, codigo: integer, e: Core.Exception)
+    if e.code == codigo then
+      print "ok    " + que + ": " + intToString(e.code) + ": " + e.msg
+    else
+      malas += 1
+      print "FALLO " + que + ": [" + intToString(e.code) + ": " + e.msg + "], se esperaba el " + intToString(codigo)
+    endif
+  end mira
+
+  function noLanzo(que: string)
+    malas += 1
+    print "FALLO " + que + ": no lanzó"
+  end noLanzo
+
+  function Main()
+    var bt: Air.Bluetooth := Air.Bluetooth()
+    bt.turnOff()   // al acabar, vuelve a lo que diga su fichero
+
+    print "== el Bluetooth, apagado"
+    try
+      Air.__btScan(100)
+      noLanzo("scan")
+    catch e: Core.Exception
+      mira("scan", 80008, e)
+    endtry
+    try
+      var r: boolean := Air.__btConnect("02:00:00:00:00:09", "random")
+      noLanzo("connect: " + r)
+    catch e: Core.Exception
+      mira("connect", 80009, e)
+    endtry
+
+    print "ErroresDeLaRadio: " + intToString(malas) + " mal"
+  end Main
+end ErroresDeLaRadio

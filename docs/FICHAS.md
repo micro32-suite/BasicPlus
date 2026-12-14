@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5280,6 +5280,39 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       `#1000` (la UART); quedan 7: los overlays (2, para la 4c), la GUI que no está (1, para la 4d), y la WiFi y el
       Bluetooth (4, para la 4b). En la VM-Java, los cuatro que lanzaban el texto de `busDeQuien` y `busReservaPin`,
       hechos; quedan los overlays (2), el Bluetooth (3) y los dos del sandbox.
+  - **La 4b, hecha** (`6efcb72` de `runtime` y `2a537b5` de `toolchain`; Eduardo, *«OK, 4b»*, y *«OK, sigue»* a lo
+    propuesto): el porqué de la radio —la WiFi y el Bluetooth— lo escribe la capa común o la radio de debajo, y la VM
+    lo lanza con el código de su clave.
+    - En la VM-C, el `int32_t* cod` de la 4a, en la capa común: `bpvm_wifi.c` (encender, y el fichero: leerlo y
+      mirarlo) y `bpvm_bt.c` (encender, buscar y conectar); el motivo de una placa sin radio o con su tabla mal,
+      también con su código. Y `bpvm_msg_cod`, para una clave sin datos. Los cuatro builtins que lanzan, con él; el
+      arranque y el fin de un RUN, que van al log, pasan NULL.
+    - La tabla del Bluetooth, en su versión 3: `encender` y `buscar`, con `cod`. La publican el firmware y el PC,
+      ningún pack: `bt_host.c`, `bt_esp32.c` y el enlace de la P4 con su C6 (`radio_p4.c`; el de la WiFi, sin
+      código: lo suyo va al log). La de la WiFi no cambia: lo que falla debajo, lo cuenta su tarea, al log.
+    - Los motivos de `/sys/wifi.json`, que estaban escritos en el código (en español, sin clave): 8 claves nuevas,
+      `wifi.cfg.*`, en los dos idiomas.
+    - En la VM-Java, el Bluetooth simulado devuelve la clave del motivo, no su texto, y la VM lo lanza con ella.
+    - 28 claves con número, 80008 a 80035: el Bluetooth apagado, que no busca ni conecta (2, en las dos VMs); y en
+      la VM-C, una placa sin radio o con su tabla mal (6), lo que no se pudo preparar (4), `/sys/wifi.json` (8), la
+      radio de las ESP32 (4) y el enlace de la P4 con su C6 (4).
+    - Visto de paso: por `Air.Bluetooth`, un `scan` o un `connect` con el Bluetooth apagado no llega a la VM. La
+      stdlib lo mira antes y lanza el suyo, con el mismo texto en español y sin código: va con los `throw` de la
+      stdlib (`#927`). Los de la VM, 80008 y 80009, salen si se apaga entre las dos miradas, o llamando a su builtin.
+    - La prueba: `samples/ErroresDeLaRadio.bp`, al corpus: los dos errores que da el PC, llamando a sus builtins
+      (como `ErroresConTipo` con el del Mutex), cada uno por su código; igual en las dos VMs, en español y en inglés,
+      en MOD8 y escrito en JC. Lo demás no sale en el PC: lo de la VM-C, en `test-wifi`, que lo mira ahora por su
+      código; en las placas, en la 7.
+    - El manual (los dos): la radio, con su código (80020, encender la WiFi de una placa sin `/sys/wifi.json`); sin
+      él, los `throw` de la stdlib, también el `scan` con el Bluetooth apagado.
+    - Probado: las pruebas de C de la radio (`test-wifi`, 117; `test-bt`, 15), de la miVM (98) y del compilador
+      (491); compiladas las nueve imágenes, con los avisos de siempre; la imagen de la Pico 2, +616 bytes y 8 de RAM,
+      los dos `s_motivo_cod` (+624 y 8 la de la Metro). La red, VERDE (23 min; 242 en MOD9, 232 y los 10 SKIP de
+      siempre en MOD8, 242 con dos workers; las pruebas de C, 135); y el corpus en JC, verde (13 min; 240 y los 2
+      SKIP de siempre).
+    - Lo que queda, contado: en la VM-C, de los 7 sitios de las capas, 4 con la 4b; quedan 3, los overlays (2, para
+      la 4c) y la GUI que no está (1, para la 4d). En la VM-Java, los tres del Bluetooth, hechos; quedan los overlays
+      (2) y los dos del sandbox.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
