@@ -2550,10 +2550,10 @@ in <code>samples/overlay</code>.</p>
       group × 10 000 + number: 2, execution (20001, an integer division by zero; 20007, a method of a
       <code>null</code> object); 3, the GUI; 5, loading (an overlay, a pack); 6, files; 7, the micro's I/O; 8, the
       network; 9, sound… To know which error was raised, the code and not the text. Almost every error the VM raises
-      carries it; not yet a good part of those of the pins and buses (a pin that does not exist, a bus that is
-      already open), the WiFi ones, and those the stdlib raises with its own <code>throw</code>
-      (<code>IO.File</code>, <code>Json</code>…): 0, until they get theirs. An exception of yours carries 0, or the
-      one you give it when creating it
+      carries it (those of the pins and buses too: 70034, a pin that does not exist; 70054, one that belongs to a
+      bus); not yet those of the radio (the WiFi and the Bluetooth), and those the stdlib raises with its own
+      <code>throw</code> (<code>IO.File</code>, <code>Json</code>…): 0, until they get theirs. An exception of yours
+      carries 0, or the one you give it when creating it
       (<code>RuntimeError("out of paper", 42)</code>; in a class of yours, <code>super(m, c)</code>): from 1 to
       9 999, or with a group nobody uses (from 100 on).
 <pre><code><span class="kw">try</span>

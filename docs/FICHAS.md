@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5242,6 +5242,44 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     (el corpus en los dos idiomas; `PinesPantalla`, con `#929`) y la 7 (las placas, con el OK de Eduardo). Eran
     «unas 100» claves para la 3 y «unas 50» para la 4, contadas a ojo en la 2b: fueron 151 y 27, porque las
     primitivas y los helpers del AOT entraron en la 3.
+  - **La parte 4, en cuatro** (14-dic; Eduardo, *«continuamos con #931»*, y *«OK»* a empezar por la 4a): (4a) el
+    micro, el grupo 7: las capas de los pines y los buses, en las dos VMs, y una prueba que da cada error en las dos
+    y lo mira por su código; (4b) la radio, el 8: la WiFi y el Bluetooth (la razón del IDF, en el texto, como dato);
+    (4c) la carga, el 5: los overlays y los tres errores del enlace del AOT, por su `aot_<módulo>_lanza` (sin subir
+    la ABI: los packs lo toman al rehacerse en la tanda de la versión); (4d) los prefijos, «GUI: » (el 3) y
+    «sandbox: » (el 6).
+  - **La 4a, hecha** (`aa1d4f5` de `runtime` y `1f47fa3` de `toolchain`): el porqué de un pin o de un bus lo
+    escribe la capa de abajo, y la VM lo lanza con el código de la clave con que se escribió.
+    - En la VM-C, `bpvm_msgf_cod`: el texto, y en `*cod` el código de su clave. Las capas lo dejan en un
+      `int32_t* cod` nuevo, al final de su firma (lo decidido el 5-dic): `gpio.c`, `bpvm_machine.c`, `bpvm_bus.c`,
+      `i2c.c` y `spi.c` (`uart.c` ya lo tenía). Quien lo lanza al programa, con él: los builtins de los pines, los
+      buses, el PWM, los pulsos, el NeoPixel y el ADC, 27 sitios. Quien lo lleva al log —el arranque, el ENV, la HAL
+      de los packs, la SD, y la pantalla, el táctil y el sonido de los firmwares— pasa NULL. Lo que se exporta a los
+      packs (la BIOS), con la firma de antes: la ABI no cambia.
+    - En la VM-Java, `busDeQuien` y `busReservaPin` devuelven un `Fallo` —la clave y sus datos— en vez del texto:
+      quien lo lanza, con su código; la PIO, el texto, que es un dato del error de su máquina (`pioMaquina`).
+    - 53 claves con número, 70034 a 70086: los pines (7 en las dos VMs; 13 sólo en la VM-C: lo que no tiene el micro
+      de una placa, y los pines del sistema, de la placa y de los packs), el pin que es de un bus, de la PIO o de una
+      UART, la instancia que no existe, los buses (7 en las dos y 6 en la VM-C), el I2C (8), el SPI (4), y el
+      NeoPixel, el ADC y el RS485 de la placa. Con ellas, lo que `#1000` vio de paso (13-dic): la UART que no existe
+      (70057), y el pin de la placa o de un bus que la UART no puede tomar (70050 a 70054).
+    - Antes de numerar, el censo de cada clave: todos sus caminos que lanzan, con ella (la regla de la 2b); los
+      demás van al log. El censo de la parte 3 no miraba las carpetas de los firmwares de `esp32c3` a `esp32s31`
+      (sólo `esp32`): ahora sí.
+    - La prueba: `samples/ErroresDelMicro.bp`, al corpus: 24 errores del micro que da el PC, cada uno por su código;
+      igual en las dos VMs, en español y en inglés, en MOD8 y escrito en JC. Lo que sólo da una placa (un pin del
+      sistema o de la placa, uno sin PWM…): sus capas, en las pruebas de C (`test-bus`, `test-placa`); su código, en
+      la 7.
+    - El manual (los dos): los pines y los buses, con su código; sin él, la radio y los `throw` de la stdlib.
+    - Probado: las pruebas de C de las capas, de la miVM (98) y del compilador (491); compiladas las nueve imágenes,
+      con los avisos de siempre; la imagen de la Pico 2, +792 bytes (+808 la de la Metro), sin RAM nueva (las dos, la
+      de `HEAD` y ésta, compiladas desde carpetas del mismo largo). La red, VERDE (23 min; 241 en MOD9, 231 y los 10
+      SKIP de siempre en MOD8, 241 con dos workers; las pruebas de C, 135); y el corpus en JC, verde (13 min; 239 y
+      los 2 SKIP de siempre).
+    - Lo que queda, contado: en la VM-C, de los 35 sitios de las capas del censo de la parte 3, 27 con la 4a y 1 con
+      `#1000` (la UART); quedan 7: los overlays (2, para la 4c), la GUI que no está (1, para la 4d), y la WiFi y el
+      Bluetooth (4, para la 4b). En la VM-Java, los cuatro que lanzaban el texto de `busDeQuien` y `busReservaPin`,
+      hechos; quedan los overlays (2), el Bluetooth (3) y los dos del sandbox.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

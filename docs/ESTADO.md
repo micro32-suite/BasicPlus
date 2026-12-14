@@ -27,6 +27,23 @@
 
 ## Última sesión
 
+> **14-dic (mañana; `#931`, la parte 4a)** — **Los errores de los pines y los buses, con su código en las dos VMs: 53 claves más (70034–70086), y `ErroresDelMicro`, al corpus**
+> - Eduardo: *«continuamos con #931»*. La parte 4 (las capas de abajo), en cuatro: la 4a, el micro; la 4b, la radio
+>   (la WiFi y el Bluetooth); la 4c, la carga (los overlays y los errores del enlace del AOT); y la 4d, los prefijos
+>   («GUI: » y «sandbox: »). Con su *«OK»*, la 4a.
+> - La 4a (`aa1d4f5` de `runtime`, `1f47fa3` de `toolchain`): en la VM-C, las capas de los pines y los buses dejan
+>   el código de su clave en un `int32_t* cod` (`bpvm_msgf_cod`), y los builtins lanzan con él (27 sitios); quien lo
+>   lleva al log pasa NULL. En la VM-Java, un `Fallo` —la clave y sus datos— en vez del texto. 53 claves con número;
+>   entre ellas, las de los errores con 0 que salieron ayer en las pruebas de la UART (la que no existe, el pin de la
+>   placa o de otro bus).
+> - La prueba, `samples/ErroresDelMicro.bp`: 24 errores del micro que da el PC, cada uno por su código; igual en las
+>   dos VMs, en los dos idiomas, en MOD8 y en JC. Compiladas las nueve imágenes, con los avisos de siempre; la Pico 2,
+>   +792 bytes. La red, VERDE (23 min; 241 en MOD9); el corpus en JC, verde (239).
+> - **Lo siguiente:** la 4b, la radio.
+> - **Lo que acecha:** la 4a, sin probar en una placa (la 7, con el OK de Eduardo): lo que sólo da una placa (un pin
+>   del sistema o de la placa, uno sin PWM) tiene sus capas probadas en el PC, pero no su código. Nada subido (V9,
+>   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **13-dic (todo el día; `#1000`, `#990` y FICHAS, la única fuente)** — **`#1000`, abierta y CERRADA: todas las UART del micro, en las tres familias, con «ocupada» la del sistema y la ya abierta; y de paso, en las STM32, el fallo de CubeMX, el VDDIO2, la carrera de la HAL en el I2C y el I2C6 de la DK2. Por la mañana, FICHAS, la única fuente: lo que V8 dejó abierto, a V10.**
 > - FICHAS (`e28b7a90`; Eduardo: *«hasta que no estén en fichas no es oficial»*): lo que V8 dejó abierto, a V10, en
 >   un bloque al principio de §ABIERTAS (once fichas archivadas sin cerrar, y ocho temas sin número, ahora `#992` a

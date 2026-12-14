@@ -1,0 +1,214 @@
+// ErroresDelMicro.bp — V9 #931 (14-dic), la parte 4a: los errores del micro —los pines y los buses— con su CÓDIGO, en
+// las dos VMs. El porqué lo escribe la capa de abajo (en la VM-C, gpio.c, bpvm_bus.c, i2c.c y spi.c; en la VM-Java,
+// gpioReclamar y busAbrir), y la VM lo lanza con el código de la clave con que se escribió. Cada uno se mira por su
+// código (e.code), no por su texto, que cambia con el idioma; el texto sale en la línea, y la paridad de las dos VMs lo
+// compara. Una línea FALLO pone la red en rojo.
+// Es del PC (la red): el perfil RP2350A —30 pines, los analógicos del 26 al 29; PWM, pulsos y colector abierto en
+// todos; los buses 0 y 1—. Lo que sólo tiene una placa —un pin del sistema, de la placa o de un pack, uno sin PWM…— lo
+// prueba la VM-C (test-bus, test-placa). Todo se suelta a mano, en su sitio: lo que suelta un destructor sale cuando
+// pasa el GC, que no es igual en las dos VMs.
+module ErroresDelMicro
+  import Core
+  import Adc
+  import Gpio
+  import I2c
+  import Spi
+  import Uart
+  import modPio
+
+  var malas: integer := 0
+
+  function mira(que: string, codigo: integer, e: Core.Exception)
+    if e.code == codigo then
+      print "ok    " + que + ": " + intToString(e.code) + ": " + e.msg
+    else
+      malas += 1
+      print "FALLO " + que + ": [" + intToString(e.code) + ": " + e.msg + "], se esperaba el " + intToString(codigo)
+    endif
+  end mira
+
+  function noLanzo(que: string)
+    malas += 1
+    print "FALLO " + que + ": no lanzó"
+  end noLanzo
+
+  // un SET a su pin, arriba y abajo: lo justo para que una máquina de la PIO tenga uno
+  function parpadeo(): modPio.Program
+    var p: modPio.Program := modPio.Program("parpadeo")
+    p.addSet(modPio.PINS, 1)
+    p.addSet(modPio.PINS, 0)
+    return p
+  end parpadeo
+
+  function Main()
+    var rx: integer[] := newIntArray(8)
+
+    print "== los pines"
+    try
+      var p: Gpio.Pin := Gpio.Pin(99, Gpio.Pin.OUTPUT)
+      noLanzo("Pin(99)")
+    catch e: Core.Exception
+      mira("Pin(99)", 70034, e)
+    endtry
+    try
+      var a: Gpio.AnPin := Gpio.AnPin(5)
+      noLanzo("AnPin(5)")
+    catch e: Core.Exception
+      mira("AnPin(5)", 70035, e)
+    endtry
+    var digital: Gpio.Pin := Gpio.Pin(26, Gpio.Pin.OUTPUT)
+    try
+      var a: Gpio.AnPin := Gpio.AnPin(26)
+      noLanzo("AnPin(26), de un Pin")
+    catch e: Core.Exception
+      mira("AnPin(26), de un Pin", 70036, e)
+    endtry
+    digital.release()
+    var analogico: Gpio.AnPin := Gpio.AnPin(27)
+    try
+      var p: Gpio.Pin := Gpio.Pin(27, Gpio.Pin.OUTPUT)
+      noLanzo("Pin(27), de un AnPin")
+    catch e: Core.Exception
+      mira("Pin(27), de un AnPin", 70037, e)
+    endtry
+    analogico.release()
+    try
+      var c: Adc.Channel := Adc.Channel(9)
+      noLanzo("Adc.Channel(9)")
+    catch e: Core.Exception
+      mira("Adc.Channel(9)", 70084, e)
+    endtry
+
+    print "== un pin de otro: de un bus, de una UART, de la PIO"
+    var i2c0: I2c.Bus := I2c.Bus(0, 4, 5, 100000)
+    try
+      var p: Gpio.Pin := Gpio.Pin(4, Gpio.Pin.OUTPUT)
+      noLanzo("Pin(4), del I2C 0")
+    catch e: Core.Exception
+      mira("Pin(4), del I2C 0", 70054, e)
+    endtry
+    var uart1: Uart.HardUART := Uart.HardUART(1, 8, 9, 9600, 8, 1, Uart.UART.PARITY_NONE)
+    try
+      var p: Gpio.Pin := Gpio.Pin(8, Gpio.Pin.OUTPUT)
+      noLanzo("Pin(8), de la UART 1")
+    catch e: Core.Exception
+      mira("Pin(8), de la UART 1", 70056, e)
+    endtry
+    uart1.release()
+    var luz: modPio.StateMachine := modPio.PIO(0).stateMachine(parpadeo())
+    luz.setFreq(5000)
+    luz.setSetPins(10, 1)
+    luz.active(true)
+    try
+      var p: Gpio.Pin := Gpio.Pin(10, Gpio.Pin.OUTPUT)
+      noLanzo("Pin(10), de la PIO 0")
+    catch e: Core.Exception
+      mira("Pin(10), de la PIO 0", 70055, e)
+    endtry
+    luz.active(false)
+    luz.release()
+
+    print "== el I2C"
+    try
+      var b: I2c.Bus := I2c.Bus(5, 4, 5, 100000)
+      noLanzo("I2C 5")
+    catch e: Core.Exception
+      mira("I2C 5", 70057, e)
+    endtry
+    try
+      var b: I2c.Bus := I2c.Bus(1, -1, -1, 100000)
+      noLanzo("I2C 1, sin pines")
+    catch e: Core.Exception
+      mira("I2C 1, sin pines", 70058, e)
+    endtry
+    try
+      var b: I2c.Bus := I2c.Bus(0, 6, 5, 100000)
+      noLanzo("I2C 0, con otro sda")
+    catch e: Core.Exception
+      mira("I2C 0, con otro sda", 70060, e)
+    endtry
+    try
+      var b: I2c.Bus := I2c.Bus(0, 4, 5, 400000)
+      noLanzo("I2C 0, a 400 kHz")
+    catch e: Core.Exception
+      mira("I2C 0, a 400 kHz", 70061, e)
+    endtry
+    try
+      var r: integer := I2c.writeReadBus(1, 0x40, [1], 1, rx, 1)
+      noLanzo("writeRead en el I2C 1, sin abrir: " + intToString(r))
+    catch e: Core.Exception
+      mira("writeRead en el I2C 1, sin abrir", 70071, e)
+    endtry
+    try
+      var r: integer := I2c.writeReadBus(0, 0x80, [1], 1, rx, 1)
+      noLanzo("writeRead a la 0x80: " + intToString(r))
+    catch e: Core.Exception
+      mira("writeRead a la 0x80", 70072, e)
+    endtry
+    try
+      var r: integer := I2c.executeBus(0, 0x40, [1, 1, 1, 1, 1, 1, 1, 1], 4, [1, 2, 3, 4], rx)
+      noLanzo("una transacción de 4 mensajes: " + intToString(r))
+    catch e: Core.Exception
+      mira("una transacción de 4 mensajes", 70073, e)
+    endtry
+    try
+      var r: integer := I2c.executeBus(0, 0x40, [1, 0], 1, [0], rx)
+      noLanzo("un mensaje vacío: " + intToString(r))
+    catch e: Core.Exception
+      mira("un mensaje vacío", 70074, e)
+    endtry
+    try
+      var r: integer := I2c.executeBus(0, 0x40, [2, 2, 2, 2, 2, 2], 3, [0], rx)
+      noLanzo("tres lecturas de 2 bytes: " + intToString(r))
+    catch e: Core.Exception
+      mira("tres lecturas de 2 bytes", 70075, e)
+    endtry
+    i2c0.release()
+    try
+      I2c.releaseBus(0)
+      noLanzo("soltar el I2C 0 otra vez")
+    catch e: Core.Exception
+      mira("soltar el I2C 0 otra vez", 70062, e)
+    endtry
+
+    print "== el SPI"
+    var spi0: Spi.Bus := Spi.Bus(0, 2, 3, -1, 1000000, 0)
+    try
+      var b: Spi.Bus := Spi.Bus(0, 2, 3, 7, 1000000, 0)
+      noLanzo("SPI 0, con miso")
+    catch e: Core.Exception
+      mira("SPI 0, con miso", 70059, e)
+    endtry
+    try
+      var d: Spi.Device := Spi.Device(1, 12, 1000000, 0)
+      noLanzo("un dispositivo del SPI 1, sin abrir")
+    catch e: Core.Exception
+      mira("un dispositivo del SPI 1, sin abrir", 70079, e)
+    endtry
+    var lento: Spi.Device := Spi.Device(0, 12, 100000, 0)
+    try
+      var r: integer := lento.write(newIntArray(300), 300)
+      noLanzo("300 bytes a 100 kHz: " + intToString(r))
+    catch e: Core.Exception
+      mira("300 bytes a 100 kHz", 70064, e)
+    endtry
+    lento.release()
+    try
+      var r: integer := lento.write([1], 1)
+      noLanzo("write tras release(): " + intToString(r))
+    catch e: Core.Exception
+      mira("write tras release()", 70080, e)
+    endtry
+    var otro: Spi.Device := Spi.Device(0, 13, 1000000, 0)
+    spi0.release()
+    try
+      var r: integer := otro.write([1], 1)
+      noLanzo("write con el SPI 0 suelto: " + intToString(r))
+    catch e: Core.Exception
+      mira("write con el SPI 0 suelto", 70081, e)
+    endtry
+    otro.release()
+
+    print "ErroresDelMicro: " + intToString(malas) + " mal"
+  end Main
+end ErroresDelMicro
