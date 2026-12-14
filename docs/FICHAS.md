@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5381,6 +5381,50 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - **La parte 4, hecha:** ningún prefijo sin clave en las dos VMs. Sin código quedan, a propósito, el `throw` del
       programa y los de la stdlib (el paso 3, con `#927`), y `eventraiseAridadFueraRango` (un seguro: nombrado, no
       tocado, en la 2b). Lo siguiente, la 5: que no vuelva a pasar.
+  - **La 5, hecha** (`cdabbfc` de `runtime` y `09810d5` de `toolchain`; Eduardo, *«No se, demasiados cambios a estas
+    alturas. Me da miedo que entremos otra vez en bucle de errores»* a la grande —un tipo nuevo para las claves, que
+    comprobaran gcc y javac: unos 600 sitios—, y *«Si, me parece mas razonable»* a ésta): que no vuelva a pasar, con
+    una comprobación que sólo lee el código; y los tres errores que encontró, con su número.
+    - Lo encontrado: tres errores que la VM lanzaba con el código 0, porque su clave no tenía número y la VM, al no
+      encontrarlo, pone 0 sin avisar. El censo de la parte 4 daba por buenas las formas «con código» sin mirar si la
+      clave lo tenía. Son `fueraBuffer` —`File.read()` y `File.write()` con un trozo que se sale del buffer, un
+      `IndexError`, en las dos VMs— y, en la VM-C, la lectura que falla a medias en `readFile` y `readFileBytes`
+      (`readfileErrorLectura` y `readfilebytesErrorLectura`; la VM-Java lo lee todo de una vez, y da el 60001).
+    - Con su número: 60040, 60041 y 60042. El código de las VMs, sin tocar; en la VM-C, sólo su tabla generada.
+    - La comprobación, en `scripts/gen_mensajes.py` (`revisa_lo_que_se_lanza`; en los dos modos, y la red la corre en
+      `check_mensajes`): lee el C de la VM-C —sin sus pruebas, sus herramientas ni lo de terceros— y el Java de la
+      miVM, y sale en rojo, con el fichero y la línea, si (1) una clave con la que se lanza no tiene código: en la
+      VM-C, la sigue desde cada llamada a una forma de lanzar —las que acaban pasándola a `bpvm_codigo`, que encuentra
+      solas: hoy, 15— hasta donde se escribe: en la llamada, en una variable (lo que se le asigna en el bloque donde
+      se declara, como el alcance de C) o en lo que devuelve una función; si no sabe qué clave llega, lo dice. En la
+      VM-Java, una clave de `Vm` escrita fuera del texto de un mensaje (`M.t`, `M.m`). O si (2) se lanza un texto sin
+      clave fuera de lo del programa: su `throw` (`BUILTIN_THROW_ERROR` y `h_throw_str`; `THROW_RTE`, `THROW_ERROR` y
+      `THROW_CODIGO`) y el seguro de `__eventRaise` (`EVENT_RAISE`). Hoy: 404 llamadas en la VM-C y 258 claves
+      escritas en la VM-Java, todas con su código; sin clave, los 6 sitios del programa. Tarda 2 s.
+    - Probada con sabotajes en memoria, sin tocar el código: un texto sin clave en un builtin y en otro `case` de la
+      VM-Java, una forma nueva con una clave sin código, una clave sin código en un `Fallo`, una asignada fuera de un
+      bucle y reasignada dentro (con el lanzamiento dentro), y una que llega por un camino que no sigue (el campo de
+      un `struct`): cada uno, su fallo, en su línea. Y sin los tres números, los tres, en sus cuatro sitios.
+    - Lo que no ve: una capa de abajo de la VM-C que escribe su texto y no pone su código (su `int32_t* cod`), y una
+      forma de lanzar muy distinta de las de hoy. Lo primero lo ve la paridad, cuando una prueba mira el código.
+    - Descartado (Eduardo): el tipo nuevo, quitar `throwBpError` y tocar `eventraise`, que se queda como se decidió
+      en la 2b.
+    - La prueba: `samples/ErroresFueraDelBuffer.bp`, al corpus: `read` y `write` con un trozo que se sale, por sus
+      builtins (`IO.File` pasa siempre el buffer entero), cada uno por su código, el 60040; igual en las dos VMs, en
+      español y en inglés, en MOD8 y escrito en JC. La lectura a medias no se provoca en el PC.
+    - El manual, sin cambios: decía «casi todos» los que lanza la VM, y lo sigue siendo (el seguro de
+      `__eventRaise`, a propósito).
+    - Probado: las pruebas de la miVM (98) y del compilador (491); la imagen de la Pico 2, +40 bytes (las tres
+      entradas de la tabla) y la misma RAM. Las otras imágenes, sin compilar: el C que cambia es sólo esa tabla
+      generada, la misma en todas, sin una clave nueva. La red, VERDE (24 min; 244 en MOD9, 234 y los 10 SKIP de
+      siempre en MOD8, 244 con dos workers; las pruebas de C, 136); y el corpus en JC, verde (13 min; 242 y los 2 SKIP
+      de siempre).
+    - Tras la red, el seguimiento de la variable, corregido: miraba sólo el bloque más interior con una asignación,
+      y no veía una clave asignada fuera de un bucle y reasignada dentro, con el lanzamiento dentro (el sabotaje del
+      bucle, escrito para probarlo); ahora, el bloque donde se declara. Con el código de hoy da lo mismo: el
+      generador, vuelto a correr, y los sabotajes, bien.
+    - Para un programa sólo cambia eso: los tres errores, de 0 a su número. Lo siguiente, la 6: el corpus en los dos
+      idiomas y las pruebas que miran el código; `PinesPantalla`, con `#929`.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

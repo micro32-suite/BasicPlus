@@ -1,0 +1,55 @@
+// ErroresFueraDelBuffer.bp — V9 #931 (14-dic), la parte 5: File.read() y File.write() con un trozo que se sale del
+// buffer (fueraBuffer, un IndexError) salían con el código 0 en las dos VMs, porque su clave no tenía código; ahora,
+// el 60040. Lo encontró la comprobación que lee el código de las dos VMs (scripts/gen_mensajes.py). A los builtins de
+// abajo, porque IO.File pasa siempre el buffer entero (0, len) y no llega a este error. Cada caso se mira por su código
+// (e.code), no por su texto, que cambia con el idioma; el texto sale en la línea, y la paridad de las dos VMs lo
+// compara. Una línea FALLO pone la red en rojo.
+// Los otros dos que salían con 0 —readFile y readFileBytes cuando la lectura falla a medias, 60041 y 60042, sólo en la
+// VM-C— no se provocan en el PC.
+module ErroresFueraDelBuffer
+  import Core
+  import IO
+
+  var malas: integer := 0
+
+  function mira(que: string, codigo: integer, e: Core.Exception)
+    if e.code == codigo then
+      print "ok    " + que + ": " + intToString(e.code) + ": " + e.msg
+    else
+      malas += 1
+      print "FALLO " + que + ": [" + intToString(e.code) + ": " + e.msg + "], se esperaba el " + intToString(codigo)
+    endif
+  end mira
+
+  function noLanzo(que: string)
+    malas += 1
+    print "FALLO " + que + ": no lanzó"
+  end noLanzo
+
+  function Main()
+    writeFile("errores_buffer.txt", "hola")
+    var st: byte[] := newByteArray(IO.__fstateSize("errores_buffer.txt"))
+    IO.__fopen(st, "errores_buffer.txt", 3)   // 3, "r+": se lee y se escribe
+    var b: byte[] := newByteArray(4)
+
+    print "== File.read(), 5 bytes en un buffer de 4"
+    try
+      var n: integer := IO.__fread(st, b, 0, 5)
+      noLanzo("read: " + intToString(n))
+    catch e: Core.Exception
+      mira("read", 60040, e)
+    endtry
+
+    print "== File.write(), desde el byte 2, 3 bytes de un buffer de 4"
+    try
+      IO.__fwrite(st, b, 2, 3)
+      noLanzo("write")
+    catch e: Core.Exception
+      mira("write", 60040, e)
+    endtry
+
+    IO.__fclose(st)
+    IO.removeFile("errores_buffer.txt")
+    print "ErroresFueraDelBuffer: " + intToString(malas) + " mal"
+  end Main
+end ErroresFueraDelBuffer

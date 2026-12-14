@@ -27,6 +27,26 @@
 
 ## Última sesión
 
+> **14-dic (noche; `#931`, la parte 5)** — **Que no vuelva a pasar: el generador lee lo que lanzan las dos VMs y exige su código; encontró tres errores que salían con 0 (`fueraBuffer`, y la lectura a medias de `readFile` y `readFileBytes`), ahora con su número (60040–60042)**
+> - Propuesta primero la grande: un tipo nuevo para las claves, que comprobaran gcc y javac (unos 600 sitios).
+>   Eduardo: *«No se, demasiados cambios a estas alturas. Me da miedo que entremos otra vez en bucle de errores»*. La
+>   pequeña —sólo leer el código, en el generador, y dar su número a los tres—: *«Si, me parece mas razonable»*.
+> - La comprobación (`scripts/gen_mensajes.py`, que la red ya corre): toda clave con la que se lanza, con su código (en
+>   la VM-C, siguiéndola desde cada forma de lanzar hasta donde se escribe); y sin clave, sólo lo del programa. Antes
+>   de los números daba los tres; seis sabotajes en memoria, cada uno con su fallo.
+> - Los tres (`09810d5` de `toolchain`, `cdabbfc` de `runtime`): tres líneas en `codigos/ficheros.properties` y la
+>   tabla de la VM-C, regenerada; el código de las VMs, sin tocar. La prueba, `samples/ErroresFueraDelBuffer.bp`, al
+>   corpus: `read` y `write` con un trozo fuera del buffer, el 60040, igual en las dos VMs, en los dos idiomas, en
+>   MOD8 y en JC.
+> - La Pico 2, +40 bytes. La red, VERDE (24 min; 244 en MOD9); el corpus en JC, verde (242).
+> - Tras la red, el seguimiento de la variable, corregido: no veía una clave asignada fuera de un bucle y reasignada
+>   dentro, con el lanzamiento dentro; ahora mira el bloque donde se declara. Con el código de hoy, lo mismo.
+> - **Lo siguiente:** la 6, el corpus en los dos idiomas y las pruebas que miran el código; `PinesPantalla`, con
+>   `#929`.
+> - **Lo que acecha:** la comprobación no ve una capa de abajo de la VM-C que escribe su texto sin poner su código, ni
+>   una forma de lanzar muy distinta de las de hoy. Nada subido (V9, abierta). En el árbol, sin commitear:
+>   `docs/iconos/uC32_icon.zip`.
+
 > **14-dic (tarde; `#931`, la parte 4d)** — **Los dos prefijos que quedaban, con su clave y su código: «GUI: » (30013, en la VM-C) y «sandbox: » (60039, en la VM-Java); la parte 4, hecha**
 > - Eduardo: *«OK, adelante»* a analizarla. Propuesto: una clave para cada prefijo, con su porqué como dato y el
 >   texto igual, como el «no carga» de la 4c (y no un código por cada porqué de la GUI, que pedía tocar el generador
