@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5299,6 +5299,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - Visto de paso: por `Air.Bluetooth`, un `scan` o un `connect` con el Bluetooth apagado no llega a la VM. La
       stdlib lo mira antes y lanza el suyo, con el mismo texto en español y sin código: va con los `throw` de la
       stdlib (`#927`). Los de la VM, 80008 y 80009, salen si se apaga entre las dos miradas, o llamando a su builtin.
+      Lo mismo un `turnOn` en una placa sin él. Eduardo: *«La opción A»*: se queda así, con `#927`.
     - La prueba: `samples/ErroresDeLaRadio.bp`, al corpus: los dos errores que da el PC, llamando a sus builtins
       (como `ErroresConTipo` con el del Mutex), cada uno por su código; igual en las dos VMs, en español y en inglés,
       en MOD8 y escrito en JC. Lo demás no sale en el PC: lo de la VM-C, en `test-wifi`, que lo mira ahora por su
@@ -5313,6 +5314,39 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - Lo que queda, contado: en la VM-C, de los 7 sitios de las capas, 4 con la 4b; quedan 3, los overlays (2, para
       la 4c) y la GUI que no está (1, para la 4d). En la VM-Java, los tres del Bluetooth, hechos; quedan los overlays
       (2) y los dos del sandbox.
+  - **La 4c, hecha** (`36f5181` de `runtime` y `3764dc0` de `toolchain`; Eduardo, *«La opción A. Sigue 4c»*, y *«OK»* a
+    lo propuesto: la A para los overlays, la B para el AOT): los errores de la carga —los de un overlay— y lo que una
+    native busca al correr y no está, con su código.
+    - Los overlays, en las dos VMs (la A): cada condición del programa que llama, con su clave y su código —otro
+      cargado ya, hilos vivos, ficheros abiertos, el recolector apagado, algo fijo en medio; y al descargar, hilos
+      vivos y lo que queda del programa (un objeto suyo, o algo que lo apunta)—; y el programa que no carga, uno
+      solo, `overlay.noCarga` («Overlay.load: {0}»), con su porqué —el que escriben el cargador o el enlazador— como
+      dato: el texto, igual byte a byte. En la VM-C, el `int32_t* cod` de la 4a en `bpvm_overlay_cargar`, `cerrar`,
+      `soltar`, `apartar` y `lo_que_queda`; y el heap descarrilado, con su clave también en el camino del overlay.
+    - El AOT (la B): el C de una native ya no lleva el texto, en español (`#928`), de lo que busca al correr y no
+      está: lo lanza por un builtin interno nuevo, el -5 (`BPVM_NATIVA_ENLACE`, como los cuatro del `try`), con su
+      código y tres nombres —el módulo de la native, la native y lo que pide—, y la VM pone el texto de su clave, en
+      su idioma, empezando por lo que hay que hacer: «AOT: recompila 'X': su native 'f' pide 'X.g'…». Sin tocar la
+      ABI ni la tabla de helpers: una VM de antes lo rechaza con el error de un `try` ajeno.
+    - 14 claves con número: 13 del grupo 5 —los overlays (10, 50009 a 50018) y el enlace del AOT (3, 50019 a 50021,
+      sólo en la VM-C)— y `heapDescarrilado` (20111), en el 2. Y fuera `builtin_throw` (un RuntimeError sin código):
+      los overlays eran su último uso, salvo la GUI (la 4d), y sin ellos la Nucleo, la esp32 y la c3 avisaban de una
+      función sin usar.
+    - La prueba: `samples/ErroresDeLaCarga.bp`, al corpus: lo que da un programa solo —fuera de Main, con otro hilo
+      vivo, con un fichero abierto, y uno que no carga—, cada uno por su código; igual en las dos VMs, en español y
+      en inglés, en MOD8 y escrito en JC. Lo que necesita otro programa, en `tools/overlay_smoke.py`, que ahora
+      imprime y mira también el código, en las dos VMs y en el micro simulado. Y el AOT, en `test-aotenlace` (nueva):
+      el C de una native, con su versión (la encuentra) y con otra sin lo que pide (el 50020, en los dos idiomas); el
+      C, sin el texto.
+    - El manual (los dos): la carga, con su código (50014, un `Overlay.load` de un programa que no carga).
+    - Probado: las pruebas de la miVM (98) y del compilador (491; dos, que miraban el texto en español del C, miran
+      ahora los nombres y el código); compiladas las nueve imágenes, con los avisos de siempre; la imagen de la
+      Pico 2, +840 bytes (los textos de las claves nuevas, en los dos idiomas) y la misma RAM (igual la de la
+      Metro). La red, VERDE (24 min; 243 en MOD9, 233 y los 10 SKIP de siempre en MOD8, 243 con dos workers; las
+      pruebas de C, 136); y el corpus en JC, verde (13 min; 241 y los 2 SKIP de siempre).
+    - Lo que queda: en la VM-C, de los 7 sitios de las capas, la GUI que no está (1, para la 4d); en la VM-Java, los
+      dos del sandbox (la 4d). El recolector apagado (50012) no sale desde BP: sólo quien empotra la VM-C
+      (`bpvm_set_gc_enabled`); ni algo fijo en medio (50013), que ninguna prueba provoca.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
@@ -5493,6 +5527,10 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   en el heap, y flash, los ficheros: *«no lo podemos hacer gratis»*; con flash grande y PSRAM, apenas se nota. Cambia
   lo propuesto arriba (los textos, fuera de la RAM): el map se carga con el módulo. Con sus palabras, en
   `docs/V10_IDEAS.md` §E1.
+- **El Bluetooth, con ella** (14-dic, de la 4b de `#931`; Eduardo: *«La opción A»*): por `Air.Bluetooth`, un
+  `scan` o un `connect` con el Bluetooth apagado, y un `turnOn` en una placa sin él, no llegan a la VM: la
+  stdlib lo mira antes y lanza el suyo, en español y sin código (0). Se quedan así, con los demás `throw` de la
+  stdlib.
 
 #### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
 

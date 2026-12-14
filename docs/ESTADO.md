@@ -27,6 +27,28 @@
 
 ## Última sesión
 
+> **14-dic (tarde; `#931`, la parte 4c)** — **Los errores de la carga, con su código en las dos VMs: los overlays y el enlace del AOT (14 claves más); `ErroresDeLaCarga`, al corpus, y `test-aotenlace`, a las pruebas de C**
+> - Lo de la 4b que no llega a la VM (por `Air.Bluetooth`, un `scan` o un `connect` con el Bluetooth apagado, y un
+>   `turnOn` en una placa sin él: los para la stdlib, con su `throw`). Eduardo: *«La opción A. Sigue 4c»*: se queda
+>   así, con `#927`. Propuesto, tras el censo de la 4c: en los overlays, cada condición con su código y uno solo para
+>   el programa que no carga, con su porqué de dato (la A); en el AOT, un builtin interno nuevo, el -5, con el código
+>   y tres nombres (la B). Eduardo: *«OK»*.
+> - La 4c (`36f5181` de `runtime`, `3764dc0` de `toolchain`): en las dos VMs, los overlays lanzan con el código de su
+>   clave (en la VM-C, el `int32_t* cod` de la 4a); el que no carga, `overlay.noCarga`, con el texto de antes, igual.
+>   El C de una native ya no lleva el texto de lo que busca y no está: lo lanza por el -5, y la VM pone el texto de
+>   su clave, en su idioma. Y fuera `builtin_throw` (sin código): sin los overlays, la Nucleo, la esp32 y la c3 lo
+>   daban por no usado.
+> - La prueba: `samples/ErroresDeLaCarga.bp` (fuera de Main, con un hilo vivo, con un fichero abierto y uno que no
+>   carga: 50002, 50010, 50011 y 50014), igual en las dos VMs, en los dos idiomas, en MOD8 y en JC; `overlay_smoke`,
+>   con el código, en las dos VMs y el sim; `test-aotenlace`, el 50020 en los dos idiomas.
+> - Compiladas las nueve imágenes, con los avisos de siempre; la Pico 2, +840 bytes. La red, VERDE (24 min; 243 en
+>   MOD9); el corpus en JC, verde (241).
+> - **Lo siguiente:** la 4d, los prefijos («GUI: », la GUI que no está, en la VM-C; y los dos del sandbox de la
+>   VM-Java).
+> - **Lo que acecha:** la 4c, sin probar en una placa (la 7, con el OK de Eduardo). Una native compilada hoy, en una
+>   VM de antes, no da el texto de lo que no encuentra: el de un `try` ajeno (el -5 no lo conoce). Nada subido (V9,
+>   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **14-dic (mediodía; `#931`, la parte 4b)** — **Los errores de la radio, con su código en las dos VMs: 28 claves más (80008–80035); la tabla del Bluetooth, en su versión 3; y `ErroresDeLaRadio`, al corpus**
 > - Eduardo: *«OK, 4b»*. Propuesto, tras el censo: el código en la tabla del Bluetooth (de la versión 2 a la 3; sólo
 >   la publican el firmware y el PC) y una clave con su código para cada motivo de `/sys/wifi.json`, que estaban

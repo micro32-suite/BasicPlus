@@ -1,0 +1,87 @@
+// ErroresDeLaCarga.bp — V9 #931 (14-dic), la parte 4c: los errores de la carga —los de Overlay.load— con su CÓDIGO,
+// en las dos VMs. Los que da un programa solo: cargar desde una función que no es Main (overlay.main, 50002), con otro
+// hilo vivo (overlay.hilos, 50010), con un fichero abierto (overlay.ficheros, 50011), y un programa que no carga
+// (overlay.noCarga, 50014: uno para todos; su porqué, el del cargador o el enlazador, va en el texto). Cada uno se
+// mira por su código (e.code), no por su texto, que cambia con el idioma; el texto sale en la línea, y la paridad de
+// las dos VMs lo compara. Una línea FALLO pone la red en rojo.
+// Lo demás necesita otro programa —con uno ya cargado, lo que queda de él al descargarlo, el que no enlaza—: lo
+// prueba tools/overlay_smoke.py, en las dos VMs y en el micro simulado. Con el recolector apagado (overlay.gc, 50012),
+// sólo quien empotra la VM-C (bpvm_set_gc_enabled): desde BP no se apaga.
+module ErroresDeLaCarga
+  import Core
+  import IO
+  import Overlays
+
+  var malas: integer := 0
+
+  public class Dormilon
+    public function duerme()
+      sleep(300)
+    end duerme
+  end Dormilon
+
+  function mira(que: string, codigo: integer, e: Core.Exception)
+    if e.code == codigo then
+      print "ok    " + que + ": " + intToString(e.code) + ": " + e.msg
+    else
+      malas += 1
+      print "FALLO " + que + ": [" + intToString(e.code) + ": " + e.msg + "], se esperaba el " + intToString(codigo)
+    endif
+  end mira
+
+  function noLanzo(que: string)
+    malas += 1
+    print "FALLO " + que + ": no lanzó"
+  end noLanzo
+
+  // no es Main: Overlay.load no vale aquí
+  function cargaFueraDeMain(ov: Overlays.Overlay)
+    ov.load("NoExiste.mod")
+  end cargaFueraDeMain
+
+  function Main()
+    var ov: Overlays.Overlay := Overlays.Overlay()
+
+    print "== desde una función que no es Main"
+    try
+      cargaFueraDeMain(ov)
+      noLanzo("fuera de Main")
+    catch e: Core.Exception
+      mira("fuera de Main", 50002, e)
+    endtry
+
+    print "== con otro hilo vivo"
+    var d: Dormilon := Dormilon()
+    var t: Thread := Thread(d::duerme())
+    t.start()
+    try
+      ov.load("NoExiste.mod")
+      noLanzo("con otro hilo")
+    catch e: Core.Exception
+      mira("con otro hilo", 50010, e)
+    endtry
+    t.join()
+
+    print "== con un fichero abierto"
+    writeFile("errores_carga.txt", "hola")
+    var f: IO.File := IO.File("errores_carga.txt", "r")
+    try
+      ov.load("NoExiste.mod")
+      noLanzo("con un fichero")
+    catch e: Core.Exception
+      mira("con un fichero", 50011, e)
+    endtry
+    f.close()
+    IO.removeFile("errores_carga.txt")
+
+    print "== un programa que no carga"
+    try
+      ov.load("NoExiste.mod")
+      noLanzo("no carga")
+    catch e: Core.Exception
+      mira("no carga", 50014, e)
+    endtry
+
+    print "ErroresDeLaCarga: " + intToString(malas) + " mal"
+  end Main
+end ErroresDeLaCarga
