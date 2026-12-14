@@ -2551,10 +2551,12 @@ in <code>samples/overlay</code>.</p>
       <code>null</code> object); 3, the GUI; 5, loading (an overlay, a pack); 6, files; 7, the micro's I/O; 8, the
       network; 9, sound… To know which error was raised, the code and not the text. Almost every error the VM raises
       carries it (those of the pins and buses too: 70034, a pin that does not exist; 70054, one that belongs to a
-      bus; those of the radio: 80020, turning on the WiFi of a board without <code>/sys/wifi.json</code>; and those
-      of loading: 50014, an <code>Overlay.load</code> of a program that does not load, with its reason in the
-      text); not yet those the stdlib raises with its own <code>throw</code> (<code>IO.File</code>, <code>Json</code>,
-      a <code>scan</code> with the Bluetooth off…): 0, until they get theirs. An exception of yours carries 0, or the
+      bus; those of the radio: 80020, turning on the WiFi of a board without <code>/sys/wifi.json</code>; those of
+      loading: 50014, an <code>Overlay.load</code> of a program that does not load, with its reason in the text; and
+      those of the GUI: 30013, the first <code>Gui.Screen()</code> on a board missing something of its display, with
+      its reason in the text —the list, in <a href="gui.html#ej-sin-pack">§23.4</a>—); not yet those the stdlib
+      raises with its own <code>throw</code> (<code>IO.File</code>, <code>Json</code>, a <code>scan</code> with the
+      Bluetooth off…): 0, until they get theirs. An exception of yours carries 0, or the
       one you give it when creating it
       (<code>RuntimeError("out of paper", 42)</code>; in a class of yours, <code>super(m, c)</code>): from 1 to
       9 999, or with a group nobody uses (from 100 on).

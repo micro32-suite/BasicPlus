@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5347,6 +5347,38 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - Lo que queda: en la VM-C, de los 7 sitios de las capas, la GUI que no está (1, para la 4d); en la VM-Java, los
       dos del sandbox (la 4d). El recolector apagado (50012) no sale desde BP: sólo quien empotra la VM-C
       (`bpvm_set_gc_enabled`); ni algo fijo en medio (50013), que ninguna prueba provoca.
+  - **La 4d, hecha** (`cb85d05` de `runtime` y `91a0e6c` de `toolchain`; Eduardo, *«OK, adelante»* a analizarla, y
+    *«OK»* a lo propuesto: una clave para cada prefijo, con su porqué como dato): los dos prefijos que quedaban sin
+    clave.
+    - «GUI: », en la VM-C: el primer `Gui.Screen()` de una placa con la GUI por un pack (la C5, la C6, la P4, la S31
+      y la DK2) a la que le falta algo de su pantalla —el pack de LVGL, su motor, el driver, una línea del ENV—, con
+      `gui.noHay` («GUI: {0}»), 30013; el porqué, el que escribe `gui_pack.c` (generado, sin tocar), como dato: el
+      texto, igual byte a byte. En el PC no sale: el anfitrión y el micro simulado llevan la GUI dentro.
+    - «sandbox: », en la VM-Java: con `--workdir` (como la corre el IDE), una ruta que no empieza por «/» y se sale
+      de la carpeta —en Windows, una con unidad, «C:/x»—, con `sandbox.fuera` («sandbox: {0}»), 60039 (un
+      `IOError`); su porqué, el de `ModuleManager`, como dato. Una con «/» no llega: la VM-Java tiene siempre su
+      flash. En la VM-C y en la placa, «C:» es una carpeta (el 60001 de un fichero que no está): esa diferencia, de
+      antes, se queda (la VM-Java del PC conoce las unidades, por `App.projectPath()`, `#981`).
+    - La prueba: `test-guipack` mira el código y el texto con el motivo de «sin pack», por la misma llamada que el
+      builtin (el builtin mismo, en una placa, en la 7); y `tools/rutas_smoke.py`, su caso 7: la VM-Java con
+      `--workdir` y como el IDE, el 60039 en los dos idiomas (fuera de Windows, «C:/x» es relativa: el 60001).
+    - Los docs: el manual (los dos), los códigos de la GUI (30013); y en la GUI, §23.4 «Si falta algo», cada caso
+      con su código (50005, 30013 y 30011).
+    - De paso, `test-wifi` (Eduardo, *«OK, A»*): la primera red de la 4d salió ROJA por «no enciende: off, y la radio
+      apagada», que fallaba 1 de cada 8 pasadas desde que existe (con la 4c, igual: 5 de 41). La tarea de la WiFi pone
+      el estado y luego, tras escribir al log, apaga la radio; la prueba contaba los apagados al ver OFF, y uno tardío
+      caía en la cuenta del paso siguiente (visto: el estado, OFF, y dos apagados en vez de uno). Ahora cada paso
+      espera su apagado, con el tope de `llega()` (`apagadas(n)`), en vez de 20 ó 50 ms fijos: 200 pasadas, 0 fallos;
+      y con la radio sin apagar tras no encender (un sabotaje), 5 de 5 rojas. Sólo la prueba: la WiFi se porta bien.
+      Visto, sin tocar: «se cae: noNetwork» espera 20 ms fijos a que se vaya la IP (la tarea la quita tras el estado,
+      como el apagado); no falló en ninguna de las 200 pasadas del arreglo.
+    - Probado: las pruebas de la miVM (98) y del compilador (491); compiladas las nueve imágenes, con los avisos de
+      siempre; la imagen de la Pico 2, +48 bytes (los textos de las dos claves, en los dos idiomas) y la misma RAM
+      (la Metro, +40). La red, VERDE a la segunda (30 min; 243 en MOD9, 233 y los 10 SKIP de siempre en MOD8, 243
+      con dos workers; las pruebas de C, 136); y el corpus en JC, verde (14 min; 241 y los 2 SKIP de siempre).
+    - **La parte 4, hecha:** ningún prefijo sin clave en las dos VMs. Sin código quedan, a propósito, el `throw` del
+      programa y los de la stdlib (el paso 3, con `#927`), y `eventraiseAridadFueraRango` (un seguro: nombrado, no
+      tocado, en la 2b). Lo siguiente, la 5: que no vuelva a pasar.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

@@ -27,6 +27,29 @@
 
 ## Última sesión
 
+> **14-dic (tarde; `#931`, la parte 4d)** — **Los dos prefijos que quedaban, con su clave y su código: «GUI: » (30013, en la VM-C) y «sandbox: » (60039, en la VM-Java); la parte 4, hecha**
+> - Eduardo: *«OK, adelante»* a analizarla. Propuesto: una clave para cada prefijo, con su porqué como dato y el
+>   texto igual, como el «no carga» de la 4c (y no un código por cada porqué de la GUI, que pedía tocar el generador
+>   de `gui_pack.c`). Eduardo: *«OK»*.
+> - La 4d (`cb85d05` de `runtime`, `91a0e6c` de `toolchain`): la GUI que no está —el primer `Gui.Screen()` de una placa
+>   con la GUI por un pack a la que le falta algo de su pantalla—, con `gui.noHay`, 30013; y el sandbox de la
+>   VM-Java —con `--workdir`, una ruta con unidad fuera de la carpeta—, con `sandbox.fuera`, 60039.
+> - Visto al analizarla: una ruta con «/» nunca llega al sandbox (la VM-Java tiene siempre su flash); sólo una con
+>   unidad, y sólo en Windows. En la VM-C, «C:/x» es una carpeta (el 60001): una diferencia de antes, del PC, que se
+>   queda.
+> - La prueba: `test-guipack`, el código con el motivo de «sin pack» (el builtin mismo, en una placa, en la 7);
+>   `rutas_smoke`, su caso 7, el 60039 en los dos idiomas. Los docs: el manual (los dos) y la GUI (§23.4, cada caso
+>   con su código).
+> - La primera red salió ROJA por `test-wifi`, un fallo de la prueba, de antes (1 de cada 8 pasadas; con la 4c,
+>   igual): contaba los apagados de la radio al ver OFF, y uno tardío caía en el paso siguiente. Eduardo: *«OK, A»*:
+>   cada paso espera su apagado (`apagadas(n)`, con tope). 200 pasadas, 0 fallos; el sabotaje, 5 de 5 rojas.
+> - Compiladas las nueve imágenes, con los avisos de siempre; la Pico 2, +48 bytes. La segunda red, VERDE (30 min;
+>   243 en MOD9); el corpus en JC, verde (241).
+> - **Lo siguiente:** la 5, que no vuelva a pasar (el generador comprueba que toda clave con la que se lanza lleva
+>   código, y la VM-Java deja de lanzar un texto sin clave, salvo lo del programa).
+> - **Lo que acecha:** la 4d, sin probar en una placa (la 7, con el OK de Eduardo). Nada subido (V9, abierta). En el
+>   árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **14-dic (tarde; `#931`, la parte 4c)** — **Los errores de la carga, con su código en las dos VMs: los overlays y el enlace del AOT (14 claves más); `ErroresDeLaCarga`, al corpus, y `test-aotenlace`, a las pruebas de C**
 > - Lo de la 4b que no llega a la VM (por `Air.Bluetooth`, un `scan` o un `connect` con el Bluetooth apagado, y un
 >   `turnOn` en una placa sin él: los para la stdlib, con su `throw`). Eduardo: *«La opción A. Sigue 4c»*: se queda

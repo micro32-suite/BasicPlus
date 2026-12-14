@@ -802,16 +802,16 @@ What every driver provides —`init`, `size`, `flush` and, if it can, `rotate` a
 <a id="ej-sin-pack"></a>
 #### If something is missing
 
-The first `Gui.Screen()` says so, with a (catchable) `RuntimeError`, instead of leaving the screen black:
+The first `Gui.Screen()` says so, with a (catchable) `RuntimeError` and its code (`e.code`, V9), instead of leaving the screen black:
 
-| If… | the program gets |
-|---|---|
-| the image has no GUI (the Pico 2, the Metro, the S3, the C3, the Nucleo) | `builtin 135 no soportado en esta VM (subconjunto C)` |
-| the LVGL pack is not there | `GUI: esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)` |
-| the LVGL pack is there, but its engine did not load: no `packRam=` in the ENV, or the block changed since it was burnt | `GUI: el pack de la GUI esta, pero su motor no cargo: falta packRam= en el ENV` —or, after the colon, the engine's warning (`realojado para OTRA direccion — regrabalo desde el IDE`) or `mira el log de la placa` |
-| the display driver is not there (on the C5 and the C6, `DriverSpi.pack`) | `GUI: no hay driver de pantalla ('PANT'): graba el pack del driver de esta placa` |
-| an ENV line of the display is wrong | the reason, by name: `GUI: pantalla: ENV lcd: falta 'dc'` |
-| the display does not start | `GUI: la pantalla no arranco: su driver fallo al iniciarse (el motivo, en el log)` |
+| If… | the program gets | its code |
+|---|---|---|
+| the image has no GUI (the Pico 2, the Metro, the S3, the C3, the Nucleo) | `builtin 135 no soportado en esta VM (subconjunto C)` | 50005 |
+| the LVGL pack is not there | `GUI: esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)` | 30013 |
+| the LVGL pack is there, but its engine did not load: no `packRam=` in the ENV, or the block changed since it was burnt | `GUI: el pack de la GUI esta, pero su motor no cargo: falta packRam= en el ENV` —or, after the colon, the engine's warning (`realojado para OTRA direccion — regrabalo desde el IDE`) or `mira el log de la placa` | 30013 |
+| the display driver is not there (on the C5 and the C6, `DriverSpi.pack`) | `GUI: no hay driver de pantalla ('PANT'): graba el pack del driver de esta placa` | 30013 |
+| an ENV line of the display is wrong | the reason, by name: `GUI: pantalla: ENV lcd: falta 'dc'` | 30013 |
+| the display does not start | `GUI: la pantalla no arranco: su driver fallo al iniciarse (el motivo, en el log)` | 30011 |
 
 The rest is in the board's log: which engines it loaded and, if one did not, why.
 

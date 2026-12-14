@@ -2550,10 +2550,12 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       <code>null</code>); el 3, la GUI; el 5, la carga (un overlay, un pack); el 6, los ficheros; el 7, la E/S del
       micro; el 8, la red; el 9, el sonido… Para saber qué error ha saltado, el código y no el texto. Lo llevan casi
       todos los que lanza la VM (los de los pines y los buses también: 70034, un pin que no existe; 70054, uno que es
-      de un bus; los de la radio: 80020, encender la WiFi de una placa sin <code>/sys/wifi.json</code>; y los de la
-      carga: 50014, un <code>Overlay.load</code> de un programa que no carga, con su porqué en el texto); todavía
-      no, los que lanza la stdlib con su <code>throw</code> (<code>IO.File</code>, <code>Json</code>, un
-      <code>scan</code> con el Bluetooth apagado…): 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que
+      de un bus; los de la radio: 80020, encender la WiFi de una placa sin <code>/sys/wifi.json</code>; los de la
+      carga: 50014, un <code>Overlay.load</code> de un programa que no carga, con su porqué en el texto; y los de la
+      GUI: 30013, el primer <code>Gui.Screen()</code> en una placa a la que le falta algo de su pantalla, con su
+      porqué en el texto —la lista, en <a href="gui.html#ej-sin-pack">§23.4</a>—); todavía no, los que lanza la
+      stdlib con su <code>throw</code> (<code>IO.File</code>, <code>Json</code>, un <code>scan</code> con el
+      Bluetooth apagado…): 0, hasta que tengan el suyo. Una excepción tuya lleva 0, o el que
       le des al crearla
       (<code>RuntimeError("sin papel", 42)</code>; en una clase tuya, <code>super(m, c)</code>): del 1 al 9 999, o
       con un grupo que no se use (del 100 en adelante).
