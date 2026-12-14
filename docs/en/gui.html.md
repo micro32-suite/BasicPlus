@@ -806,12 +806,12 @@ The first `Gui.Screen()` says so, with a (catchable) `RuntimeError` and its code
 
 | If… | the program gets | its code |
 |---|---|---|
-| the image has no GUI (the Pico 2, the Metro, the S3, the C3, the Nucleo) | `builtin 135 no soportado en esta VM (subconjunto C)` | 50005 |
-| the LVGL pack is not there | `GUI: esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)` | 30013 |
-| the LVGL pack is there, but its engine did not load: no `packRam=` in the ENV, or the block changed since it was burnt | `GUI: el pack de la GUI esta, pero su motor no cargo: falta packRam= en el ENV` —or, after the colon, the engine's warning (`realojado para OTRA direccion — regrabalo desde el IDE`) or `mira el log de la placa` | 30013 |
-| the display driver is not there (on the C5 and the C6, `DriverSpi.pack`) | `GUI: no hay driver de pantalla ('PANT'): graba el pack del driver de esta placa` | 30013 |
-| an ENV line of the display is wrong | the reason, by name: `GUI: pantalla: ENV lcd: falta 'dc'` | 30013 |
-| the display does not start | `GUI: la pantalla no arranco: su driver fallo al iniciarse (el motivo, en el log)` | 30011 |
+| the image has no GUI (the Pico 2, the Metro, the S3, the C3, the Nucleo) | `builtin 135 not supported in this VM (C subset)` | 50005 |
+| the LVGL pack is not there | `GUI: this board has no 'LVGL' pack burned (the GUI comes with the pack)` | 30013 |
+| the LVGL pack is there, but its engine did not load: no `packRam=` in the ENV, or the block changed since it was burnt | `GUI: the GUI pack is there, but its engine did not load: packRam= is missing from the ENV` —or, after the colon, the engine's warning (`relocated for ANOTHER address — burn it again from the IDE`) or `look at the board's log` | 30013 |
+| the display driver is not there (on the C5 and the C6, `DriverSpi.pack`) | `GUI: no screen driver ('PANT'): burn this board's driver pack` | 30013 |
+| an ENV line of the display is wrong | the reason, by name, as the driver writes it (in Spanish): `GUI: screen: ENV lcd: falta 'dc'` | 30013 |
+| the display does not start | `GUI: the screen did not start: its driver failed to initialize (the reason, in the log)` | 30011 |
 
 The rest is in the board's log: which engines it loaded and, if one did not, why.
 

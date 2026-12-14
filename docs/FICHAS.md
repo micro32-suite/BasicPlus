@@ -5363,7 +5363,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       builtin (el builtin mismo, en una placa, en la 7); y `tools/rutas_smoke.py`, su caso 7: la VM-Java con
       `--workdir` y como el IDE, el 60039 en los dos idiomas (fuera de Windows, «C:/x» es relativa: el 60001).
     - Los docs: el manual (los dos), los códigos de la GUI (30013); y en la GUI, §23.4 «Si falta algo», cada caso
-      con su código (50005, 30013 y 30011).
+      con su código (50005, 30013 y 30011). Después (Eduardo, *«Arregla la tabla en inglés»*), esa tabla en inglés,
+      con lo que dice la VM en inglés: salía en español desde el H8. El motivo del driver SPI de pantalla, en
+      español: lo escribe el driver, que sólo habla español («GUI: screen: ENV lcd: falta 'dc'»).
     - De paso, `test-wifi` (Eduardo, *«OK, A»*): la primera red de la 4d salió ROJA por «no enciende: off, y la radio
       apagada», que fallaba 1 de cada 8 pasadas desde que existe (con la 4c, igual: 5 de 41). La tarea de la WiFi pone
       el estado y luego, tras escribir al log, apaga la radio; la prueba contaba los apagados al ver OFF, y uno tardío

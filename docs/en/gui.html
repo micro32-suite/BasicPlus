@@ -1178,12 +1178,12 @@ packRam=136</code></pre>
 </p>
 <table>
   <tr><th>If…</th><th>the program gets</th><th>its code</th></tr>
-  <tr><td>the image has no GUI (the Pico&nbsp;2, the Metro, the S3, the C3, the Nucleo)</td><td><code>builtin 135 no soportado en esta VM (subconjunto C)</code></td><td>50005</td></tr>
-  <tr><td>the LVGL pack is not there</td><td><code>GUI: esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)</code></td><td>30013</td></tr>
-  <tr><td>the LVGL pack is there, but its engine did not load: no <code>packRam=</code> in the ENV, or the block changed since it was burnt</td><td><code>GUI: el pack de la GUI esta, pero su motor no cargo: falta packRam= en el ENV</code> —or, after the colon, the engine's warning (<code>realojado para OTRA direccion — regrabalo desde el IDE</code>) or <code>mira el log de la placa</code></td><td>30013</td></tr>
-  <tr><td>the display driver is not there (on the C5 and the C6, <code>DriverSpi.pack</code>)</td><td><code>GUI: no hay driver de pantalla ('PANT'): graba el pack del driver de esta placa</code></td><td>30013</td></tr>
-  <tr><td>an ENV line of the display is wrong</td><td>the reason, by name: <code>GUI: pantalla: ENV lcd: falta 'dc'</code></td><td>30013</td></tr>
-  <tr><td>the display does not start</td><td><code>GUI: la pantalla no arranco: su driver fallo al iniciarse (el motivo, en el log)</code></td><td>30011</td></tr>
+  <tr><td>the image has no GUI (the Pico&nbsp;2, the Metro, the S3, the C3, the Nucleo)</td><td><code>builtin 135 not supported in this VM (C subset)</code></td><td>50005</td></tr>
+  <tr><td>the LVGL pack is not there</td><td><code>GUI: this board has no 'LVGL' pack burned (the GUI comes with the pack)</code></td><td>30013</td></tr>
+  <tr><td>the LVGL pack is there, but its engine did not load: no <code>packRam=</code> in the ENV, or the block changed since it was burnt</td><td><code>GUI: the GUI pack is there, but its engine did not load: packRam= is missing from the ENV</code> —or, after the colon, the engine's warning (<code>relocated for ANOTHER address — burn it again from the IDE</code>) or <code>look at the board's log</code></td><td>30013</td></tr>
+  <tr><td>the display driver is not there (on the C5 and the C6, <code>DriverSpi.pack</code>)</td><td><code>GUI: no screen driver ('PANT'): burn this board's driver pack</code></td><td>30013</td></tr>
+  <tr><td>an ENV line of the display is wrong</td><td>the reason, by name, as the driver writes it (in Spanish): <code>GUI: screen: ENV lcd: falta 'dc'</code></td><td>30013</td></tr>
+  <tr><td>the display does not start</td><td><code>GUI: the screen did not start: its driver failed to initialize (the reason, in the log)</code></td><td>30011</td></tr>
 </table>
 <p>
   The rest is in the board's log: which engines it loaded and, if one did not, why.

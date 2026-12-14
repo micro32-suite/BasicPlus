@@ -39,7 +39,7 @@
 >   queda.
 > - La prueba: `test-guipack`, el código con el motivo de «sin pack» (el builtin mismo, en una placa, en la 7);
 >   `rutas_smoke`, su caso 7, el 60039 en los dos idiomas. Los docs: el manual (los dos) y la GUI (§23.4, cada caso
->   con su código).
+>   con su código). Y esa tabla, en inglés con los mensajes en inglés (Eduardo: *«Arregla la tabla en inglés»*).
 > - La primera red salió ROJA por `test-wifi`, un fallo de la prueba, de antes (1 de cada 8 pasadas; con la 4c,
 >   igual): contaba los apagados de la radio al ver OFF, y uno tardío caía en el paso siguiente. Eduardo: *«OK, A»*:
 >   cada paso espera su apagado (`apagadas(n)`, con tope). 200 pasadas, 0 fallos; el sabotaje, 5 de 5 rojas.
