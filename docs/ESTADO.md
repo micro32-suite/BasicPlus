@@ -27,6 +27,22 @@
 
 ## Última sesión
 
+> **15-dic (`#931`, la parte 7, en la Nucleo y la DK2)** — **Las dos STM32, con la imagen y el `Stdlib.pack` de hoy: la tanda, verde; `PinesPantalla` y `PinesPlaca`, por el código, en la placa; `SpiContrato`, 0 distintas en inglés**
+> - Eduardo, desde fuera: *«Puedes grabar las que ya están conectadas, el resto hay que esperar a que vuelva»*; y a
+>   formatear la zona de packs de la Nucleo, *«Si»*.
+> - Grabadas por el número de serie de su ST-Link. El pack nuevo: en la Nucleo, con la zona formateada (no cabía con
+>   el viejo borrado); en la DK2, en su sitio. `/lib`, vacía en las dos: lo sirve el pack.
+> - La tanda (`compat/informes/tanda_931_p7_15dic.md`): en la DK2, 12 de 12; en la Nucleo, 10, y las dos de la GUI,
+>   saltadas. `PinesPlaca`: lo de `#1000` (la UART 1, la LPUART1, el I2C 6 de la DK2), leído otra vez y en
+>   `PLACAS.md`.
+> - De paso, `#932` en una placa: con la zona formateada, el FS de la Nucleo se llenó al reponer `/lib`, y el
+>   `Time.mod` que no cupo no se quedó a 0 bytes.
+> - **Lo siguiente:** las demás placas, cuando vuelva Eduardo (las ESP32 y la Pico 2); e `I2cContrato`, con el BME280.
+> - **Lo que acecha:** la tanda cuenta como comprobación sólo las líneas `OK`, y tres samples del corpus escriben `ok`:
+>   el informe dice «0 comprobaciones» con 47, 4 y 2 bien (el veredicto vale: un `FALLO` lo vería). Y el BME280 y el
+>   BME688 ya no están en la Nucleo: sus contratos, sin el sensor, no miran lo que miran con él. Nada subido (V9,
+>   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **15-dic (mediodía; `#931`, la parte 6c)** — **Los contratos de los buses, por el código del error: en inglés, 0 distintas, y una distinta es FALLO; la stdlib, con el código de la VM en los `throw` que la repiten; y `Air` y `Log`, con el sello de `IO` al día**
 > - Eduardo: *«La 6c como veas»*: hecha, con su red.
 > - 22 `throw` de la stdlib (`I2c`, `Spi`, `modSoftI2C`, `modSoftSpi` y `modPio`), con el código de la VM; los cuatro

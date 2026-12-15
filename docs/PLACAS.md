@@ -297,10 +297,12 @@ La imagen: `bpvm_stm32_nucleo.bin`.
 | SPI 1 | SCK PA1, PA5, PB3, PE13, PG2 · MOSI PA7, PA12, PB5, PE15, PG4 · MISO PA6, PA11, PB4, PE14, PG3 |
 | SPI 2 | SCK PB10, PB13, PD1 · MOSI PB15, PC3, PD4 · MISO PB14, PC2, PD3 |
 | SPI 3 | SCK PB3, PC10, PG9 · MOSI PB5, PC12 · MISO PB4, PC11, PG10 |
+| UART 1 | — |
 | UART 2 | TX PA2, PD5 · RX PA3, PD6 |
 | UART 3 | TX PA7, PB10, PC10, PD8 · RX PA5, PB11, PC11, PD9 |
 | UART 4 | TX PA0, PC10 · RX PA1, PC11 |
 | UART 5 | TX PC12 · RX PD2 |
+| UART 6 | TX PA2, PB11, PC1, PG7 · RX PA3, PB10, PC0, PG8 |
 | Del sistema: no son para el programa | PA9-PA10: el cable del IDE (el wire) |
 
 Su documentación:
@@ -327,14 +329,17 @@ La imagen: `bpvm_stm32_dk2.bin`.
 | I2C 3 | SCL PA7, PC0 · SDA PB4, PC1 |
 | I2C 4 | — |
 | I2C 5 | — |
+| I2C 6 | SCL PF1 · SDA PF0 |
 | SPI 1 | SCK PA1, PA5, PB3 · MOSI PA7, PA12, PB5 · MISO PA6, PA11, PB4 |
 | SPI 2 | SCK PB10, PB13 · MOSI PB15, PC3, PD4 · MISO PB14, PC2 |
 | SPI 3 | SCK PB3, PC10, PG9 · MOSI PB5, PC12 · MISO PB4, PC11, PG10 |
+| UART 1 | — |
 | UART 2 | TX PA2, PD5 · RX PA3 |
 | UART 3 | TX PA7, PB10, PC10 · RX PA5, PB11, PC11 |
 | UART 4 | TX PA0, PC10 · RX PA1, PC11 |
 | UART 5 | TX PC12 · RX PD2 |
 | UART 6 | TX PC3, PF0 · RX PC2, PF1 |
+| UART 7 | TX PA2, PB11, PC1 · RX PA3, PB10, PC0 |
 | Del sistema: no son para el programa | PA9-PA10: el cable del IDE (el wire); PB2, PB9, PC6-PC9, PD0-PD1, PD3, PD6, PD8-PD15, PE0, PE4-PE15: la pantalla |
 
 El I2C 2 es de la placa (el táctil), en PF0 (SDA) y PF1 (SCL), a 100 kHz, y se comparte; los demás, del programa.

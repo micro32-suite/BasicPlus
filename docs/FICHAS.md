@@ -2963,6 +2963,9 @@ mantiene sola.»*
   (`placas_doc.py --comprobar`: al día). En la DK2 (grabada), sus dos pares son de la placa —el PD0 y el PD1, de la
   pantalla; el PF0 y el PF1, el I2C 2 del táctil—: `i2cs()` da del 1 al 6; el 6, al abrirlo, dice de quién son sus
   pines; el 7, que no existe; y el táctil sigue (la búsqueda, el 93).
+- **`PLACAS.md`, con su lote** (15-dic, en la parte 7 de `#931`): la Nucleo y la DK2, leídas otra vez con su imagen
+  nueva, dos vueltas iguales. Entran la UART 1 (sin pines: son los del cable, del sistema) y la LPUART1, y el I2C 6 de
+  la DK2 (en el PF0 y el PF1, los del táctil, como su UART 6); lo demás, igual.
 - **Visto de paso** (13-dic, en los XML de ST y en el código del port, sin probar en placa): en las dos STM32, unos
   pines llevan su bus con una AF que la imagen no pone —el I2C4, el PB6 y el PB7 con la AF5, y el PB10 y el PB11 con
   la AF3; el SPI2, el PA9, el PC1 y el PD3 con la AF3; el SPI3, el PD6 con la AF5; la USART2, el PA15 (su RX) con la
@@ -4959,7 +4962,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   salida. En la Pico 2 W, por su USB, `info` y un `run`, como antes. La red, sin nada nuevo: los dos rojos de siempre
   (`#918`, y sola, PASS en 278 s; y `#941`).
 
-#### ✅ `#932` — con el FS lleno, la imagen deja en `/lib`, a 0 bytes, los módulos que no pudo copiar (abierta el 5-dic · vista en la Nucleo, en el lote del H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha** el 7-dic, `d9e71e2` de `runtime`: **CERRADA**; las placas, con su próxima imagen)
+#### ✅ `#932` — con el FS lleno, la imagen deja en `/lib`, a 0 bytes, los módulos que no pudo copiar (abierta el 5-dic · vista en la Nucleo, en el lote del H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha** el 7-dic, `d9e71e2` de `runtime`: **CERRADA**; las placas, con su próxima imagen: vista en la Nucleo el 15-dic)
 
 - **Lo visto** (5-dic, la Nucleo con la imagen de `#931`): su FS, lleno (26 ficheros de pruebas de otros días en
   `/app`; la tanda deja los suyos allí). Nueve de los módulos que la imagen lleva dentro no cupieron en `/lib` y se
@@ -4985,8 +4988,13 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (un relleno de 4 KB en 4 KB en `/app`): instalar falla y no deja nada; reponer falla y el de antes sigue entero
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
+- **Visto en una placa** (15-dic, la Nucleo, en la parte 7 de `#931`): con la zona de packs recién formateada, la
+  imagen quiso poner en `/lib` sus 17 módulos y el FS, con los programas de `/app`, se llenó: «fs: put
+  '/lib/Time.mod' (6724 B) FALLO lfs=-28 NOSPC» y «lib: /lib/Time.mod NO se pudo instalar (6724 bytes)», sin el «y lo
+  que dejó… no se pudo quitar». Con el `Stdlib.pack` nuevo, la imagen quitó de `/lib` los otros 16 (los sirve el
+  pack), y no había ningún `Time.mod` que quitar.
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`; la 7, en la Nucleo y la DK2, también: las demás placas, cuando vuelva Eduardo)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5479,6 +5487,31 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       red, VERDE (25 min; en inglés, 243 y el SKIP de `JsonErrores`); el corpus en JC, verde.
     - Queda, en las placas (la 7): la imagen nueva y su `Stdlib.pack`, juntos. Con una de las dos de antes, los
       contratos dan FALLO, y es lo que tienen que decir.
+  - **La 7, en la Nucleo y la DK2** (15-dic; Eduardo, desde fuera: *«Puedes grabar las que ya están conectadas, el
+    resto hay que esperar a que vuelva»*; y a formatear la zona de packs de la Nucleo, *«Si»*): las dos, con la
+    imagen de hoy y el `Stdlib.pack` nuevo, juntos.
+    - Grabadas por el número de serie de su ST-Link; se ve que arrancan la de hoy porque instalan el `I2c` y el `Spi` de
+      la 6c. El pack: en la Nucleo, con la zona formateada (el viejo, borrado, seguía ocupando, y el nuevo, de 328 KB,
+      no cabía); en la DK2, en su sitio, y su pack de la GUI carga igual. En las dos, `/lib` vacía: lo sirve el pack,
+      con los mismos bytes que la imagen; `/app`, como estaba.
+    - La tanda (`compat/informes/tanda_931_p7_15dic.md`, en inglés): en la DK2, 12 de 12; en la Nucleo, 10, y las dos
+      de la GUI saltadas (no tiene pantalla). Las del corpus que miran el código y corren en una placa
+      (`ErroresConTipo`, `ErroresDeLaCarga` y `ErroresFueraDelBuffer`): 47, 4 y 2 bien, y ningún FALLO; el informe
+      dice «0 comprobaciones OK» porque la tanda cuenta las líneas `OK` y éstas escriben `ok`. `NatErrores` y
+      `NatEstrecha`, idénticas, con el nativo. La captura de `GuiShot`, bien.
+    - `PinesPantalla` (`#929`), por el código: en la DK2, 11 OK —los pines de la pantalla (70046), los del bus del
+      táctil (70054) y el I2C con otros pines (70060)—; en la Nucleo, «nada que comprobar». `PinesPlaca`, dos vueltas
+      iguales en cada una: los pines del sistema, con su porqué de siempre, por el código. Cambian las listas de los
+      buses, por `#1000` (la UART 1, la del cable, y la LPUART1; y el I2C 6 de la DK2): leídas otra vez, y
+      `docs/PLACAS.md`, rehecho.
+    - Los contratos, en la Nucleo. `SpiContrato`: 40 iguales y 0 distintas, en inglés (antes de la 6c, 13 distintas
+      sin decirlo), sin el BME688, que está en la S31 desde el 5-dic: los dos buses leen ceros. `I2cContrato` no
+      arranca: «SoftI2C 80/81: el pin 81 (scl) no sube: sin resistencia, o alguien lo sujeta», el error con nombre de
+      un bus sin pull-up. Una sonda: abierto antes que nada, lo mismo; y por el periférico, la búsqueda no encuentra a
+      nadie. El BME280 no está en la Nucleo.
+    - Queda, cuando vuelva Eduardo: las ESP32 y la Pico 2 —`PinesPantalla` en la P4 y la S31; `PinesPlaca`, otra vez
+      en la S31 y la P4 Waveshare; los errores de la radio, en una placa—; `I2cContrato`, en una placa con el sensor;
+      y los dos de la PIO, en la Pico 2.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
@@ -5508,7 +5541,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Cerrada** (8-dic; Eduardo, con el IDE en uso desde entonces: *«930 ya están no? ya he abierto el IDE varias veces y
   he visto el icono»*, el de `#922`).
 
-#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000` · **el 15-dic, por el código**, con la 6b de `#931`, `e8a29c0` de `runtime`; en las placas, con su parte 7)
+#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000` · **el 15-dic, por el código**, con la 6b de `#931`, `e8a29c0` de `runtime`; en las placas, con su parte 7: la DK2, el mismo día)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
   esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
@@ -5540,6 +5573,10 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   70052). De quién es el bus del táctil va en el texto, sin código, y ya no se comprueba: sale en la línea OK. En el
   PC, lo de siempre (sus casos sólo existen en las placas). **Queda:** verlo en las placas, con la parte 7 de `#931`
   —`PinesPantalla` en la P4, la DK2 y la S31; `PinesPlaca`, otra vez en la S31 y la P4 Waveshare, para `PLACAS.md`—.
+- **En la DK2** (15-dic, la parte 7 de `#931`, en inglés): 11 OK y ningún FALLO, cada uno por su código —los seis
+  pines de la pantalla, los dos del bus del táctil y el I2C 2 abierto con otros pines—; el bus del táctil, compartido
+  (el GT911, el 93), y el PWM de CN1, libre. `PinesPlaca`, en la DK2 y en la Nucleo, con su porqué de siempre. Quedan
+  la P4 y la S31 (`PinesPantalla`), y la S31 y la P4 Waveshare (`PinesPlaca`).
 
 #### ✅ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas y el método de un null, hechos con `#931`** el 5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`: **CERRADA**)
 
