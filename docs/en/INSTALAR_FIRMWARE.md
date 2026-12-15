@@ -492,7 +492,7 @@ needed: the image only knows its own.
 | `sd=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1` | the SD card, over SDMMC (4 bits) |
 | `audio=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57` | the sound ([reference §14.18](referencia.html#stdlib-sound)) |
 | `led=55` | the board's LED |
-| `rs485=tx:6,rx:7,dir:61` | the RS485: its pins, only for a UART (the RS485 mode, which drives the direction pin, not yet: `#958`) |
+| `rs485=tx:6,rx:7,dir:61` | the RS485: its pins, only for a UART (in its RS-485 mode, `rs485 := true`, it drives the direction pin) |
 | `can=tx:4,rx:5` | the CAN: with no driver, nobody uses its pins |
 | `conector=48-53` | the six free pins of the H4 header |
 

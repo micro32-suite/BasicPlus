@@ -27,6 +27,11 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#958`, un resto)** — **la UART mueve la dirección del RS485 en su modo RS-485, y dos docs aún decían que no**
+> - La fila `rs485` del apéndice A de la referencia y la línea `rs485` de `INSTALAR_FIRMWARE`, en los dos idiomas,
+>   decían que la UART aún no mueve el pin de la dirección; desde `#958` (12-dic), en su modo RS-485, sí, en las ESP32.
+>   Visto al añadir la fila `uartN` (`#990`, la parte 2): un resto de lo cerrado, arreglado en el momento.
+
 > **15-dic (tarde; `#990`, el paso 2, la parte 2)** — **los pines por defecto de una UART, de su línea del ENV (`uartN=tx:N,rx:N`), delante de los del micro**
 > - Hecha la parte 2 (detalle en FICHAS, `#990`; `38e8227` en `runtime`, `01a0c36` en `toolchain`): se lee al
 >   crear la UART, del ENV de la flash, sin reiniciar; mal escrita, «su línea del ENV, uart1, no vale» (70090), y no

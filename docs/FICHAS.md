@@ -4383,6 +4383,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     y que las de siempre (`baudrate`, `parity`…) reconfiguren la UART al cambiarlas (hoy sólo cuenta el constructor).
     **Dónde va** (Eduardo, 12-dic, al decidir `#990`): reconfigurar, con `configure`, en `#990`, donde esas
     propiedades pasan a ser de sólo lectura; el control de flujo y el RTS y el DTR a mano, a V10, en `#939`.
+- **Un resto, arreglado** (15-dic; visto al añadir la fila `uartN`, `#990`, la parte 2): la fila `rs485` del apéndice A
+  de la referencia y la línea `rs485` de `INSTALAR_FIRMWARE`, en los dos idiomas, seguían diciendo que la UART aún no
+  mueve la dirección; en su modo RS-485, sí (en las ESP32; en la Pico 2 y las STM32, el modo, todavía no).
 
 #### ✅ `#957` — SQLite en la flash interna: cada commit reescribe la base entera (la capa de ficheros abre y cierra el fichero por cada página, y littlefs, al escribir en medio, copia lo que va detrás); 26 veces más lento que en la SD de la misma placa (abierta el 8-dic, en el H9, al medir SQLite en la S31 y en la P4 · Eduardo: *«SQLite con la BD en la flash interna, en la S31 debería ser mas rápida que en la P4, por QIO y por IDF 6.1.1 , pero cuanto mas ?»* · **decidida** el mismo día por Eduardo: las bases, en la SD, y en la flash interna no se recomienda; **hecha y CERRADA** el mismo día: lo dice la guía de la base de datos; la capa de ficheros, a V10, `#964`; las dos barras, `#963`)
 

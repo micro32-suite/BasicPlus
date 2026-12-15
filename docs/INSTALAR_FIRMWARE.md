@@ -481,7 +481,7 @@ apéndice A](referencia.html#env)):
 | `sd=clk:24,cmd:25,d0:20,d1:21,d2:22,d3:23,pwr:56,ldo:0,pullup:1` | la tarjeta SD, por SDMMC (4 bits) |
 | `audio=es8389,i2c:0,dir:0x10,bclk:37,ws:38,dout:39,pa:57` | el sonido ([referencia §14.18](referencia.html#stdlib-sound)) |
 | `led=55` | el LED de la placa |
-| `rs485=tx:6,rx:7,dir:61` | el RS485: sus pines, sólo para una UART (el modo RS485, que mueve el pin de la dirección, todavía no: `#958`) |
+| `rs485=tx:6,rx:7,dir:61` | el RS485: sus pines, sólo para una UART (en su modo RS-485, `rs485 := true`, mueve el pin de la dirección) |
 | `can=tx:4,rx:5` | el CAN: sin driver, sus pines no los usa nadie |
 | `conector=48-53` | los seis pines libres del conector H4 |
 
