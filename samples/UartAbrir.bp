@@ -1,0 +1,114 @@
+// UartAbrir.bp — V9 #990 (15-dic): la UART se abre y se cierra aparte de su constructor (Eduardo, 12-dic: «En Linux
+// los dispositivos son archivos, y se abren y cierran igual. Sin embargo hay una función especial donde se puede
+// cambiar la configuración del dispositivo»): open(), close(), isOpen() y configure(). El constructor corto, con los
+// pines por defecto (un -1: los del micro; en el PC, los del RP2350A) y, si no se dicen, a 9600 8N1; sus propiedades,
+// de sólo lectura, dicen lo que hay. Un pin por el que su UART no sale, un error con nombre. Los errores, con su
+// código. Lo de la placa —la línea uartN del ENV, configure en el micro— lo prueban las partes 2 y 3 de #990.
+module UartAbrir
+  import Uart
+
+  // Lo que dice de sí misma: sus propiedades (el número, los pines, la velocidad, los bits, la paridad y los bits de
+  // parada), y si está abierta. (print separa cada dato con un espacio.)
+  function muestra(n: string, u: Uart.HardUART)
+    var estado: string := "cerrada"
+    if u.isOpen() then estado := "abierta"
+    print n, "UART", u.id, "| tx", u.tx, "rx", u.rx, "|", u.baudrate, u.dataBits, u.parity, u.stopBits, "|", estado
+  end muestra
+
+  public function main()
+    // 1. el constructor corto: la UART 1, por sus pines por defecto (en el PC, el 4 y el 5), a 9600 8N1, abierta
+    var u: Uart.HardUART := Uart.HardUART(1)
+    muestra("1.", u)
+
+    // 2. configure con ella abierta: en el momento (la VM lo dice), sin soltar sus pines
+    u.configure(115200, 8, 1, Uart.UART.PARITY_NONE)
+    muestra("2.", u)
+
+    // 3. close() la para y suelta sus pines; cerrada, write, read y available son «no está abierta» (70027)
+    u.close()
+    muestra("3.", u)
+    try
+      u.write([0x41], 1)
+      print "   write: sí"
+    catch e: RuntimeError
+      print "   write:", e.code, e.msg
+    endtry
+    try
+      var hay: integer := u.available()
+      print "   available:", hay
+    catch e: RuntimeError
+      print "   available:", e.code, e.msg
+    endtry
+    u.close()   // cerrada, otra vez: nada
+
+    // 4. configure con ella cerrada: lo guarda, para el próximo open()
+    u.configure(57600, 8, 2, Uart.UART.PARITY_EVEN)
+    muestra("4.", u)
+
+    // 5. open(), con lo que guarda; abierta, otra vez, «ya está abierta» (70031)
+    u.open()
+    muestra("5.", u)
+    try
+      u.open()
+      print "   open otra vez: sí"
+    catch e: RuntimeError
+      print "   open otra vez:", e.code, e.msg
+    endtry
+
+    // 6. otro objeto con la misma UART: «ocupada» (70031, el de la VM); la primera sigue abierta
+    try
+      var otra: Uart.HardUART := Uart.HardUART(1)
+      print "6. otra con la UART 1: sí,", otra.isOpen()
+    catch e: RuntimeError
+      print "6. otra con la UART 1:", e.code, e.msg
+    endtry
+    muestra("  ", u)
+
+    // 7. un pin por el que su UART no sale (70087): la UART 0, ni su tx por el 8 ni su rx por el 5
+    try
+      var mala: Uart.HardUART := Uart.HardUART(0, 8, 9)
+      print "7. la UART 0 por el 8: sí,", mala.isOpen()
+    catch e: RuntimeError
+      print "7. la UART 0 por el 8:", e.code, e.msg
+    endtry
+    try
+      var mala2: Uart.HardUART := Uart.HardUART(0, 0, 5)
+      print "   su rx por el 5: sí,", mala2.isOpen()
+    catch e: RuntimeError
+      print "   su rx por el 5:", e.code, e.msg
+    endtry
+    // la UART 0 sigue libre: por otros pines suyos, sí
+    var v: Uart.HardUART := Uart.HardUART(0, 16, 17, 115200)
+    muestra("   por el 16 y el 17:", v)
+    v.release()
+
+    // 8. NO_PIN: una que sólo recibe (sin tx); el rx, el de por defecto
+    var w: Uart.HardUART := Uart.HardUART(0, Uart.UART.NO_PIN)
+    muestra("8.", w)
+    w.release()
+
+    // 9. sin abrir (su último parámetro, open, a false): no toca la UART. Cerrada, el modo RS-485 se guarda, y lo
+    //    pone open(); close() lo suelta con ella, y el próximo open() lo vuelve a poner
+    var r: Uart.HardUART := Uart.HardUART(0, -1, -1, 9600, 8, 1, Uart.UART.PARITY_NONE, false)
+    muestra("9.", r)
+    r.dirPin := 2
+    r.rs485 := true
+    print "   rs485", r.rs485, "| dirPin", r.dirPin
+    r.open()
+    muestra("  ", r)
+    r.close()
+    r.open()
+    print "   rs485", r.rs485, "| dirPin", r.dirPin
+    r.release()
+
+    // 10. release() la suelta para siempre: después, open() es «ya se soltó»
+    u.release()
+    print "10. isOpen", u.isOpen()
+    try
+      u.open()
+      print "   open: sí"
+    catch e: RuntimeError
+      print "   open:", e.code, e.msg
+    endtry
+  end main
+end UartAbrir

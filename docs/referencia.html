@@ -2000,6 +2000,29 @@ port.write(tx, <span class="num">4</span>)
 <span class="kw">if</span> hay &gt; <span class="num">0</span> <span class="kw">then</span>                            <span class="comment">// lee justo lo que hay</span>
   n := port.read(rx, min(hay, <span class="num">64</span>), <span class="num">0</span>)
 <span class="kw">endif</span></code></pre>
+<p>
+  <strong>Abrirla y cerrarla</strong> (V9, <code>#990</code>), aparte del constructor, como un fichero.
+  <code>Uart.HardUART(id)</code> la abre por sus pines por defecto —con un <code>-1</code>, los de la placa o, si no,
+  los del micro; en el PC, los del RP2350A: la UART 0, por el 0 y el 1; la 1, por el 4 y el 5— y a 9600 8N1; los
+  demás, si se dan, en el orden de siempre (<code>Uart.HardUART(1, -1, -1, 115200)</code>), y el último,
+  <code>open</code>, a <code>false</code>, la crea cerrada: sin tocar la UART, para ponerle antes el modo RS-485 o
+  <code>configure</code>. Con <code>Uart.UART.NO_PIN</code> en uno de los pines, sin él: una que sólo envía o sólo
+  recibe. <code>close()</code> la para y suelta sus pines, y <code>open()</code> la vuelve a abrir con lo que guarda
+  —sus pines, su velocidad, su formato y su modo RS-485—. Cerrada, <code>write</code>, <code>read</code> y
+  <code>available</code> (y sus streams) son «<code>UART 1: no está abierta</code>» (<code>e.code</code> 70027); y
+  abierta, <code>open()</code> es «<code>UART 1: ya está abierta</code>» (70031). <code>configure(baudrate, dataBits,
+  stopBits, parity)</code> cambia la velocidad y el formato: abierta, en el momento, sin soltar sus pines; cerrada,
+  para el próximo <code>open()</code>. Sus propiedades —<code>id</code>, <code>tx</code>, <code>rx</code>,
+  <code>baudrate</code>, <code>dataBits</code>, <code>stopBits</code> y <code>parity</code>— son de sólo lectura
+  (<a href="manual.html#props-solo-lectura">§9.5</a>): dicen lo que hay (con un <code>-1</code>, el pin de verdad).
+  <code>release()</code>, en cambio, la suelta para siempre. En una placa, hasta que su familia lo ponga, los pines por
+  defecto y <code>configure</code> con ella abierta, todavía no: «<code>la UART 1 no tiene pines por defecto en …:
+  dalos en el constructor</code>» (70088), y «<code>… todavía no en … (ciérrala antes, con close)</code>» (70089).
+</p>
+<pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// la UART 1, por sus pines, a 9600 8N1</span>
+u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// abierta: cambia ya</span>
+u.close()                                          <span class="comment">// la para y suelta sus pines</span>
+u.open()                                           <span class="comment">// otra vez, ya a 115200</span></code></pre>
 <table>
   <tr><th>Método de un <code>Uart.UART</code></th><th>Descripción</th></tr>
   <tr><td><code>write(data, count): integer</code></td>
@@ -2009,6 +2032,13 @@ port.write(tx, <span class="num">4</span>)
           Devuelve los leídos: menos, o 0, si vence el plazo. <strong>El plazo no lanza.</strong></td></tr>
   <tr><td><code>available(): integer</code></td>
       <td>Cuántos esperan, sin bloquear: quien lo mira antes de leer no se bloquea nunca.</td></tr>
+  <tr><td><code>open()</code> · <code>close()</code> · <code>isOpen(): boolean</code></td>
+      <td>Abrirla con lo que guarda, y cerrarla (V9, <code>#990</code>): cerrada, sus pines quedan libres, y se puede
+          volver a abrir. Cerrarla cerrada no hace nada; abrirla abierta es «<code>ya está abierta</code>»
+          (70031).</td></tr>
+  <tr><td><code>configure(baudrate, dataBits, stopBits, parity)</code></td>
+      <td>La velocidad y el formato (V9, <code>#990</code>): abierta, en el momento; cerrada, para el próximo
+          <code>open()</code>. La que no lo tiene, lo dice.</td></tr>
   <tr><td><code>getInputStream(): IO.InputStream</code> · <code>getOutputStream(): IO.OutputStream</code></td>
       <td>Sus streams (V9, H10; <a href="#stdlib-io-stream">§13.11c</a>), como los de un socket: uno de cada, el mismo
           cada vez. Cerrar uno suelta la UART.</td></tr>
@@ -2022,7 +2052,8 @@ port.write(tx, <span class="num">4</span>)
   En <code>HardUART</code>, <code>release()</code> —y el destructor, que lo llama— apaga la UART, suelta su buffer de
   recepción y devuelve sus pines al reset (<code>#667</code>). Una UART abierta con <code>Uart.init</code>, sin objeto, la
   cierra el final del RUN. Y una clase propia también puede ser un <code>Uart.UART</code> —una simulada para una
-  prueba—: hereda de ella y pone sus <code>write</code>, <code>read</code> y <code>available</code>.
+  prueba—: hereda de ella y pone sus <code>write</code>, <code>read</code> y <code>available</code>; está abierta
+  mientras no se cierre (V9, <code>#990</code>: lo de antes sigue valiendo), y <code>isOpen()</code> dice si lo está.
 </p>
 <p>
   <strong>Sus streams</strong> (V9, H10): <code>getInputStream()</code> y <code>getOutputStream()</code>, los de
@@ -2045,7 +2076,11 @@ sal.flush()                                  <span class="comment">// sin flush,
   <strong>Sus pines son suyos</strong> (V9, <code>#940</code>), como los de un bus: <code>HardUART</code> y
   <code>Uart.init</code> comprueban que existen y que nadie los usa —el sistema, un <code>Gpio.Pin</code>, un bus u otra
   UART—, y mientras está abierta, quien pida uno recibe el porqué («<code>el pin 4 es de la UART 1</code>»). Si uno no
-  vale, no se queda con ninguno; un pin negativo no se pide. <code>release()</code> y el final del RUN los sueltan. La
+  vale, no se queda con ninguno; un pin negativo no se pide. Y sólo los que le tocan en el micro (V9,
+  <code>#990</code>): en el PC, los del RP2350A —la UART 0, tx 0, 12, 16 o 28 y rx 1, 13, 17 o 29; la 1, tx 4, 8, 20 o
+  24 y rx 5, 9, 21 o 25—; por otro, «<code>la UART 0 no sale por el pin 8 en host; su tx: 0, 12, 16, 28</code>»
+  (<code>e.code</code> 70087), antes de mirar nada más (en una placa, cuando su familia ponga su tabla; hasta
+  entonces, cualquier pin que exista). <code>release()</code>, <code>close()</code> y el final del RUN los sueltan. La
   misma UART, abierta otra vez —desde otro objeto o con <code>Uart.init</code>, con los mismos pines o con otros—, es
   un error, «<code>la UART 1 está ocupada</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): dos objetos no
   son dos puertos. Antes, <code>release()</code>. La del sistema, también ocupada: en las ESP32, la 0 (la del cable del

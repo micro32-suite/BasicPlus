@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **la parte 1a, hecha** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3117,8 +3117,44 @@ mantiene sola.»*
     el -1 sigue siendo «sin ese pin» (una que sólo envía o sólo recibe, como en `PioUart.bp`); `Uart.UART.NO_PIN`
     (-2), también.
   - **Una UART propia** (la de `StreamsUart`, del corpus, no abre nada) sigue valiendo sin cambios: la base la da
-    por abierta mientras no se cierre. Las del micro empiezan cerradas, y su constructor las abre (salvo con
-    `open := false`).
+    por abierta mientras no se cierre. Las del micro empiezan cerradas, y su constructor las abre (salvo con su
+    último parámetro, `open`, a `false`).
+- **Hecho, la parte 1a** (15-dic; `27f4297` en `toolchain`, `e5f197b` en `runtime`): la base, `HardUART` y `Port`, y las
+  dos VMs del PC.
+  - En la base `Uart.UART`, `open()`, `close()`, `isOpen()` y `configure()`. Una propia está abierta mientras no se
+    cierre: la de `StreamsUart`, sin cambios. `Uart.UART.NO_PIN`, -2.
+  - `HardUART(id, tx := -1, rx := -1, baudrate := 9600, dataBits := 8, stopBits := 1, parity := 0, open := true)`,
+    con el de siete detrás (lo ya compilado lo llama por su firma). Sus siete propiedades, de sólo lectura
+    (`property const`); `rs485` y `dirPin`, con su `set`: cerrada, se guardan y los pone `open()`. `Port`, sin
+    cambios: lo hereda todo.
+  - En las dos VMs del PC, la tabla del RP2350A. Un pin que su UART no lleva: «la UART 0 no sale por el pin 8 en
+    host; su tx: 0, 12, 16, 28» (70087), antes de mirar nada más. Un -1: el primero de la tabla.
+  - Dos builtins:
+    - `__uartPinDefecto` (367); sin tabla, 70088, «dalos en el constructor».
+    - `__uartConfig` (368); en el PC, la línea `[uart] config …`; en una placa, 70089, «todavía no», hasta la
+      parte 3.
+  - En la VM-C, la tabla va en `bpvm_caps_t` (`uart_pines`, paralela a `uart[]`). Sin ella —las familias, hasta la
+    parte 3— vale cualquier pin que exista, como antes.
+  - **Un cambio sobre lo de arriba:** `open()` con ella abierta dice «UART 1: ya está abierta», con el código de
+    «ocupada» (70031), porque es el mismo objeto y no otro. «La UART 1 está ocupada» queda para otro objeto con la
+    misma UART.
+  - Los samples:
+    - `UartAbrir.bp`, nuevo, al corpus (245).
+    - `UartPines.bp`, y `BusDosHilos.bp` de las pruebas de C, con pines de la tabla. En `UartPines`, la UART 1 iba
+      por el 6 y el 7, y la 0 por el 24 y el 25; en `BusDosHilos`, la 0 iba por el 8 y el 9.
+    - `samples/errores/UartSoloLectura.bp` (h13: 176 bien).
+    - Fuera de toda batería, `UartLoopback_Esp32.bp` (la UART 1 por el 17 y el 18, los de la S3) da en el PC el
+      error del pin: es lo acordado.
+  - La referencia (§14.5, es y en): abrirla y cerrarla, la tabla del PC y los errores 70087 a 70089.
+  - Medido:
+    - `UartAbrir` y `UartPines`: las dos VMs dan lo mismo, en español y en inglés; en MOD8, la misma salida que en
+      MOD9; y en JC, la de BP.
+    - La stdlib, rehecha en limpio: cambian `Stdlib`, `Uart`, `modPcUart` y `modPio`. El pack y los blobs de las
+      tres familias, al día.
+    - La red, VERDE en 28:22: MOD9, 245; MOD8, 235 y sus 10 SKIP; dos workers, 245; inglés, 244 y 1; JC, 243 y 2;
+      C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
+  - **Para la parte 3:** quitar de la referencia (§14.5, es y en) el «todavía no» de los pines por defecto y de
+    `configure` en una placa.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

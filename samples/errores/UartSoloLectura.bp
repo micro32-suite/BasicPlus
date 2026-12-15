@@ -1,0 +1,14 @@
+// UartSoloLectura.bp — V9 #990 (15-dic): las propiedades de una UART del micro (Uart.HardUART) son de sólo lectura:
+// dicen lo que hay. Asignarlas no compila (antes, `u.baudrate := 9600` compilaba y la UART seguía como estaba); la
+// velocidad y el formato se cambian con configure(), y los pines, con otra UART. Leerlas, sí.
+module UartSoloLectura
+  import Uart
+
+  public function main()
+    var u: Uart.HardUART := Uart.HardUART(1)
+    u.baudrate := 115200               // ERROR: de sólo lectura (con configure)
+    u.tx := 8                          // ERROR: de sólo lectura
+    u.configure(115200, 8, 1, Uart.UART.PARITY_NONE)
+    print u.baudrate                   // leerla, sí
+  end main
+end UartSoloLectura

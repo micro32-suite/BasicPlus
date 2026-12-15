@@ -201,6 +201,8 @@ SoloLecturaMal|implementa 'Nombrado.nombre' y es de s
 SoloLecturaMal|la property 'modo' redefine la de 'Base'
 SoloLecturaMal|la property 'serie' de 'Sensor' es de s
 SoloLecturaMal|la property 'valor' de la interfaz 'Medible' es de s
+UartSoloLectura|la property 'baudrate' de 'HardUART' es de s
+UartSoloLectura|la property 'tx' de 'HardUART' es de s
 ConstConGetMal|una property const es la forma corta, sin get ni set
 "
 

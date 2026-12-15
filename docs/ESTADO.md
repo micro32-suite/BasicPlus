@@ -27,6 +27,28 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, la parte 1a)** — **La UART se abre y se cierra: `open`, `close`, `isOpen` y `configure` en la base; `Uart.HardUART(1)`, con sus propiedades de sólo lectura; y en el PC, la tabla de pines del RP2350A**
+> - Eduardo, desde fuera: *«Parte4 -1 sigue siendo "sin pin". OK, puedes empezar»*.
+> - Hecha la 1a (detalle en FICHAS, `#990`):
+>   - la stdlib y las dos VMs del PC (`27f4297` en `toolchain`, `e5f197b` en `runtime`);
+>   - `UartAbrir`, al corpus (245);
+>   - la prueba de error `UartSoloLectura`;
+>   - la referencia, en español y en inglés.
+> - `UartAbrir` y `UartPines`: las dos VMs dan lo mismo en español, en inglés y en MOD8, y en JC, lo de BP. La red,
+>   VERDE en 28:22: MOD9, 245; MOD8, 235 y sus 10 SKIP; dos workers, 245; inglés, 244 y 1; JC, 243 y 2; C#, 63;
+>   hacia atrás, 59. Sin un SKIP nuevo.
+> - Un cambio sobre lo escrito en la ficha: `open()` con ella ya abierta dice «ya está abierta», no «ocupada»
+>   (el código es el mismo, 70031).
+> - **Lo siguiente:** la 1b, `PcUART` y `PioUART`:
+>   - en `PcUART`, `configure` sin cerrar el puerto, para no mover el DTR;
+>   - en `PioUART`, guardar su PIO para poder volver a abrirla;
+>   - y la diferencia de siempre de `UartPcPlaca` (fuera del corpus), con un puerto que no existe: la VM-Java dice
+>     «ocupado» y la VM-C, «no existe».
+> - **Lo que acecha:**
+>   - En una placa, hasta la parte 3 (que necesita el OK para grabar), `HardUART(1)` sin pines da «dalos en el
+>     constructor», y `configure` con ella abierta, «todavía no».
+>   - Nada subido (V9, abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **15-dic (`#1004`, `#926`, `#982` y `#934`)** — **`check-jc`, dentro de la red; las trazas en español, a V10; y los dos fallos que no han vuelto, abiertos hasta las pruebas finales**
 > - Eduardo, desde fuera: *«#926 lo pasamos a V10. Seguimos con 1004 y #990»*; antes, a cerrar `#982` y `#934` por
 >   no haber vuelto a salir, recordado su criterio del 14-nov: *«OK, las dejamos de momento, al menos hasta las
