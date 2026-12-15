@@ -5309,7 +5309,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   que dejó… no se pudo quitar». Con el `Stdlib.pack` nuevo, la imagen quitó de `/lib` los otros 16 (los sirve el
   pack), y no había ningún `Time.mod` que quitar.
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`; la 7, en la Nucleo y la DK2, también; y en la Pico 2, la S31 y la P4, por la noche: quedan los contratos con sus sensores)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`; la 7, en la Nucleo y la DK2, también; y en la Pico 2, la S31 y la P4, por la noche, con el `malloc` de la Pico de 64 a 96 KB, `d47082d` de `runtime`: quedan dos contratos con sus sensores)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5841,8 +5841,19 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       (por su builtin: `Air.Bluetooth` lanza antes el suyo, sin código), el 80013; en la P4, sin `/sys/wifi.json`,
       encender la WiFi da el 80020. La S31 lleva el suyo: no se toca, que se conectaría. Un `/sys/wifi.json` que no
       vale y la radio que no arranca no se provocan en una placa sin romper algo: los mira `test-wifi`, por su código.
-    - Queda: `I2cContrato`, en una placa con el BME280, y los dos de la PIO, en la Pico 2 (el BME280 por el GP0 y el
-      GP1; el BME688, que está en la S31, por el GP2 al GP5).
+    - **`PioI2cContrato` en la Pico 2, con el BME280 por el GP0 y el GP1: sin memoria, y arreglado** (`d47082d` de
+      `runtime`). Paraba siempre igual, a los 0,7 s, con «derailed heap»: el primer GC no encontraba en el `malloc` de
+      la placa los 1 308 B de su mapa, con más de 200 KB del heap de BP sin usar. Medido con `log=1` (la línea `mem:`):
+      sólo cargar `modPio` con lo que importa —nueve módulos, sin correr nada— llevaba `malloc` a 63 972 B de los 64 KB
+      que le dejaba la Pico. El 7-dic el contrato pasó; lo que creció desde entonces, por el censo de la carga en el PC
+      (`censo_carga`, con la stdlib de aquel día y la de hoy): de 46,9 a 57,7 KB —`Uart` importa ahora `IO`, los dos
+      casi el doble, y la tabla de símbolos pasó de 4 a 8 KB—. `PioSpiContrato`, lo mismo. Eduardo, *«De momento
+      ampliamos el espacio de malloc 64K a 96K que lo sacamos del heap»*: el margen de `malloc` de la Pico, de 64 a
+      96 KB, y el heap de BP, de 278 a 246. Con la imagen nueva, grabada en la Pico 2: `PioI2cContrato`, 43 iguales y
+      ninguna distinta (la tanda, en el informe), con `malloc` a 72 164 B como mucho; `PioSpiContrato`, 40 iguales sin
+      el sensor; y la tanda de la parte 7 otra vez, como antes (10, y las dos de la GUI saltadas).
+    - Queda: `I2cContrato`, en una placa con el BME280 (en la Pico 2, por el GP4 y el GP5), y `PioSpiContrato` con el
+      BME688 (en la Pico 2, por el GP2 al GP5; está en la S31).
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 

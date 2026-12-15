@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **15-dic (noche; `#931`, `PioI2cContrato` en la Pico 2)** — **Se quedaba sin memoria del sistema: el `malloc` de la Pico, de 64 a 96 KB**
+> - Con el BME280 por el GP0 y el GP1 (la sonda: el id 0x60, en 0x76), `PioI2cContrato` paraba siempre a los 0,7 s con
+>   «derailed heap», y `PioSpiContrato` igual. En el log de la placa, «SIN MEMORIA para el mapa de cabeceras del GC».
+> - Medido con `log=1` en su ENV (Eduardo, *«Sí, pon log=1»*; quitado al acabar) y cuatro programas que sólo importan
+>   (`Nada`, `I2c`, `Uart` y `modPio`): cargar `modPio` con lo que importa llevaba el `malloc` a 63 972 B de 65 540. En
+>   el PC, el censo de la carga con la stdlib del 7-dic y con la de hoy: de 46,9 a 57,7 KB.
+> - Eduardo, *«no quiero pelearme a estas alturas con la memoria de la Pico. De momento ampliamos el espacio de malloc
+>   64K a 96K que lo sacamos del heap»*: `d47082d` de `runtime`, y la imagen, grabada en la Pico 2. El contrato, 43
+>   iguales; la tanda de la parte 7, como antes. Los otros arreglos que propuse (las tablas del cargador en el bloque de
+>   la VM; el mapa del GC al arrancar, y un mensaje que diga «sin memoria del sistema»), no.
+> - En el `/app` de la Pico 2 quedan `SondaBmePico.mod` y `RadioPlaca.mod`, y en `/app/p931`, los dos contratos de la
+>   PIO y los cuatro programas de la medida.
+> - **Lo siguiente:** `I2cContrato`, con el BME280 por el GP4 y el GP5, y `PioSpiContrato` con el BME688; y la 4b de
+>   `#990`.
+
 > **15-dic (noche; `#929` y `#931`, la parte 7 en la Pico 2, la S31 y la P4)** — **`#929`, CERRADA; de `#931`, quedan los contratos con sus sensores**
 > - La tanda de la parte 7 (`compat/informes/tanda_931_p7_15dic.md`), en inglés y sin grabar nada: 12 de 12 en la S31 y
 >   en la P4 de Waveshare, y 10 en la Pico 2, que no tiene pantalla. `PinesPantalla`, todo por su código.

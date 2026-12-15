@@ -522,3 +522,241 @@ SALTADA: GuiShot en rp2350a@COM11: necesita pantalla y la placa no la tiene (INF
 NECESITA OJOS: GuiShot en esp32s31@COM23: C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32s31_1C2904FFFED0\GuiShot.png  
 NECESITA OJOS: GuiShot en esp32p4@COM15: C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32p4_E8F60AE0B380\GuiShot.png  
 
+
+## Tanda 2026-12-15 21:09:27
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7_pio_i2c.json` (1 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 1 (rp2350a@COM11)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| PioI2cContrato | PioI2cContrato | c75238eb | 6251 | ok | 0 | 96 | 75 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`aec8303a` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 19:53)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=3775172 fs=327680/1048576 B vmHeapBytes=285152
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 52 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| PioI2cContrato | **PETA** | 712 | 96 | EXITED RUNTIME_ERROR exit=1 (exception not caught: Core.RuntimeError: derailed heap (internal VM failure)) en PioI2cContrato.bp:27 < PioI2cContrato.bp:157 < PioI2cContrato.bp:211 |
+
+- tras PioI2cContrato: uptimeMs=3777551 fsUsed=327680 vmHeapBytes=285152 pila libre: run=10896 io=8912 tareaREPL=8912 heap del sistema, minimo libre=6352
+<details><summary>PioI2cContrato: cola del stderr del host</summary>
+
+```
+la t0: rango [507904..508100) = 49 palabras, 13 son refs al heap
+[gc] vivo=8680 liberado=30648 heap=[83840..123168) freelist=si
+[gc] reservas: de_lista=2474 de_bump=662 astilla=1
+[gc] libres: 7 huecos, 30648 B en total, el mayor 13224 | altas=2512
+[bpvm] GC: bump 123168 -> 123168 (recupera 0 B, tope 53534, heap 83840..501280)
+[bpvm] pila: el main llegó a 760 de 16384 B
+[bpvm] hilos: 0 arrancados, como mucho 1 a la vez (el main incluido)
+[bpvm] mutex: 1 creados, la tabla llegó a 1
+[bpvm] fin de RUN: la memoria del programa vuelve a su sitio (0 bloques sin liberar; plataforma: 9 vivos)
+
+```
+</details>
+
+- ejecutadas (con EXITED) 1 de 1 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/PioI2cContrato.mod | bpgenvm-c\build\tanda\PioI2cContrato\PioI2cContrato.mod | 6251 | c75238eb | ok (por trozos) |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia modPio: en la zona de packs (pack:Stdlib/modPio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Spi: en la zona de packs (pack:Stdlib/Spi.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Uart: en la zona de packs (pack:Stdlib/Uart.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 |
+|---|---|
+| PioI2cContrato | PETA |
+
+
+
+## Tanda 2026-12-15 21:32:51
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7_pio_i2c.json` (1 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 1 (rp2350a@COM11)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| PioI2cContrato | PioI2cContrato | c75238eb | 6251 | ok | 0 | 88 | 75 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`9bddf359` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 21:31)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=22437 fs=344064/1048576 B vmHeapBytes=252384
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 57 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| PioI2cContrato | **ASERCIONES** | 734 | 88 | 0 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras PioI2cContrato: uptimeMs=24885 fsUsed=352256 vmHeapBytes=252384 pila libre: run=12520 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- ejecutadas (con EXITED) 1 de 1 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/PioI2cContrato.mod | bpgenvm-c\build\tanda\PioI2cContrato\PioI2cContrato.mod | 6251 | c75238eb | ok (por trozos) |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia modPio: en la zona de packs (pack:Stdlib/modPio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Spi: en la zona de packs (pack:Stdlib/Spi.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Uart: en la zona de packs (pack:Stdlib/Uart.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 |
+|---|---|
+| PioI2cContrato | ASERCIONES |
+
+
+
+## Tanda 2026-12-15 21:33:06
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7.json` (12 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 1 (rp2350a@COM11)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| MathRango | MathRango | 20879ea5 | 1611 | ok | 0 | 11 | 29 |
+| ThrowSinAtrapar | ThrowSinAtrapar | 7f318799 | 295 | ok | 1 | 10 | 1 |
+| ThreadTrasMain | ThreadTrasMain | 8c5bcf3b | 532 | ok | 0 | 331 | 3 |
+| MachineId | MachineId | c713b04e | 452 | ok | 0 | 12 | 3 |
+| GuiWinJson | GuiWinJson | da986853 | 2041 | ok | 0 | 68 | 17 |
+| GuiShot | GuiShot | 567b251c | 1347 | ok | 0 | 389 | 8 |
+| ErroresConTipo | ErroresConTipo | 50f98278 | 10833 | ok | 0 | 32 | 48 |
+| ErroresDeLaCarga | ErroresDeLaCarga | f3b503fc | 2350 | ok | 0 | 340 | 9 |
+| ErroresFueraDelBuffer | ErroresFueraDelBuffer | 7a99863a | 1389 | ok | 0 | 18 | 5 |
+| NatErrores | NatErrores | 10aa73ed | 4415 | ok | 0 | 13 | 13 |
+| NatEstrecha | NatEstrecha | 4ee536d8 | 2056 | ok | 0 | 10 | 23 |
+| PinesPantalla | PinesPantalla | 89bc200b | 3709 | ok | 0 | 19 | 3 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`9bddf359` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 21:31)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=42316 fs=344064/1048576 B vmHeapBytes=252384
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 57 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| MathRango | **IDENTICO** | 23 | 11 | EXITED OK exit=0; host rc=0 |
+| ThrowSinAtrapar | **IDENTICO** | 199 | 10 | EXITED RUNTIME_ERROR exit=1 (exception not caught: Core.IndexError: ALOAD: index out of range 99 (length=3)) en ThrowSinAtrapar.bp:26; host rc=1 |
+| ThreadTrasMain | **IDENTICO** | 308 | 331 | EXITED OK exit=0; host rc=0 |
+| MachineId | **NO-PETA** | 9 | 12 | EXITED OK exit=0 |
+| GuiWinJson | **SALTADA** | - | 68 | necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL) |
+| GuiShot | **SALTADA** | - | 389 | necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL) |
+| ErroresConTipo | **ASERCIONES** | 712 | 32 | 47 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresDeLaCarga | **ASERCIONES** | 455 | 340 | 4 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresFueraDelBuffer | **ASERCIONES** | 35 | 18 | 2 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| NatErrores | **IDENTICO** | 44 | 13 | EXITED OK exit=0; host rc=0; nativo 12/12 thunks (ARMV8M_MAIN_SOFTFP) |
+| NatEstrecha | **IDENTICO** | 53 | 10 | EXITED OK exit=0; host rc=0; nativo 7/7 thunks (ARMV8M_MAIN_SOFTFP) |
+| PinesPantalla | **ASERCIONES** | 18 | 19 | 1 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras MathRango: uptimeMs=43173 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12520 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ThrowSinAtrapar: uptimeMs=43955 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12520 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ThreadTrasMain: uptimeMs=44709 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12520 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras MachineId: uptimeMs=45201 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12520 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresConTipo: uptimeMs=47310 fsUsed=356352 vmHeapBytes=252384 pila libre: run=12472 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresDeLaCarga: uptimeMs=48372 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12472 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresFueraDelBuffer: uptimeMs=48892 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12472 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras NatErrores: uptimeMs=50397 fsUsed=352256 vmHeapBytes=252384 pila libre: run=10896 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6352
+- tras NatEstrecha: uptimeMs=51499 fsUsed=348160 vmHeapBytes=252384 pila libre: run=10896 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6352
+- tras PinesPantalla: uptimeMs=52174 fsUsed=348160 vmHeapBytes=252384 pila libre: run=12472 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6352
+- ejecutadas (con EXITED) 10 de 12 listadas; no terminaron 0; saltadas 2; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/MathRango.mod | bpgenvm-c\build\tanda\MathRango\MathRango.mod | 1611 | 20879ea5 | ok |
+| /app/ThrowSinAtrapar.mod | bpgenvm-c\build\tanda\ThrowSinAtrapar\ThrowSinAtrapar.mod | 295 | 7f318799 | ok |
+| /app/ThreadTrasMain.mod | bpgenvm-c\build\tanda\ThreadTrasMain\ThreadTrasMain.mod | 532 | 8c5bcf3b | ok |
+| /app/MachineId.mod | bpgenvm-c\build\tanda\MachineId\MachineId.mod | 452 | c713b04e | ok |
+| /app/ErroresConTipo.mod | bpgenvm-c\build\tanda\ErroresConTipo\ErroresConTipo.mod | 10833 | 50f98278 | ok (por trozos) |
+| /app/ErroresDeLaCarga.mod | bpgenvm-c\build\tanda\ErroresDeLaCarga\ErroresDeLaCarga.mod | 2350 | f3b503fc | ok |
+| /app/ErroresFueraDelBuffer.mod | bpgenvm-c\build\tanda\ErroresFueraDelBuffer\ErroresFueraDelBuffer.mod | 1389 | 7a99863a | ok |
+| /app/NatErrores.mod | bpgenvm-c\build\tanda\NatErrores\aot-ARMV8M_MAIN_SOFTFP\NatErrores.mod | 6631 | ea701218 | ok (por trozos) |
+| /app/NatEstrecha.mod | bpgenvm-c\build\tanda\NatEstrecha\aot-ARMV8M_MAIN_SOFTFP\NatEstrecha.mod | 3014 | 938817bb | ok |
+| /app/PinesPantalla.mod | bpgenvm-c\build\tanda\PinesPantalla\PinesPantalla.mod | 3709 | 89bc200b | ok |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Math: en la zona de packs (pack:Stdlib/Math.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Collections: en la zona de packs (pack:Stdlib/Collections.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Str: en la zona de packs (pack:Stdlib/Str.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Overlays: en la zona de packs (pack:Stdlib/Overlays.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados y los artefactos (GuiShot.shot)
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 |
+|---|---|
+| MathRango | IDENTICO |
+| ThrowSinAtrapar | IDENTICO |
+| ThreadTrasMain | IDENTICO |
+| MachineId | NO-PETA |
+| GuiWinJson | SALTADA |
+| GuiShot | SALTADA |
+| ErroresConTipo | ASERCIONES |
+| ErroresDeLaCarga | ASERCIONES |
+| ErroresFueraDelBuffer | ASERCIONES |
+| NatErrores | IDENTICO |
+| NatEstrecha | IDENTICO |
+| PinesPantalla | ASERCIONES |
+
+SALTADA: GuiWinJson en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
+SALTADA: GuiShot en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
+

@@ -30,8 +30,11 @@ Un programa puede tener el heap de BP medio vacío y quedarse sin RAM del sistem
 construir las clases» en GuiArbolG2 (`#651`) es eso —la tabla de clases del enlace se pide en C, de una vez, y no
 encuentra un bloque contiguo—. Desde V8 (`#828`) el mensaje dice cuál de las dos memorias faltó: «no hay memoria del
 sistema (malloc) para las tablas de las clases», con qué hacer —sin PSRAM, un `vmheap=` menor deja más al sistema—, o
-«no hay sitio en el bloque de la VM»; y el cargador, lo mismo. En la Pico 2 el bloque deja 64 KB al sistema, y un
-programa de nueve módulos con `Gui` y `Json` pide unos 80: con `vmheap=288`, 96.
+«no hay sitio en el bloque de la VM»; y el cargador, lo mismo. En la Pico 2 el bloque deja 96 KB al sistema, y un
+programa de nueve módulos con `Gui` y `Json` pide unos 80. Eran 64 hasta el 15-dic (`#931`): cargar `modPio` con lo que
+importa —nueve módulos, sin correr nada— llevaba `malloc` a 63 972 B de ellos, y el primer GC de `PioI2cContrato` no
+encontraba los 1 308 B de su mapa («heap descarrilado», con más de 200 KB del heap de BP sin usar). Con 96, el contrato
+llega a 72 164 B. El heap de BP, de 278 KB a 246; con `vmheap=` se cambia el reparto.
 
 ## 2. El reparto al arrancar: la C6
 
