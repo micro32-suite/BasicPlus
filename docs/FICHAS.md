@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939`)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3101,6 +3101,24 @@ mantiene sola.»*
   `SoloLecturaInterfaz`), y `check-jc` también. Quedan el 2 y el 3.
 - **El paso 3, a V10** (Eduardo, 13-dic: *«De 990 el paso 3 nos lo saltamos, lo puedes pasar a V10 pero no quiero
   abrir mas cosas en V9.»*): en `#939`, la segunda vuelta de periféricos. En V9 queda el paso 2, la UART.
+- **El paso 2, en cuatro partes** (15-dic; Eduardo, al reparto: *«OK, puedes empezar»*), una cada vez y con la red:
+  1. **La stdlib y las dos VMs del PC:** en la base `Uart.UART`, `open()`, `close()`, `isOpen()` y `configure()`;
+     `HardUART`, con su constructor nuevo (el de siete se queda) y sus propiedades de sólo lectura; en el PC, el
+     perfil RP2350A (un -1, los pines del micro; un pin por el que su UART no va, su error); dos builtins nuevos (el
+     pin por defecto, y `configure` con la UART abierta). En dos tandas: la 1a, la base, `HardUART` y `Port`; la 1b,
+     `PcUART` y `PioUART`.
+  2. **Lo común de la VM-C en las placas:** la línea `uartN=tx:N,rx:N` del ENV, delante de la tabla del micro, y
+     los errores con nombre; probado en las pruebas de C y en el micro simulado.
+  3. **Cada familia, en sus placas:** sus tablas (el RP2350 A y B; la U575 y la U5G9, con la AF de cada pin; las
+     seis ESP32, con los del IDF) y `configure` en el micro.
+  4. **`PinesPlaca` dice cuál es la UART del sistema:** `Machine.systemUarts()`, del builtin de `Machine.uarts()`;
+     y `PLACAS.md`, con las doce placas.
+  - **Decidido** (Eduardo, 15-dic: *«-1 sigue siendo "sin pin"»*): en `PioUART`, que no tiene pines por defecto,
+    el -1 sigue siendo «sin ese pin» (una que sólo envía o sólo recibe, como en `PioUart.bp`); `Uart.UART.NO_PIN`
+    (-2), también.
+  - **Una UART propia** (la de `StreamsUart`, del corpus, no abre nada) sigue valiendo sin cambios: la base la da
+    por abierta mientras no se cierre. Las del micro empiezan cerradas, y su constructor las abre (salvo con
+    `open := false`).
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
