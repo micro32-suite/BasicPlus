@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a y 1b, hechas** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b y 1c, hechas** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3200,6 +3200,27 @@ mantiene sola.»*
     - en la VM-Java, dos arreglos, a la 1c: con un puerto que no existe, «no existe», como la VM-C, y no «ocupado»
       (`UartPcPlaca`, fuera del corpus; es de antes); y con el puerto cerrado por dentro por purejavacomm,
       `available` da un error, y no 0 (visto de paso, al probar el `configure`).
+- **Hecho, la 1c** (15-dic; `661fc03` en `toolchain`): lo que Eduardo decidió de la 1b, en la VM-Java (`PuertosPc`).
+  - Un puerto que no existe, «no existe», como en la VM-C. Con `/dev/NO_HAY_TAL_PUERTO`, en Windows, decía
+    «ocupado»: jtermios traduce a `ENOENT` sólo el error 2 de Windows («no se encuentra el fichero»), y el 3 («no se
+    encuentra la ruta»), a `EBUSY`; la VM-C da los dos por «no existe». Ahora, si purejavacomm dice «ocupado», se
+    mira si existe: en su lista de puertos (en Windows, sus COM, sin abrirlos) o como fichero (en Linux, los de
+    `/dev`: los pseudoterminales no están en su lista, que sólo lleva los serie). Sólo entonces: lo que se abre, se
+    abre como antes.
+  - Con el puerto cerrado por dentro por purejavacomm (lo hace cuando le falla una llamada: ¿se desenchufó?),
+    `write` daba un error, y `available` y `read` sin plazo, 0, «nada»; ahora, los tres, un error, como en la VM-C
+    («no se pudo leer (¿se desenchufó?)»). Su `available()` da 0 sin decir nada con el puerto cerrado: se mira antes
+    su estado (`getBaudRate`, que no toca el puerto).
+  - Probado: con el FTDI de COM18 (una velocidad que no admite cierra el puerto en purejavacomm), `PuertosPc` a mano:
+    antes, `disponibles` y `lee`, 0 y 0; ahora, -1 y -1. `UartPcPlaca`, las dos VMs, lo mismo (antes, no).
+    `UartAbrirOtras`, en el corpus, abre dos que no existen, uno con `/dev/…`. `UartPcPar`, con COM40 y COM41, igual.
+  - La red, VERDE en 28:48: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1
+    SKIP; JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
+  - **Visto, sin arreglar:** el `available()` de purejavacomm, cuando la consulta falla (al desenchufar el puerto, si
+    es la primera llamada que lo nota), escribe el número del error de Windows con `System.out.println`: en la
+    VM-Java, por el stdout del programa; en la VM-C, nada. Arreglarlo es de la VM entera (que lo que escriba una
+    librería no vaya al stdout del programa), no de `PcUART`. Sin probar: hay que desenchufarlo. Se queda anotado
+    aquí (Eduardo, 15-dic: *«Si»*, a dejarlo en `#990` o pasarlo a V10).
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

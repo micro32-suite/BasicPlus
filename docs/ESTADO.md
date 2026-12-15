@@ -27,6 +27,18 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, la 1c)** — **la VM-Java, como la VM-C con un puerto del PC que no existe y con uno muerto (lo que Eduardo decidió de la 1b)**
+> - Un puerto que no existe, «no existe» (con `/dev/…`, en Windows, decía «ocupado»: jtermios lo da por ocupado), y
+>   con el puerto cerrado por dentro por purejavacomm, `available` y `read`, un error, y no 0 (`661fc03` en
+>   `toolchain`). `UartAbrirOtras`, en el corpus, lo mira.
+> - La red, VERDE en 28:48: MOD9, 246; MOD8, 236 y 10 SKIP; dos workers, 246; inglés, 245 y 1 SKIP; JC, 244 y 2
+>   SKIP; C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
+> - **Visto, sin arreglar:** purejavacomm escribe por `System.out` el número del error cuando su `available()` falla
+>   (al desenchufar): en la VM-Java, por el stdout del programa. Es de la VM entera; anotado en `#990` (Eduardo:
+>   *«Si»*).
+> - **Lo siguiente:** la parte 2, lo común de la VM-C en las placas: la línea `uartN=tx:N,rx:N` del ENV y sus
+>   errores, probados en las pruebas de C y en el micro simulado.
+
 > **15-dic (tarde; `#990`, el paso 2, la parte 1b)** — **`PcUART` y `PioUART` se abren y se cierran como la del micro: el constructor corto, `open`, `close`, `isOpen` y `configure`, y sus propiedades, de sólo lectura**
 > - Hecha la 1b (detalle en FICHAS, `#990`):
 >   - un builtin nuevo, `__uartPcConfig` (369): `configure` con el puerto del PC abierto, sin cerrarlo (`2cdf296` en

@@ -2,7 +2,8 @@
 // (UartAbrir.bp): la de la PIO del RP2350 (modPio.PioUART) y la del PC (modPcUart.PcUART). Las dos, con su
 // constructor corto (a 9600 8N1, y abierta salvo con su último parámetro, open, a false), open(), close(), isOpen() y
 // configure(); sus propiedades, de sólo lectura. En el PC, la PIO simulada escribe las líneas [pio] de sus máquinas.
-// Un PcUART cerrado no toca ningún puerto; abrirlo, sí, y eso se prueba a mano, con UartPcPar.bp y dos puertos
+// Un PcUART cerrado no toca ningún puerto; abrirlo, sí: aquí, sólo dos que no existen («no existe», en las dos VMs;
+// con «/dev/…», en Windows, la VM-Java decía «ocupado»: la 1c); lo demás, a mano, con UartPcPar.bp y dos puertos
 // virtuales.
 module UartAbrirOtras
   import Uart
@@ -110,6 +111,20 @@ module UartAbrirOtras
       print "   write: sí"
     catch e: RuntimeError
       print "   write:", e.code, e.msg
+    endtry
+    // y abrirlo: no existe; ni uno con «/dev/…» (V9 #990, la 1c)
+    try
+      c.open()
+      print "   open: sí"
+    catch e: RuntimeError
+      print "   open:", e.code, e.msg
+    endtry
+    try
+      var d: modPcUart.PcUART := modPcUart.PcUART("/dev/NO_HAY_TAL_PUERTO", 9600)
+      print "   /dev/NO_HAY_TAL_PUERTO: sí"
+      d.release()
+    catch e: RuntimeError
+      print "   /dev/NO_HAY_TAL_PUERTO:", e.code, e.msg
     endtry
 
     // 9. configure con él cerrado: lo guarda; lo que no vale, con nombre
