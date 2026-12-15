@@ -2028,13 +2028,14 @@ port.write(tx, <span class="num">4</span>)
   href="manual.html#props-solo-lectura">§9.5</a>): they say what there is (with a <code>-1</code>, the actual pin).
   <code>release()</code>, instead, releases it for good. The same in the other two, each with its own:
   <code>PcUART</code> (<a href="#stdlib-pcuart">§14.5.1</a>) and <code>PioUART</code> (<a
-  href="#stdlib-pio">§14.5b</a>). On the STM32, the micro's pins are the first ones of its table, and
-  <code>configure</code>, while open, changes at once; if the micro cannot —a speed its clock cannot give, a format it
-  does not have—, «<code>the UART 1 could not be changed to 1000 baud 8N1: it stays as it was</code>» (70091), and it
-  stays as it was. On the Pico 2 and the ESP32, not yet: without the ENV line, «<code>the UART 1 has no default pins on
-  …: give them in the constructor</code>» (70088), and while open, «<code>… is not available on … yet (close it
-  first)</code>» (70089). With the line mistyped, «<code>the UART 1: its ENV line, uart1, is not valid; …</code>»
-  (70090), and not the micro's.
+  href="#stdlib-pio">§14.5b</a>). The micro's pins: on the Pico 2, the Metro and the STM32, the first ones of its table;
+  on the ESP32, the IDF's —the UART 0, on all of them; the 1, on the S3 (17 and 18) and on the P4 (10 and 11); the
+  low-power one, its own—, and the others have none: «<code>the UART 2 has no default pins on esp32s3: give them in the
+  constructor</code>» (70088). If the board uses one of those for something else, its error says so (on the Waveshare
+  P4, the low-power one's 14 is its radio's): give them in the constructor or in its ENV line. <code>configure</code>,
+  while open, changes at once; if the micro cannot —a speed its clock cannot give, a format it does not have—,
+  «<code>the UART 1 could not be changed to 1000 baud 8N1: it stays as it was</code>» (70091), and it stays as it was.
+  With the line mistyped, «<code>the UART 1: its ENV line, uart1, is not valid; …</code>» (70090), and not the micro's.
 </p>
 <pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// the UART 1, on its pins, at 9600 8N1</span>
 u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// open: it changes now</span>
@@ -2099,21 +2100,22 @@ out.flush()                                  <span class="comment">// without fl
   1</code>»). If one is not valid, it keeps none; a negative pin is not asked for. And only those that belong to it on
   the micro (V9, <code>#990</code>): on the PC, the RP2350A's —the UART 0, tx 0, 12, 16 or 28 and rx 1, 13, 17 or 29;
   the 1, tx 4, 8, 20 or 24 and rx 5, 9, 21 or 25—; with another, «<code>the UART 0 is not routed to pin 8 on host; its
-  tx: 0, 12, 16, 28</code>» (<code>e.code</code> 70087), before anything else is checked (on a board, its micro's
-  table —on the STM32, the one from ST's data—; on the Pico 2 and the ESP32, until their family provides it, any pin
-  that exists). <code>release()</code>, <code>close()</code> and the end of the
-  RUN free them. The same UART, opened again —from another object or with <code>Uart.init</code>, with the same
-  pins or with others—, is an error, «<code>the UART 1 is busy</code>» (<code>e.code</code> 70031; V9,
-  <code>#1000</code>): two objects are not two ports. <code>release()</code> it first. The system's, busy too: on the
-  ESP32, the 0 (the IDE cable's or the console's; on the P4X, none); on the STM32, the 1 (the USART1, the cable's). And
-  if the micro does not open it —a speed its clock cannot give, or a format it does not have (on the STM32, the data and
-  the parity add up to 7 to 9 bits: 5 bits, never; 6, only with parity)—, «<code>the UART 1 could not be opened at 100
-  baud 8N1 (tx 4, rx 5)</code>» (<code>e.code</code> 70032, only on a board), keeping nothing. On the ESP32s that have
-  one, the low-power one comes after the normal ones —the 2 on the C5 and the C6, the 4 on the S31, the 5 on the P4— and
-  only goes out through its pins: on the C5 and the C6, the fixed ones (tx 5, rx 4); on the S31 and the P4, the
-  low-power ones; with others, that same error. On a board with its pins in the ENV (<a href="#env">appendix A</a>, «The
-  board's pins»), a UART can use the connector's and those of the board's RS485, these whole —tx and rx, the line's—;
-  the LED, the CAN and the rest of the board's, no.
+  tx: 0, 12, 16, 28</code>» (<code>e.code</code> 70087), before anything else is checked (on a board, its micro's table:
+  on the Metro, its RP2350B also routes the 0 to 32 and 33 or 44 and 45, and the 1 to 36 and 37 or 40 and 41; on the
+  STM32, the one from ST's data; on the ESP32, any pin that exists, as their matrix routes them to all, except the
+  low-power one: on the P4, to those of its domain, 0 to 15; on the S31, 0 to 7; on the C5 and the C6, only to its own,
+  5 and 4). <code>release()</code>, <code>close()</code> and the end of the RUN free them. The same UART, opened again
+  —from another object or with <code>Uart.init</code>, with the same pins or with others—, is an error, «<code>the UART
+  1 is busy</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): two objects are not two ports.
+  <code>release()</code> it first. The system's, busy too: on the ESP32, the 0 (the IDE cable's or the console's; on the
+  P4X, none); on the STM32, the 1 (the USART1, the cable's). And if the micro does not open it —a speed its clock cannot
+  give, or a format it does not have (on the Pico 2, the Metro and the ESP32, 5 to 8 data bits and 1 or 2 stop bits; on
+  the STM32, the data and the parity add up to 7 to 9 bits: 5 bits, never; 6, only with parity)—, «<code>the UART 1
+  could not be opened at 100 baud 8N1 (tx 4, rx 5)</code>» (<code>e.code</code> 70032, only on a board), keeping
+  nothing. On the ESP32s that have one, the low-power one comes after the normal ones: the 2 on the C5 and the C6, the
+  4 on the S31, the 5 on the P4. On a board with its pins in the ENV (<a href="#env">appendix A</a>, «The board's
+  pins»), a UART can use the connector's and those of the board's RS485, these whole —tx and rx, the line's—; the LED,
+  the CAN and the rest of the board's, no.
 </p>
 <p>
   <strong>The RS-485 mode</strong> (V9, <code>#958</code>): the <code>rs485</code> property of a <code>Uart.UART</code>

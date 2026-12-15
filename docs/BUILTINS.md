@@ -1001,9 +1001,10 @@ dirección, baja al arrancar); en una placa, la S31 con un adaptador USB-RS485.
 Los usa `Uart.HardUART` (`referencia.html` §14.5): el 367, con un -1 en un pin, para que su propiedad diga el pin de
 verdad; el 368, su `configure` con ella abierta. La tabla de pines de cada UART, en la de cada micro (`bpvm_caps_t`,
 `uart_pines`); en el PC, la del RP2350A, la misma en las dos VMs. Un pin que su UART no lleva, `uart.pinNoVa` (70087),
-al abrirla. En el PC, el 368 escribe la línea `[uart] config …`; en una placa, hasta la parte 3 de `#990`,
-`uart.configNo` (70089, «todavía no»). Se declaran en `Uart.bp` (`PROPIAS` de `gen_builtins.py`), como el 366. La
-prueba: `samples/UartAbrir.bp` (el corpus).
+al abrirla. En el PC, el 368 escribe la línea `[uart] config …`; en una placa, lo cambia su familia (desde la parte 3
+de `#990`, todas), y si el micro no puede, `uart.configNoPasa` (70091), y sigue como estaba. Una familia sin él,
+`uart.configNo` (70089, «todavía no»): hoy, ninguna. Se declaran en `Uart.bp` (`PROPIAS` de `gen_builtins.py`), como
+el 366. La prueba: `samples/UartAbrir.bp` (el corpus).
 
 ## 369 — `configure` de un puerto del PC abierto, en `modPcUart.bp`  *(V9, `#990`, 15-dic)*
 

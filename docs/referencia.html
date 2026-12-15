@@ -2018,13 +2018,14 @@ port.write(tx, <span class="num">4</span>)
   (<a href="manual.html#props-solo-lectura">§9.5</a>): dicen lo que hay (con un <code>-1</code>, el pin de verdad).
   <code>release()</code>, en cambio, la suelta para siempre. Lo mismo en las otras, cada una con lo suyo:
   <code>PcUART</code> (<a href="#stdlib-pcuart">§14.5.1</a>) y <code>PioUART</code> (<a href="#stdlib-pio">§14.5b</a>).
-  En las STM32, los pines del micro son los primeros de su tabla, y <code>configure</code>, con ella abierta,
-  cambia en el momento; si el micro no puede —una velocidad que su reloj no da, un formato que no tiene—, «<code>la
-  UART 1 no se ha podido cambiar a 1000 baudios 8N1: sigue como estaba</code>» (70091), y sigue como estaba. En la
-  Pico 2 y las ESP32, todavía no: sin la línea del ENV, «<code>la UART 1 no tiene pines por defecto en …: dalos en
-  el constructor</code>» (70088), y con ella abierta, «<code>… todavía no en … (ciérrala antes, con
-  close)</code>» (70089). Con la línea mal escrita, «<code>la UART 1: su línea del ENV, uart1, no vale; …</code>»
-  (70090), y no los del micro.
+  Los pines del micro: en la Pico 2, la Metro y las STM32, los primeros de su tabla; en las ESP32, los del IDF —la UART
+  0, en todas; la 1, en la S3 (el 17 y el 18) y en la P4 (el 10 y el 11); la de bajo consumo, los suyos—, y las demás no
+  tienen: «<code>la UART 2 no tiene pines por defecto en esp32s3: dalos en el constructor</code>» (70088). Si la placa
+  usa uno de ésos para otra cosa, lo dice su error (en la P4 de Waveshare, el 14 de la de bajo consumo es de su radio):
+  dalos en el constructor o en su línea del ENV. <code>configure</code>, con ella abierta, cambia en el momento; si el
+  micro no puede —una velocidad que su reloj no da, un formato que no tiene—, «<code>la UART 1 no se ha podido cambiar a
+  1000 baudios 8N1: sigue como estaba</code>» (70091), y sigue como estaba. Con la línea mal escrita, «<code>la UART 1:
+  su línea del ENV, uart1, no vale; …</code>» (70090), y no los del micro.
 </p>
 <pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// la UART 1, por sus pines, a 9600 8N1</span>
 u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// abierta: cambia ya</span>
@@ -2086,21 +2087,22 @@ sal.flush()                                  <span class="comment">// sin flush,
   vale, no se queda con ninguno; un pin negativo no se pide. Y sólo los que le tocan en el micro (V9,
   <code>#990</code>): en el PC, los del RP2350A —la UART 0, tx 0, 12, 16 o 28 y rx 1, 13, 17 o 29; la 1, tx 4, 8, 20 o
   24 y rx 5, 9, 21 o 25—; por otro, «<code>la UART 0 no sale por el pin 8 en host; su tx: 0, 12, 16, 28</code>»
-  (<code>e.code</code> 70087), antes de mirar nada más (en una placa, la tabla de su micro —en las STM32, la de los
-  datos de ST—; en la Pico 2 y las ESP32, hasta que su familia la ponga, cualquier pin que exista).
-  <code>release()</code>, <code>close()</code> y el final del RUN los sueltan. La
-  misma UART, abierta otra vez —desde otro objeto o con <code>Uart.init</code>, con los mismos pines o con otros—, es
-  un error, «<code>la UART 1 está ocupada</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): dos objetos no
-  son dos puertos. Antes, <code>release()</code>. La del sistema, también ocupada: en las ESP32, la 0 (la del cable del
-  IDE o la de la consola; en la P4X, ninguna); en las STM32, la 1 (la USART1, la del cable). Y si el micro no la abre
-  —una velocidad que su reloj no da, o un formato que no tiene (en las STM32, los datos y la paridad suman de 7 a 9
-  bits: 5 bits, nunca; 6, sólo con paridad)—, «<code>la UART 1 no se ha podido abrir a 100 baudios 8N1 (tx 4, rx
-  5)</code>» (<code>e.code</code> 70032, sólo en una placa), sin quedarse con nada. En las ESP32 que la tienen, la de
-  bajo consumo va detrás de las normales —la 2 en la C5 y la C6, la 4 en la S31, la 5 en la P4— y sólo sale por sus
-  pines: en la C5 y la C6, los fijos (tx 5, rx 4); en la S31 y la P4, los de bajo consumo; con otros, ese mismo error.
-  En una placa con sus pines en el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una UART puede usar los
-  del conector y los del RS485 de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN y lo demás de la
-  placa, no.
+  (<code>e.code</code> 70087), antes de mirar nada más (en una placa, la tabla de su micro: en la Metro, su RP2350B
+  lleva además la 0 por el 32 y el 33 o el 44 y el 45, y la 1 por el 36 y el 37 o el 40 y el 41; en las STM32, la de los
+  datos de ST; en las ESP32, cualquier pin que exista, que su matriz las lleva a todos, menos a la de bajo consumo: en
+  la P4, por los de su dominio, del 0 al 15; en la S31, del 0 al 7; en la C5 y la C6, sólo por los suyos, el 5 y el 4).
+  <code>release()</code>, <code>close()</code> y el final del RUN los sueltan. La misma UART, abierta otra vez —desde
+  otro objeto o con <code>Uart.init</code>, con los mismos pines o con otros—, es un error, «<code>la UART 1 está
+  ocupada</code>» (<code>e.code</code> 70031; V9, <code>#1000</code>): dos objetos no son dos puertos. Antes,
+  <code>release()</code>. La del sistema, también ocupada: en las ESP32, la 0 (la del cable del IDE o la de la consola;
+  en la P4X, ninguna); en las STM32, la 1 (la USART1, la del cable). Y si el micro no la abre —una velocidad que su
+  reloj no da, o un formato que no tiene (en la Pico 2, la Metro y las ESP32, de 5 a 8 bits de datos y 1 o 2 de parada;
+  en las STM32, los datos y la paridad suman de 7 a 9 bits: 5 bits, nunca; 6, sólo con paridad)—, «<code>la UART 1 no se
+  ha podido abrir a 100 baudios 8N1 (tx 4, rx 5)</code>» (<code>e.code</code> 70032, sólo en una placa), sin quedarse
+  con nada. En las ESP32 que la tienen, la de bajo consumo va detrás de las normales: la 2 en la C5 y la C6, la 4 en la
+  S31, la 5 en la P4. En una placa con sus pines en el ENV (<a href="#env">apéndice A</a>, «Los pines de la placa»), una
+  UART puede usar los del conector y los del RS485 de la placa, éstos enteros —tx y rx, los de la línea—; el LED, el CAN
+  y lo demás de la placa, no.
 </p>
 <p>
   <strong>El modo RS-485</strong> (V9, <code>#958</code>): la propiedad <code>rs485</code> de un <code>Uart.UART</code>

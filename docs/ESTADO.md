@@ -27,6 +27,15 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, las partes 3b y 3c)** — **La Pico 2 y las ESP32: por qué pines sale cada UART, y `configure` con ella abierta; la de bajo consumo, con su lista**
+> - Hechas la 3b y la 3c (detalle en FICHAS, `#990`; `08b73db` en `runtime`): la tabla de la RP2350 (la A y la B); en
+>   las ESP32, los pines por defecto del IDF, la matriz y la de bajo consumo, que no va por ella; y `configure` en las
+>   dos. De paso, el formato que el micro no da, un error (antes, en la Pico y en las ESP32, otro, sin decirlo).
+> - La Pico 2, la P4 de Waveshare y la S31, grabadas (Eduardo las conectó) y con su `Stdlib.pack` nuevo: `UartMicro`,
+>   bien, dos veces en cada una. Los packs nativos de la P4 y la S31 siguen valiendo.
+> - La red, VERDE en 29:44, sin un SKIP nuevo.
+> - **Lo siguiente:** la 4b, releer las placas para `PLACAS.md` (la P4 de Waveshare, sin su línea `audio`: preguntar
+>   a Eduardo antes). Con eso, el paso 2 de `#990`, entero.
 > **15-dic (tarde; `#990`, el paso 2, la parte 4a)** — **`Machine.systemUarts()`: la UART del sistema, y `PinesPlaca` la dice**
 > - Hecha la parte 4a (detalle en FICHAS, `#990`; `4e95842` en `runtime`, `5c4ce32` en `toolchain`): una clase más, la
 >   8, en el builtin de `uarts()`; en el PC, ninguna. `PinesPlaca` y `Caps`, una línea más; `placas_doc.py`, «del
