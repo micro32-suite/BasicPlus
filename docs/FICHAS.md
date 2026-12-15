@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2, 3 (3a, las STM32; 3b, la Pico 2; 3c, las ESP32) y 4a, hechas** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2, 3 (3a, las STM32; 3b, la Pico 2; 3c, las ESP32) y 4a, hechas** el 15-dic · y, de lo decidido el mismo día, **`configure` con los búferes vacíos**, hecho)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3343,6 +3343,56 @@ mantiene sola.»*
   - **Visto, para Eduardo:** la P4 de Waveshare no lleva hoy la línea `audio` en su ENV (el 25-nov, sí: en
     `PLACAS.md`, el 9-10, el 12-13 y el 53 son del sonido); por eso la UART 1 abre por el 10. Antes de releerla, en la
     4b.
+- **Lo decidido** (Eduardo, 15-dic, a las cuatro preguntas de la 3b y la 3c: *«1) si 2) a V10 3) De momento no
+  soportamos CAN. No tengo nada que funcione con CAN así que hasta que no tengamos nada para probar no tiene sentido.
+  4) Si, eso se hace con lo buffers vacios (mejor antes y despues de los cambios) para asegurarse que no se cuela
+  basura.»*):
+  1. la línea `audio`, otra vez en el ENV de la P4 de Waveshare antes de releerla, en la 4b (su valor, el de
+     `scripts/placas/esp32p4-waveshare.txt`);
+  2. los pines de la función AUX de la RP2350, a V10, en `#939`;
+  3. la 4b, como la propuse —`placas_buses.py` lee también el IDF (la tabla de la UART de bajo consumo de cada
+     ESP32), `placas.json` dice cuál usa cada una de las ocho y `placas_doc.py` le da su fila—, sin el CAN: el 4 y
+     el 5 de la S31, los del CAN de la placa, salen en la de su UART 4 (la UART los rechaza);
+  4. `configure` con los búferes vacíos: abajo.
+- **Hecho, `configure` con los búferes vacíos** (15-dic; `280d19e` en `runtime`; la Pico 2, grabada, con su zona de
+  packs formateada y el `Stdlib.pack` nuevo: Eduardo, *«Sí, formatea y graba»*): lo que se colaba al cambiarla con
+  ella abierta —lo que llegó con lo de antes, mal leído o a medias—, fuera.
+  - Antes del cambio, lo escrito sale entero, con lo de antes: el stream de escritura se vacía (`flush`, como en
+    `close`), y cada familia ya esperaba al último bit. Después, lo recibido y sin leer se tira: lo de la FIFO del
+    micro, el anillo de 512 bytes de la VM y lo que ya trajo el stream de lectura. Si el micro no puede (70091), no
+    se tira nada. Como el `tcsetattr(TCSAFLUSH)` de Linux, y un vaciado más, después.
+  - Cada familia, lo suyo: la Pico 2, la FIFO del PL011 (hasta 3 bytes esperan ahí, sin interrupción, a que la línea
+    calle 32 bits) y el anillo, con un cerrojo compartido con la interrupción, que puede ir en el otro núcleo (un
+    spinlock del hardware, cogido después del cerrojo común); las ESP32, `uart_flush_input`; las STM32, sólo el anillo
+    (su interrupción ya pasa la FIFO al anillo, byte a byte). Lo común, `bpvm_uart_rx_ring_vaciar` (`uart.c`), con el
+    cerrojo común cogido. En el PC, la `PioUART` y una propia, la clase: lee y tira lo que diga su `available`, sin
+    esperar (`descartaRx_`; la `PioUART`, lo de su búfer, si tiene RX).
+  - **Un resto, arreglado:** tras `close()` y `open()`, el stream de lectura daba primero lo de antes. Ahora se vacía
+    al cerrarla y al abrirla (una `PcUART` que `configure` deja cerrada no pasa por `close()`).
+  - La stdlib, rehecha en limpio: cambian `Uart` (`UartEntrada`, el stream de lectura que se puede vaciar, y
+    `descartaRx_`), `modPio`, `Stdlib` y, por la interfaz de `Uart`, `modPcUart`. El pack y los blobs de las tres
+    familias, al día.
+  - Probado:
+    - en las pruebas de C (`test_placa`, 151 bien): vaciar la ranura de una UART tira lo suyo, y sólo lo suyo, y lo
+      que llega después se queda;
+    - `samples/UartConfigVacia.bp`, nuevo, al corpus: con una UART propia, lo escrito sale antes; lo de su stream y
+      lo de la UART, fuera; un `configure` que falla no tira nada; y `close()` y `open()`. Con la stdlib de antes,
+      10 FALLO;
+    - `samples/UartPcPar.bp`, a mano, con COM40 y COM41, cuatro líneas más: las dos VMs, lo mismo; con la stdlib de
+      antes, 19 en el stream y 5 en el puerto sin tirar, y el «AT» sin salir antes;
+    - en la Pico 2, con un cable del GP4 al GP5 (la UART 1), un programa a mano (`UartVacia`, fuera del corpus: el
+      cable es de esta placa): 300 que vuelven y nadie lee, 0 tras `configure`; 3 en la FIFO, sin interrupción, 0 y 0
+      al rato; 63 en el stream y 36 en la UART, 0 y 0; lo de después, a 115200, llega; el que falla (10 baudios,
+      70091) no tira los 10; `close()` y `open()`, nada de antes. Y la `PioUART`, por los mismos pines
+      (`UartVaciaPio`): 20, 0, y lo de después, a 9600, llega.
+  - Las imágenes: la de la Pico, grabada en la Pico 2; las siete de las ESP32 y las dos STM32, compiladas (con los
+    avisos de siempre, los de `builtins.c` en las que no tienen GUI) y sin grabar: con la 4b.
+  - En el micro simulado del PC, `UartAbrirOtras` escribe una línea más, la del `available` de su `PioUART` abierta
+    al cambiarla (`[pio] uart available …`), igual en las dos VMs; la `HardUART` simulada, igual que antes.
+  - La referencia (§14.5, §14.5.1 y la `PioUART` de §14.5b, es y en) y `BUILTINS.md` (el 368 y el 369).
+  - La red, VERDE en 30:29: MOD9, 247 (con `UartConfigVacia`); MOD8, 237 y sus 10 SKIP de siempre; dos workers, 247;
+    en inglés, 246 y 1 SKIP; JC, 245 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18
+    de 18. Sin un SKIP nuevo.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
@@ -5079,7 +5129,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **La S31** (8-dic, al acabar su imagen en el H9): su CPU, fija a 320 MHz, como la P4 a 360: `gpio_esp32.c` sólo le
   da la de la imagen (`s_cpu_mhz`), y el IDF le da también 240 (`Kconfig.cpu`). Cambiarla, con lo de aquí.
 
-#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»* · y, de `#958`, el control de flujo de la UART y el RTS y el DTR a mano, 12-dic · y, de `#990`, su paso 3: las propiedades que mienten de los demás dispositivos, 13-dic)
+#### 🧊 `#939` — para V10, la segunda vuelta de periféricos, con drivers nuevos: el IMU (el QMI8658 de la C5 y de la S31), la cámara (la de la P4), y el reloj, el medidor de batería y el CAN de la S31 (abierta el 6-dic, en el H9, al preguntar Eduardo si había algo hecho del IMU · 🧊 **para V10**, Eduardo: *«Apunta el IMU y la cámara para V10.»*; y del reloj y la batería, el mismo día: *«hará falta una segunda vuelta de periféricos con algunos drivers nuevos, pero lo dejamos para V10»* · y, de `#958`, el control de flujo de la UART y el RTS y el DTR a mano, 12-dic · y, de `#990`, su paso 3: las propiedades que mienten de los demás dispositivos, 13-dic · y los pines de la función AUX de la RP2350, 15-dic)
 
 - **El IMU:** un QMI8658 (giróscopo y acelerómetro) en el I2C del táctil, en las dos: en la C5, en los GPIO 0 y 1 (su
   tabla, la que llevó a compartir ese bus, `#669`); en la S31, en el I2C 0 (sda 0, scl 1), en la 0x6B (0x6A si no),
@@ -5109,6 +5159,11 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   propiedad sin `set` es de sólo lectura. En las STM32, la tabla, con la AF de cada pin: hoy el port no mira los
   pines del I2C ni del SPI, y unos llevan su bus con otra AF que la de la imagen (del I2C4, el SPI2 y el SPI3; en
   `#1000`, al cerrarla).
+- **De `#990`, los pines de la función AUX de la RP2350** (15-dic; Eduardo: *«a V10»*): en el RP2350, el tx y el rx
+  de cada UART salen también por los pines de su CTS y su RTS (la función AUX: el tx, por el del CTS; el rx, por el
+  del RTS), como la UART 0 por el 2 y el 3, o la 1 por el 6 y el 7. La imagen no la usa, y la tabla de cada UART
+  (`#990`, la 3b) sólo lleva los de la función UART: con uno de ésos, 70087. Sería otra columna en la tabla, la
+  función de cada pin, como la AF en las STM32.
 
 #### 🧊 `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*)
 

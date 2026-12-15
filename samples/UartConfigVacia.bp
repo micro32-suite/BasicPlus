@@ -1,0 +1,195 @@
+// UartConfigVacia.bp — V9 #990 (15-dic), el punto 4: configure con la UART abierta cambia con los búferes vacíos
+// (Eduardo: «eso se hace con los buffers vacíos […] para asegurarse que no se cuela basura»). Antes, lo que espera en
+// su stream de escritura sale con lo de antes; después, lo recibido y sin leer se tira: lo de su stream de lectura y lo
+// de la UART (aquí, la clase base, con su available y su read; en la del micro, la VM). Si el cambio no sale, no se
+// tira nada. Y close() tira lo de su stream de lectura: cerrada, leer de él es «no está abierta», y al abrirla otra vez
+// no sale nada de antes. Sin hardware: con una UART propia, en BP, cuyo cable es una cola en memoria (como
+// StreamsUart.bp). Se comprueba a sí mismo: una línea que empieza por FALLO es rojo en compat.sh. La del micro, en la
+// placa, con un cable del TX al RX (placa/UartVacia.bp); y la del PC, con dos puertos virtuales (UartPcPar.bp).
+module UartConfigVacia
+
+  import IO
+  import Uart
+
+  var fallos: integer
+
+  // El cable: una cola de bytes, uno por casilla. Lo que se pone por un lado se saca por el otro.
+  class Cable
+    var datos: integer[]
+    var ini: integer
+    var fin: integer
+
+    public function Cable()
+      this.datos := newIntArray(1024)
+    end Cable
+
+    public function poner(v: integer)
+      if this.fin >= len(this.datos) then throw RuntimeError("Cable: lleno")
+      this.datos[this.fin] := v
+      this.fin := this.fin + 1
+    end poner
+
+    // Un texto, byte a byte: lo que llega de la otra punta.
+    public function ponerTexto(t: string)
+      var b: byte[] := toBytes(t)
+      var i: integer := 0
+      while i < len(b) do
+        this.poner(b[i] & 255)
+        i := i + 1
+      endwh
+    end ponerTexto
+
+    public function sacar(): integer
+      var v: integer := this.datos[this.ini]
+      this.ini := this.ini + 1
+      if this.ini == this.fin then
+        this.ini := 0
+        this.fin := 0
+      endif
+      return v
+    end sacar
+
+    public function cuantos(): integer
+      return this.fin - this.ini
+    end cuantos
+  end Cable
+
+  // Una UART propia: escribe en un cable y lee de otro. Apunta en `historia`, en orden, lo que escribe y los configure
+  // que acepta, para ver qué va antes. Una velocidad de 0 no la da (como un micro que no la tiene).
+  class UartMem extends Uart.UART
+    var tx: Cable
+    var rx: Cable
+    public property historia: string
+
+    public function UartMem(tx: Cable, rx: Cable)
+      this.tx := tx
+      this.rx := rx
+      this.historia := ""
+    end UartMem
+
+    public function write(data: integer[], count: integer): integer
+      this.abierta_()
+      var i: integer := 0
+      while i < count do
+        this.tx.poner(data[i] & 255)
+        i := i + 1
+      endwh
+      this.historia := this.historia + "write " + intToString(count) + "; "
+      return count
+    end write
+
+    public function available(): integer
+      this.abierta_()
+      return this.rx.cuantos()
+    end available
+
+    public function read(data: integer[], count: integer, timeoutMs: integer): integer
+      this.abierta_()
+      var k: integer := min(count, this.rx.cuantos())
+      var i: integer := 0
+      while i < k do
+        data[i] := this.rx.sacar()
+        i := i + 1
+      endwh
+      return k
+    end read
+
+    function configure_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      if baudrate <= 0 then throw RuntimeError("UartMem: " + intToString(baudrate) + " baudios no salen")
+      this.historia := this.historia + "configure " + intToString(baudrate) + "; "
+    end configure_
+
+    function name_(): string
+      return "UartMem"
+    end name_
+  end UartMem
+
+  // Lo que el stream da sin esperar, como texto: con su buffer vacío, lo que la UART tenga.
+  function leeTodo(e: IO.InputStream): string
+    var n: integer := e.available()
+    var b: byte[] := newByteArray(n)
+    var k: integer := 0
+    while k < n do
+      k := k + e.read(b, k, n - k)
+    endwh
+    return fromBytes(b)
+  end leeTodo
+
+  function comprueba(que: string, sale: string, debe: string)
+    if sale == debe then
+      print que + ": " + sale
+    else
+      print "FALLO " + que + ": " + sale + " (debía: " + debe + ")"
+      fallos := fallos + 1
+    endif
+  end comprueba
+
+  function main()
+    fallos := 0
+    var tx: Cable := Cable()
+    var rx: Cable := Cable()
+    var u: UartMem := UartMem(tx, rx)
+    var port: Uart.UART := u
+    var sal: IO.OutputStream := port.getOutputStream()
+    var ent: IO.InputStream := port.getInputStream()
+
+    // 1. Lo escrito sale antes, con lo de antes: lo que esperaba en el stream de escritura, antes que el configure.
+    sal.write(toBytes("AT+BAUD=9600"))
+    port.configure(9600, 8, 1, Uart.UART.PARITY_NONE)
+    comprueba("1. lo escrito, antes del cambio", u.historia, "write 12; configure 9600; ")
+    comprueba("   y entero, en el cable", intToString(tx.cuantos()), "12")
+
+    // 2. Lo recibido y sin leer, fuera: lo que el stream ya había traído (64 de 100, y uno leído) y lo que quedaba en
+    //    la UART (36). Lo que llega después, sí.
+    var i: integer := 0
+    while i < 100 do
+      rx.poner(65 + (i mod 26))
+      i := i + 1
+    endwh
+    comprueba("2. leído uno", intToString(ent.read()), "65")
+    comprueba("   en el stream, sin leer", intToString(ent.available()), "63")
+    comprueba("   y en la UART", intToString(rx.cuantos()), "36")
+    port.configure(19200, 8, 1, Uart.UART.PARITY_NONE)
+    comprueba("   tras configure, en la UART", intToString(rx.cuantos()), "0")
+    comprueba("   y en el stream", intToString(ent.available()), "0")
+    rx.ponerTexto("OK")
+    comprueba("   lo que llega después", leeTodo(ent), "OK")
+
+    // 3. Si el cambio no sale, no se tira nada: ni lo del stream ni lo de la UART. Lo escrito, sí ha salido.
+    rx.ponerTexto("0123456789")
+    comprueba("3. leído uno", intToString(ent.read()), "48")
+    rx.ponerTexto("abcde")
+    sal.write(toBytes("X"))
+    try
+      port.configure(0, 8, 1, Uart.UART.PARITY_NONE)
+      comprueba("   configure(0)", "no lanzó", "un error")
+    catch e: RuntimeError
+      comprueba("   configure(0)", e.msg, "UartMem: 0 baudios no salen")
+    endtry
+    comprueba("   en el stream, lo que había", leeTodo(ent), "123456789")
+    comprueba("   y en la UART", leeTodo(ent), "abcde")
+    comprueba("   lo escrito, antes", u.historia, "write 12; configure 9600; configure 19200; write 1; ")
+
+    // 4. close() tira lo de su stream de lectura: cerrada, leer de él es «no está abierta» (70027); y al abrirla otra
+    //    vez, no sale nada de antes.
+    rx.ponerTexto("viejo")
+    comprueba("4. leído uno", intToString(ent.read()), "118")
+    port.close()
+    try
+      ent.read()
+      comprueba("   leer del stream, cerrada", "no lanzó", "un error")
+    catch e: RuntimeError
+      comprueba("   leer del stream, cerrada", intToString(e.code) + " " + e.msg, "70027 UartMem: no está abierta")
+    endtry
+    port.open()
+    rx.ponerTexto("nuevo")
+    comprueba("   abierta otra vez, lo que llega", leeTodo(ent), "nuevo")
+
+    if fallos == 0 then
+      print "configure con los búferes vacíos: todo bien"
+    else
+      print "FALLO: " + intToString(fallos) + " casos"
+    endif
+  end main
+
+end UartConfigVacia

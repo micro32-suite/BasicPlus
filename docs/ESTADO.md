@@ -27,6 +27,20 @@
 
 ## Última sesión
 
+> **15-dic (noche; `#990`, el paso 2, `configure` con los búferes vacíos)** — **Al cambiarla con ella abierta, lo escrito sale antes y lo recibido sin leer se tira; y lo que decidió Eduardo de la 3b y la 3c**
+> - Hecho (detalle en FICHAS, `#990`; `280d19e` en `runtime`): `configure`, con la UART abierta, saca antes lo escrito y
+>   después tira lo que llegó y nadie leyó —la FIFO del micro, el anillo de la VM y el stream de lectura—, como pidió
+>   Eduardo (*«con lo buffers vacios … para asegurarse que no se cuela basura»*). De paso, tras `close()` y `open()`,
+>   el stream ya no da lo de antes.
+> - La Pico 2, grabada, con su zona de packs formateada (con el OK de Eduardo) y el `Stdlib.pack` nuevo; con un cable
+>   del GP4 al GP5, `UartVacia` y `UartVaciaPio`, bien. Las ESP32 y las STM32, compiladas, sin grabar.
+> - Lo decidido: la línea `audio` de la P4, otra vez antes de releerla; la AUX de la RP2350, a V10 (`#939`); la 4b,
+>   como la propuse, sin el CAN.
+> - La red, VERDE en 30:29, sin un SKIP nuevo.
+> - **Lo siguiente:** la 4b, releer las placas para `PLACAS.md`, cada una con su imagen y su `Stdlib.pack` nuevos (en
+>   el ENV de la P4 de Waveshare, antes, su línea `audio`); en esa vuelta, un cable del TX al RX en una ESP32 y en la
+>   DK2, para ver `configure` con los búferes vacíos en sus familias. Con eso, el paso 2 de `#990`, entero.
+
 > **15-dic (tarde; `#990`, el paso 2, las partes 3b y 3c)** — **La Pico 2 y las ESP32: por qué pines sale cada UART, y `configure` con ella abierta; la de bajo consumo, con su lista**
 > - Hechas la 3b y la 3c (detalle en FICHAS, `#990`; `08b73db` en `runtime`): la tabla de la RP2350 (la A y la B); en
 >   las ESP32, los pines por defecto del IDF, la matriz y la de bajo consumo, que no va por ella; y `configure` en las
@@ -36,6 +50,7 @@
 > - La red, VERDE en 29:44, sin un SKIP nuevo.
 > - **Lo siguiente:** la 4b, releer las placas para `PLACAS.md` (la P4 de Waveshare, sin su línea `audio`: preguntar
 >   a Eduardo antes). Con eso, el paso 2 de `#990`, entero.
+
 > **15-dic (tarde; `#990`, el paso 2, la parte 4a)** — **`Machine.systemUarts()`: la UART del sistema, y `PinesPlaca` la dice**
 > - Hecha la parte 4a (detalle en FICHAS, `#990`; `4e95842` en `runtime`, `5c4ce32` en `toolchain`): una clase más, la
 >   8, en el builtin de `uarts()`; en el PC, ninguna. `PinesPlaca` y `Caps`, una línea más; `placas_doc.py`, «del

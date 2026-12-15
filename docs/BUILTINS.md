@@ -996,15 +996,16 @@ dirección, baja al arrancar); en una placa, la S31 con un adaptador USB-RS485.
 | id | nombre | firma | uso |
 |---|---|---|---|
 | 367 | `__uartPinDefecto` | `(bus: integer, cual: integer): integer` | el pin por defecto de la UART `bus` (`cual`: 0, su tx; 1, su rx): el primero de la tabla del micro; sin tabla, `uart.sinPinesDefecto` (70088, «dalos en el constructor») |
-| 368 | `__uartConfig` | `(bus: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)` | la velocidad y el formato de la UART `bus`, abierta, en el momento, sin soltar sus pines ni su `rs485`; cerrada, `uart.noAbierta` (70027) |
+| 368 | `__uartConfig` | `(bus: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)` | la velocidad y el formato de la UART `bus`, abierta, en el momento, sin soltar sus pines ni su `rs485`, y con los búferes vacíos: lo que esperaba por salir sale antes, con lo de antes, y lo recibido y sin leer (su FIFO y el anillo de la VM) se tira; cerrada, `uart.noAbierta` (70027) |
 
 Los usa `Uart.HardUART` (`referencia.html` §14.5): el 367, con un -1 en un pin, para que su propiedad diga el pin de
 verdad; el 368, su `configure` con ella abierta. La tabla de pines de cada UART, en la de cada micro (`bpvm_caps_t`,
 `uart_pines`); en el PC, la del RP2350A, la misma en las dos VMs. Un pin que su UART no lleva, `uart.pinNoVa` (70087),
 al abrirla. En el PC, el 368 escribe la línea `[uart] config …`; en una placa, lo cambia su familia (desde la parte 3
-de `#990`, todas), y si el micro no puede, `uart.configNoPasa` (70091), y sigue como estaba. Una familia sin él,
-`uart.configNo` (70089, «todavía no»): hoy, ninguna. Se declaran en `Uart.bp` (`PROPIAS` de `gen_builtins.py`), como
-el 366. La prueba: `samples/UartAbrir.bp` (el corpus).
+de `#990`, todas), y si el micro no puede, `uart.configNoPasa` (70091), y sigue como estaba, sin tirar nada. Una
+familia sin él, `uart.configNo` (70089, «todavía no»): hoy, ninguna. Se declaran en `Uart.bp` (`PROPIAS` de
+`gen_builtins.py`), como el 366. La prueba: `samples/UartAbrir.bp` (el corpus); lo que se tira del anillo, en
+`test-placa` (`bpvm_uart_rx_ring_vaciar`), y lo que tira la clase —su stream de lectura—, `samples/UartConfigVacia.bp`.
 
 ## 369 — `configure` de un puerto del PC abierto, en `modPcUart.bp`  *(V9, `#990`, 15-dic)*
 
@@ -1014,7 +1015,8 @@ el 366. La prueba: `samples/UartAbrir.bp` (el corpus).
 
 Lo usa `configure` de `modPcUart.PcUART` (`referencia.html` §14.5.1): sin cerrar el puerto, porque cerrarlo mueve el
 DTR y el RTS, y una ESP32 puede reiniciarse o quedarse esperando a que la graben. Antes de cambiar, sale lo escrito (en
-la VM-C, `FlushFileBuffers` o `TCSADRAIN`; en la VM-Java, cada `write` ya espera). Si no puede, la clase lo deja cerrado
+la VM-C, `FlushFileBuffers` o `TCSADRAIN`; en la VM-Java, cada `write` ya espera); después, lo que llegó y nadie ha
+leído lo tira la clase, con su `available` y su `read`. Si no puede, la clase lo deja cerrado
 en las dos VMs, con un mensaje para los dos porqués: purejavacomm cierra el puerto cuando le falla una velocidad, y la
 VM-C no. Se declara en `modPcUart.bp` (`PROPIAS` de `gen_builtins.py`). Las pruebas: `samples/UartAbrirOtras.bp` (el
 corpus, con el puerto cerrado) y, a mano, `samples/UartPcPar.bp`, con un par de puertos.

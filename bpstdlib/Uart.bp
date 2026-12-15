@@ -68,10 +68,12 @@
 //      ese pin; si no se dicen, a 9600, 8N1; y abierta, salvo con su último
 //      parámetro, open, a false. Y open(), close(), isOpen() y configure();
 //      sus propiedades (id, tx, rx, baudrate…), de sólo lectura: dicen lo que
-//      hay, no lo que se pidió.
+//      hay, no lo que se pidió. configure, con ella abierta, cambia con los
+//      búferes vacíos: lo escrito sale antes, con lo de antes, y lo recibido y
+//      sin leer se tira (llegó con lo de antes: si se quiere, se lee antes).
 //
 //        var u: Uart.HardUART := Uart.HardUART(1)          // la UART 1, en sus pines, a 9600
-//        u.configure(115200, 8, 1, Uart.UART.PARITY_NONE)  // abierta: cambia ya
+//        u.configure(115200, 8, 1, Uart.UART.PARITY_NONE)  // abierta: cambia ya, con los búferes vacíos
 //        u.close()                                          // la para y suelta sus pines
 //        u.open()                                           // otra vez, ya a 115200
 // ============================================================
@@ -180,6 +182,20 @@ module Uart
   end BAUD_921600
 
   // ============================================================
+  // V9 #990 (15-dic) — LO QUE LA UART LE PIDE A SU STREAM DE LECTURA: tirar lo que tiene en su buffer, sin tocar el
+  // canal (al cerrarla, al abrirla y tras configure con ella abierta). Va antes de UART, que lo usa: en MOD8, una clase
+  // sólo usa los miembros de las ya declaradas; el stream (UartInputStream), al final del módulo.
+  // ============================================================
+  class UartEntrada extends IO.InputStream
+
+    // Lo que espera en su buffer (lo trajo de la UART, pero nadie lo ha leído de él), fuera.
+    public function descarta()
+      this.pos_ := this.lim_
+    end descarta
+
+  end UartEntrada
+
+  // ============================================================
   // Clase UART — una UART: la base de HardUART (la del micro) y de modPcUart.PcUART (un puerto
   // serie del PC) (V9 H5, como el I2C del H3). Como si fuera abstracta: lo que toca el cable lo
   // pone cada UART. Una clase propia también puede ser una UART (una simulada para una prueba):
@@ -213,8 +229,8 @@ module Uart
     var cerrada_: boolean      // V9 #990: cerrada (close(), o sin abrir: open := false); una propia, abierta
     // V9 H10 (#723): sus streams, al pedirlos (uno de cada). Con el tipo de IO: las clases de los
     // streams van al final del módulo, porque usan los miembros de UART (en MOD8, sólo los de una
-    // clase ya declarada).
-    private var entrada_: IO.InputStream
+    // clase ya declarada). V9 #990: el de lectura, con el de UartEntrada, que va antes (su descarta).
+    private var entrada_: UartEntrada
     private var salida_: IO.OutputStream
     var rs485_: boolean        // V9 #958: la propiedad rs485
 
@@ -259,9 +275,9 @@ module Uart
     // V9 #990 (15-dic) — ABRIRLA Y CERRARLA, aparte del constructor (Eduardo, 12-dic: «En Linux los dispositivos son
     // archivos, y se abren y cierran igual. Sin embargo hay una función especial donde se puede cambiar la
     // configuración del dispositivo»). open() la abre con lo que guarda (sus pines, su velocidad, su formato y su
-    // rs485); abierta, «ya está abierta» (70031). close() envía lo que espera en su stream de escritura, la para y
-    // suelta sus pines; se puede volver a abrir. Cerrada, write, read y available (y sus streams) dan «no está
-    // abierta» (70027).
+    // rs485); abierta, «ya está abierta» (70031). close() envía lo que espera en su stream de escritura, tira lo que
+    // espera en el de lectura, la para y suelta sus pines; se puede volver a abrir. Cerrada, write, read y available
+    // (y sus streams) dan «no está abierta» (70027); al abrirla otra vez, no queda nada de antes.
     // release(), en cambio, la suelta para siempre. Una propia sin su open_ y su close_ está abierta mientras no se
     // cierre: como antes de #990.
     public function open()
@@ -269,6 +285,7 @@ module Uart
       if not this.cerrada_ then throw RuntimeError(this.name_() + ": ya está abierta", 70031)
       this.open_()
       this.cerrada_ := false
+      if this.entrada_ != null then this.entrada_.descarta()   // nada de antes (cerrada sin close(): una PcUART)
       if this.rs485_ then
         try
           this.ponRs485_(true)   // su modo, otra vez: close() lo soltó con ella
@@ -286,6 +303,7 @@ module Uart
           if this.salida_ != null then this.salida_.flush()
         finally
           this.cerrada_ := true
+          if this.entrada_ != null then this.entrada_.descarta()   // V9 #990: lo no leído, con ella
           this.close_()
         endtry
       endif
@@ -296,10 +314,18 @@ module Uart
     end isOpen
 
     // V9 #990 — la velocidad y el formato: cerrada, los guarda para el próximo open(); abierta, los aplica en el
-    // momento, sin soltar sus pines ni su rs485. Lo pone cada UART; la que no lo tiene, lo dice.
+    // momento, sin soltar sus pines ni su rs485, y con los búferes vacíos (Eduardo, 15-dic: «para asegurarse que no se
+    // cuela basura»): antes, lo que espera en su stream de escritura sale con lo de antes (como en close); después, lo
+    // recibido y sin leer, que llegó con lo de antes, se tira: lo de su stream de lectura y lo de la UART. Si el cambio
+    // no sale, no se tira nada. Lo pone cada UART; la que no lo tiene, lo dice.
     public function configure(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
       this.vivo_()
+      if not this.cerrada_ and this.salida_ != null then this.salida_.flush()
       this.configure_(baudrate, dataBits, stopBits, parity)
+      if not this.cerrada_ then
+        if this.entrada_ != null then this.entrada_.descarta()
+        this.descartaRx_()
+      endif
     end configure
 
     // V9 H10 (#723) — el stream para leer de la UART: el mismo cada vez (con dos, lo que uno
@@ -371,6 +397,20 @@ module Uart
     function configure_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
       throw RuntimeError(this.name_() + ": no admite configure")
     end configure_
+
+    // V9 #990 — tras configure con ella abierta, lo que la UART tiene recibido y sin leer, fuera, sin esperar: lo que
+    // haya en ese momento (lo que llegue después, llegó con lo nuevo). Así, con su available y su read, lo hacen las
+    // del PC y una propia; la del micro, la VM en su configure; y la PioUART, sólo si recibe.
+    function descartaRx_()
+      var n: integer := this.available()
+      if n <= 0 then return
+      var tramo: integer[] := newIntArray(min(n, 64))
+      while n > 0 do
+        var r: integer := this.read(tramo, min(n, len(tramo)), 0)
+        if r <= 0 then return
+        n := n - r
+      endwh
+    end descartaRx_
 
     // V9 #958 — pasar al modo RS-485 (true) o volver (false): lo pone cada UART que lo tiene.
     function ponRs485_(v: boolean)
@@ -482,6 +522,11 @@ module Uart
       this.parity   := parity
     end configure_
 
+    // V9 #990 — lo recibido y sin leer ya está fuera: lo tira la VM en su configure (__uartConfig), el de su FIFO y el
+    // de su búfer.
+    function descartaRx_()
+    end descartaRx_
+
     // Apaga la UART, suelta su búfer de recepción y sus pines vuelven a como estaban en el
     // reset (V7 #667).
     function close_()
@@ -532,7 +577,7 @@ module Uart
   // de 64 en 64. Y leen sólo lo que dice available(), con plazo 0: así no esperan nunca dentro del
   // read de la UART, sea cual sea (también una propia).
   // ============================================================
-  class UartInputStream extends IO.InputStream
+  class UartInputStream extends UartEntrada
 
     var uart_: UART
     var tramo_: integer[]

@@ -1526,8 +1526,9 @@ module modPio
     end open_
 
     // V9 #990 — la velocidad: cerrada, para el próximo open(); abierta, en el momento. Cada máquina, parada, con su
-    // frecuencia y otra vez en marcha: sus pines y su búfer, los mismos. Si una no arranca a la nueva, las dos vuelven
-    // a la de antes, y el error sale. El formato, por ahora, sólo 8N1.
+    // frecuencia y otra vez en marcha: sus pines y su búfer, los mismos (lo que esperaba en él lo tira configure,
+    // después: descartaRx_). Si una no arranca a la nueva, las dos vuelven a la de antes, y el error sale. El formato,
+    // por ahora, sólo 8N1.
     function configure_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
       this.valida_(baudrate, dataBits, stopBits, parity)
       if not this.cerrada_ then
@@ -1558,6 +1559,15 @@ module modPio
         this.smRx_.active(true)
       endif
     end frecuencia_
+
+    // V9 #990 — tras configure, lo que espera en su búfer (llegó con la velocidad de antes), fuera, sin esperar: lo que
+    // haya, como la base (a lo más, su búfer: 512). Sin RX, no tiene búfer: su available() lo diría con un error.
+    function descartaRx_()
+      if this.smRx_ != null then
+        var n: integer := this.available()
+        if n > 0 then this.read(newIntArray(n), n, 0)
+      endif
+    end descartaRx_
 
     // La velocidad y el formato, si valen; si no, el error con nombre (los de antes de #990).
     function valida_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)

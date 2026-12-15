@@ -2008,12 +2008,14 @@ port.write(tx, <span class="num">4</span>)
   demás, si se dan, en el orden de siempre (<code>Uart.HardUART(1, -1, -1, 115200)</code>), y el último,
   <code>open</code>, a <code>false</code>, la crea cerrada: sin tocar la UART, para ponerle antes el modo RS-485 o
   <code>configure</code>. Con <code>Uart.UART.NO_PIN</code> en uno de los pines, sin él: una que sólo envía o sólo
-  recibe. <code>close()</code> la para y suelta sus pines, y <code>open()</code> la vuelve a abrir con lo que guarda
-  —sus pines, su velocidad, su formato y su modo RS-485—. Cerrada, <code>write</code>, <code>read</code> y
-  <code>available</code> (y sus streams) son «<code>UART 1: no está abierta</code>» (<code>e.code</code> 70027); y
-  abierta, <code>open()</code> es «<code>UART 1: ya está abierta</code>» (70031). <code>configure(baudrate, dataBits,
-  stopBits, parity)</code> cambia la velocidad y el formato: abierta, en el momento, sin soltar sus pines; cerrada,
-  para el próximo <code>open()</code>. Sus propiedades —<code>id</code>, <code>tx</code>, <code>rx</code>,
+  recibe. <code>close()</code> la para, suelta sus pines y tira lo que no se ha leído, y <code>open()</code> la vuelve
+  a abrir con lo que guarda —sus pines, su velocidad, su formato y su modo RS-485—. Cerrada, <code>write</code>,
+  <code>read</code> y <code>available</code> (y sus streams) son «<code>UART 1: no está abierta</code>»
+  (<code>e.code</code> 70027); y abierta, <code>open()</code> es «<code>UART 1: ya está abierta</code>» (70031).
+  <code>configure(baudrate, dataBits, stopBits, parity)</code> cambia la velocidad y el formato: abierta, en el
+  momento, sin soltar sus pines y con los búferes vacíos —lo escrito sale antes, con lo de antes, y lo que llegó y no
+  se ha leído, en la UART y en su stream de lectura, se tira: llegó con lo de antes (si hace falta, se lee antes)—;
+  cerrada, para el próximo <code>open()</code>. Sus propiedades —<code>id</code>, <code>tx</code>, <code>rx</code>,
   <code>baudrate</code>, <code>dataBits</code>, <code>stopBits</code> y <code>parity</code>— son de sólo lectura
   (<a href="manual.html#props-solo-lectura">§9.5</a>): dicen lo que hay (con un <code>-1</code>, el pin de verdad).
   <code>release()</code>, en cambio, la suelta para siempre. Lo mismo en las otras, cada una con lo suyo:
@@ -2024,11 +2026,11 @@ port.write(tx, <span class="num">4</span>)
   usa uno de ésos para otra cosa, lo dice su error (en la P4 de Waveshare, el 14 de la de bajo consumo es de su radio):
   dalos en el constructor o en su línea del ENV. <code>configure</code>, con ella abierta, cambia en el momento; si el
   micro no puede —una velocidad que su reloj no da, un formato que no tiene—, «<code>la UART 1 no se ha podido cambiar a
-  1000 baudios 8N1: sigue como estaba</code>» (70091), y sigue como estaba. Con la línea mal escrita, «<code>la UART 1:
-  su línea del ENV, uart1, no vale; …</code>» (70090), y no los del micro.
+  1000 baudios 8N1: sigue como estaba</code>» (70091), y sigue como estaba, sin tirar nada. Con la línea mal escrita,
+  «<code>la UART 1: su línea del ENV, uart1, no vale; …</code>» (70090), y no los del micro.
 </p>
 <pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// la UART 1, por sus pines, a 9600 8N1</span>
-u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// abierta: cambia ya</span>
+u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// abierta: cambia ya, con los búferes vacíos</span>
 u.close()                                          <span class="comment">// la para y suelta sus pines</span>
 u.open()                                           <span class="comment">// otra vez, ya a 115200</span></code></pre>
 <table>
@@ -2041,12 +2043,13 @@ u.open()                                           <span class="comment">// otra
   <tr><td><code>available(): integer</code></td>
       <td>Cuántos esperan, sin bloquear: quien lo mira antes de leer no se bloquea nunca.</td></tr>
   <tr><td><code>open()</code> · <code>close()</code> · <code>isOpen(): boolean</code></td>
-      <td>Abrirla con lo que guarda, y cerrarla (V9, <code>#990</code>): cerrada, sus pines quedan libres, y se puede
-          volver a abrir. Cerrarla cerrada no hace nada; abrirla abierta es «<code>ya está abierta</code>»
-          (70031).</td></tr>
+      <td>Abrirla con lo que guarda, y cerrarla (V9, <code>#990</code>): cerrada, sus pines quedan libres, lo que no se
+          ha leído se tira y se puede volver a abrir. Cerrarla cerrada no hace nada; abrirla abierta es «<code>ya está
+          abierta</code>» (70031).</td></tr>
   <tr><td><code>configure(baudrate, dataBits, stopBits, parity)</code></td>
-      <td>La velocidad y el formato (V9, <code>#990</code>): abierta, en el momento; cerrada, para el próximo
-          <code>open()</code>. La que no lo tiene, lo dice.</td></tr>
+      <td>La velocidad y el formato (V9, <code>#990</code>): abierta, en el momento y con los búferes vacíos (lo escrito
+          sale antes; lo recibido y sin leer, fuera); cerrada, para el próximo <code>open()</code>. La que no lo tiene,
+          lo dice.</td></tr>
   <tr><td><code>getInputStream(): IO.InputStream</code> · <code>getOutputStream(): IO.OutputStream</code></td>
       <td>Sus streams (V9, H10; <a href="#stdlib-io-stream">§13.11c</a>), como los de un socket: uno de cada, el mismo
           cada vez. Cerrar uno suelta la UART.</td></tr>
@@ -2159,7 +2162,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
   <code>open()</code> lo abre, <code>close()</code> lo cierra —y otro lo puede abrir— e <code>isOpen()</code> dice si
   lo está. <code>configure(baudrate, dataBits, stopBits, parity)</code>, con él abierto, cambia la velocidad y el
   formato sin cerrarlo: cerrarlo mueve el DTR y el RTS, y una ESP32 puede reiniciarse o quedarse esperando a que la
-  graben. Lo escrito antes sale con lo de antes: espera a que salga. Si no se puede —el adaptador no admite ese
+  graben. Lo escrito antes sale con lo de antes —espera a que salga— y lo que llegó y no se ha leído se tira, como en
+  la del micro. Si no se puede —el adaptador no admite ese
   formato, o se desenchufó—, un error, y queda cerrado: <code>open()</code> lo vuelve a abrir como estaba. Sus
   propiedades —<code>portName</code>, <code>baudrate</code>, <code>dataBits</code>, <code>stopBits</code> y
   <code>parity</code>— son de sólo lectura.
@@ -2219,8 +2223,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
           <code>Uart.UART.NO_PIN</code>, una), y sus programas (4 y 9 instrucciones). A 9600 si no se dice, y sólo
           8N1: otro formato es un error. Lo que llega va a un búfer de 512 bytes, y <code>write</code> vuelve cuando
           sus bytes han salido. Se abre y se cierra como la del micro (V9, <code>#990</code>): <code>configure</code>,
-          abierta, cambia la velocidad en el momento, sin soltar sus pines; si no puede, sigue con la de
-          antes.</td></tr>
+          abierta, cambia la velocidad en el momento, sin soltar sus pines y con los búferes vacíos (lo que esperaba en
+          el suyo, fuera); si no puede, sigue con la de antes.</td></tr>
 </table>
 <p>
   Un programa se carga una vez en su PIO aunque lo usen varios buses: dos I²C en la misma PIO gastan dos máquinas y 18

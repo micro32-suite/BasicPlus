@@ -11,10 +11,12 @@
 // ocupado, un formato no válido y usarlo tras release(). Todo por Uart.UART: el mismo código serviría con la del micro.
 // Y, desde V9 #990 (15-dic), configure con los dos abiertos, sin cerrarlos; close(), que suelta el puerto (otro lo
 // puede abrir), y open(), que lo vuelve a abrir con lo de configure; y uno creado cerrado, que no lo toca hasta
-// open().
+// open(). Y configure con los búferes vacíos (el punto 4): lo que espera en su stream de escritura sale antes, con lo
+// de antes; lo que había llegado y nadie había leído (lo del puerto y lo que su stream ya había traído), fuera.
 module UartPcPar
 
   import Core
+  import IO
   import Uart
   import modPcUart
 
@@ -150,6 +152,27 @@ module UartPcPar
     a2.release()
     c.open()
     print "[19] soltado el otro, abierto, de b a él: " + pasa(b, c, [0x34], 1)
+
+    // V9 #990, el punto 4 — configure con los búferes vacíos. A c le llegan 20 bytes: su stream los trae todos y se
+    // lee uno; le llegan 5 más, que esperan en el puerto; y en su stream de escritura espera «AT». Con configure, «AT»
+    // sale antes (b lo lee a 9600 7E2), y lo que nadie había leído, fuera: los 19 del stream y los 5 del puerto.
+    var ent: IO.InputStream := c.getInputStream()
+    var sal: IO.OutputStream := c.getOutputStream()
+    b.write(bytes(20, 0x40), 20)
+    sleep(300)
+    print "[20] el primero que trae su stream: " + intToString(ent.read())
+    b.write(bytes(5, 0x60), 5)
+    sleep(300)
+    sal.write(toBytes("AT"))
+    c.configure(19200, 8, 1, Uart.UART.PARITY_NONE)
+    var quedan: string := "[21] tras configure, sin leer: en su stream, " + intToString(ent.available())
+    print quedan + "; en el puerto, " + intToString(c.available())
+    var at: integer[] := newIntArray(2)
+    var dice: string := "no llega entero"
+    if b.read(at, 2, 1000) == 2 and iguales(at, texto("AT"), 2) then dice := "llega entero, a 9600 7E2"
+    print "[22] lo que esperaba en su stream de escritura: " + dice
+    b.configure(19200, 8, 1, Uart.UART.PARITY_NONE)
+    print "[23] los dos a 19200 8N1, de b a él: " + pasa(b, c, [0xA5, 0x5A], 2)
     print "fin"
   end Main
 
