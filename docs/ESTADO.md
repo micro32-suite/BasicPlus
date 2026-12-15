@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **15-dic (`#1004`, `#926`, `#982` y `#934`)** — **`check-jc`, dentro de la red; las trazas en español, a V10; y los dos fallos que no han vuelto, abiertos hasta las pruebas finales**
+> - Eduardo, desde fuera: *«#926 lo pasamos a V10. Seguimos con 1004 y #990»*; antes, a cerrar `#982` y `#934` por
+>   no haber vuelto a salir, recordado su criterio del 14-nov: *«OK, las dejamos de momento, al menos hasta las
+>   pruebas finales»*.
+> - `compat.sh check` corre ya el corpus escrito en JC (`16-jc`, en el grupo C, detrás del inglés); y
+>   `check-serie`, también.
+> - La red, VERDE en 28:01 (antes, 25:37 y los 13 min de `check-jc` a mano): el C, con el JC, 24:35; el A, 22:17. En JC,
+>   242 PASS y sus 2 SKIP declarados.
+> - **Lo siguiente:** `#990`, el paso 2 (la UART), en cuatro partes; Eduardo, al reparto: *«OK, puedes empezar»*
+>   (y en `PioUART`, el -1 sigue siendo «sin ese pin»). La 1a: la base, `HardUART` y las dos VMs del PC.
+> - **Lo que acecha:** nada nuevo. Nada subido (V9, abierta). En el árbol, sin commitear:
+>   `docs/iconos/uC32_icon.zip`.
+
 > **15-dic (`#931`, la parte 7, en la Nucleo y la DK2)** — **Las dos STM32, con la imagen y el `Stdlib.pack` de hoy: la tanda, verde; `PinesPantalla` y `PinesPlaca`, por el código, en la placa; `SpiContrato`, 0 distintas en inglés**
 > - Eduardo, desde fuera: *«Puedes grabar las que ya están conectadas, el resto hay que esperar a que vuelva»*; y a
 >   formatear la zona de packs de la Nucleo, *«Si»*.

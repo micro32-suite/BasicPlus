@@ -2721,12 +2721,17 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#1004` — ¿`check-jc`, el corpus escrito en JC, también a la red? (abierta el 13-dic · la pregunta, del 12-dic, al meter en la red los casos de C#, `#991`; hasta hoy, sólo en la conversación · **por decidir**, Eduardo)
+#### ✅ `#1004` — ¿`check-jc`, el corpus escrito en JC, también a la red? (abierta el 13-dic · la pregunta, del 12-dic, al meter en la red los casos de C#, `#991`; hasta hoy, sólo en la conversación · **decidida** el 15-dic: sí, Eduardo, a lo propuesto, *«Seguimos con 1004»* · **hecha y CERRADA** el mismo día)
 
 - **Hoy:** la red no lo corre (`compat.sh`, desde V8: «JC es un experimento de V8, y lo que se sube al final se
   decide al final»); se corre a mano, en unos 13 minutos. En `#990` dio 238 PASS y sus 2 SKIP declarados. Propuesto
   (12-dic): meterlo, como los casos de C#.
 - **Hecho cuando:** decidido; y, si es que sí, en la red y en verde.
+- **Hecho** (15-dic): `check_jc`, un frente más del grupo C de `compat.sh check` (`16-jc`, «en JC»), detrás del
+  corpus en inglés: las dos pasadas del C, una detrás de otra, y nunca tres del corpus a la vez. Lo suyo, en el
+  `$caso` de cada sample (`srcjc/`, `pjc.bpbuild`), en la `$WORK` del grupo. Y en `check-serie`, detrás de C#.
+- **Medido:** la red, VERDE en 28:01 (antes, 25:37, y `check-jc` a mano, unos 13 min más): el A, 22:17; el B, 12:52; el
+  C, 24:35, con el JC dentro (14:32). En JC, 242 PASS y sus 2 SKIP declarados (`ForStep` y `ContinueFor`).
 
 #### 🧊 `#1003` — dos órdenes a la vez a la placa chocan (dos refrescos simultáneos, la mitad de las veces): que el IDE las ponga en fila (de `#868`, cerrada el 22-nov con esto «a la vista, sin decidir» · 🧊 **para V10**, 13-dic: una mejora; el que pierde ya lo sabe)
 
