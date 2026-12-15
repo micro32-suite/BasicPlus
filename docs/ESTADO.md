@@ -33,7 +33,14 @@
 >   ninguna. Dos veces cada uno, a mano y en la tanda (`compat/informes/tanda_931_p7_15dic.md`).
 > - En la Pico 2 queda el BME280 por el GP4 y el GP5; el BME688 ya no está en la S31. En su `/app/p931`, también
 >   `I2cContrato.mod`.
-> - **Lo siguiente:** la 4b de `#990`, que cierra `#990` y `#959`.
+> - Lo que queda de V9 antes de la documentación y las pruebas finales (Eduardo: *«nos centramos en las 3 que
+>   faltan»*): `#990` (la 4b), `#953` (la PIO en los pines del 32 al 47) y el 5 de `#921` (la ventana en Linux).
+> - **Lo siguiente** (16-dic por la mañana; Eduardo no puede tocar placas, y deja conectadas la Pico 2, `COM11`, la P4
+>   de Waveshare, `COM15`, la S31, `COM23`, y la Metro, `COM4`, con la imagen del 3-dic): el código de la 4b; la S31, la
+>   P4 y la Metro, grabadas en remoto con su imagen y su `Stdlib.pack` (Eduardo: *«Te conecto la metro también»* y
+>   *«Si, puedes grabar las placas»*) y releídas, con la Pico 2; el 5 de `#921`, en el Linux de WSL; preparar
+>   la ronda de las demás (que las imágenes de la S3, la C3, la C5 y la C6 sean del 6.1.1, `#959`); y `#953`,
+>   analizada y propuesta antes de programar.
 
 > **15-dic (noche; `#931`, `PioI2cContrato` en la Pico 2)** — **Se quedaba sin memoria del sistema: el `malloc` de la Pico, de 64 a 96 KB**
 > - Con el BME280 por el GP0 y el GP1 (la sonda: el id 0x60, en 0x76), `PioI2cContrato` paraba siempre a los 0,7 s con
