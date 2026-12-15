@@ -37,11 +37,11 @@
 >   `PLACAS.md`.
 > - De paso, `#932` en una placa: con la zona formateada, el FS de la Nucleo se llenó al reponer `/lib`, y el
 >   `Time.mod` que no cupo no se quedó a 0 bytes.
+> - Y, con el OK de Eduardo (*«Cambia la tanda»*), la tanda cuenta como comprobación también las líneas `ok`
+>   (`5e20d4b` de `runtime`): en el micro simulado, 47, 4 y 2.
 > - **Lo siguiente:** las demás placas, cuando vuelva Eduardo (las ESP32 y la Pico 2); e `I2cContrato`, con el BME280.
-> - **Lo que acecha:** la tanda cuenta como comprobación sólo las líneas `OK`, y tres samples del corpus escriben `ok`:
->   el informe dice «0 comprobaciones» con 47, 4 y 2 bien (el veredicto vale: un `FALLO` lo vería). Y el BME280 y el
->   BME688 ya no están en la Nucleo: sus contratos, sin el sensor, no miran lo que miran con él. Nada subido (V9,
->   abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+> - **Lo que acecha:** el BME280 y el BME688 ya no están en la Nucleo: sus contratos, sin el sensor, no miran lo que
+>   miran con él. Nada subido (V9, abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
 
 > **15-dic (mediodía; `#931`, la parte 6c)** — **Los contratos de los buses, por el código del error: en inglés, 0 distintas, y una distinta es FALLO; la stdlib, con el código de la VM en los `throw` que la repiten; y `Air` y `Log`, con el sello de `IO` al día**
 > - Eduardo: *«La 6c como veas»*: hecha, con su red.

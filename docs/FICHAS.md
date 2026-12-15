@@ -5497,8 +5497,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - La tanda (`compat/informes/tanda_931_p7_15dic.md`, en inglés): en la DK2, 12 de 12; en la Nucleo, 10, y las dos
       de la GUI saltadas (no tiene pantalla). Las del corpus que miran el código y corren en una placa
       (`ErroresConTipo`, `ErroresDeLaCarga` y `ErroresFueraDelBuffer`): 47, 4 y 2 bien, y ningún FALLO; el informe
-      dice «0 comprobaciones OK» porque la tanda cuenta las líneas `OK` y éstas escriben `ok`. `NatErrores` y
-      `NatEstrecha`, idénticas, con el nativo. La captura de `GuiShot`, bien.
+      dice «0 comprobaciones OK» porque la tanda contaba sólo las líneas `OK`, y éstas escriben `ok` (arreglado el
+      mismo día, Eduardo: *«Cambia la tanda»*, `5e20d4b` de `runtime`). `NatErrores` y `NatEstrecha`, idénticas, con
+      el nativo. La captura de `GuiShot`, bien.
     - `PinesPantalla` (`#929`), por el código: en la DK2, 11 OK —los pines de la pantalla (70046), los del bus del
       táctil (70054) y el I2C con otros pines (70060)—; en la Nucleo, «nada que comprobar». `PinesPlaca`, dos vueltas
       iguales en cada una: los pines del sistema, con su porqué de siempre, por el código. Cambian las listas de los
