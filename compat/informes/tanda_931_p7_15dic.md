@@ -760,3 +760,111 @@ notas de dependencias:
 SALTADA: GuiWinJson en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
 SALTADA: GuiShot en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
 
+
+## Tanda 2026-12-15 21:44:42
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7_pio_spi.json` (1 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 1 (rp2350a@COM11)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| PioSpiContrato | PioSpiContrato | 7a4ffe8b | 6696 | ok | 0 | 89 | 209 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`9bddf359` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 21:31)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=655759 fs=344064/1048576 B vmHeapBytes=252384
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 57 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| PioSpiContrato | **ASERCIONES** | 498 | 89 | 0 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras PioSpiContrato: uptimeMs=658050 fsUsed=344064 vmHeapBytes=252384 pila libre: run=12784 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- ejecutadas (con EXITED) 1 de 1 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/PioSpiContrato.mod | bpgenvm-c\build\tanda\PioSpiContrato\PioSpiContrato.mod | 6696 | 7a4ffe8b | ok (por trozos) |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Spi: en la zona de packs (pack:Stdlib/Spi.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia modPio: en la zona de packs (pack:Stdlib/modPio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Uart: en la zona de packs (pack:Stdlib/Uart.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 |
+|---|---|
+| PioSpiContrato | ASERCIONES |
+
+
+
+## Tanda 2026-12-15 21:48:51
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7_i2c_pico.json` (1 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 1 (rp2350a@COM11)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| I2cContrato | I2cContrato | 6e7aef62 | 6160 | ok | 0 | 23 | 74 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`9bddf359` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 21:31)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=904503 fs=335872/1048576 B vmHeapBytes=252384
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 56 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| I2cContrato | **ASERCIONES** | 886 | 23 | 0 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras I2cContrato: uptimeMs=906863 fsUsed=335872 vmHeapBytes=252384 pila libre: run=12656 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- ejecutadas (con EXITED) 1 de 1 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/I2cContrato.mod | bpgenvm-c\build\tanda\I2cContrato\I2cContrato.mod | 6160 | 6e7aef62 | ok (por trozos) |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia modSoftI2C: en la zona de packs (pack:Stdlib/modSoftI2C.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 |
+|---|---|
+| I2cContrato | ASERCIONES |
+
+

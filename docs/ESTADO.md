@@ -27,6 +27,14 @@
 
 ## Última sesión
 
+> **15-dic (noche; `#931`, los dos contratos que quedaban, en la Pico 2)** — **`#931`, CERRADA**
+> - Eduardo cableó los sensores, uno cada vez. El BME688, traído de la S31, por el GP2 al GP5: `PioSpiContrato`, con su
+>   id (0x61) por los dos buses, 40 iguales y ninguna distinta. El BME280, por el GP4 y el GP5: `I2cContrato`, 43 y
+>   ninguna. Dos veces cada uno, a mano y en la tanda (`compat/informes/tanda_931_p7_15dic.md`).
+> - En la Pico 2 queda el BME280 por el GP4 y el GP5; el BME688 ya no está en la S31. En su `/app/p931`, también
+>   `I2cContrato.mod`.
+> - **Lo siguiente:** la 4b de `#990`, que cierra `#990` y `#959`.
+
 > **15-dic (noche; `#931`, `PioI2cContrato` en la Pico 2)** — **Se quedaba sin memoria del sistema: el `malloc` de la Pico, de 64 a 96 KB**
 > - Con el BME280 por el GP0 y el GP1 (la sonda: el id 0x60, en 0x76), `PioI2cContrato` paraba siempre a los 0,7 s con
 >   «derailed heap», y `PioSpiContrato` igual. En el log de la placa, «SIN MEMORIA para el mapa de cabeceras del GC».
