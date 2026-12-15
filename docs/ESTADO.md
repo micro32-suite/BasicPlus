@@ -27,6 +27,17 @@
 
 ## Última sesión
 
+> **15-dic (noche; `#929` y `#931`, la parte 7 en la Pico 2, la S31 y la P4)** — **`#929`, CERRADA; de `#931`, quedan los contratos con sus sensores**
+> - La tanda de la parte 7 (`compat/informes/tanda_931_p7_15dic.md`), en inglés y sin grabar nada: 12 de 12 en la S31 y
+>   en la P4 de Waveshare, y 10 en la Pico 2, que no tiene pantalla. `PinesPantalla`, todo por su código.
+> - `PinesPlaca`, dos vueltas iguales: la S31, con sus líneas `sistema:` (antes, ninguna); la P4 Waveshare, otra vez con
+>   su línea `audio`, devuelta a su ENV (Eduardo, *«si»*). `docs/PLACAS.md`, rehecho. Con eso, `#929`, CERRADA.
+> - Los errores de la radio, a mano (`RadioPlaca`): el 80010 y el 80013 en la Pico 2, sin radio; el 80020 en la P4,
+>   sin `/sys/wifi.json`.
+> - **Lo siguiente:** de `#931`, `I2cContrato` con el BME280 y los dos de la PIO, en la Pico 2, cuando Eduardo cablee
+>   los sensores; y la 4b de `#990`. Visto: en `PLACAS.md`, la UART de bajo consumo de la S31 y la P4 sale como
+>   «cualquiera de los del programa»; su fila, con la 4b.
+
 > **15-dic (noche; `#990`, el paso 2, `configure` con los búferes vacíos)** — **Al cambiarla con ella abierta, lo escrito sale antes y lo recibido sin leer se tira; y lo que decidió Eduardo de la 3b y la 3c**
 > - Hecho (detalle en FICHAS, `#990`; `280d19e` en `runtime`): `configure`, con la UART abierta, saca antes lo escrito y
 >   después tira lo que llegó y nadie leyó —la FIFO del micro, el anillo de la VM y el stream de lectura—, como pidió

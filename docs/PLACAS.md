@@ -215,7 +215,8 @@ La imagen: `bpvm_esp32p4_merged.bin`.
 | Colector abierto | todos los del programa |
 | I2C | 0, 1: cualquiera de los del programa |
 | SPI | 2, 3: cualquiera de los del programa |
-| UART | 1, 2: cualquiera de los del programa |
+| UART 0 | del sistema |
+| UART | 1, 2, 3, 4, 5: cualquiera de los del programa |
 | Del sistema: no son para el programa | 9-10, 12-13, 53: el sonido; 14-19, 54: la radio; 26-27: la pantalla; 37-38: el cable del IDE (el wire) |
 
 El I2C 0 es de la placa (el táctil y el sonido), en el 7 (SDA) y el 8 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 7, 8, 100000)` lo usa con ella (sus direcciones, ya cogidas). Para un sensor tuyo, mejor el I2C 1, en otros dos: `I2c.HardI2C(1, 28, 29, 100000)`.
@@ -266,7 +267,9 @@ La imagen: `bpvm_esp32s31_merged.bin`.
 | Colector abierto | 0-1, 48-53, 55 |
 | I2C | 0, 1: cualquiera de los del programa |
 | SPI | 2, 3: cualquiera de los del programa |
-| UART | 0, 1, 2, 3, 4: cualquiera de los del programa |
+| UART 0 | del sistema |
+| UART | 1, 2, 3, 4: cualquiera de los del programa |
+| Del sistema: no son para el programa | 2, 8-19, 33-36, 40, 43-47: la pantalla; 3, 42, 54, 60: de la placa (no está en su conector); 20-25, 56: de la tarjeta SD; 26-28, 30-32: la flash o la PSRAM; 37-39, 57: el sonido; 58-59: el cable del IDE (el wire) |
 
 El I2C 0 es de la placa (el táctil, el sonido, el reloj, el IMU y el medidor de la batería), en el 0 (SDA) y el 1 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 0, 1, 100000)` lo usa con ella (sus direcciones, ya cogidas); sale también a los pines 5 y 6 del conector H4, por un adaptador de nivel. Para un sensor tuyo, mejor el I2C 1, en dos de los seis libres del conector (sus pines 11 a 16: los GPIO 48 a 53): `I2c.HardI2C(1, 49, 48, 100000)`. Al sensor, la tensión del pin 3 (3,3 V, de fábrica); el 1 es la ENTRADA de la placa (de 5 a 40 V): nunca a un sensor.
 

@@ -215,7 +215,8 @@ Image: `bpvm_esp32p4_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
-| UART | 1, 2: any of the program's |
+| UART 0 | the system's |
+| UART | 1, 2, 3, 4, 5: any of the program's |
 | The system's: not for the program | 9-10, 12-13, 53: the sound; 14-19, 54: the radio; 26-27: the display; 37-38: the IDE's cable (the wire) |
 
 I2C 0 is the board's (the touch and the sound), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.
@@ -266,7 +267,9 @@ Image: `bpvm_esp32s31_merged.bin`.
 | Open drain | 0-1, 48-53, 55 |
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
-| UART | 0, 1, 2, 3, 4: any of the program's |
+| UART 0 | the system's |
+| UART | 1, 2, 3, 4: any of the program's |
+| The system's: not for the program | 2, 8-19, 33-36, 40, 43-47: the display; 3, 42, 54, 60: de la placa (no está en su conector); 20-25, 56: de la tarjeta SD; 26-28, 30-32: the flash or the PSRAM; 37-39, 57: the sound; 58-59: the IDE's cable (the wire) |
 
 I2C 0 is the board's (the touch, the sound, the clock, the IMU and the battery gauge), on 0 (SDA) and 1 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 0, 1, 100000)` uses it along with the board (its addresses are taken); it also reaches pins 5 and 6 of the H4 header, through a level shifter. For a sensor of yours, better I2C 1, on two of the header's six free ones (its pins 11 to 16: GPIOs 48 to 53): `I2c.HardI2C(1, 49, 48, 100000)`. Power the sensor from pin 3 (3.3 V, as shipped); pin 1 is the board's INPUT (5 to 40 V): never to a sensor.
 

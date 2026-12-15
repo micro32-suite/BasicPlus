@@ -8,5 +8,22 @@ pulsos: 0-1, 48-53, 55
 colector abierto: 0-1, 48-53, 55
 sólo entrada: ninguno
 uart: 0, 1, 2, 3, 4
+uart del sistema: 0
 i2c: 0, 1
 spi: 2, 3
+sistema: 2 (de la pantalla)
+sistema: 3 (de la placa (no está en su conector))
+sistema: 8-19 (de la pantalla)
+sistema: 20-25 (de la tarjeta SD)
+sistema: 26-28 (de la flash o la PSRAM)
+sistema: 30-32 (de la flash o la PSRAM)
+sistema: 33-36 (de la pantalla)
+sistema: 37-39 (del sonido)
+sistema: 40 (de la pantalla)
+sistema: 42 (de la placa (no está en su conector))
+sistema: 43-47 (de la pantalla)
+sistema: 54 (de la placa (no está en su conector))
+sistema: 56 (de la tarjeta SD)
+sistema: 57 (del sonido)
+sistema: 58-59 (del cable del IDE (el wire))
+sistema: 60 (de la placa (no está en su conector))

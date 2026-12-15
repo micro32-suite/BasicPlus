@@ -7,7 +7,8 @@ pwm: 0-8, 11, 20-25, 28-36, 39-52
 pulsos: 0-8, 11, 20-25, 28-36, 39-52
 colector abierto: 0-8, 11, 20-25, 28-36, 39-52
 sólo entrada: ninguno
-uart: 1, 2
+uart: 0, 1, 2, 3, 4, 5
+uart del sistema: 0
 i2c: 0, 1
 spi: 2, 3
 sistema: 9-10 (del sonido)

@@ -260,3 +260,265 @@ notas de dependencias:
 | SpiContrato | ASERCIONES |
 
 
+
+## Tanda 2026-12-15 20:51:53
+
+- manifiesto: `..\..\Users\Eduardo\AppData\Local\Temp\claude\2cbf9ff7f3759075\576fc834-e260-4649-ba6c-131c549812a9\scratchpad\c931\p7\lista_p7.json` (12 pruebas listadas)
+- oraculo: jar `toolchain\lexer-java\target\basicplus-frontend.jar` (2026-12-15 16:31:52) - exe `bpgenvm-c\build\bpgenvm-c.exe` (2026-12-15 19:47:12) - sabor `v2-gui1-lvgl0`
+- placas conectadas: 3 (rp2350a@COM11, esp32s31@COM23, esp32p4@COM15)
+
+### Oraculo por prueba (PC)
+
+| prueba | modulo | crc .mod | tamano | compilacion | host rc | ms host | lineas salida |
+|---|---|---|---|---|---|---|---|
+| MathRango | MathRango | 20879ea5 | 1611 | ok | 0 | 11 | 29 |
+| ThrowSinAtrapar | ThrowSinAtrapar | 7f318799 | 295 | ok | 1 | 11 | 1 |
+| ThreadTrasMain | ThreadTrasMain | 8c5bcf3b | 532 | ok | 0 | 327 | 3 |
+| MachineId | MachineId | c713b04e | 452 | ok | 0 | 10 | 3 |
+| GuiWinJson | GuiWinJson | da986853 | 2041 | ok | 0 | 75 | 17 |
+| GuiShot | GuiShot | 567b251c | 1347 | ok | 0 | 392 | 8 |
+| ErroresConTipo | ErroresConTipo | 50f98278 | 10833 | ok | 0 | 30 | 48 |
+| ErroresDeLaCarga | ErroresDeLaCarga | f3b503fc | 2350 | ok | 0 | 342 | 9 |
+| ErroresFueraDelBuffer | ErroresFueraDelBuffer | 7a99863a | 1389 | ok | 0 | 20 | 5 |
+| NatErrores | NatErrores | 10aa73ed | 4415 | ok | 0 | 13 | 13 |
+| NatEstrecha | NatEstrecha | 4ee536d8 | 2056 | ok | 0 | 11 | 23 |
+| PinesPantalla | PinesPantalla | 89bc200b | 3709 | ok | 0 | 20 | 3 |
+
+### Placa rp2350a - 16DC4045D878A3DD
+
+- sello: boardName=`rp2350a` uniqueId=`16DC4045D878A3DD` serverName=`bpvm-pico` serverBuild=`Dec 15 2026 17:20:45` version=`8.5` imageCrc=`aec8303a` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS", "BOOTSEL"]
+- imagen: la COMPILADA en el PC: bpgenvm-c/pico/build/bpvm_pico.elf (15-12 19:53)
+- imagen: arch=40 variant=A cpuFreqHz=150000000 resetReason=reinicio pedido uptimeMs=2726304 fs=319488/1048576 B vmHeapBytes=285152
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM11
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: no (INFO sin screenW/screenH: la imagen no lleva LVGL)
+- inventario /lib+/app: 50 ficheros en /lib+/app, omitidos=1
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| MathRango | **IDENTICO** | 21 | 11 | EXITED OK exit=0; host rc=0 |
+| ThrowSinAtrapar | **IDENTICO** | 196 | 11 | EXITED RUNTIME_ERROR exit=1 (exception not caught: Core.IndexError: ALOAD: index out of range 99 (length=3)) en ThrowSinAtrapar.bp:26; host rc=1 |
+| ThreadTrasMain | **IDENTICO** | 309 | 327 | EXITED OK exit=0; host rc=0 |
+| MachineId | **NO-PETA** | 7 | 10 | EXITED OK exit=0 |
+| GuiWinJson | **SALTADA** | - | 75 | necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL) |
+| GuiShot | **SALTADA** | - | 392 | necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL) |
+| ErroresConTipo | **ASERCIONES** | 700 | 30 | 47 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresDeLaCarga | **ASERCIONES** | 449 | 342 | 4 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresFueraDelBuffer | **ASERCIONES** | 33 | 20 | 2 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| NatErrores | **IDENTICO** | 43 | 13 | EXITED OK exit=0; host rc=0; nativo 12/12 thunks (ARMV8M_MAIN_SOFTFP) |
+| NatEstrecha | **IDENTICO** | 53 | 11 | EXITED OK exit=0; host rc=0; nativo 7/7 thunks (ARMV8M_MAIN_SOFTFP) |
+| PinesPantalla | **ASERCIONES** | 17 | 20 | 1 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras MathRango: uptimeMs=2727289 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13160 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ThrowSinAtrapar: uptimeMs=2728061 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13608 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ThreadTrasMain: uptimeMs=2728811 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13608 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras MachineId: uptimeMs=2729301 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13160 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresConTipo: uptimeMs=2731232 fsUsed=331776 vmHeapBytes=285152 pila libre: run=13160 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresDeLaCarga: uptimeMs=2732294 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13160 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras ErroresFueraDelBuffer: uptimeMs=2732781 fsUsed=323584 vmHeapBytes=285152 pila libre: run=10896 io=8920 tareaREPL=8920 heap del sistema, minimo libre=6632
+- tras NatErrores: uptimeMs=2735986 fsUsed=327680 vmHeapBytes=285152 pila libre: run=13160 io=8912 tareaREPL=8912 heap del sistema, minimo libre=6352
+- tras NatEstrecha: uptimeMs=2737077 fsUsed=323584 vmHeapBytes=285152 pila libre: run=10896 io=8912 tareaREPL=8912 heap del sistema, minimo libre=6352
+- tras PinesPantalla: uptimeMs=2737753 fsUsed=323584 vmHeapBytes=285152 pila libre: run=13160 io=8912 tareaREPL=8912 heap del sistema, minimo libre=6352
+- ejecutadas (con EXITED) 10 de 12 listadas; no terminaron 0; saltadas 2; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/MathRango.mod | bpgenvm-c\build\tanda\MathRango\MathRango.mod | 1611 | 20879ea5 | ok |
+| /app/ThrowSinAtrapar.mod | bpgenvm-c\build\tanda\ThrowSinAtrapar\ThrowSinAtrapar.mod | 295 | 7f318799 | ok |
+| /app/ThreadTrasMain.mod | bpgenvm-c\build\tanda\ThreadTrasMain\ThreadTrasMain.mod | 532 | 8c5bcf3b | ok |
+| /app/MachineId.mod | bpgenvm-c\build\tanda\MachineId\MachineId.mod | 452 | c713b04e | ok |
+| /app/ErroresConTipo.mod | bpgenvm-c\build\tanda\ErroresConTipo\ErroresConTipo.mod | 10833 | 50f98278 | ok (por trozos) |
+| /app/ErroresDeLaCarga.mod | bpgenvm-c\build\tanda\ErroresDeLaCarga\ErroresDeLaCarga.mod | 2350 | f3b503fc | ok |
+| /app/ErroresFueraDelBuffer.mod | bpgenvm-c\build\tanda\ErroresFueraDelBuffer\ErroresFueraDelBuffer.mod | 1389 | 7a99863a | ok |
+| /app/NatErrores.mod | bpgenvm-c\build\tanda\NatErrores\aot-ARMV8M_MAIN_SOFTFP\NatErrores.mod | 6631 | ea701218 | ok (por trozos) |
+| /app/NatEstrecha.mod | bpgenvm-c\build\tanda\NatEstrecha\aot-ARMV8M_MAIN_SOFTFP\NatEstrecha.mod | 3014 | 938817bb | ok |
+| /app/PinesPantalla.mod | bpgenvm-c\build\tanda\PinesPantalla\PinesPantalla.mod | 3709 | 89bc200b | ok |
+
+notas de dependencias:
+
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Math: en la zona de packs (pack:Stdlib/Math.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Collections: en la zona de packs (pack:Stdlib/Collections.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Str: en la zona de packs (pack:Stdlib/Str.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Overlays: en la zona de packs (pack:Stdlib/Overlays.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados y los artefactos (GuiShot.shot)
+
+### Placa esp32s31 - 1C2904FFFED0
+
+- sello: boardName=`esp32s31` uniqueId=`1C2904FFFED0` serverName=`bpvm-esp32s31` serverBuild=`Dec 15 2026 17:20:50` version=`8.5` imageCrc=`612924a4` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS"]
+- imagen: OTRA: la compilada en el PC (bpgenvm-c/esp32s31/build/bpvm_esp32s31.bin (15-12 20:44)) da 34ced125
+- imagen: arch=243 variant=None cpuFreqHz=320000000 resetReason=power-on uptimeMs=12439066 fs=1118208/5193728 B vmHeapBytes=8369152
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM23
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: si (INFO screenW x screenH = 800x480)
+- inventario /lib+/app: 78 ficheros en /lib+/app, omitidos=0
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| MathRango | **IDENTICO** | 187 | 11 | EXITED OK exit=0; host rc=0 |
+| ThrowSinAtrapar | **IDENTICO** | 4 | 11 | EXITED RUNTIME_ERROR exit=1 (exception not caught: Core.IndexError: ALOAD: index out of range 99 (length=3)) en ThrowSinAtrapar.bp:26; host rc=1 |
+| ThreadTrasMain | **IDENTICO** | 308 | 327 | EXITED OK exit=0; host rc=0 |
+| MachineId | **NO-PETA** | 14 | 10 | EXITED OK exit=0 |
+| GuiWinJson | **IDENTICO** | 502 | 62 | EXITED OK exit=0; host rc=0 |
+| GuiShot | **NO-PETA** | 820 | 387 | EXITED OK exit=0 |
+| ErroresConTipo | **ASERCIONES** | 713 | 30 | 47 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresDeLaCarga | **ASERCIONES** | 389 | 342 | 4 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresFueraDelBuffer | **ASERCIONES** | 70 | 20 | 2 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| NatErrores | **IDENTICO** | 147 | 13 | EXITED OK exit=0; host rc=0; nativo 12/12 thunks (RV32IMAFC_ILP32F) |
+| NatEstrecha | **IDENTICO** | 201 | 11 | EXITED OK exit=0; host rc=0; nativo 7/7 thunks (RV32IMAFC_ILP32F) |
+| PinesPantalla | **ASERCIONES** | 160 | 20 | 12 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras MathRango: uptimeMs=12440932 fsUsed=1122304 vmHeapBytes=8369152 pila libre: run=10572 io=9040 tareaREPL=9040 heap del sistema, minimo libre=128248
+- tras ThrowSinAtrapar: uptimeMs=12441566 fsUsed=1122304 vmHeapBytes=8369152 pila libre: run=13644 io=9040 tareaREPL=9040 heap del sistema, minimo libre=128248
+- tras ThreadTrasMain: uptimeMs=12442566 fsUsed=1122304 vmHeapBytes=8369152 pila libre: run=10572 io=9040 tareaREPL=9040 heap del sistema, minimo libre=128248
+- tras MachineId: uptimeMs=12443298 fsUsed=1122304 vmHeapBytes=8369152 pila libre: run=13644 io=9040 tareaREPL=9040 heap del sistema, minimo libre=128248
+- tras GuiWinJson: uptimeMs=12445837 fsUsed=1126400 vmHeapBytes=8369152 pila libre: run=10572 io=8908 tareaREPL=8908 heap del sistema, minimo libre=122372
+- tras GuiShot: uptimeMs=12448737 fsUsed=1134592 vmHeapBytes=8369152 pila libre: run=10572 io=8908 tareaREPL=8908 heap del sistema, minimo libre=122236
+- artefacto GuiShot.shot de GuiShot: bajado a `C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32s31_1C2904FFFED0\GuiShot.shot` (8718 B, crc d9978987) -> PNG `C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32s31_1C2904FFFED0\GuiShot.png`; antes del RUN: no existia
+- tras ErroresConTipo: uptimeMs=12452703 fsUsed=1142784 vmHeapBytes=8369152 pila libre: run=12076 io=8908 tareaREPL=8908 heap del sistema, minimo libre=121888
+- tras ErroresDeLaCarga: uptimeMs=12454368 fsUsed=1134592 vmHeapBytes=8369152 pila libre: run=10572 io=8908 tareaREPL=8908 heap del sistema, minimo libre=121888
+- tras ErroresFueraDelBuffer: uptimeMs=12455287 fsUsed=1134592 vmHeapBytes=8369152 pila libre: run=10572 io=8908 tareaREPL=8908 heap del sistema, minimo libre=121888
+- tras NatErrores: uptimeMs=12461276 fsUsed=1138688 vmHeapBytes=8369152 pila libre: run=10440 io=8908 tareaREPL=8908 heap del sistema, minimo libre=118856
+- tras NatEstrecha: uptimeMs=12463086 fsUsed=1134592 vmHeapBytes=8369152 pila libre: run=10440 io=8908 tareaREPL=8908 heap del sistema, minimo libre=118856
+- tras PinesPantalla: uptimeMs=12464515 fsUsed=1134592 vmHeapBytes=8369152 pila libre: run=10572 io=8908 tareaREPL=8908 heap del sistema, minimo libre=118856
+- ejecutadas (con EXITED) 12 de 12 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/MathRango.mod | bpgenvm-c\build\tanda\MathRango\MathRango.mod | 1611 | 20879ea5 | ok |
+| /app/ThrowSinAtrapar.mod | bpgenvm-c\build\tanda\ThrowSinAtrapar\ThrowSinAtrapar.mod | 295 | 7f318799 | ok |
+| /app/ThreadTrasMain.mod | bpgenvm-c\build\tanda\ThreadTrasMain\ThreadTrasMain.mod | 532 | 8c5bcf3b | ok |
+| /app/MachineId.mod | bpgenvm-c\build\tanda\MachineId\MachineId.mod | 452 | c713b04e | ok |
+| /app/main.win | samples\formdemo\resources\main.win | 390 | 548edd67 | ok |
+| /app/GuiWinJson.mod | bpgenvm-c\build\tanda\GuiWinJson\GuiWinJson.mod | 2041 | da986853 | ok |
+| /app/GuiShot.mod | bpgenvm-c\build\tanda\GuiShot\GuiShot.mod | 1347 | 567b251c | ok |
+| /app/ErroresConTipo.mod | bpgenvm-c\build\tanda\ErroresConTipo\ErroresConTipo.mod | 10833 | 50f98278 | ok (por trozos) |
+| /app/ErroresDeLaCarga.mod | bpgenvm-c\build\tanda\ErroresDeLaCarga\ErroresDeLaCarga.mod | 2350 | f3b503fc | ok |
+| /app/ErroresFueraDelBuffer.mod | bpgenvm-c\build\tanda\ErroresFueraDelBuffer\ErroresFueraDelBuffer.mod | 1389 | 7a99863a | ok |
+| /app/NatErrores.mod | bpgenvm-c\build\tanda\NatErrores\aot-RV32IMAFC_ILP32F\NatErrores.mod | 7195 | 9c66720d | ok (por trozos) |
+| /app/NatEstrecha.mod | bpgenvm-c\build\tanda\NatEstrecha\aot-RV32IMAFC_ILP32F\NatEstrecha.mod | 3254 | 86d2d68b | ok |
+| /app/PinesPantalla.mod | bpgenvm-c\build\tanda\PinesPantalla\PinesPantalla.mod | 3709 | 89bc200b | ok |
+
+notas de dependencias:
+
+- la placa NO lleva la imagen compilada en el PC: imageCrc 612924a4, bpgenvm-c/esp32s31/build/bpvm_esp32s31.bin (15-12 20:44) da 34ced125
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Math: en la zona de packs (pack:Stdlib/Math.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gui: en la zona de packs (pack:Stdlib/Gui.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Json: en la zona de packs (pack:Stdlib/Json.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Collections: en la zona de packs (pack:Stdlib/Collections.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Str: en la zona de packs (pack:Stdlib/Str.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Overlays: en la zona de packs (pack:Stdlib/Overlays.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados y los artefactos (GuiShot.shot)
+
+### Placa esp32p4 - E8F60AE0B380
+
+- sello: boardName=`esp32p4` uniqueId=`E8F60AE0B380` serverName=`bpvm-esp32p4` serverBuild=`Dec 15 2026 17:21:30` version=`8.5` imageCrc=`66638358` capacidades=["META", "FILES", "TERMINAL", "DEBUG", "PACKS"]
+- imagen: OTRA: la compilada en el PC (bpgenvm-c/esp32p4/build/bpvm_esp32p4.bin (15-12 20:04)) da 0bdb5cce
+- imagen: arch=243 variant=None cpuFreqHz=360000000 resetReason=software uptimeMs=160121 fs=729088/16777216 B vmHeapBytes=25145344
+- al conectar: nada corria (KILL: NO_SESSION)
+- transporte: serie COM15
+- idioma: en (el de su ENV; su oraculo, en el mismo)
+- pantalla: si (INFO screenW x screenH = 480x800)
+- inventario /lib+/app: 39 ficheros en /lib+/app, omitidos=0
+
+| prueba | veredicto | ms placa | ms host | detalle |
+|---|---|---|---|---|
+| MathRango | **IDENTICO** | 192 | 11 | EXITED OK exit=0; host rc=0 |
+| ThrowSinAtrapar | **IDENTICO** | 10 | 11 | EXITED RUNTIME_ERROR exit=1 (exception not caught: Core.IndexError: ALOAD: index out of range 99 (length=3)) en ThrowSinAtrapar.bp:26; host rc=1 |
+| ThreadTrasMain | **IDENTICO** | 315 | 327 | EXITED OK exit=0; host rc=0 |
+| MachineId | **NO-PETA** | 20 | 10 | EXITED OK exit=0 |
+| GuiWinJson | **IDENTICO** | 738 | 67 | EXITED OK exit=0; host rc=0 |
+| GuiShot | **NO-PETA** | 667 | 386 | EXITED OK exit=0 |
+| ErroresConTipo | **ASERCIONES** | 791 | 30 | 47 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresDeLaCarga | **ASERCIONES** | 410 | 342 | 4 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| ErroresFueraDelBuffer | **ASERCIONES** | 72 | 20 | 2 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+| NatErrores | **IDENTICO** | 154 | 13 | EXITED OK exit=0; host rc=0; nativo 12/12 thunks (RV32IMAFC_ILP32F) |
+| NatEstrecha | **IDENTICO** | 208 | 11 | EXITED OK exit=0; host rc=0; nativo 7/7 thunks (RV32IMAFC_ILP32F) |
+| PinesPantalla | **ASERCIONES** | 100 | 20 | 7 comprobaciones OK y ninguna mala (EXITED OK exit=0) |
+
+- tras MathRango: uptimeMs=162244 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=13864 io=24996 tareaREPL=24996 heap del sistema, minimo libre=223816
+- tras ThrowSinAtrapar: uptimeMs=162855 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=14044 io=24996 tareaREPL=24996 heap del sistema, minimo libre=223816
+- tras ThreadTrasMain: uptimeMs=163858 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=14044 io=24996 tareaREPL=24996 heap del sistema, minimo libre=223668
+- tras MachineId: uptimeMs=164673 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=13784 io=24996 tareaREPL=24996 heap del sistema, minimo libre=223488
+- tras GuiWinJson: uptimeMs=167767 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=12744 io=24840 tareaREPL=24840 heap del sistema, minimo libre=213944
+- tras GuiShot: uptimeMs=170481 fsUsed=741376 vmHeapBytes=25145344 pila libre: run=11660 io=24840 tareaREPL=24840 heap del sistema, minimo libre=213780
+- artefacto GuiShot.shot de GuiShot: bajado a `C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32p4_E8F60AE0B380\GuiShot.shot` (8243 B, crc cde419d3) -> PNG `C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32p4_E8F60AE0B380\GuiShot.png`; antes del RUN: no existia
+- tras ErroresConTipo: uptimeMs=174848 fsUsed=737280 vmHeapBytes=25145344 pila libre: run=11660 io=24840 tareaREPL=24840 heap del sistema, minimo libre=213504
+- tras ErroresDeLaCarga: uptimeMs=176418 fsUsed=729088 vmHeapBytes=25145344 pila libre: run=13460 io=24840 tareaREPL=24840 heap del sistema, minimo libre=213504
+- tras ErroresFueraDelBuffer: uptimeMs=177613 fsUsed=729088 vmHeapBytes=25145344 pila libre: run=12604 io=24840 tareaREPL=24840 heap del sistema, minimo libre=213504
+- tras NatErrores: uptimeMs=179474 fsUsed=733184 vmHeapBytes=25145344 pila libre: run=12604 io=24840 tareaREPL=24840 heap del sistema, minimo libre=210380
+- tras NatEstrecha: uptimeMs=180864 fsUsed=729088 vmHeapBytes=25145344 pila libre: run=10428 io=24840 tareaREPL=24840 heap del sistema, minimo libre=210380
+- tras PinesPantalla: uptimeMs=182523 fsUsed=729088 vmHeapBytes=25145344 pila libre: run=10428 io=24840 tareaREPL=24840 heap del sistema, minimo libre=210380
+- ejecutadas (con EXITED) 12 de 12 listadas; no terminaron 0; saltadas 0; no llegaron a arrancar 0
+
+subido a /app:
+
+| remoto | origen | tamano | crc32 | resultado |
+|---|---|---|---|---|
+| /app/MathRango.mod | bpgenvm-c\build\tanda\MathRango\MathRango.mod | 1611 | 20879ea5 | ok |
+| /app/ThrowSinAtrapar.mod | bpgenvm-c\build\tanda\ThrowSinAtrapar\ThrowSinAtrapar.mod | 295 | 7f318799 | ok |
+| /app/ThreadTrasMain.mod | bpgenvm-c\build\tanda\ThreadTrasMain\ThreadTrasMain.mod | 532 | 8c5bcf3b | ok |
+| /app/MachineId.mod | bpgenvm-c\build\tanda\MachineId\MachineId.mod | 452 | c713b04e | ok |
+| /app/main.win | samples\formdemo\resources\main.win | 390 | 548edd67 | ok |
+| /app/GuiWinJson.mod | bpgenvm-c\build\tanda\GuiWinJson\GuiWinJson.mod | 2041 | da986853 | ok |
+| /app/GuiShot.mod | bpgenvm-c\build\tanda\GuiShot\GuiShot.mod | 1347 | 567b251c | ok |
+| /app/ErroresConTipo.mod | bpgenvm-c\build\tanda\ErroresConTipo\ErroresConTipo.mod | 10833 | 50f98278 | ok (por trozos) |
+| /app/ErroresDeLaCarga.mod | bpgenvm-c\build\tanda\ErroresDeLaCarga\ErroresDeLaCarga.mod | 2350 | f3b503fc | ok |
+| /app/ErroresFueraDelBuffer.mod | bpgenvm-c\build\tanda\ErroresFueraDelBuffer\ErroresFueraDelBuffer.mod | 1389 | 7a99863a | ok |
+| /app/NatErrores.mod | bpgenvm-c\build\tanda\NatErrores\aot-RV32IMAFC_ILP32F\NatErrores.mod | 7195 | 9c66720d | ok (por trozos) |
+| /app/NatEstrecha.mod | bpgenvm-c\build\tanda\NatEstrecha\aot-RV32IMAFC_ILP32F\NatEstrecha.mod | 3254 | 86d2d68b | ok |
+| /app/PinesPantalla.mod | bpgenvm-c\build\tanda\PinesPantalla\PinesPantalla.mod | 3709 | 89bc200b | ok |
+
+notas de dependencias:
+
+- la placa NO lleva la imagen compilada en el PC: imageCrc 66638358, bpgenvm-c/esp32p4/build/bpvm_esp32p4.bin (15-12 20:04) da 0bdb5cce
+- dependencia Core: en la zona de packs (pack:Stdlib/Core.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Math: en la zona de packs (pack:Stdlib/Math.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Machine: en la zona de packs (pack:Stdlib/Machine.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gui: en la zona de packs (pack:Stdlib/Gui.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Json: en la zona de packs (pack:Stdlib/Json.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Collections: en la zona de packs (pack:Stdlib/Collections.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Str: en la zona de packs (pack:Stdlib/Str.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia IO: en la zona de packs (pack:Stdlib/IO.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Overlays: en la zona de packs (pack:Stdlib/Overlays.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia Gpio: en la zona de packs (pack:Stdlib/Gpio.mod, crc igual): se ejecuta XIP, no se sube
+- dependencia I2c: en la zona de packs (pack:Stdlib/I2c.mod, crc igual): se ejecuta XIP, no se sube
+- limpieza: 0 fichero(s) de /app borrados y los artefactos (GuiShot.shot)
+
+### Matriz pruebas x placas
+
+| prueba | rp2350a@COM11 | esp32s31@COM23 | esp32p4@COM15 |
+|---|---|---|---|
+| MathRango | IDENTICO | IDENTICO | IDENTICO |
+| ThrowSinAtrapar | IDENTICO | IDENTICO | IDENTICO |
+| ThreadTrasMain | IDENTICO | IDENTICO | IDENTICO |
+| MachineId | NO-PETA | NO-PETA | NO-PETA |
+| GuiWinJson | SALTADA | IDENTICO | IDENTICO |
+| GuiShot | SALTADA | NO-PETA | NO-PETA |
+| ErroresConTipo | ASERCIONES | ASERCIONES | ASERCIONES |
+| ErroresDeLaCarga | ASERCIONES | ASERCIONES | ASERCIONES |
+| ErroresFueraDelBuffer | ASERCIONES | ASERCIONES | ASERCIONES |
+| NatErrores | IDENTICO | IDENTICO | IDENTICO |
+| NatEstrecha | IDENTICO | IDENTICO | IDENTICO |
+| PinesPantalla | ASERCIONES | ASERCIONES | ASERCIONES |
+
+SALTADA: GuiWinJson en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
+SALTADA: GuiShot en rp2350a@COM11: necesita pantalla y la placa no la tiene (INFO sin screenW/screenH: la imagen no lleva LVGL)  
+NECESITA OJOS: GuiShot en esp32s31@COM23: C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32s31_1C2904FFFED0\GuiShot.png  
+NECESITA OJOS: GuiShot en esp32p4@COM15: C:\lenguajes\pm\bpgenvm-c\build\tanda\GuiShot\esp32p4_E8F60AE0B380\GuiShot.png  
+

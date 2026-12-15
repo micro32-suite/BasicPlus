@@ -5309,7 +5309,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   que dejó… no se pudo quitar». Con el `Stdlib.pack` nuevo, la imagen quitó de `/lib` los otros 16 (los sirve el
   pack), y no había ningún `Time.mod` que quitar.
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`; la 7, en la Nucleo y la DK2, también: las demás placas, cuando vuelva Eduardo)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`; la 7, en la Nucleo y la DK2, también; y en la Pico 2, la S31 y la P4, por la noche: quedan los contratos con sus sensores)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5828,6 +5828,21 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
     - Queda, cuando vuelva Eduardo: las ESP32 y la Pico 2 —`PinesPantalla` en la P4 y la S31; `PinesPlaca`, otra vez
       en la S31 y la P4 Waveshare; los errores de la radio, en una placa—; `I2cContrato`, en una placa con el sensor;
       y los dos de la PIO, en la Pico 2.
+  - **La 7, en la Pico 2, la S31 y la P4 de Waveshare** (15-dic, por la noche; Eduardo, *«OK, al menos lo que nos dé
+    tiempo»*): sin grabar nada. La S31 y la P4, con sus imágenes de la 3c de `#990` y su `Stdlib.pack`, que llevan la
+    6a, la 6b y la 6c; la Pico 2, con la de esta noche (el punto 4 de `#990`).
+    - La tanda (`compat/informes/tanda_931_p7_15dic.md`, la segunda, en inglés): en la S31 y en la P4, 12 de 12; en la
+      Pico 2, 10, y las dos de la GUI saltadas (no tiene pantalla). `ErroresConTipo`, `ErroresDeLaCarga` y
+      `ErroresFueraDelBuffer`: 47, 4 y 2 bien en cada una, y ningún FALLO. `NatErrores` y `NatEstrecha`, idénticas,
+      con el nativo: el de ARM en la Pico 2 y el de RISC-V en las dos ESP32. Las capturas de `GuiShot`, bien (800x480
+      y 480x800). `PinesPantalla` y `PinesPlaca`, en `#929`, que se cierra.
+    - Los errores de la radio, en una placa, con un programa a mano (`RadioPlaca`, fuera del corpus: lo que mira
+      depende de la placa), dos veces seguidas: en la Pico 2, sin radio, encender la WiFi da el 80010, y el Bluetooth
+      (por su builtin: `Air.Bluetooth` lanza antes el suyo, sin código), el 80013; en la P4, sin `/sys/wifi.json`,
+      encender la WiFi da el 80020. La S31 lleva el suyo: no se toca, que se conectaría. Un `/sys/wifi.json` que no
+      vale y la radio que no arranca no se provocan en una placa sin romper algo: los mira `test-wifi`, por su código.
+    - Queda: `I2cContrato`, en una placa con el BME280, y los dos de la PIO, en la Pico 2 (el BME280 por el GP0 y el
+      GP1; el BME688, que está en la S31, por el GP2 al GP5).
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
@@ -5857,7 +5872,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Cerrada** (8-dic; Eduardo, con el IDE en uso desde entonces: *«930 ya están no? ya he abierto el IDE varias veces y
   he visto el icono»*, el de `#922`).
 
-#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000` · **el 15-dic, por el código**, con la 6b de `#931`, `e8a29c0` de `runtime`; en las placas, con su parte 7: la DK2, el mismo día)
+#### ✅ `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000` · **el 15-dic, por el código**, con la 6b de `#931`, `e8a29c0` de `runtime`; en las placas, con su parte 7: la DK2, el mismo día · y la P4 y la S31, por la noche: **CERRADA**)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
   esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
@@ -5893,6 +5908,18 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   pines de la pantalla, los dos del bus del táctil y el I2C 2 abierto con otros pines—; el bus del táctil, compartido
   (el GT911, el 93), y el PWM de CN1, libre. `PinesPlaca`, en la DK2 y en la Nucleo, con su porqué de siempre. Quedan
   la P4 y la S31 (`PinesPantalla`), y la S31 y la P4 Waveshare (`PinesPlaca`).
+- **En la P4 y la S31, y CERRADA** (15-dic, por la noche; la parte 7 de `#931`, en inglés, con sus imágenes de la 3c de
+  `#990`, que llevan la 6b). «La P4» del 4-dic es la de Waveshare: el mismo `uniqueId` (`E8F60AE0B380`), en COM15.
+  - `PinesPantalla`, todo OK y cada uno por su código: en la S31, 12 —siete pines de la pantalla (70046), los dos del
+    bus del táctil (70054), el bus compartido (cuatro dispositivos), el I2C 0 con otros pines (70060) y un pin del
+    conector, libre—; en la P4, 7 —la luz y el reset del panel, los dos del bus del táctil, el bus compartido (tres
+    dispositivos), el I2C 0 con otros pines y un pin corriente, libre—.
+  - `PinesPlaca`, dos vueltas iguales en cada una (`placas_doc.py --lee` y `--mira`): la S31, con sus 16 líneas
+    `sistema:`, por su código (antes, ninguna); la P4 Waveshare, con los pines del sonido otra vez (su línea `audio`,
+    devuelta a su ENV antes de leerla: Eduardo, *«si»*). Las dos, con la UART del sistema (la 4a de `#990`) y su lista
+    de UART de `#1000`. `docs/PLACAS.md`, rehecho.
+  - Visto de paso: la UART de bajo consumo (la 4 en la S31; la 5 en la P4) sale en «cualquiera de los del programa»,
+    y sólo va por los de su dominio. Era así antes; su fila es la 4b de `#990`.
 
 #### ✅ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas y el método de un null, hechos con `#931`** el 5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`: **CERRADA**)
 
