@@ -250,9 +250,10 @@ module modSoftI2C
       this.pins_ := 0
     end drop_
 
-    // ---- lo que cabe en una transacción: lo del periférico (I2c.bp), con sus textos
+    // ---- lo que cabe en una transacción: lo del periférico (I2c.bp), con sus textos y, V9 #931 (#884), los códigos
+    //      de la VM (70073, 70006, 70074 y 70075)
     function messages_(ops: integer[], n: integer, op: string)
-      if n < 1 or n > 3 then throw RuntimeError(op + ": una transacción lleva de 1 a 3 mensajes (tiene " + intToString(n) + ")")
+      if n < 1 or n > 3 then throw RuntimeError(op + ": una transacción lleva de 1 a 3 mensajes (tiene " + intToString(n) + ")", 70073)
       var total:   integer := 0
       var ordenes: integer := 1        // el STOP
       var vacio:   integer := 0
@@ -265,9 +266,9 @@ module modSoftI2C
         if ops[2 * i] == 2 and c > 1 then ordenes := ordenes + 1
         i := i + 1
       endwh
-      if total > 256 then throw RuntimeError(op + ": " + intToString(total) + " bytes supera el máximo de 256 bytes por transacción")
-      if vacio > 0 then throw RuntimeError(this.name_() + ": el mensaje " + intToString(vacio) + " está vacío")
-      if ordenes > 8 then throw RuntimeError(this.name_() + ": la transacción necesita " + intToString(ordenes) + " órdenes del bus y caben 8 (cada mensaje 2, una lectura de más de un byte 3, y el STOP)")
+      if total > 256 then throw RuntimeError(op + ": " + intToString(total) + " bytes supera el máximo de 256 bytes por transacción", 70006)
+      if vacio > 0 then throw RuntimeError(this.name_() + ": el mensaje " + intToString(vacio) + " está vacío", 70074)
+      if ordenes > 8 then throw RuntimeError(this.name_() + ": la transacción necesita " + intToString(ordenes) + " órdenes del bus y caben 8 (cada mensaje 2, una lectura de más de un byte 3, y el STOP)", 70075)
     end messages_
 
     // ---- los mensajes, seguidos: repeated START entre dos, y STOP al final. Los bytes

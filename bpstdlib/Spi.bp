@@ -118,11 +118,12 @@ module Spi
   end deviceExec
 
   // V9 H3 — lo que se mira de un array, con los textos del C (builtins.c, bus_array): lo usan
-  // los buses que no son del periférico (modSoftSpi).
+  // los buses que no son del periférico (modSoftSpi). V9 #931 (#884): y con los códigos de la VM (null, 70002;
+  // countNegativo, 70003; countMayor, 70004); el texto, en español (#927).
   public function __checkArray(data: integer[], count: integer, op: string, which: string)
-    if data == null then throw RuntimeError(op + ": " + which + " es null")
-    if count < 0 then throw RuntimeError(op + ": count negativo (" + intToString(count) + ")")
-    if count > len(data) then throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + which + " (" + intToString(len(data)) + ")")
+    if data == null then throw RuntimeError(op + ": " + which + " es null", 70002)
+    if count < 0 then throw RuntimeError(op + ": count negativo (" + intToString(count) + ")", 70003)
+    if count > len(data) then throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + which + " (" + intToString(len(data)) + ")", 70004)
   end __checkArray
 
   // ---- Funciones top-level de compatibilidad ----
@@ -551,16 +552,16 @@ module Spi
     end add
 
     // Los mismos textos que los de un Spi.Bus (#534): un array null, un count negativo o
-    // mayor que el array, antes de guardarlo.
+    // mayor que el array, antes de guardarlo. V9 #931: y los mismos códigos (los de __checkArray).
     function checkArray(data: integer[], count: integer, op: string, cual: string)
       if data == null then
-        throw RuntimeError(op + ": " + cual + " es null")
+        throw RuntimeError(op + ": " + cual + " es null", 70002)
       endif
       if count < 0 then
-        throw RuntimeError(op + ": count negativo (" + intToString(count) + ")")
+        throw RuntimeError(op + ": count negativo (" + intToString(count) + ")", 70003)
       endif
       if count > len(data) then
-        throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + cual + " (" + intToString(len(data)) + ")")
+        throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + cual + " (" + intToString(len(data)) + ")", 70004)
       endif
     end checkArray
 

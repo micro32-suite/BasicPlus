@@ -5,42 +5,42 @@ lines
 0 0
 29 0
 40 0
-43 215
+43 216
 49 0
 53 0
-56 220
+56 221
 62 0
 66 0
-69 225
+69 226
 75 0
 79 0
-82 234
-94 235
-101 236
+82 235
+94 236
+101 237
 110 0
 118 0
-121 243
-130 244
+121 244
+130 245
 166 0
 171 0
-174 253
+174 254
 184 0
 189 0
 195 0
-198 260
-209 260
+198 261
+209 261
 228 0
 236 0
-239 264
+239 265
 248 0
 252 0
-255 268
+255 269
 274 0
 277 0
-280 272
+280 273
 299 0
 303 0
-306 276
+306 277
 325 0
 329 0
 349 0
@@ -65,46 +65,46 @@ lines
 708 0
 723 0
 737 0
-740 324
-749 325
+740 325
+749 326
 771 0
 775 0
-778 330
-787 331
+778 331
+787 332
 809 0
 813 0
-816 336
-825 337
+816 337
+825 338
 850 0
 854 0
-857 343
+857 344
 869 0
 872 0
-875 347
+875 348
 901 0
 906 0
-909 352
+909 353
 923 0
 927 0
-930 356
-939 357
+930 357
+939 358
 957 0
 960 0
-963 361
-972 362
+963 362
+972 363
 1007 0
 1011 0
-1014 366
-1023 367
+1014 367
+1023 368
 1057 0
 1061 0
-1064 313
-1075 314
-1086 315
-1097 316
-1108 317
-1119 318
-1130 319
+1064 314
+1075 315
+1086 316
+1097 317
+1108 318
+1119 319
+1130 320
 1147 0
 1150 0
 1192 0
@@ -116,7 +116,7 @@ lines
 1351 0
 1373 0
 1393 0
-1396 386
+1396 387
 1418 0
 1421 0
 1463 0
@@ -131,283 +131,283 @@ lines
 1611 0
 1628 0
 1643 0
-1646 399
-1657 400
-1668 401
-1680 402
+1646 400
+1657 401
+1668 402
+1680 403
 1692 0
 1695 0
-1698 430
-1718 431
+1698 431
+1718 432
 1760 0
 1763 0
-1766 436
-1786 437
+1766 437
+1786 438
 1828 0
 1831 0
-1834 442
-1854 443
-1874 444
+1834 443
+1854 444
+1874 445
 1916 0
 1919 0
-1922 449
+1922 450
 1935 0
 1939 0
-1942 454
-1950 455
-1958 456
+1942 455
+1950 456
+1958 457
 1965 0
 1968 0
-1971 462
-1980 463
-2017 464
-2026 464
+1971 463
+1980 464
+2017 465
+2026 465
 2035 0
-2040 465
+2040 466
 2049 0
 2053 0
-2056 472
-2059 473
-2062 474
-2071 475
-2082 476
-2096 477
+2056 473
+2059 474
+2062 475
+2071 476
+2082 477
+2096 478
 2108 0
-2113 479
-2127 480
+2113 480
+2127 481
 2139 0
-2144 482
+2144 483
 2154 0
-2156 484
-2170 485
+2156 485
+2170 486
 2181 0
-2186 486
-2201 487
+2186 487
+2201 488
 2212 0
-2217 489
-2231 490
+2217 490
+2231 491
 2242 0
-2247 491
-2262 492
+2247 492
+2262 493
 2273 0
-2278 494
-2292 495
+2278 495
+2292 496
 2302 0
-2307 498
-2310 499
-2319 500
-2330 501
-2344 502
-2372 503
+2307 499
+2310 500
+2319 501
+2330 502
+2344 503
+2372 504
 2384 0
-2389 505
+2389 506
 2399 0
 2404 0
-2407 510
-2410 511
-2419 512
-2430 513
-2444 514
-2472 515
+2407 511
+2410 512
+2419 513
+2430 514
+2444 515
+2472 516
 2484 0
-2489 517
+2489 518
 2499 0
 2504 0
-2507 522
+2507 523
 2521 0
 2526 0
-2529 526
+2529 527
 2543 0
 2548 0
-2551 530
+2551 531
 2565 0
 2570 0
-2573 534
-2587 535
+2573 535
+2587 536
 2596 0
-2601 537
-2616 539
-2625 541
-2639 542
+2601 538
+2616 540
+2625 542
+2639 543
 2653 0
-2658 543
-2681 544
-2696 545
-2720 546
+2658 544
+2681 545
+2696 546
+2720 547
 2729 0
-2734 548
-2756 549
-2780 550
+2734 549
+2756 550
+2780 551
 2794 0
 2797 0
-2800 556
-2811 557
-2832 0
-2837 559
-2846 560
-2869 0
-2874 562
-2886 563
-2925 0
-2933 0
-2936 424
-2943 0
-2946 0
-2976 0
-2990 0
-3004 0
-3023 0
-3037 0
-3056 0
-3075 0
-3089 0
-3114 0
-3136 0
-3153 0
-3172 0
-3191 0
+2800 557
+2811 558
+2837 0
+2842 560
+2851 561
+2879 0
+2884 563
+2896 564
+2940 0
+2948 0
+2951 425
+2958 0
+2961 0
+2991 0
+3005 0
+3019 0
+3038 0
+3052 0
+3071 0
+3090 0
+3104 0
+3129 0
+3151 0
+3168 0
+3187 0
 3206 0
-3220 0
+3221 0
 3235 0
-3249 0
+3250 0
 3264 0
-3278 0
+3279 0
 3293 0
-3307 0
-3310 611
-3358 0
-3362 0
-3365 616
-3413 0
-3417 0
-3420 621
-3469 0
-3473 0
-3476 626
-3525 0
-3529 0
-3532 631
-3574 0
-3578 0
-3581 637
-3592 638
-3599 639
-3611 0
-3619 0
-3622 644
-3631 0
-3642 0
-3645 599
-3656 600
-3667 601
-3678 602
-3689 603
-3698 604
-3711 605
-3718 0
-3726 0
-3764 0
-3786 0
-3808 0
-3822 0
-3842 0
-3867 0
-3881 0
-3908 0
-3930 0
-3933 665
-3945 666
-3993 0
-3997 0
-4000 670
-4012 671
-4060 0
-4064 0
-4067 675
-4079 676
-4128 0
-4132 0
-4135 680
-4147 681
-4196 0
-4200 0
-4203 685
-4215 686
-4224 687
-4285 688
-4294 688
-4303 0
-4308 689
-4317 0
-4321 0
-4324 694
-4336 694
-4364 0
-4372 0
-4375 657
-4393 658
-4402 659
-4418 660
+3308 0
+3322 0
+3325 612
+3373 0
+3377 0
+3380 617
+3428 0
+3432 0
+3435 622
+3484 0
+3488 0
+3491 627
+3540 0
+3544 0
+3547 632
+3589 0
+3593 0
+3596 638
+3607 639
+3614 640
+3626 0
+3634 0
+3637 645
+3646 0
+3657 0
+3660 600
+3671 601
+3682 602
+3693 603
+3704 604
+3713 605
+3726 606
+3733 0
+3741 0
+3779 0
+3801 0
+3823 0
+3837 0
+3857 0
+3882 0
+3896 0
+3923 0
+3945 0
+3948 666
+3960 667
+4008 0
+4012 0
+4015 671
+4027 672
+4075 0
+4079 0
+4082 676
+4094 677
+4143 0
+4147 0
+4150 681
+4162 682
+4211 0
+4215 0
+4218 686
+4230 687
+4239 688
+4300 689
+4309 689
+4318 0
+4323 690
+4332 0
+4336 0
+4339 695
+4351 695
+4379 0
+4387 0
+4390 658
+4408 659
+4417 660
 4433 661
-4440 0
-4443 0
-4446 123
-4457 123
-4478 0
-4483 124
-4492 124
-4515 0
-4520 125
-4532 125
-4571 0
-4579 0
-4582 130
-4599 0
-4602 0
-4605 134
-4622 0
-4626 0
-4629 138
-4646 0
-4650 0
-4653 142
-4673 0
-4677 0
-4680 146
-4687 0
-4690 0
-4693 151
-4701 0
-4705 0
-4708 154
-4716 0
+4448 662
+4455 0
+4458 0
+4461 124
+4472 124
+4498 0
+4503 125
+4512 125
+4540 0
+4545 126
+4557 126
+4601 0
+4609 0
+4612 131
+4629 0
+4632 0
+4635 135
+4652 0
+4656 0
+4659 139
+4676 0
+4680 0
+4683 143
+4703 0
+4707 0
+4710 147
+4717 0
 4720 0
-4723 157
+4723 152
 4731 0
 4735 0
-4738 160
+4738 155
 4746 0
 4750 0
-4753 163
+4753 158
 4761 0
 4765 0
-4768 166
+4768 161
 4776 0
 4780 0
-4783 170
+4783 164
+4791 0
 4795 0
-4799 0
-4802 173
-4814 0
-4818 0
-4821 176
-4833 0
-4837 0
-4840 179
-4852 0
-4856 0
-4913 0
-4998 0
+4798 167
+4806 0
+4810 0
+4813 171
+4825 0
+4829 0
+4832 174
+4844 0
+4848 0
+4851 177
+4863 0
+4867 0
+4870 180
+4882 0
+4886 0
+4943 0
+5028 0
 vars
 func __init 0
 func __startup 29
@@ -738,213 +738,213 @@ data -40 8 0 ref
 count -32 4 0 integer
 op -28 8 0 string
 cual -20 8 0 string
-func Transaction.__init 2933
+func Transaction.__init 2948
 this -20 8 0 ref
-func __cls_new_Transaction() 2946
-func __cls_init_Transaction() 2976
+func __cls_new_Transaction() 2961
+func __cls_init_Transaction() 2991
 this -20 8 0 ref
-func __cls_m_Transaction#__scatter()V 2990
+func __cls_m_Transaction#__scatter()V 3005
 this -20 8 0 ref
-func __cls_m_Transaction#read([ii)V 3004
+func __cls_m_Transaction#read([ii)V 3019
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func __cls_m_Transaction#clear()V 3023
+func __cls_m_Transaction#clear()V 3038
 this -20 8 0 ref
-func __cls_m_Transaction#__tx()[i 3037
+func __cls_m_Transaction#__tx()[i 3052
 this -20 8 0 ref
-func __cls_m_Transaction#__rx()[i 3056
+func __cls_m_Transaction#__rx()[i 3071
 this -20 8 0 ref
-func __cls_m_Transaction#__gather()V 3075
+func __cls_m_Transaction#__gather()V 3090
 this -20 8 0 ref
-func __cls_m_Transaction#executeOn(iiii)i 3089
+func __cls_m_Transaction#executeOn(iiii)i 3104
 this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func __cls_m_Transaction#transfer([i[ii)V 3114
+func __cls_m_Transaction#transfer([i[ii)V 3129
 this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
-func __cls_m_Transaction#size()i 3136
+func __cls_m_Transaction#size()i 3151
 this -20 8 0 ref
-func __cls_m_Transaction#__ops()[i 3153
+func __cls_m_Transaction#__ops()[i 3168
 this -20 8 0 ref
-func __cls_m_Transaction#write([ii)V 3172
+func __cls_m_Transaction#write([ii)V 3187
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func Device.getBus 3191
+func Device.getBus 3206
 this -20 8 0 ref
-func Device.setBus 3206
+func Device.setBus 3221
 this -24 8 0 ref
-func Device.getCs 3220
+func Device.getCs 3235
 this -20 8 0 ref
-func Device.setCs 3235
+func Device.setCs 3250
 this -24 8 0 ref
-func Device.getBaudrate 3249
+func Device.getBaudrate 3264
 this -20 8 0 ref
-func Device.setBaudrate 3264
+func Device.setBaudrate 3279
 this -24 8 0 ref
-func Device.getMode 3278
+func Device.getMode 3293
 this -20 8 0 ref
-func Device.setMode 3293
+func Device.setMode 3308
 this -24 8 0 ref
-func Device.write 3307
+func Device.write 3322
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func Device.read 3362
+func Device.read 3377
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func Device.transfer 3417
+func Device.transfer 3432
 this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
-func Device.writeRead 3473
+func Device.writeRead 3488
 this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
-func Device.execute 3529
+func Device.execute 3544
 this -28 8 0 ref
 t -20 8 0 ref
-func Device.release 3578
+func Device.release 3593
 this -20 8 0 ref
-func Device.__dtor 3619
+func Device.__dtor 3634
 this -20 8 0 ref
-func Device.__init 3642
+func Device.__init 3657
 this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func __cls_new_Device(iiii) 3726
+func __cls_new_Device(iiii) 3741
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func __cls_init_Device(iiii) 3764
+func __cls_init_Device(iiii) 3779
 this -36 8 0 ref
 bus -28 4 0 integer
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func __cls_m_Device#read([ii)i 3786
+func __cls_m_Device#read([ii)i 3801
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func __cls_m_Device#release()V 3808
+func __cls_m_Device#release()V 3823
 this -20 8 0 ref
-func __cls_m_Device#execute(LSpi/Transaction;)i 3822
+func __cls_m_Device#execute(LSpi/Transaction;)i 3837
 this -28 8 0 ref
 t -20 8 0 ref
-func __cls_m_Device#transfer([i[ii)i 3842
+func __cls_m_Device#transfer([i[ii)i 3857
 this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
-func __cls_m_Device#__dtor()V 3867
+func __cls_m_Device#__dtor()V 3882
 this -20 8 0 ref
-func __cls_m_Device#writeRead([ii[ii)i 3881
+func __cls_m_Device#writeRead([ii[ii)i 3896
 this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
-func __cls_m_Device#write([ii)i 3908
+func __cls_m_Device#write([ii)i 3923
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func BusDevice.write 3930
+func BusDevice.write 3945
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func BusDevice.read 3997
+func BusDevice.read 4012
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func BusDevice.transfer 4064
+func BusDevice.transfer 4079
 this -40 8 0 ref
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
-func BusDevice.writeRead 4132
+func BusDevice.writeRead 4147
 this -44 8 0 ref
 tx -36 8 0 ref
 ntx -28 4 0 integer
 rx -24 8 0 ref
 nrx -16 4 0 integer
-func BusDevice.execute 4200
+func BusDevice.execute 4215
 this -28 8 0 ref
 t -20 8 0 ref
 r 8 4 0 integer
-func BusDevice.listo_ 4321
+func BusDevice.listo_ 4336
 this -28 8 0 ref
 op -20 8 0 string
-func BusDevice.__init 4372
+func BusDevice.__init 4387
 this -40 8 0 ref
 b -32 8 0 ref
 cs -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func __checkArray 4443
+func __checkArray 4458
 data -40 8 0 ref
 count -32 4 0 integer
 op -28 8 0 string
 which -20 8 0 string
-func init 4579
+func init 4609
 bus -36 4 0 integer
 sck -32 4 0 integer
 mosi -28 4 0 integer
 miso -24 4 0 integer
 baudrate -20 4 0 integer
 mode -16 4 0 integer
-func write 4602
+func write 4632
 bus -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
-func read 4626
+func read 4656
 bus -28 4 0 integer
 data -24 8 0 ref
 count -16 4 0 integer
-func transfer 4650
+func transfer 4680
 bus -36 4 0 integer
 tx -32 8 0 ref
 rx -24 8 0 ref
 count -16 4 0 integer
-func release 4677
+func release 4707
 bus -16 4 0 integer
-func BUS0 4690
-func BUS1 4705
-func MODE0 4720
-func MODE1 4735
-func MODE2 4750
-func MODE3 4765
-func KHZ_500 4780
-func MHZ_1 4799
-func MHZ_4 4818
-func MHZ_10 4837
-func __strconcat 4856
+func BUS0 4720
+func BUS1 4735
+func MODE0 4750
+func MODE1 4765
+func MODE2 4780
+func MODE3 4795
+func KHZ_500 4810
+func MHZ_1 4829
+func MHZ_4 4848
+func MHZ_10 4867
+func __strconcat 4886
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat4 4913
+func __strconcat4 4943
 s0 -44 8 0 ?
 s1 -36 8 0 ?
 s2 -28 8 0 ?
 s3 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat8 4998
+func __strconcat8 5028
 s0 -76 8 0 ?
 s1 -68 8 0 ?
 s2 -60 8 0 ?

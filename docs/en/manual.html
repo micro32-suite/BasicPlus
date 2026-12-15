@@ -2556,7 +2556,9 @@ in <code>samples/overlay</code>.</p>
       those of the GUI: 30013, the first <code>Gui.Screen()</code> on a board missing something of its display, with
       its reason in the text —the list, in <a href="gui.html#ej-sin-pack">§23.4</a>—); not yet those the stdlib
       raises with its own <code>throw</code> (<code>IO.File</code>, <code>Json</code>, a <code>scan</code> with the
-      Bluetooth off…): 0, until they get theirs. An exception of yours carries 0, or the
+      Bluetooth off…): 0, until they get theirs, except those of the software buses and the PIO ones
+      (<code>modSoftI2C</code>, <code>modSoftSpi</code>, <code>modPio</code>), which check the same as the
+      peripheral and carry its code. An exception of yours carries 0, or the
       one you give it when creating it
       (<code>RuntimeError("out of paper", 42)</code>; in a class of yours, <code>super(m, c)</code>): from 1 to
       9 999, or with a group nobody uses (from 100 on).

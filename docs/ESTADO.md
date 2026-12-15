@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **15-dic (mediodía; `#931`, la parte 6c)** — **Los contratos de los buses, por el código del error: en inglés, 0 distintas, y una distinta es FALLO; la stdlib, con el código de la VM en los `throw` que la repiten; y `Air` y `Log`, con el sello de `IO` al día**
+> - Eduardo: *«La 6c como veas»*: hecha, con su red.
+> - 22 `throw` de la stdlib (`I2c`, `Spi`, `modSoftI2C`, `modSoftSpi` y `modPio`), con el código de la VM; los cuatro
+>   contratos, por el código y los números (`4455c24` de `runtime`, los blobs).
+> - De paso: `Air` y `Log` sellaban la `IO` de antes del H10 (10-dic), y avisaban «compilado contra otra interfaz» en
+>   las dos VMs. La stdlib, rehecha en limpio, los pone al día.
+> - La red, VERDE (25 min; en inglés, 243 y el SKIP de `JsonErrores`); el corpus en JC, verde.
+> - **Lo siguiente:** la 7, las placas, con el OK de Eduardo: las imágenes nuevas (de la 4a a la 6c) y su
+>   `Stdlib.pack`; `PinesPantalla`, `PinesPlaca` y los contratos.
+> - **Lo que acecha:** nada comprueba que los `.mod` de `bpstdlib` sellen la interfaz de hoy de sus dependencias (así
+>   se coló lo de `Air` y `Log`, cinco días); y en una placa con la imagen o el pack de antes, los contratos dan
+>   FALLO. Nada subido (V9, abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **15-dic (mañana; `#931`, la parte 6: la 6a y la 6b)** — **El corpus, también en inglés, en la red (`check-ingles`); y `PinesPantalla` y `PinesPlaca`, por el código de cada error (`#929`)**
 > - Eduardo, a lo propuesto para la 6 (el corpus en inglés; los pines, por el código; los contratos de los buses, por
 >   el código): *«Haz 6a y 6b. La 6c como veas»*.

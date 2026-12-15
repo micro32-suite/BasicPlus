@@ -11,6 +11,8 @@
 // identificador (0x61), sus coeficientes de calibración (fijos: los mismos con los dos buses) y un
 // registro escrito y releído (ctrl_hum, en su página), en los modos 0 y 3. Lo del bus sin CS (el sensor
 // no contesta) sólo cuenta los bytes.
+// V9 #931 (#884): dos errores son el mismo si llevan el mismo código y los mismos números (su texto sale en el idioma
+// de quien lo lanza: el del periférico, en el de la VM; los otros, en español, hasta #927). Una línea distinta, FALLO.
 module SpiContrato
 
   import Core
@@ -19,9 +21,15 @@ module SpiContrato
   import Machine
 
   var acta: string := ""
+  // V9 #931 (#884): el código del error de cada línea del acta, en el mismo orden (0, la que no es un error); y el del
+  // último error atrapado, que apunta() lleva allí
+  var codigos: string := ""
+  var codigo: integer := 0
 
   function apunta(que: string, valor: string)
     acta := acta + que + " -> " + valor + "|"
+    codigos := codigos + intToString(codigo) + "|"
+    codigo := 0
   end apunta
 
   function bytes(d: integer[], n: integer): string
@@ -39,6 +47,7 @@ module SpiContrato
     try
       return intToString(b.write(d, n))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end escribe
@@ -47,6 +56,7 @@ module SpiContrato
     try
       return intToString(b.read(d, n))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end lee
@@ -55,6 +65,7 @@ module SpiContrato
     try
       return intToString(b.transfer(tx, rx, n))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end intercambia
@@ -65,6 +76,7 @@ module SpiContrato
       d.release()
       return "bien"
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end abre
@@ -74,6 +86,7 @@ module SpiContrato
     try
       return intToString(d.write(tx, n))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end dEscribe
@@ -83,6 +96,7 @@ module SpiContrato
       var r: integer := d.read(rx, n)
       return intToString(r) + bytes(rx, min(r, 4))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end dLee
@@ -92,6 +106,7 @@ module SpiContrato
       var r: integer := d.writeRead(tx, ntx, rx, nrx)
       return intToString(r) + bytes(rx, r)
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end dEscribeLee
@@ -103,6 +118,7 @@ module SpiContrato
       var r: integer := d.transfer(tx, rx, n)
       return intToString(r) + " " + intToString(rx[n - 1])
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end dIntercambia
@@ -111,6 +127,7 @@ module SpiContrato
     try
       return intToString(d.execute(t))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end dEjecuta
@@ -120,6 +137,7 @@ module SpiContrato
     var nula: integer[] := null
     var d:    integer[] := newIntArray(64)
     acta := ""
+    codigos := ""
 
     // el bus, sin CS
     apunta("write 1", escribe(b, [0x55], 1))
@@ -197,6 +215,34 @@ module SpiContrato
     return acta
   end secuencia
 
+  // ¿Dicen lo mismo? (V9 #931, #884) Con el mismo código de error; y un error con código, con los mismos números —el
+  // dato—: su texto sale en el idioma de quien lo lanza (el bus del periférico, en el de la VM; los otros, en español,
+  // hasta #927). Lo demás, con el mismo texto. Las dos líneas, sin el nombre de su bus.
+  function mismo(h: string, hc: string, o: string, oc: string): boolean
+    if hc != oc then return false
+    if h == o then return true
+    return hc != "0" and numeros(h) == numeros(o)
+  end mismo
+
+  // Los números de un texto, en su orden: «count (5) mayor que el array (1)», « 5 1».
+  function numeros(t: string): string
+    var r: string := ""
+    var antes: boolean := false
+    var i: integer := 0
+    while i < strlen(t) do
+      var c: string := charAt(t, i)
+      if indexOf("0123456789", c) >= 0 then
+        if not antes then r := r + " "
+        r := r + c
+        antes := true
+      else
+        antes := false
+      endif
+      i := i + 1
+    endwh
+    return r
+  end numeros
+
   function Main()
     var micro: string := Machine.getMicro()
     var bus:  integer := 0
@@ -219,7 +265,9 @@ module SpiContrato
       cs   := 51
     endif
     var h: string[] := split(secuencia(Spi.HardSPI(bus, sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
+    var hc: string[] := split(codigos, "|")
     var s: string[] := split(secuencia(modSoftSpi.SoftSPI(sck, mosi, miso, Spi.MHZ_1(), Spi.SPI.MODE0), cs), "|")
+    var sc: string[] := split(codigos, "|")
     var nh: string := "SPI " + intToString(bus)
     var ns: string := "SoftSPI " + intToString(sck) + "/" + intToString(mosi) + "/" + intToString(miso)
     var iguales:   integer := 0
@@ -231,17 +279,20 @@ module SpiContrato
         i := i + 1
         continue
       endif
-      if replace(h[i], nh, "BUS") == replace(s[i], ns, "BUS") then
+      if mismo(replace(h[i], nh, "BUS"), hc[i], replace(s[i], ns, "BUS"), sc[i]) then
         iguales := iguales + 1
         print "  = " + h[i]
       else
         distintas := distintas + 1
-        print "  H " + h[i]
-        print "  S " + s[i]
+        print "  H " + h[i] + "  [" + hc[i] + "]"
+        print "  S " + s[i] + "  [" + sc[i] + "]"
       endif
       i := i + 1
     endwh
     print "iguales:", iguales, " distintas:", distintas
+    // V9 #931 (#884): una línea distinta es que los dos buses no se intercambian, y lo dice (la red y la tanda
+    // miran las líneas FALLO)
+    if distintas > 0 then print "FALLO " + intToString(distintas) + " linea(s) distintas"
   end Main
 
 end SpiContrato

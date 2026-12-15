@@ -161,19 +161,21 @@ module I2c
     return 400000
   end FAST
 
-  // Lo que se mira de un array antes de usarlo, con los textos del C (#534). `max` 0 = sin tope.
+  // Lo que se mira de un array antes de usarlo, con los textos del C (#534). `max` 0 = sin tope. V9 #931 (#884): y
+  // con los códigos de la VM (null, 70002; countNegativo, 70003; countMayor, 70004; countSuperaMaximoBytes, 70005);
+  // el texto, en español (#927).
   public function __checkArray(data: integer[], count: integer, op: string, which: string, max: integer)
     if data == null then
-      throw RuntimeError(op + ": " + which + " es null")
+      throw RuntimeError(op + ": " + which + " es null", 70002)
     endif
     if count < 0 then
-      throw RuntimeError(op + ": count negativo (" + intToString(count) + ")")
+      throw RuntimeError(op + ": count negativo (" + intToString(count) + ")", 70003)
     endif
     if count > len(data) then
-      throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + which + " (" + intToString(len(data)) + ")")
+      throw RuntimeError(op + ": count (" + intToString(count) + ") mayor que " + which + " (" + intToString(len(data)) + ")", 70004)
     endif
     if max > 0 and count > max then
-      throw RuntimeError(op + ": count (" + intToString(count) + ") supera el máximo de " + intToString(max) + " bytes por transacción")
+      throw RuntimeError(op + ": count (" + intToString(count) + ") supera el máximo de " + intToString(max) + " bytes por transacción", 70005)
     endif
   end __checkArray
 

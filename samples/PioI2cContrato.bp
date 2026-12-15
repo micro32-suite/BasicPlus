@@ -8,6 +8,8 @@
 // En el PC, sin nadie al otro lado (lo leído, ceros): lo que haría la PIO, en sus líneas [pio]. En una Pico 2,
 // con un BMP280 o un BME280 en 0x76: el I2C 0 en GP0 (SDA) y GP1 (SCL); en la Metro, en su conector STEMMA QT
 // (20 y 21). La PioI2C, en la PIO 0 y en los mismos pines. En otra placa no hay PIO: lo dice y acaba.
+// V9 #931 (#884): dos errores son el mismo si llevan el mismo código y los mismos números (su texto sale en el idioma
+// de quien lo lanza: el del periférico, en el de la VM; los otros, en español, hasta #927). Una línea distinta, FALLO.
 module PioI2cContrato
   import Core
   import I2c
@@ -15,9 +17,15 @@ module PioI2cContrato
   import Machine
 
   var acta: string := ""
+  // V9 #931 (#884): el código del error de cada línea del acta, en el mismo orden (0, la que no es un error); y el del
+  // último error atrapado, que apunta() lleva allí
+  var codigos: string := ""
+  var codigo: integer := 0
 
   function apunta(que: string, valor: string)
     acta := acta + que + " -> " + valor + "|"
+    codigos := codigos + intToString(codigo) + "|"
+    codigo := 0
   end apunta
 
   function bytes(d: integer[], n: integer): string
@@ -34,6 +42,7 @@ module PioI2cContrato
     try
       return intToString(b.write(addr, d, n))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end escribe
@@ -44,6 +53,7 @@ module PioI2cContrato
       if r < 0 then return intToString(r)
       return intToString(r) + bytes(d, min(r, 6))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end lee
@@ -54,6 +64,7 @@ module PioI2cContrato
       if r < 0 then return intToString(r)
       return intToString(r) + bytes(rx, min(r, 6))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end escribeLee
@@ -62,6 +73,7 @@ module PioI2cContrato
     try
       return intToString(b.execute(addr, t))
     catch e: RuntimeError
+      codigo := e.code
       return "ERROR " + e.msg
     endtry
   end ejecuta
@@ -71,6 +83,7 @@ module PioI2cContrato
     var nula: integer[] := null
     var d:    integer[] := newIntArray(300)
     acta := ""
+    codigos := ""
 
     // lo que va bien
     apunta("write 1", escribe(b, 0x76, [0xD0], 1))
@@ -152,6 +165,34 @@ module PioI2cContrato
     return acta
   end secuencia
 
+  // ¿Dicen lo mismo? (V9 #931, #884) Con el mismo código de error; y un error con código, con los mismos números —el
+  // dato—: su texto sale en el idioma de quien lo lanza (el bus del periférico, en el de la VM; los otros, en español,
+  // hasta #927). Lo demás, con el mismo texto. Las dos líneas, sin el nombre de su bus.
+  function mismo(h: string, hc: string, o: string, oc: string): boolean
+    if hc != oc then return false
+    if h == o then return true
+    return hc != "0" and numeros(h) == numeros(o)
+  end mismo
+
+  // Los números de un texto, en su orden: «count (5) mayor que el array (1)», « 5 1».
+  function numeros(t: string): string
+    var r: string := ""
+    var antes: boolean := false
+    var i: integer := 0
+    while i < strlen(t) do
+      var c: string := charAt(t, i)
+      if indexOf("0123456789", c) >= 0 then
+        if not antes then r := r + " "
+        r := r + c
+        antes := true
+      else
+        antes := false
+      endif
+      i := i + 1
+    endwh
+    return r
+  end numeros
+
   function Main()
     var micro: string := Machine.getMicro()
     if micro != "host" and not startsWith(micro, "rp2350") then
@@ -166,7 +207,9 @@ module PioI2cContrato
       scl := 21
     endif
     var h: string[] := split(secuencia(I2c.HardI2C(0, sda, scl, I2c.I2C.STANDARD), conSensor), "|")
+    var hc: string[] := split(codigos, "|")
     var p: string[] := split(secuencia(modPio.PioI2C(modPio.PIO(0), sda, scl), conSensor), "|")
+    var pc: string[] := split(codigos, "|")
     var nh: string := "I2C 0"
     var np: string := "PioI2C " + intToString(sda) + "/" + intToString(scl)
     var iguales:   integer := 0
@@ -178,17 +221,20 @@ module PioI2cContrato
         i := i + 1
         continue
       endif
-      if replace(h[i], nh, "BUS") == replace(p[i], np, "BUS") then
+      if mismo(replace(h[i], nh, "BUS"), hc[i], replace(p[i], np, "BUS"), pc[i]) then
         iguales := iguales + 1
         print "  = " + h[i]
       else
         if not startsWith(h[i], "(") then distintas := distintas + 1
-        print "  H " + h[i]
-        print "  P " + p[i]
+        print "  H " + h[i] + "  [" + hc[i] + "]"
+        print "  P " + p[i] + "  [" + pc[i] + "]"
       endif
       i := i + 1
     endwh
     print "iguales:", iguales, " distintas:", distintas
+    // V9 #931 (#884): una línea distinta es que los dos buses no se intercambian, y lo dice (la red y la tanda
+    // miran las líneas FALLO)
+    if distintas > 0 then print "FALLO " + intToString(distintas) + " linea(s) distintas"
   end Main
 
 end PioI2cContrato

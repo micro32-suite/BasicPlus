@@ -164,12 +164,15 @@ module modSoftSpi
       return this.run_(-1, this.baudrate, this.mode, [3, count], 1, tx, rx)
     end transfer
 
-    // ---- lo de sus dispositivos (lo llama el que da openDevice), con los textos del periférico
+    // ---- lo de sus dispositivos (lo llama el que da openDevice), con los textos del periférico y, V9 #931 (#884),
+    //      los códigos de la VM (70013 y 70014)
 
     public function __devOpen(cs: integer, baudrate: integer, mode: integer)
       this.check_()
-      if baudrate <= 0 then throw RuntimeError("Spi.Device: velocidad no válida (" + intToString(baudrate) + ")")
-      if mode < 0 or mode > 3 then throw RuntimeError("Spi.Device: modo no válido (" + intToString(mode) + "): 0..3")
+      if baudrate <= 0 then throw RuntimeError("Spi.Device: velocidad no válida (" + intToString(baudrate) + ")", 70013)
+      if mode < 0 or mode > 3 then
+        throw RuntimeError("Spi.Device: modo no válido (" + intToString(mode) + "): 0..3", 70014)
+      endif
       __pinInit(cs, 1)
       __pinWrite(cs, 1)
     end __devOpen

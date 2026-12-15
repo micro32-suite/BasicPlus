@@ -1112,7 +1112,8 @@ lo mismo con el SPI.
   calibración, un registro escrito y releído, las transacciones y los modos 0 y 3. `PioSpiContrato`, lo mismo (27 y
   13). En el PC, con la VM-C en español, 40, 34 y 40 iguales (los del SPI, el I2C y la PIO); en inglés, 13, 14 y 13
   distintas. Ninguno escribe FALLO: ni la red, en español, ni la tanda, que compara con el PC en el mismo idioma, lo
-  verían. Que comparen el código del error: con el paso 2 de `#931`.
+  verían. Que comparen el código del error: con el paso 2 de `#931`. **Hecho** el 15-dic, con la 6c de `#931`
+  (`4455c24` de `runtime`): por el código y los números; en inglés, 0 distintas, y una distinta, FALLO.
 - **El `Ad7177`, con un `Spi.Device`** (5-dic): un constructor más, `Adc(dev, sync)`, detrás del de siempre. Con él,
   el CS, la velocidad y el modo son del dispositivo, que baja el CS en cada operación, y `enabled()` y `disabled()` no
   hacen nada; cada acceso a un registro va entero en una operación (el byte de comunicaciones y sus datos), y el
@@ -4985,7 +4986,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`; la 6c, también, `4455c24` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5450,6 +5451,34 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       en JC, verde.
     - Queda, de la 6, la 6c; y en las placas, con la 7: `PinesPantalla` en la P4, la DK2 y la S31, y `PinesPlaca`,
       otra vez en la S31 y la P4 Waveshare, para `PLACAS.md`.
+  - **La 6c, hecha** (`4455c24` de `runtime`, los blobs; en BasicPlus, la stdlib, su pack y los contratos; Eduardo, *«La
+    6c como veas»*): los cuatro contratos de los buses comparan cada error por su código, y una línea distinta es FALLO
+    (lo que dejó `#884`).
+    - La stdlib: 22 `throw` que repiten un error de la VM, con su código (el texto, en español, hasta `#927`). Lo que se
+      mira de un array —`__checkArray` de `I2c` y de `Spi`, y el `checkArray` de `Spi.Transaction`, una copia—, del
+      70002 al 70005; y lo que cabe en una transacción y en un `Spi.Device` de los buses por software y de la PIO
+      (`modSoftI2C`, `modSoftSpi` y `modPio`), el 70006, el 70013, el 70014 y del 70073 al 70075. Los tres de
+      `Spi.Transaction`, además de los 19 del análisis: con ellos, la transacción del SPI dice lo mismo que la del I2C,
+      que ya pasaba por `__checkArray`. Fuera, para el paso 3 (con `#927`): los errores propios de los buses por
+      software (sus constructores y sus transferencias), que los contratos no tocan.
+    - Los contratos (`I2cContrato`, `SpiContrato`, `PioSpiContrato` y `PioI2cContrato`): el código de cada línea del
+      acta, al lado. Dos líneas dicen lo mismo con el mismo código y, si es un error, los mismos números —el dato:
+      «count (5)», la dirección— aunque su texto esté en otro idioma; lo demás, con el mismo texto. Las distintas
+      llevan su código, y con alguna, `FALLO`.
+    - Medido, en el PC: hoy, en inglés, 14, 13, 13 y 14 distintas, sin FALLO; con la 6c, 0 en los dos idiomas, con
+      paridad. En español, la salida de antes, salvo las líneas que el contrato ya da por distintas (el tope del
+      periférico): ahora, con su código. En contra: los contratos nuevos con la stdlib de antes, FALLO en los cuatro y
+      en los dos idiomas; y un número cambiado en el `count` del SPI por software, con su código, FALLO.
+    - La stdlib, rehecha en limpio (sin `bpstdlib/out`): cambian esos cinco módulos y, de paso, `Air` y `Log`, que
+      desde el 10-dic (el H10, los streams de `IO`) sellaban la interfaz de antes de `IO`: un programa que los
+      importaba daba en las dos VMs, en el stderr, «compilado contra otra interfaz (8caadca9 != 736ea054); enlace
+      tardío», y funcionaba, con el enlace tardío. Cambian en esos 4 bytes. Los blobs de las tres familias (`I2c` y
+      `Spi` van embebidos) y `packs/Stdlib.pack`, rehechos.
+    - El manual, en los dos idiomas: los `throw` de la stdlib siguen con 0, salvo éstos.
+    - Probado: los contratos, a mano, en las dos VMs y en los dos idiomas; con el arnés, en inglés, en MOD8 y en JC. La
+      red, VERDE (25 min; en inglés, 243 y el SKIP de `JsonErrores`); el corpus en JC, verde.
+    - Queda, en las placas (la 7): la imagen nueva y su `Stdlib.pack`, juntos. Con una de las dos de antes, los
+      contratos dan FALLO, y es lo que tienen que decir.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
