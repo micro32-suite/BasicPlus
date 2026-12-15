@@ -3386,7 +3386,8 @@ mantiene sola.»*
       70091) no tira los 10; `close()` y `open()`, nada de antes. Y la `PioUART`, por los mismos pines
       (`UartVaciaPio`): 20, 0, y lo de después, a 9600, llega.
   - Las imágenes: la de la Pico, grabada en la Pico 2; las siete de las ESP32 y las dos STM32, compiladas (con los
-    avisos de siempre, los de `builtins.c` en las que no tienen GUI) y sin grabar: con la 4b.
+    avisos de siempre, los de `builtins.c` en las que no tienen GUI) y sin grabar: con la 4b. Y con ellas, la prueba
+    del cable, como en la Pico 2, en una ESP32 y en una STM32: cada familia vacía los suyos con su código.
   - En el micro simulado del PC, `UartAbrirOtras` escribe una línea más, la del `available` de su `PioUART` abierta
     al cambiarla (`[pio] uart available …`), igual en las dos VMs; la `HardUART` simulada, igual que antes.
   - La referencia (§14.5, §14.5.1 y la `PioUART` de §14.5b, es y en) y `BUILTINS.md` (el 368 y el 369).
