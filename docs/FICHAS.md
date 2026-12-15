@@ -4227,7 +4227,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Y en una placa** (8-dic, la S31, con la imagen de `#963`): tras el reset, el mínimo libre de la RAM del sistema
   (`rtosHeapMinFreeBytes` del INFO), de 132 468 a 139 972 B: los 7 504 del `.map`.
 
-#### 🔵 `#960` — en la S31, el código nativo (el motor de un pack, como el de SQLite) corre desde la flash por una caché de instrucciones de 16 KB sin L2 detrás: en la SRAM o en la PSRAM, por medir (abierta el 8-dic, al acabar la imagen del H9 · la idea de Eduardo del 4-dic, que sólo estaba en el bloque del H9: *«La otra opción es reservar una memoria en la SRAM. Tendríamos que hacer un censo de RAM pero entiendo que la S31 con PSRAM no debería tener problemas de SRAM.»* · para más adelante, **pendiente**)
+#### 🧊 `#960` — en la S31, el código nativo (el motor de un pack, como el de SQLite) corre desde la flash por una caché de instrucciones de 16 KB sin L2 detrás: en la SRAM o en la PSRAM, por medir (abierta el 8-dic, al acabar la imagen del H9 · la idea de Eduardo del 4-dic, que sólo estaba en el bloque del H9: *«La otra opción es reservar una memoria en la SRAM. Tendríamos que hacer un censo de RAM pero entiendo que la S31 con PSRAM no debería tener problemas de SRAM.»* · para más adelante, **pendiente** · 🧊 **para V10**, 15-dic)
 
 - **Lo medido** (8-dic, `SqlBench`, el mismo programa en las dos placas; `#957`): lo que es sólo el motor de SQLite va
   más despacio en la S31 que en la P4: diez recorridos con `LIKE`, 1 098 ms frente a 612; leer 5 000 filas con el
@@ -4242,6 +4242,8 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   no cabe entero) y copiarlo al cargar el pack.
 - **Hecho cuando:** medido (`SqlBench` y la batería de rendimiento, con el motor fuera de la flash) y decidido por
   Eduardo, con un censo de la RAM antes (el mínimo libre de la S31 con la WiFi, el Bluetooth y la GUI: 66,7 KB).
+- **A V10** (15-dic; Eduardo, al repasar lo que quedaba abierto en V9: *«#960 a V10»*): es una mejora de
+  rendimiento, por medir, y no un fallo.
 
 #### 🔵 `#959` — las demás ESP32 con el IDF 6.1.1 (la S3, la C3, la C5 y la C6, compiladas todavía con el 6.1), y la flash en QIO donde se pueda, también en la P4 (abierta el 8-dic, al acabar la imagen del H9 · Eduardo: *«Lo de las imágenes, también se puede probar mas adelante»* · **pendiente**, con las pruebas finales)
 
@@ -4492,7 +4494,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*
   Ninguno arregla un fallo: con el 1 y el 2, una tira y una matriz van bien; dan velocidad con varias matrices.
 
-#### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente**)
+#### 🔵 `#953` — la PIO, en los pines del 32 al 47 del RP2350B (la Metro): la máquina no arranca, y quien programa sólo ve «no se pudo arrancar» (abierta el 7-dic, al cerrar el H6 · lo que quedaba de su fase 2 · Eduardo, 7-dic: *«Los pines a pendientes»*; una suelta, **pendiente** · **se queda en V9**, 15-dic)
 
 - **Lo que pasa** (desde la fase 2 del H6, 29-nov): una PIO alcanza 32 pines seguidos: con su base en 0, del 0 al 31;
   en 16, del 16 al 47. La imagen de la RP2350 deja las tres en 0, así que con un pin del 32 al 47 —los que el RP2350B
@@ -4504,6 +4506,8 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   corran en ella con pines del 0 al 15 no podrían, y sería un error con nombre—; el error, a quien programa, con su
   porqué; y probarlo en la Metro (la Pico 2 no tiene esos pines). Por mirar, de paso: un `Neopixel` en esos pines (su
   driver, `pico/neopixel.c`, va siempre por la PIO 0, con la base 0).
+- **Se queda en V9** (15-dic; Eduardo, a mi propuesta de pasarla a V10, al repasar lo que quedaba abierto:
+  *«#953 lo mantenemos en V9»*). Hace falta la Metro, que no está conectada.
 
 #### 🧊 `#952` — el depurador, los objetos por dentro: una referencia sale como «@» y un número, sin su clase ni sus campos, y una lista, sin lo que tiene (abierta el 7-dic, al cerrar el H2 · lo que faltó de verdad en la prueba del H2.4, con las globales · Eduardo, 7-dic: *«para mas adelante»*, y al cerrar el H2, *«a pendientes»*; una suelta · **a V10** el 10-dic, Eduardo: *«952 lo pasamos a V10, no es nada urgente»*)
 
