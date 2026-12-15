@@ -2025,7 +2025,9 @@ port.write(tx, <span class="num">4</span>)
   <code>open()</code>. Its properties —<code>id</code>, <code>tx</code>, <code>rx</code>, <code>baudrate</code>,
   <code>dataBits</code>, <code>stopBits</code> and <code>parity</code>— are read-only (<a
   href="manual.html#props-solo-lectura">§9.5</a>): they say what there is (with a <code>-1</code>, the actual pin).
-  <code>release()</code>, instead, releases it for good. On a board, until its family provides them, the default pins
+  <code>release()</code>, instead, releases it for good. The same in the other two, each with its own:
+  <code>PcUART</code> (<a href="#stdlib-pcuart">§14.5.1</a>) and <code>PioUART</code> (<a
+  href="#stdlib-pio">§14.5b</a>). On a board, until its family provides them, the default pins
   and <code>configure</code> while open, not yet: «<code>the UART 1 has no default pins on …: give them in the
   constructor</code>» (70088), and «<code>… is not available on … yet (close it first)</code>» (70089).
 </p>
@@ -2128,12 +2130,13 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
 
 <h4 id="stdlib-pcuart">14.5.1 <code>modPcUart</code> — the PC's UART (V9)</h4>
 <p>
-  <code>modPcUart.PcUART(name, baudrate)</code> (8N1), or <code>PcUART(name, baudrate, dataBits, stopBits,
-  parity)</code>: a serial port of the PC by its name —<code>COM40</code> on Windows, <code>/dev/ttyUSB0</code> on
-  Linux—, to talk from a PC program to a board, a module or whatever sits behind a USB-serial adapter. It is a
-  <code>Uart.UART</code>: the same methods. Only on the PC VMs: on a board (and on the simulated microcontroller, which
-  plays a board), constructing it is an error («<code>PcUART: en una placa no hay puertos del PC (usa
-  Uart.HardUART)</code>»). It lives in its own module so that whoever does not use it does not pay for it.
+  <code>modPcUart.PcUART(name)</code>, at 9600 8N1, or with the rest behind it, in the usual order:
+  <code>PcUART(name, baudrate)</code> (8N1), or <code>PcUART(name, baudrate, dataBits, stopBits, parity)</code>. A
+  serial port of the PC by its name —<code>COM40</code> on Windows, <code>/dev/ttyUSB0</code> on Linux—, to talk from
+  a PC program to a board, a module or whatever sits behind a USB-serial adapter. It is a <code>Uart.UART</code>: the
+  same methods. Only on the PC VMs: on a board (and on the simulated microcontroller, which plays a board), opening it
+  is an error («<code>PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)</code>»). It lives in its own
+  module so that whoever does not use it does not pay for it.
 </p>
 <pre><code><span class="kw">import</span> Uart
 <span class="kw">import</span> modPcUart
@@ -2154,6 +2157,17 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
   resets the board or leaves it waiting to be flashed. If the device goes away (a USB cable unplugged),
   <code>write</code>, <code>read</code> and <code>available</code> throw <code>RuntimeError</code>. The timeout of a
   <code>read</code> is that of the whole read.
+</p>
+<p>
+  <strong>Opening and closing it</strong> (V9, <code>#990</code>), like the microcontroller's (<a
+  href="#stdlib-uart">§14.5</a>): with its last parameter, <code>open</code>, at <code>false</code>, it is created
+  closed, without touching the port; <code>open()</code> opens it, <code>close()</code> closes it —and someone else can
+  open it— and <code>isOpen()</code> says whether it is. <code>configure(baudrate, dataBits, stopBits, parity)</code>,
+  with it open, changes the speed and the format without closing it: closing it moves DTR and RTS, and an ESP32 may
+  reset or stay waiting to be flashed. What was written before goes out with the old settings: it waits for it. If it
+  cannot —the adapter does not support that format, or it was unplugged—, an error, and it is left closed:
+  <code>open()</code> opens it again as it was. Its properties —<code>portName</code>, <code>baudrate</code>,
+  <code>dataBits</code>, <code>stopBits</code> and <code>parity</code>— are read-only.
 </p>
 
 <!-- =========================================================== -->
@@ -2202,11 +2216,15 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
       <td><code>Spi.SPI</code> (<a href="#stdlib-spi">§14.4</a>)</td>
       <td>One machine, and its mode's program (2 or 3 instructions). Up to 37.5&nbsp;MHz. Its devices, with
           <code>openDevice</code> (the CS, by GPIO); without MISO (<code>-1</code>), it only writes.</td></tr>
-  <tr><td><code>PioUART(pio, tx, rx, baudrate, dataBits, stopBits, parity)</code></td>
+  <tr><td><code>PioUART(pio, tx, rx)</code> ·
+          <code>PioUART(pio, tx, rx, baudrate, dataBits, stopBits, parity)</code></td>
       <td><code>Uart.UART</code> (<a href="#stdlib-uart">§14.5</a>)</td>
-      <td>Two machines, one per direction (with <code>tx</code> or <code>rx</code> at <code>-1</code>, one), and their
-          programs (4 and 9 instructions). Only 8N1: another format is an error. What arrives goes to a 512-byte
-          buffer, and <code>write</code> returns when its bytes have gone out.</td></tr>
+      <td>Two machines, one per direction (with <code>tx</code> or <code>rx</code> at <code>-1</code>, or at
+          <code>Uart.UART.NO_PIN</code>, one), and their programs (4 and 9 instructions). At 9600 unless told, and
+          only 8N1: another format is an error. What arrives goes to a 512-byte buffer, and <code>write</code> returns
+          when its bytes have gone out. It opens and closes like the microcontroller's (V9, <code>#990</code>):
+          <code>configure</code>, while open, changes the speed at once, without releasing its pins; if it cannot,
+          it keeps the old one.</td></tr>
 </table>
 <p>
   A program is loaded once in its PIO even if several buses use it: two I²C buses on the same PIO use two machines and

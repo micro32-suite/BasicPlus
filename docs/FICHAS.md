@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **la parte 1a, hecha** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a y 1b, hechas** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3155,6 +3155,51 @@ mantiene sola.»*
       C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
   - **Para la parte 3:** quitar de la referencia (§14.5, es y en) el «todavía no» de los pines por defecto y de
     `configure` en una placa.
+- **Hecho, la parte 1b** (15-dic; `2cdf296` en `toolchain`, `89e3263` en `runtime`): `PcUART` y `PioUART`, como la del
+  micro.
+  - `PcUART(portName, baudrate := 9600, dataBits := 8, stopBits := 1, parity := 0, open := true)`, con los dos de
+    antes detrás. Creado cerrado, no toca el puerto; en una placa, el error es al abrirlo. Sus cinco propiedades, de
+    sólo lectura.
+  - `configure`, con el puerto abierto, sin cerrarlo: cerrarlo mueve el DTR y el RTS, y una ESP32 puede reiniciarse
+    o quedarse esperando a que la graben. Para eso, un builtin nuevo, `__uartPcConfig` (369), declarado en
+    `modPcUart.bp` (en `gen_builtins.py`, entre los módulos con builtins propios):
+    - en la VM-Java, `setSerialPortParams`; lo escrito ya ha salido (cada `write` espera: el `flush` de
+      purejavacomm es un `tcdrain`);
+    - en la VM-C, antes, que salga lo escrito: `FlushFileBuffers` y `SetCommState` en Windows; `tcsetattr` con
+      `TCSADRAIN` en Linux (compilado con `gcc -fsyntax-only` en la Ubuntu de WSL, sin probarlo con un puerto).
+  - **Si `configure` no puede, queda cerrado, en las dos VMs**, con un mensaje para los dos porqués: «no se pudo
+    cambiar a 9600 baudios 5N1 (¿no lo admite? ¿se desenchufó?): queda cerrado»; `open()` lo abre como estaba.
+    Visto con el FTDI de COM18: purejavacomm cierra el puerto cuando le falla una llamada (con una velocidad que no
+    admite, sí; con 5 bits, no), y luego `write` falla, y `available` y `read` sin plazo dan 0, «nada»; la VM-C lo
+    deja abierto y sigue.
+    Con la decisión en BP, las dos dan lo mismo (probado con el FTDI: velocidades y formatos que no admite, y lo de
+    después).
+  - `PioUART(pio, tx, rx, baudrate := 9600, dataBits := 8, stopBits := 1, parity := 0, open := true)`, con el de
+    siete detrás; guarda su PIO para volver a abrirla. `configure`, abierta, para cada máquina, le pone su
+    frecuencia nueva y la vuelve a arrancar, sin soltar sus pines; si falla, vuelve a la de antes y sigue abierta.
+    Sus siete propiedades, de sólo lectura. Sin TX o sin RX, el error dice el pin que tiene («rx = -2»), y no
+    siempre «-1».
+  - Los samples:
+    - `UartAbrirOtras.bp`, nuevo, al corpus (246): `PioUART` en el PC (la PIO simulada), también un `configure` que
+      su PIO no puede dar; y un `PcUART` creado cerrado.
+    - `UartPcPar.bp`, a mano, con COM40 y COM41 (com0com): `configure` con los dos abiertos, `close` y `open`, y uno
+      creado cerrado. Las dos VMs dan lo mismo.
+    - `samples/errores/UartSoloLectura.bp`, también con `PioUART` y `PcUART` (h13: 178 bien).
+  - La referencia (§14.5, §14.5.1 y §14.5b, es y en); y en `BUILTINS.md`, el 369 y los dos de la 1a, el 367 y el
+    368, que se quedaron sin su sección.
+  - Medido:
+    - `UartAbrirOtras`: las dos VMs dan lo mismo, en español y en inglés, y con dos workers; en MOD8, la misma salida
+      que en MOD9; y en JC, la de BP.
+    - En la VM-C, `PioUart`, `StreamsUart` y `UartPcPlaca` dan lo mismo con la stdlib de antes y con la nueva.
+    - La stdlib, rehecha en limpio: cambian `Stdlib`, `modPcUart` y `modPio`. El pack, al día; los blobs de las
+      placas, sin cambios: no llevan ni `modPcUart` ni `modPio`.
+    - La red, VERDE en 28:59: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1
+      SKIP; JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
+  - **Lo decidido** (Eduardo, 15-dic: *«1) Si 2) Si 3) Si»*, a las tres preguntas):
+    - `open()` sobre una abierta (de la 1a): «ya está abierta», con el código de «ocupada» (70031), como está;
+    - en la VM-Java, dos arreglos, a la 1c: con un puerto que no existe, «no existe», como la VM-C, y no «ocupado»
+      (`UartPcPlaca`, fuera del corpus; es de antes); y con el puerto cerrado por dentro por purejavacomm,
+      `available` da un error, y no 0 (visto de paso, al probar el `configure`).
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

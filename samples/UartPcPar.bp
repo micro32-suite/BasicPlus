@@ -9,6 +9,9 @@
 // Lo que prueba: un byte, una línea y 4 KiB con los 256 valores, en los dos sentidos; available() con lo que ha llegado;
 // leer con plazo 0 y con plazo sin nada que leer, y con menos de lo pedido; y los errores: un puerto que no existe, uno
 // ocupado, un formato no válido y usarlo tras release(). Todo por Uart.UART: el mismo código serviría con la del micro.
+// Y, desde V9 #990 (15-dic), configure con los dos abiertos, sin cerrarlos; close(), que suelta el puerto (otro lo
+// puede abrir), y open(), que lo vuelve a abrir con lo de configure; y uno creado cerrado, que no lo toca hasta
+// open().
 module UartPcPar
 
   import Core
@@ -126,6 +129,27 @@ module UartPcPar
     // Soltado, el puerto se puede volver a abrir.
     var a2: Uart.UART := modPcUart.PcUART(na, 115200)
     print "[14] de nuevo, de b a a: " + pasa(b, a2, [1, 2, 3], 3)
+
+    // V9 #990 — configure con los dos abiertos (con 7 bits, bytes por debajo de 0x80); close() y open().
+    b.configure(9600, 7, 2, Uart.UART.PARITY_EVEN)
+    a2.configure(9600, 7, 2, Uart.UART.PARITY_EVEN)
+    print "[15] a 9600 7E2, sin cerrarlos, de a a b: " + pasa(a2, b, [0x10, 0x20, 0x7F], 3)
+    a2.close()
+    var otro: Uart.UART := modPcUart.PcUART(na, 9600, 7, 2, Uart.UART.PARITY_EVEN)
+    print "[16] cerrado, otro lo abre, de él a b: " + pasa(otro, b, [0x31], 1)
+    otro.release()
+    a2.open()
+    print "[17] abierto otra vez, de b a a: " + pasa(b, a2, [0x32, 0x33], 2)
+    var c: modPcUart.PcUART := modPcUart.PcUART(na, 9600, 7, 2, Uart.UART.PARITY_EVEN, false)
+    try
+      c.open()
+      print "[18] uno creado cerrado, abierto aunque ya lo tiene otro"
+    catch e: RuntimeError
+      print "[18] uno creado cerrado, al abrirlo: " + e.msg
+    endtry
+    a2.release()
+    c.open()
+    print "[19] soltado el otro, abierto, de b a él: " + pasa(b, c, [0x34], 1)
     print "fin"
   end Main
 

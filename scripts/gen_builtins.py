@@ -44,9 +44,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = os.path.join(RAIZ, "bpstdlib", "Core.bp")
 # V9 H6 (29-nov) — los módulos con primitivas propias (de una sola familia): sus ids, detrás de los de Core.bp. V9 H10
 # (10-dic): y las de Net (las de sus streams), para no tocar Core (sus 40 módulos cambiarían). V9 #958 (12-dic): y la
-# de Uart (el modo RS-485), por lo mismo.
+# de Uart (el modo RS-485), por lo mismo. V9 #990 (15-dic): y la de modPcUart (configure con el puerto abierto).
 PROPIAS = [os.path.join(RAIZ, "bpstdlib", "modPio.bp"), os.path.join(RAIZ, "bpstdlib", "Net.bp"),
-           os.path.join(RAIZ, "bpstdlib", "Uart.bp")]
+           os.path.join(RAIZ, "bpstdlib", "Uart.bp"), os.path.join(RAIZ, "bpstdlib", "modPcUart.bp")]
 JAVA =os.path.join(RAIZ, "toolchain", "miVM", "src", "main", "java", "edu", "bpgenvm", "bytecode", "Builtin.java")
 CH   = os.path.join(RAIZ, "bpgenvm-c", "src", "builtin_ids.h")
 CC   = os.path.join(RAIZ, "bpgenvm-c", "src", "builtin_cadenas.h")

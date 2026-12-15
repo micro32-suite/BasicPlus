@@ -1,0 +1,127 @@
+// UartAbrirOtras.bp — V9 #990 (15-dic), la parte 1b: las otras UART se abren y se cierran como la del micro
+// (UartAbrir.bp): la de la PIO del RP2350 (modPio.PioUART) y la del PC (modPcUart.PcUART). Las dos, con su
+// constructor corto (a 9600 8N1, y abierta salvo con su último parámetro, open, a false), open(), close(), isOpen() y
+// configure(); sus propiedades, de sólo lectura. En el PC, la PIO simulada escribe las líneas [pio] de sus máquinas.
+// Un PcUART cerrado no toca ningún puerto; abrirlo, sí, y eso se prueba a mano, con UartPcPar.bp y dos puertos
+// virtuales.
+module UartAbrirOtras
+  import Uart
+  import modPio
+  import modPcUart
+
+  // Lo que dice de sí misma: su PIO, sus pines, la velocidad, los bits, la paridad, los de parada, y si está abierta.
+  // (print separa cada dato con un espacio.)
+  function muestra(n: string, u: modPio.PioUART)
+    var estado: string := "cerrada"
+    if u.isOpen() then estado := "abierta"
+    print n, "PIO", u.pio, "| tx", u.tx, "rx", u.rx, "|", u.baudrate, u.dataBits, u.parity, u.stopBits, "|", estado
+  end muestra
+
+  function muestraPc(n: string, u: modPcUart.PcUART)
+    var estado: string := "cerrado"
+    if u.isOpen() then estado := "abierto"
+    print n, "PcUART", u.portName, "|", u.baudrate, u.dataBits, u.parity, u.stopBits, "|", estado
+  end muestraPc
+
+  public function main()
+    var pio: modPio.PIO := modPio.PIO(0)
+
+    // 1. el constructor corto de la PIO: sus pines, siempre (no tiene por defecto); a 9600 8N1, abierta
+    var p: modPio.PioUART := modPio.PioUART(pio, 0, 1)
+    muestra("1.", p)
+
+    // 2. configure con ella abierta: cada máquina, parada, con su frecuencia nueva y otra vez en marcha
+    p.configure(115200, 8, 1, Uart.UART.PARITY_NONE)
+    muestra("2.", p)
+
+    // 3. otro formato: por ahora, sólo 8N1; y una velocidad que la PIO no puede dar (a 1 baudio, sus máquinas a
+    //    8 Hz): el error de la máquina, y vuelve a la de antes. Sigue como estaba
+    try
+      p.configure(9600, 7, 1, Uart.UART.PARITY_NONE)
+      print "   7N1: sí"
+    catch e: RuntimeError
+      print "   7N1:", e.code, e.msg
+    endtry
+    try
+      p.configure(1, 8, 1, Uart.UART.PARITY_NONE)
+      print "   a 1 baudio: sí"
+    catch e: RuntimeError
+      print "   a 1 baudio:", e.code, e.msg
+    endtry
+    muestra("3.", p)
+
+    // 4. close() suelta sus máquinas y su pin de RX; cerrada, write y available son «no está abierta» (70027)
+    p.close()
+    muestra("4.", p)
+    try
+      p.write([0x41], 1)
+      print "   write: sí"
+    catch e: RuntimeError
+      print "   write:", e.code, e.msg
+    endtry
+    try
+      var hay: integer := p.available()
+      print "   available:", hay
+    catch e: RuntimeError
+      print "   available:", e.code, e.msg
+    endtry
+
+    // 5. configure con ella cerrada: lo guarda; open(), con lo que guarda; y abierta, otra vez, «ya está abierta»
+    p.configure(57600, 8, 1, Uart.UART.PARITY_NONE)
+    p.open()
+    muestra("5.", p)
+    var escritos: integer := p.write([0x48, 0x6F, 0x6C, 0x61], 4)
+    print "   escritos:", escritos
+    try
+      p.open()
+      print "   open otra vez: sí"
+    catch e: RuntimeError
+      print "   open otra vez:", e.code, e.msg
+    endtry
+
+    // 6. creada cerrada (su último parámetro, open, a false): no toma nada hasta open(). Y una que sólo envía:
+    //    su rx, NO_PIN (un -1, igual: la PIO no tiene pines por defecto)
+    var s: modPio.PioUART := modPio.PioUART(pio, 2, Uart.UART.NO_PIN, 9600, 8, 1, 0, false)
+    muestra("6.", s)
+    s.open()
+    muestra("  ", s)
+    try
+      var hay2: integer := s.available()
+      print "   available:", hay2
+    catch e: RuntimeError
+      print "   available:", e.code, e.msg
+    endtry
+    s.release()
+
+    // 7. release() la suelta para siempre: open(), «ya se soltó»
+    p.release()
+    try
+      p.open()
+      print "7. open tras release: sí"
+    catch e: RuntimeError
+      print "7. open tras release:", e.code, e.msg
+    endtry
+
+    // 8. un PcUART cerrado: no toca ningún puerto (éste no existe); cerrado, write es «no está abierta»
+    var c: modPcUart.PcUART := modPcUart.PcUART("NO_HAY_TAL_PUERTO", 9600, 8, 1, 0, false)
+    muestraPc("8.", c)
+    try
+      c.write([0x41], 1)
+      print "   write: sí"
+    catch e: RuntimeError
+      print "   write:", e.code, e.msg
+    endtry
+
+    // 9. configure con él cerrado: lo guarda; lo que no vale, con nombre
+    c.configure(115200, 7, 2, Uart.UART.PARITY_EVEN)
+    muestraPc("9.", c)
+    try
+      c.configure(115200, 9, 1, Uart.UART.PARITY_NONE)
+      print "   9 bits: sí"
+    catch e: RuntimeError
+      print "   9 bits:", e.code, e.msg
+    endtry
+    c.release()
+    print "10. isOpen", c.isOpen()
+  end main
+end UartAbrirOtras

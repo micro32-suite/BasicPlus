@@ -19,12 +19,18 @@
 // acepte los bytes.
 //
 // Sólo en las VMs del PC: en una placa (y en el micro simulado, que hace de placa), un error al
-// construirla. El puerto es de quien lo abre: si ya está abierto (el IDE conectado a esa placa, un
+// abrirla. El puerto es de quien lo abre: si ya está abierto (el IDE conectado a esa placa, un
 // monitor serie, otro PcUART), un error que lo dice. Al abrir, DTR y RTS a 1, como el IDE: en una
 // ESP32, otra combinación reinicia la placa o la deja esperando a que la graben.
 //
 // rs485 (V9 #958) se admite y no cambia el puerto: en el PC, el sentido lo cambia el adaptador
 // (un USB-RS485 pasa a transmitir solo, mientras le llegan bytes).
+//
+// V9 #990 (15-dic): como la del micro, el constructor, aparte de abrirla. PcUART("COM40") la abre a
+// 9600, 8N1; y abierta, salvo con su último parámetro, open, a false. Y open(), close(), isOpen() y
+// configure() —abierta, sin cerrar el puerto: cerrarlo mueve el DTR y el RTS, y una ESP32 puede
+// reiniciarse o quedarse esperando a que la graben; si no puede, la deja cerrada—; sus propiedades
+// (portName, baudrate…), de sólo lectura: dicen lo que hay.
 //
 // Va en su módulo, opcional, para que no lo pague quien no lo usa (las placas).
 // ============================================================
@@ -50,6 +56,11 @@ module modPcUart
   public function __close(h: integer)
     inline CALL_BUILTIN 344
   end __close
+  // V9 #990 (15-dic) — la velocidad y el formato de un puerto ABIERTO, sin cerrarlo: 0, o un error (NO_ADMITE…). Su
+  // id es de este módulo, como los de modPio, Net y Uart: para no tocar Core.
+  public function __uartPcConfig(h: integer, baud: integer, bits: integer, stop: integer, parity: integer): integer
+    inline CALL_BUILTIN 369
+  end __uartPcConfig
 
   // Los errores de los intrínsecos.
   public const NO_EXISTE:  integer := -1    // no hay ningún puerto con ese nombre
@@ -63,13 +74,28 @@ module modPcUart
   // ============================================================
   public class PcUART extends Uart.UART
 
-    public property portName: string     // el del sistema: COM40, /dev/ttyUSB0
-    public property baudrate: integer
-    public property dataBits: integer    // 5..8
-    public property stopBits: integer    // 1 ó 2
-    public property parity:   integer    // Uart.UART.PARITY_NONE / ODD / EVEN
+    // V9 #990: de sólo lectura; dicen lo que hay (la velocidad y el formato, los de configure).
+    public property const portName: string     // el del sistema: COM40, /dev/ttyUSB0
+    public property const baudrate: integer
+    public property const dataBits: integer    // 5..8
+    public property const stopBits: integer    // 1 ó 2
+    public property const parity:   integer    // Uart.UART.PARITY_NONE / ODD / EVEN
 
     var h_: integer          // el puerto, para la VM (0: ninguno)
+
+    // V9 #990 — lo de los constructores: lo que guarda, si vale, y, con abre, abrirlo.
+    function inicia_(portName: string, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer,
+                     abre: boolean)
+      this.cerrada_ := true
+      this.portName := portName
+      this.baudrate := baudrate
+      this.dataBits := dataBits
+      this.stopBits := stopBits
+      this.parity   := parity
+      if portName == null or portName == "" then throw RuntimeError("PcUART: falta el nombre del puerto (COM40, /dev/ttyUSB0)")
+      this.valida_(baudrate, dataBits, stopBits, parity)
+      if abre then this.open()
+    end inicia_
 
     // 8N1: 8 bits, sin paridad y un bit de stop, lo de casi siempre.
     public function PcUART(portName: string, baudrate: integer)
@@ -77,43 +103,34 @@ module modPcUart
     end PcUART
 
     public function PcUART(portName: string, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
-      this.portName := portName
-      this.baudrate := baudrate
-      this.dataBits := dataBits
-      this.stopBits := stopBits
-      this.parity   := parity
-      if portName == null or portName == "" then throw RuntimeError("PcUART: falta el nombre del puerto (COM40, /dev/ttyUSB0)")
-      if baudrate < 1 then throw RuntimeError(this.name_() + ": baudrate no válido (" + intToString(baudrate) + ")")
-      if dataBits < 5 or dataBits > 8 then throw RuntimeError(this.name_() + ": dataBits no válido (" + intToString(dataBits) + "): de 5 a 8")
-      if stopBits != 1 and stopBits != 2 then throw RuntimeError(this.name_() + ": stopBits no válido (" + intToString(stopBits) + "): 1 ó 2")
-      if parity < 0 or parity > 2 then throw RuntimeError(this.name_() + ": parity no válida (" + intToString(parity) + "): la de Uart.UART")
-      var h: integer := __open(portName, baudrate, dataBits, stopBits, parity)
-      if h == SIN_PC then throw RuntimeError("PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)")
-      if h == NO_EXISTE then throw RuntimeError(this.name_() + ": no existe (¿está enchufado? ¿es otro nombre?)")
-      if h == OCUPADO then throw RuntimeError(this.name_() + ": está ocupado: ya está abierto (por otro programa, o por éste)")
-      if h == NO_ADMITE then throw RuntimeError(this.name_() + ": no admite " + intToString(baudrate) + " baudios " + this.formato_())
-      if h <= 0 then throw RuntimeError(this.name_() + ": no se puede abrir")
-      this.h_ := h
+      this.inicia_(portName, baudrate, dataBits, stopBits, parity, true)
+    end PcUART
+
+    // V9 #990 (15-dic) — sólo el puerto: a 9600, 8N1; y abierto, salvo con open a false (cerrado, se le puede poner
+    // configure antes de abrirlo con open()). Los de dos y cinco se quedan: lo ya compilado los llama por su firma.
+    public function PcUART(portName: string, baudrate: integer := 9600, dataBits: integer := 8, stopBits: integer := 1,
+                           parity: integer := 0, open: boolean := true)
+      this.inicia_(portName, baudrate, dataBits, stopBits, parity, open)
     end PcUART
 
     // ---- los métodos de una Uart.UART
 
     public function write(data: integer[], count: integer): integer
-      this.vivo_()
+      this.abierta_()
       var n: integer := __write(this.h_, data, count)
       if n < 0 then throw RuntimeError(this.name_() + ": no se pudo escribir (¿se desenchufó?)")
       return n
     end write
 
     public function read(data: integer[], count: integer, timeoutMs: integer): integer
-      this.vivo_()
+      this.abierta_()
       var n: integer := __read(this.h_, data, count, timeoutMs)
       if n < 0 then throw RuntimeError(this.name_() + ": no se pudo leer (¿se desenchufó?)")
       return n
     end read
 
     public function available(): integer
-      this.vivo_()
+      this.abierta_()
       var n: integer := __available(this.h_)
       if n < 0 then throw RuntimeError(this.name_() + ": no se pudo leer (¿se desenchufó?)")
       return n
@@ -134,16 +151,61 @@ module modPcUart
       endif
     end close_
 
+    // V9 #990 — abrir el puerto, con lo que guarda; si no se puede, el porqué (los de antes de #990).
+    function open_()
+      var h: integer := __open(this.portName, this.baudrate, this.dataBits, this.stopBits, this.parity)
+      if h == SIN_PC then throw RuntimeError("PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)")
+      if h == NO_EXISTE then throw RuntimeError(this.name_() + ": no existe (¿está enchufado? ¿es otro nombre?)")
+      if h == OCUPADO then throw RuntimeError(this.name_() + ": está ocupado: ya está abierto (por otro programa, o por éste)")
+      if h == NO_ADMITE then
+        var f: string := this.formato_(this.baudrate, this.dataBits, this.stopBits, this.parity)
+        throw RuntimeError(this.name_() + ": no admite " + f)
+      endif
+      if h <= 0 then throw RuntimeError(this.name_() + ": no se puede abrir")
+      this.h_ := h
+    end open_
+
+    // V9 #990 — la velocidad y el formato: cerrado, para el próximo open(); abierto, en el momento, sin cerrarlo.
+    function configure_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      this.valida_(baudrate, dataBits, stopBits, parity)
+      if not this.cerrada_ then
+        // Si no se puede, queda cerrado, en las dos VMs: purejavacomm cierra el puerto cuando le falla una llamada
+        // (con una velocidad que no admite, sí; con 5 bits en un FTDI, no), y la VM-C, nunca. Sin vaciar su stream:
+        // en la VM-Java, el puerto ya puede estar muerto. Y un mensaje para los dos porqués: la VM-C los distingue
+        // (NO_ADMITE, o -1 si ya no está), y la VM-Java da NO_ADMITE a todo. El porqué, en el stderr de cada VM.
+        var r: integer := __uartPcConfig(this.h_, baudrate, dataBits, stopBits, parity)
+        if r < 0 then
+          this.cerrada_ := true
+          this.close_()
+          var f: string := this.formato_(baudrate, dataBits, stopBits, parity)
+          var porque: string := " (¿no lo admite? ¿se desenchufó?): queda cerrado"
+          throw RuntimeError(this.name_() + ": configure: no se pudo cambiar a " + f + porque)
+        endif
+      endif
+      this.baudrate := baudrate
+      this.dataBits := dataBits
+      this.stopBits := stopBits
+      this.parity   := parity
+    end configure_
+
+    // Los cuatro, si valen; si no, el error con nombre (los de antes de #990).
+    function valida_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      if baudrate < 1 then throw RuntimeError(this.name_() + ": baudrate no válido (" + intToString(baudrate) + ")")
+      if dataBits < 5 or dataBits > 8 then throw RuntimeError(this.name_() + ": dataBits no válido (" + intToString(dataBits) + "): de 5 a 8")
+      if stopBits != 1 and stopBits != 2 then throw RuntimeError(this.name_() + ": stopBits no válido (" + intToString(stopBits) + "): 1 ó 2")
+      if parity < 0 or parity > 2 then throw RuntimeError(this.name_() + ": parity no válida (" + intToString(parity) + "): la de Uart.UART")
+    end valida_
+
     // V9 #958 — el modo RS-485: lo hace el adaptador (ver la cabecera); el puerto, igual.
     function ponRs485_(v: boolean)
     end ponRs485_
 
-    // 8N1, 7E2…
-    function formato_(): string
+    // «115200 baudios 8N1», «9600 baudios 7E2»…
+    function formato_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer): string
       var p: string := "N"
-      if this.parity == 1 then p := "O"
-      if this.parity == 2 then p := "E"
-      return intToString(this.dataBits) + p + intToString(this.stopBits)
+      if parity == 1 then p := "O"
+      if parity == 2 then p := "E"
+      return intToString(baudrate) + " baudios " + intToString(dataBits) + p + intToString(stopBits)
     end formato_
 
   end PcUART

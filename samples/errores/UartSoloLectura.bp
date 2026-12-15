@@ -1,8 +1,11 @@
 // UartSoloLectura.bp — V9 #990 (15-dic): las propiedades de una UART del micro (Uart.HardUART) son de sólo lectura:
 // dicen lo que hay. Asignarlas no compila (antes, `u.baudrate := 9600` compilaba y la UART seguía como estaba); la
-// velocidad y el formato se cambian con configure(), y los pines, con otra UART. Leerlas, sí.
+// velocidad y el formato se cambian con configure(), y los pines, con otra UART. Leerlas, sí. Y lo mismo en las otras
+// dos: la de la PIO (modPio.PioUART) y la del PC (modPcUart.PcUART).
 module UartSoloLectura
   import Uart
+  import modPio
+  import modPcUart
 
   public function main()
     var u: Uart.HardUART := Uart.HardUART(1)
@@ -10,5 +13,9 @@ module UartSoloLectura
     u.tx := 8                          // ERROR: de sólo lectura
     u.configure(115200, 8, 1, Uart.UART.PARITY_NONE)
     print u.baudrate                   // leerla, sí
+    var p: modPio.PioUART := modPio.PioUART(modPio.PIO(0), 2, 3)
+    p.baudrate := 115200               // ERROR: también en la de la PIO
+    var c: modPcUart.PcUART := modPcUart.PcUART("COM40", 9600, 8, 1, 0, false)
+    c.portName := "COM41"              // ERROR: y en la del PC (otro puerto, otro PcUART)
   end main
 end UartSoloLectura

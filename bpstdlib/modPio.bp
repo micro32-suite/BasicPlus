@@ -1378,16 +1378,22 @@ module modPio
   // dice por el diagnóstico. write vuelve cuando sus bytes han salido (entero: otro hilo que
   // escriba, espera a que acabe), y nada los corta. En el PC, las líneas [pio] de sus máquinas, y
   // nada que leer.
+  //
+  // V9 #990 (15-dic): como la del micro, el constructor, aparte de abrirla. PioUART(pio, tx, rx) la abre
+  // a 9600, 8N1; y abierta, salvo con su último parámetro, open, a false. Y open(), close(), isOpen() y
+  // configure() —abierta, la velocidad cambia en el momento, sin soltar sus pines—; sus propiedades, de
+  // sólo lectura. Un pin a -1, o a Uart.UART.NO_PIN, sin él.
   // ============================================================
   public class PioUART extends Uart.UART
 
-    public property pio:      integer    // su PIO (0..2)
-    public property tx:       integer    // pin TX (-1: sin TX, sólo recibe)
-    public property rx:       integer    // pin RX (-1: sin RX, sólo envía)
-    public property baudrate: integer
-    public property dataBits: integer
-    public property stopBits: integer
-    public property parity:   integer
+    // V9 #990: de sólo lectura; dicen lo que hay (la velocidad, la de configure).
+    public property const pio:      integer    // su PIO (0..2)
+    public property const tx:       integer    // pin TX (-1 o NO_PIN: sin TX, sólo recibe)
+    public property const rx:       integer    // pin RX (-1 o NO_PIN: sin RX, sólo envía)
+    public property const baudrate: integer
+    public property const dataBits: integer
+    public property const stopBits: integer
+    public property const parity:   integer
 
     // Sus máquinas, owner: mueren con ella, y ANTES (también al acabar el programa, donde van del más nuevo al más
     // viejo): en su destructor ya no las tiene (null), y no toca una muerta.
@@ -1396,9 +1402,13 @@ module modPio
     var tomoRx_: boolean         // el pin de RX, de entrada y con su pull-up, es suyo
     var anillo_: boolean         // el búfer de lo que llega, puesto
     var lock_:   Mutex           // un write, o el release, a la vez
+    var pio_:    PIO             // V9 #990: su PIO, para volver a abrirla
 
-    public function PioUART(pio: PIO, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+    // V9 #990 — lo de los constructores: lo que guarda, si vale, y, con abre, abrirla.
+    function inicia_(pio: PIO, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer,
+                     parity: integer, abre: boolean)
       this.lock_    := Mutex()           // lo primero: un constructor que lanza también se destruye (close_)
+      this.cerrada_ := true
       this.tx       := tx
       this.rx       := rx
       this.baudrate := baudrate
@@ -1406,11 +1416,83 @@ module modPio
       this.stopBits := stopBits
       this.parity   := parity
       if pio == null then throw RuntimeError(this.name_() + ": falta su PIO")
+      this.pio_ := pio
       this.pio := pio.number
       if tx < 0 and rx < 0 then throw RuntimeError(this.name_() + ": sin tx ni rx (los dos, -1)")
       if tx == rx then throw RuntimeError(this.name_() + ": tx y rx tienen que ser pines distintos")
-      if baudrate < 1 or baudrate > 100000000 then throw RuntimeError(this.name_() + ": velocidad no válida (" + intToString(baudrate) + ")")
-      if dataBits != 8 or stopBits != 1 or parity != Uart.UART.PARITY_NONE then throw RuntimeError(this.name_() + ": por ahora, sólo 8N1: 8 bits, 1 de parada y sin paridad (" + intToString(dataBits) + ", " + intToString(stopBits) + ", " + intToString(parity) + ")")
+      this.valida_(baudrate, dataBits, stopBits, parity)
+      if abre then this.open()
+    end inicia_
+
+    public function PioUART(pio: PIO, tx: integer, rx: integer, baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      this.inicia_(pio, tx, rx, baudrate, dataBits, stopBits, parity, true)
+    end PioUART
+
+    // V9 #990 (15-dic) — a 9600, 8N1, y abierta, salvo con open a false; los pines, siempre: la PIO no tiene por
+    // defecto, y un -1, como NO_PIN, es «sin ese pin» (Eduardo). El de siete se queda: lo ya compilado lo llama por
+    // su firma.
+    public function PioUART(pio: PIO, tx: integer, rx: integer, baudrate: integer := 9600, dataBits: integer := 8,
+                            stopBits: integer := 1, parity: integer := 0, open: boolean := true)
+      this.inicia_(pio, tx, rx, baudrate, dataBits, stopBits, parity, open)
+    end PioUART
+
+    // ---- los métodos de un Uart.UART
+
+    // Manda `count` bytes de `data` (los 8 bits bajos de cada casilla): vuelve cuando han salido
+    // (así nada los corta: ni release, ni el final del programa). Devuelve los escritos.
+    public function write(data: integer[], count: integer): integer
+      var r: integer := 0
+      this.lock_.lock()
+      try
+        this.abierta_()                  // otro hilo pudo cerrarla o soltarla mientras se esperaba el turno
+        if this.smTx_ == null then
+          throw RuntimeError(this.name_() + ": sin TX (tx = " + intToString(this.tx) + "): no puede escribir")
+        endif
+        r := __pioUartWrite(this.pio, this.smTx_.index, data, count)
+      finally
+        this.lock_.unlock()
+      endtry
+      if r < 0 then throw RuntimeError(this.name_() + ": write: la máquina no saca los bytes")
+      return r
+    end write
+
+    // Lee hasta `count` bytes, esperando hasta `timeoutMs` (con 0, lo que haya): los del búfer.
+    public function read(data: integer[], count: integer, timeoutMs: integer): integer
+      this.abierta_()
+      if this.smRx_ == null then
+        throw RuntimeError(this.name_() + ": sin RX (rx = " + intToString(this.rx) + "): no puede leer")
+      endif
+      return this.cuenta_("read", __pioUartRead(this.pio, this.smRx_.index, data, count, timeoutMs))
+    end read
+
+    // Los bytes que esperan en el búfer, sin bloquear.
+    public function available(): integer
+      this.abierta_()
+      if this.smRx_ == null then
+        throw RuntimeError(this.name_() + ": sin RX (rx = " + intToString(this.rx) + "): no puede leer")
+      endif
+      return this.cuenta_("available", __pioUartAvailable(this.pio, this.smRx_.index))
+    end available
+
+    // ---- para la base
+
+    function name_(): string
+      return "PioUART " + intToString(this.tx) + "/" + intToString(this.rx)
+    end name_
+
+    // Lo que devuelve la máquina que recibe: un número negativo no sale como una cuenta (sin su búfer no se lee).
+    function cuenta_(op: string, r: integer): integer
+      if r < 0 then throw RuntimeError(this.name_() + ": " + op + ": la máquina que recibe no tiene su búfer (" + intToString(r) + ")")
+      return r
+    end cuenta_
+
+    // V9 #990 — abrirla, con lo que guarda: sus máquinas (la que envía y la que recibe, o una) y su búfer. Si algo
+    // falla, suelta lo que tomó, y el error sale.
+    function open_()
+      var pio: PIO := this.pio_
+      var tx: integer := this.tx
+      var rx: integer := this.rx
+      var baudrate: integer := this.baudrate
       try
         if tx >= 0 then
           var s: StateMachine := pio.stateMachine(__uartTxPrograma())
@@ -1441,51 +1523,47 @@ module modPio
         this.drop_()
         throw e
       endtry
-    end PioUART
+    end open_
 
-    // ---- los métodos de un Uart.UART
+    // V9 #990 — la velocidad: cerrada, para el próximo open(); abierta, en el momento. Cada máquina, parada, con su
+    // frecuencia y otra vez en marcha: sus pines y su búfer, los mismos. Si una no arranca a la nueva, las dos vuelven
+    // a la de antes, y el error sale. El formato, por ahora, sólo 8N1.
+    function configure_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      this.valida_(baudrate, dataBits, stopBits, parity)
+      if not this.cerrada_ then
+        this.lock_.lock()                // el write que haya en marcha, entero
+        try
+          try
+            this.frecuencia_(baudrate)
+          catch e: RuntimeError
+            this.frecuencia_(this.baudrate)
+            throw e
+          endtry
+        finally
+          this.lock_.unlock()
+        endtry
+      endif
+      this.baudrate := baudrate
+    end configure_
 
-    // Manda `count` bytes de `data` (los 8 bits bajos de cada casilla): vuelve cuando han salido
-    // (así nada los corta: ni release, ni el final del programa). Devuelve los escritos.
-    public function write(data: integer[], count: integer): integer
-      var r: integer := 0
-      this.lock_.lock()
-      try
-        this.vivo_()                     // otro hilo pudo soltarla mientras se esperaba el turno
-        if this.smTx_ == null then throw RuntimeError(this.name_() + ": sin TX (tx = -1): no puede escribir")
-        r := __pioUartWrite(this.pio, this.smTx_.index, data, count)
-      finally
-        this.lock_.unlock()
-      endtry
-      if r < 0 then throw RuntimeError(this.name_() + ": write: la máquina no saca los bytes")
-      return r
-    end write
+    function frecuencia_(baudrate: integer)
+      if this.smTx_ != null then
+        this.smTx_.active(false)
+        this.smTx_.setFreq(8 * baudrate)
+        this.smTx_.active(true)
+      endif
+      if this.smRx_ != null then
+        this.smRx_.active(false)
+        this.smRx_.setFreq(8 * baudrate)
+        this.smRx_.active(true)
+      endif
+    end frecuencia_
 
-    // Lee hasta `count` bytes, esperando hasta `timeoutMs` (con 0, lo que haya): los del búfer.
-    public function read(data: integer[], count: integer, timeoutMs: integer): integer
-      this.vivo_()
-      if this.smRx_ == null then throw RuntimeError(this.name_() + ": sin RX (rx = -1): no puede leer")
-      return this.cuenta_("read", __pioUartRead(this.pio, this.smRx_.index, data, count, timeoutMs))
-    end read
-
-    // Los bytes que esperan en el búfer, sin bloquear.
-    public function available(): integer
-      this.vivo_()
-      if this.smRx_ == null then throw RuntimeError(this.name_() + ": sin RX (rx = -1): no puede leer")
-      return this.cuenta_("available", __pioUartAvailable(this.pio, this.smRx_.index))
-    end available
-
-    // ---- para la base
-
-    function name_(): string
-      return "PioUART " + intToString(this.tx) + "/" + intToString(this.rx)
-    end name_
-
-    // Lo que devuelve la máquina que recibe: un número negativo no sale como una cuenta (sin su búfer no se lee).
-    function cuenta_(op: string, r: integer): integer
-      if r < 0 then throw RuntimeError(this.name_() + ": " + op + ": la máquina que recibe no tiene su búfer (" + intToString(r) + ")")
-      return r
-    end cuenta_
+    // La velocidad y el formato, si valen; si no, el error con nombre (los de antes de #990).
+    function valida_(baudrate: integer, dataBits: integer, stopBits: integer, parity: integer)
+      if baudrate < 1 or baudrate > 100000000 then throw RuntimeError(this.name_() + ": velocidad no válida (" + intToString(baudrate) + ")")
+      if dataBits != 8 or stopBits != 1 or parity != Uart.UART.PARITY_NONE then throw RuntimeError(this.name_() + ": por ahora, sólo 8N1: 8 bits, 1 de parada y sin paridad (" + intToString(dataBits) + ", " + intToString(stopBits) + ", " + intToString(parity) + ")")
+    end valida_
 
     function close_()
       this.lock_.lock()                // el write que haya en marcha, entero

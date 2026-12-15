@@ -27,6 +27,30 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, la parte 1b)** — **`PcUART` y `PioUART` se abren y se cierran como la del micro: el constructor corto, `open`, `close`, `isOpen` y `configure`, y sus propiedades, de sólo lectura**
+> - Hecha la 1b (detalle en FICHAS, `#990`):
+>   - un builtin nuevo, `__uartPcConfig` (369): `configure` con el puerto del PC abierto, sin cerrarlo (`2cdf296` en
+>     `toolchain`, `89e3263` en `runtime`);
+>   - `UartAbrirOtras`, al corpus (246);
+>   - `UartPcPar` (a mano, con COM40 y COM41) y la prueba de error `UartSoloLectura`, ampliadas;
+>   - la referencia, en español y en inglés.
+> - Lo que salió al probar con el FTDI de COM18: purejavacomm cierra el puerto cuando le falla `configure` con una
+>   velocidad que no admite, y la VM-C no. Ahora, si `configure` falla, el `PcUART` queda cerrado en las dos (lo
+>   decide BP). Y la VM-C, antes de cambiar, espera a que salga lo escrito, como ya hacía la VM-Java.
+> - La red, VERDE en 28:59: MOD9, 246; MOD8, 236 y 10 SKIP; dos workers, 246; inglés, 245 y 1 SKIP; JC, 244 y 2
+>   SKIP; C#, 63; hacia atrás, 59. Sin un SKIP nuevo.
+> - **Lo decidido** (Eduardo: *«1) Si 2) Si 3) Si»*): `open()` sobre una abierta (de la 1a) sigue diciendo «ya está
+>   abierta», con el 70031; y la VM-Java, a arreglar en la 1c: un puerto que no existe, «no existe», como la VM-C (con
+>   `/dev/NO_HAY_TAL_PUERTO`, en Windows, decía «ocupado»); y `available`, con el puerto cerrado por dentro por
+>   purejavacomm, un error (daba 0).
+> - **Lo siguiente:** la 1c; después, la parte 2, lo común de la VM-C en las placas: la línea `uartN=tx:N,rx:N` del
+>   ENV y sus errores, probados en las pruebas de C y en el micro simulado.
+> - **Lo que acecha:**
+>   - Lo de la 1a: en una placa, hasta la parte 3, `HardUART(1)` sin pines da «dalos en el constructor», y
+>     `configure` con ella abierta, «todavía no».
+>   - El `configure` de `PcUART` en Linux, sólo compilado.
+>   - Nada subido (V9, abierta). En el árbol, sin commitear: `docs/iconos/uC32_icon.zip`.
+
 > **15-dic (tarde; `#990`, el paso 2, la parte 1a)** — **La UART se abre y se cierra: `open`, `close`, `isOpen` y `configure` en la base; `Uart.HardUART(1)`, con sus propiedades de sólo lectura; y en el PC, la tabla de pines del RP2350A**
 > - Eduardo, desde fuera: *«Parte4 -1 sigue siendo "sin pin". OK, puedes empezar»*.
 > - Hecha la 1a (detalle en FICHAS, `#990`):

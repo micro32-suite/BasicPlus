@@ -15,101 +15,133 @@ lines
 159 0
 174 0
 188 0
-191 102
-200 103
-216 104
-225 104
-243 0
-248 105
-257 0
-261 0
-264 109
-273 110
-291 111
-300 111
-318 0
-323 112
-332 0
-336 0
-339 116
-348 117
-359 118
-368 118
-386 0
-391 119
-400 0
-404 0
-407 125
-429 0
-434 0
-437 130
-450 131
-458 132
-465 133
-472 0
-480 0
-486 0
-489 143
-494 144
-508 144
-513 0
-518 145
-532 145
-538 0
-543 146
-579 0
-584 0
-612 0
-624 80
-636 81
-647 82
-658 83
-669 84
-680 85
-718 85
-725 0
-730 86
-739 86
-766 0
-771 87
-804 87
-831 0
-836 88
-860 88
-887 0
-892 89
-917 89
-944 0
-949 90
-965 91
-978 91
-985 0
-990 92
-999 92
-1018 0
-1023 93
-1036 93
-1055 0
-1060 94
-1073 94
-1107 0
-1112 95
-1121 95
-1140 0
-1145 96
-1153 0
-1156 0
-1191 0
-1232 0
-1251 0
-1276 0
-1300 0
-1317 0
-1339 0
-1396 0
-1463 0
-1548 0
-1651 0
+191 89
+198 90
+210 91
+221 92
+232 93
+243 94
+254 95
+291 95
+297 0
+302 96
+319 97
+326 97
+335 0
+343 0
+346 119
+355 120
+371 121
+380 121
+398 0
+403 122
+412 0
+416 0
+419 126
+428 127
+446 128
+455 128
+474 0
+479 129
+488 0
+492 0
+495 133
+504 134
+515 135
+524 135
+543 0
+548 136
+557 0
+561 0
+564 142
+587 0
+592 0
+595 147
+608 148
+616 149
+623 150
+630 0
+638 0
+641 156
+681 157
+694 157
+701 0
+706 158
+715 158
+734 0
+739 159
+752 159
+771 0
+776 160
+789 161
+827 162
+849 0
+854 164
+863 164
+882 0
+887 165
+895 0
+898 0
+901 170
+918 171
+930 176
+949 177
+958 178
+965 179
+974 180
+992 181
+998 182
+1023 0
+1033 185
+1044 186
+1055 187
+1066 188
+1077 0
+1080 0
+1083 193
+1092 193
+1119 0
+1124 194
+1157 194
+1184 0
+1189 195
+1213 195
+1240 0
+1245 196
+1270 196
+1297 0
+1305 0
+1311 0
+1314 205
+1320 206
+1329 206
+1335 0
+1340 207
+1349 207
+1355 0
+1360 208
+1394 0
+1399 0
+1427 0
+1438 106
+1459 0
+1462 0
+1473 113
+1495 0
+1498 0
+1533 0
+1574 0
+1617 0
+1636 0
+1661 0
+1688 0
+1712 0
+1729 0
+1751 0
+1808 0
+1875 0
+1960 0
+2063 0
 vars
 func __init 0
 func __startup 29
@@ -133,95 +165,148 @@ func PcUART.getParity 159
 this -20 8 0 ref
 func PcUART.setParity 174
 this -24 8 0 ref
-func PcUART.write 188
+func PcUART.inicia_ 188
+this -48 8 0 ref
+portName -40 8 0 string
+baudrate -32 4 0 integer
+dataBits -28 4 0 integer
+stopBits -24 4 0 integer
+parity -20 4 0 integer
+abre -16 4 0 boolean
+func PcUART.write 343
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
 n 8 4 0 integer
-func PcUART.read 261
+func PcUART.read 416
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
 n 8 4 0 integer
-func PcUART.available 336
+func PcUART.available 492
 this -20 8 0 ref
 n 8 4 0 integer
-func PcUART.name_ 404
+func PcUART.name_ 561
 this -20 8 0 ref
-func PcUART.close_ 434
+func PcUART.close_ 592
 this -20 8 0 ref
 h 0 4 0 integer
-func PcUART.ponRs485_ 480
+func PcUART.open_ 638
+this -20 8 0 ref
+h 0 4 0 integer
+f 4 8 0 string
+func PcUART.configure_ 898
+this -36 8 0 ref
+baudrate -28 4 0 integer
+dataBits -24 4 0 integer
+stopBits -20 4 0 integer
+parity -16 4 0 integer
+r 4 4 0 integer
+f 8 8 0 string
+porque 16 8 0 string
+func PcUART.valida_ 1080
+this -36 8 0 ref
+baudrate -28 4 0 integer
+dataBits -24 4 0 integer
+stopBits -20 4 0 integer
+parity -16 4 0 integer
+func PcUART.ponRs485_ 1305
 this -24 8 0 ref
 v -16 4 0 boolean
-func PcUART.formato_ 486
-this -20 8 0 ref
+func PcUART.formato_ 1311
+this -36 8 0 ref
+baudrate -28 4 0 integer
+dataBits -24 4 0 integer
+stopBits -20 4 0 integer
+parity -16 4 0 integer
 p 8 8 0 string
-func PcUART.__init 584
+func PcUART.__init 1399
 this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func PcUART.__init$siiii 612
+func PcUART.__init$siiii 1427
 this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-h 4 4 0 integer
-func __cls_new_PcUART(si) 1156
+func PcUART.__init$siiiiz 1462
+this -48 8 0 ref
+portName -40 8 0 string
+baudrate -32 4 0 integer
+dataBits -28 4 0 integer
+stopBits -24 4 0 integer
+parity -20 4 0 integer
+open -16 4 0 boolean
+func __cls_new_PcUART(si) 1498
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func __cls_new_PcUART(siiii) 1191
+func __cls_new_PcUART(siiii) 1533
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_init_PcUART(si) 1232
+func __cls_new_PcUART(siiiiz) 1574
+portName -40 8 0 string
+baudrate -32 4 0 integer
+dataBits -28 4 0 integer
+stopBits -24 4 0 integer
+parity -20 4 0 integer
+open -16 4 0 boolean
+func __cls_init_PcUART(si) 1617
 this -32 8 0 ref
 portName -24 8 0 string
 baudrate -16 4 0 integer
-func __cls_init_PcUART(siiii) 1251
+func __cls_init_PcUART(siiii) 1636
 this -44 8 0 ref
 portName -36 8 0 string
 baudrate -28 4 0 integer
 dataBits -24 4 0 integer
 stopBits -20 4 0 integer
 parity -16 4 0 integer
-func __cls_m_PcUART#read([iii)i 1276
+func __cls_init_PcUART(siiiiz) 1661
+this -48 8 0 ref
+portName -40 8 0 string
+baudrate -32 4 0 integer
+dataBits -28 4 0 integer
+stopBits -24 4 0 integer
+parity -20 4 0 integer
+open -16 4 0 boolean
+func __cls_m_PcUART#read([iii)i 1688
 this -36 8 0 ref
 data -28 8 0 ref
 count -20 4 0 integer
 timeoutMs -16 4 0 integer
-func __cls_m_PcUART#available()i 1300
+func __cls_m_PcUART#available()i 1712
 this -20 8 0 ref
-func __cls_m_PcUART#write([ii)i 1317
+func __cls_m_PcUART#write([ii)i 1729
 this -32 8 0 ref
 data -24 8 0 ref
 count -16 4 0 integer
-func __strconcat 1339
+func __strconcat 1751
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
 lb 4 4 0 ?
 out 8 8 0 ?
 d 16 4 0 ?
-func __strconcat3 1396
+func __strconcat3 1808
 s0 -36 8 0 ?
 s1 -28 8 0 ?
 s2 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat4 1463
+func __strconcat4 1875
 s0 -44 8 0 ?
 s1 -36 8 0 ?
 s2 -28 8 0 ?
 s3 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strconcat5 1548
+func __strconcat5 1960
 s0 -52 8 0 ?
 s1 -44 8 0 ?
 s2 -36 8 0 ?
@@ -229,7 +314,7 @@ s3 -28 8 0 ?
 s4 -20 8 0 ?
 out 0 8 0 ?
 d 8 4 0 ?
-func __strequals 1651
+func __strequals 2063
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?
