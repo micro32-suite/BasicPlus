@@ -16,6 +16,7 @@ module Caps
   public function main()
     print "micro:", Machine.getMicro(), " fabricante: [" + Machine.manufacturer() + "] paquete: [" + Machine.package() + "]"
     lista("uarts", Machine.uarts())
+    lista("systemUarts", Machine.systemUarts())   // V9 #990: en el PC, ninguna
     lista("i2cs", Machine.i2cs())
     lista("spis", Machine.spis())
     lista("pins", Machine.pins())

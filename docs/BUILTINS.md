@@ -412,7 +412,7 @@ En las placas, `IO.File` funciona igual en la flash (littlefs) y en la SD (`/sd`
 ## 250–253 — la tabla de capacidades del micro  *(V7/H4, 22-sep)*
 
 Una sola tabla por micro, la que publica su imagen, para el INFO del IDE, para BP y para validar las fachadas. Las
-usa `Machine` (`uarts()`, `i2cs()`, `spis()`, `pins()`, `analogPins()`, `pwmPins()`, `pulsePins()`,
+usa `Machine` (`uarts()`, `systemUarts()`, `i2cs()`, `spis()`, `pins()`, `analogPins()`, `pwmPins()`, `pulsePins()`,
 `openDrainPins()`, `hasPin()`, `isAnalog()`, `isInputOnly()`, `pwmUnit()`, `manufacturer()`, `package()`,
 `adcUnits()`, `hasBreadcrumb()`, `MAX_CPU_MHZ()`, `MIN_CPU_MHZ()`), con su propia declaración privada de cada una.
 Los pines del sistema —los de la flash o la PSRAM, los del cable del IDE y los de la pantalla que pone la imagen
@@ -421,7 +421,7 @@ UART, I2C y SPI 0 y 1, 12 slices de PWM). Una clase que no existe: RTErr `Machin
 
 | id | firma | qué hace |
 |----|-------|----------|
-| 250 | `__capsArray(kind: integer): integer[]` | Un array: 0, las UART válidas (lo que acepta `Uart.Port(id, …)`); 1, las I2C; 2, las SPI; 3, los pines que existen; 4, los analógicos; 5, los de PWM; 6, los de contador de pulsos; 7, los de colector abierto. |
+| 250 | `__capsArray(kind: integer): integer[]` | Un array: 0, las UART válidas (lo que acepta `Uart.Port(id, …)`); 1, las I2C; 2, las SPI; 3, los pines que existen; 4, los analógicos; 5, los de PWM; 6, los de contador de pulsos; 7, los de colector abierto; 8, las UART del sistema, las que usa la imagen y dan «ocupada» (V9 `#990`; en el PC, ninguna). |
 | 251 | `__capsInt(kind: integer): integer` | Un número: 0, la frecuencia máxima de la CPU (Hz); 1, la mínima; 2, si se puede ajustar (0/1); 3, las salidas PWM; 4, las unidades ADC; 5, si hay migas (`setMark`, 0/1); 6, el tamaño del mapa de pines. |
 | 252 | `__capsStr(kind: integer): string` | Un texto: 0, el micro; 1, el paquete (la variante: `QFN-60`/`QFN-80` en el RP2350); 2, el fabricante; 3, la unidad en que cuenta el PWM (`slice` o `canal`). |
 | 253 | `__capsPin(pin: integer): integer` | La máscara del pin (0 = no existe, o es del sistema): 1 digital, 2 analógico, 4 PWM, 8 pulsos, 16 colector abierto, 32 sólo entrada. |

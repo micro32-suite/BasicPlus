@@ -34,63 +34,66 @@ lines
 243 231
 255 0
 260 0
-263 234
-275 0
-280 0
-283 237
-295 0
-300 0
-303 241
-315 0
-320 0
-323 244
-335 0
-340 0
-343 247
+263 236
+279 0
+284 0
+287 239
+299 0
+304 0
+307 242
+319 0
+324 0
+327 246
+339 0
+344 0
+347 249
 359 0
 364 0
-367 250
+367 252
 383 0
 388 0
-391 253
+391 255
 407 0
 412 0
-415 256
-429 0
-433 0
-436 259
-452 0
-456 0
-459 262
-479 0
-483 0
-486 266
-498 0
+415 258
+431 0
+436 0
+439 261
+453 0
+457 0
+460 264
+476 0
+480 0
+483 267
 503 0
-506 269
-518 0
-523 0
-526 273
-538 0
-543 0
-546 276
-557 0
-561 0
-564 279
+507 0
+510 271
+522 0
+527 0
+530 274
+542 0
+547 0
+550 278
+562 0
+567 0
+570 281
 581 0
 585 0
-588 282
-601 0
+588 284
 605 0
-608 285
-621 0
+609 0
+612 287
 625 0
-628 288
-641 0
+629 0
+632 290
 645 0
-648 295
-658 0
-662 0
+649 0
+652 293
+665 0
+669 0
+672 300
+682 0
+686 0
 vars
 func __init 0
 func __startup 24
@@ -102,29 +105,30 @@ func setCpuFreqMHz 167
 mhz -16 4 0 integer
 clamped 4 4 0 integer
 func uarts 240
-func i2cs 260
-func spis 280
-func pins 300
-func analogPins 320
-func pwmPins 340
-func pulsePins 364
-func openDrainPins 388
-func hasPin 412
+func systemUarts 260
+func i2cs 284
+func spis 304
+func pins 324
+func analogPins 344
+func pwmPins 364
+func pulsePins 388
+func openDrainPins 412
+func hasPin 436
 pin -16 4 0 integer
-func isAnalog 433
+func isAnalog 457
 pin -16 4 0 integer
-func isInputOnly 456
+func isInputOnly 480
 pin -16 4 0 integer
-func pwmUnit 483
-func manufacturer 503
-func package 523
-func adcUnits 543
-func hasBreadcrumb 561
-func I2C_BUSES 585
-func SPI_BUSES 605
-func UART_BUSES 625
-func GPIO_COUNT 645
-func __strequals 662
+func pwmUnit 507
+func manufacturer 527
+func package 547
+func adcUnits 567
+func hasBreadcrumb 585
+func I2C_BUSES 609
+func SPI_BUSES 629
+func UART_BUSES 649
+func GPIO_COUNT 669
+func __strequals 686
 a -28 8 0 ?
 b -20 8 0 ?
 la 0 4 0 ?

@@ -27,6 +27,15 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, la parte 4a)** — **`Machine.systemUarts()`: la UART del sistema, y `PinesPlaca` la dice**
+> - Hecha la parte 4a (detalle en FICHAS, `#990`; `4e95842` en `runtime`, `5c4ce32` en `toolchain`): una clase más, la
+>   8, en el builtin de `uarts()`; en el PC, ninguna. `PinesPlaca` y `Caps`, una línea más; `placas_doc.py`, «del
+>   sistema» en la fila de esa UART. La stdlib, su pack y sus blobs, rehechos.
+> - Las dos STM32, grabadas otra vez (el mismo OK, la misma tarea): `systemUarts [1]: 1` en las dos.
+> - La red, VERDE en 28:18, sin un SKIP nuevo.
+> - **Lo siguiente:** la parte 3 de la Pico 2 y las ESP32, con las que Eduardo ha conectado (la Pico 2, la P4 y la
+>   S31), y la 4b (releer las placas para `PLACAS.md`), cada una con su `Stdlib.pack` nuevo.
+
 > **15-dic (tarde; `#990`, el paso 2, la parte 3a)** — **las STM32: por qué pines sale cada UART, con la AF de cada pin, y `configure` con ella abierta**
 > - Hecha la parte 3a (detalle en FICHAS, `#990`; `0496f5c` en `runtime`, `782ff8d` en `toolchain`): la tabla de la U575
 >   y la de la U5G9, de los XML de ST, con la AF de cada pin (el RX de la USART2 por el PA15, con la AF3, ya va);

@@ -14,7 +14,8 @@ button, the display, the connectors. **Do not invent a pin number**: look here, 
   those in the table, already without the system's; with any other pin, the bus does not answer. If none of them fits, a
   software I2C (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
 - **The system's** —the flash, the PSRAM, the IDE's cable; on some, the display, the sound and the radio— are not the
-  program's: asking for one is a `RuntimeError` that says so.
+  program's: asking for one is a `RuntimeError` that says so. Neither is the system's UART (the IDE cable's or the
+  console's): opening it is «busy».
 - A pin being the program's does not mean it is free on the board: it may have something soldered, or not reach any
   connector. That is up to the manufacturer.
 

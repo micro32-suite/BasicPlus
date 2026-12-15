@@ -2680,6 +2680,10 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
           array's length"): <code>[0, 1]</code> on RP2350; on an ESP32-S3 <code>spis() = [2, 3]</code>.
           The UARTs are all of the micro's, the one the system uses included: on an ESP32-S3,
           <code>uarts() = [0, 1, 2]</code> (0 is the IDE's cable).</td></tr>
+  <tr><td><code>systemUarts()</code>: <code>integer[]</code></td>
+      <td>Of those, the <strong>system's</strong> (V9, <code>#990</code>): the ones the image uses —the IDE's cable,
+          the console—; opening one is «<code>busy</code>» (70031). On the STM32, <code>[1]</code>; on the ESP32,
+          <code>[0]</code> (on the P4X, none); on the RP2350, whose cable is the USB, and on the PC, none.</td></tr>
   <tr><td><code>pins()</code> · <code>analogPins()</code> · <code>pwmPins()</code> · <code>pulsePins()</code> · <code>openDrainPins()</code>: <code>integer[]</code></td>
       <td>The <strong>pin map</strong>: the GPIOs that exist, and which of them can read analog
           (<code>AnPin</code>), drive PWM, count pulses or drive open-drain. What BP builds by pin

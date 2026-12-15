@@ -30,6 +30,7 @@ CLAVES = [
     ('sólo entrada', 'Sólo de entrada', 'Input only'),
 ]
 EN = {'ninguno': 'none', 'todos los del programa': "all the program's", 'cualquiera de los del programa': "any of the program's",
+      'del sistema': "the system's",
       'de la flash o la PSRAM': 'the flash or the PSRAM', 'del cable del IDE (el wire)': "the IDE's cable (the wire)",
       'de la pantalla': 'the display', 'del sonido': 'the sound', 'de la radio': 'the radio'}
 DEL = {'de la flash o la PSRAM': 'la flash o la PSRAM', 'del cable del IDE (el wire)': 'el cable del IDE (el wire)',
@@ -78,12 +79,17 @@ def nombre(n, st):
 
 
 def de_buses(placa, r, st):
-    """Los buses de la placa y sus pines: los fijos del micro que le quedan al programa; en las ESP32, cualquiera."""
+    """Los buses de la placa y sus pines: los fijos del micro que le quedan al programa; en las ESP32, cualquiera. Y la
+    UART del sistema (V9 #990), «del sistema»: abrirla es «ocupada»."""
     libres = numeros(r['pines'])
     out = []
     fijos = json.loads(lee('buses.json')).get(placa.get('buses')) if placa.get('buses') else None
+    sis = [x.strip() for x in r.get('uart del sistema', '').split(',') if x.strip().isdigit()]
     for clave, bus in (('i2c', 'I2C'), ('spi', 'SPI'), ('uart', 'UART')):
         ids = [x.strip() for x in r.get(clave, '').split(',') if x.strip().isdigit()]
+        if bus == 'UART' and sis:
+            out.extend((bus, i, 'del sistema') for i in ids if i in sis)
+            ids = [i for i in ids if i not in sis]
         if not ids:
             continue
         if fijos is None:
@@ -122,7 +128,7 @@ def tabla(placa, r, en):
         if pines is None:
             f.append('| %s | %s: %s |' % (bus, i, di('cualquiera de los del programa')))
         else:
-            f.append('| %s | %s |' % (bus + ' ' + i, pines))
+            f.append('| %s | %s |' % (bus + ' ' + i, di(pines)))
     porque = {}
     for s in r['sistema']:
         p, _, q = s.partition(' (')
@@ -151,7 +157,8 @@ la pantalla, los conectores. **No te inventes un número de pin**: mira aquí o 
   suyos: los de la tabla, ya sin los del sistema; con otro pin, el bus no contesta. Si no queda ninguno que cuadre, un I2C
   por software (`modSoftI2C.SoftI2C(sda, scl)`) vale en dos pines cualesquiera ([referencia §14.3](referencia.html#stdlib-i2c)).
 - **Los del sistema** —la flash, la PSRAM, el cable del IDE; en algunas, la pantalla, el sonido y la radio— no son del
-  programa: pedir uno es un `RuntimeError` que lo dice.
+  programa: pedir uno es un `RuntimeError` que lo dice. Tampoco la UART del sistema (la del cable del IDE o la de la
+  consola): abrirla es «ocupada».
 - Que un pin sea del programa no quiere decir que esté libre en la placa: puede llevar algo soldado, o no salir a ningún
   conector. Eso lo dice el fabricante.
 
@@ -172,7 +179,8 @@ button, the display, the connectors. **Do not invent a pin number**: look here, 
   those in the table, already without the system's; with any other pin, the bus does not answer. If none of them fits, a
   software I2C (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
 - **The system's** —the flash, the PSRAM, the IDE's cable; on some, the display, the sound and the radio— are not the
-  program's: asking for one is a `RuntimeError` that says so.
+  program's: asking for one is a `RuntimeError` that says so. Neither is the system's UART (the IDE cable's or the
+  console's): opening it is «busy».
 - A pin being the program's does not mean it is free on the board: it may have something soldered, or not reach any
   connector. That is up to the manufacturer.
 
@@ -210,8 +218,8 @@ def corre(com):
     r = subprocess.run(['bash', bp, 'run', '--placa=' + com, os.path.join(RAIZ, 'samples', 'PinesPlaca.bp')],
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=RAIZ)
     t = r.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
-    ls = [l for l in t.split('\n') if ': ' in l and l.split(':', 1)[0] in
-          ('micro', 'paquete', 'fabricante', 'uart', 'i2c', 'spi', 'sistema') + tuple(k[0] for k in CLAVES)
+    claves = ('micro', 'paquete', 'fabricante', 'uart', 'uart del sistema', 'i2c', 'spi', 'sistema')
+    ls = [l for l in t.split('\n') if ': ' in l and l.split(':', 1)[0] in claves + tuple(k[0] for k in CLAVES)
           or l in ('paquete:', 'paquete: ')]
     if r.returncode != 0 or not any(l.startswith('micro: ') for l in ls):
         print('placas_doc: la placa no ha contestado (código %d)' % r.returncode)

@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2 y 3a (las STM32), hechas** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2, 3a (las STM32) y 4a, hechas** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3273,6 +3273,28 @@ mantiene sola.»*
   - La red, VERDE en 27:37: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1 SKIP;
     JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18. Sin un SKIP nuevo.
   - **Queda de la parte 3:** la Pico 2 (el RP2350 A y B) y las ESP32, con sus placas, cuando vuelva Eduardo.
+- **Hecho, la parte 4a** (15-dic; `4e95842` en `runtime`, `5c4ce32` en `toolchain`): `Machine.systemUarts()`, la UART
+  del sistema, y `PinesPlaca` la dice.
+  - `Machine.systemUarts()`: de las de `uarts()`, las que usa la imagen (el cable del IDE, la consola), las que dan
+    «ocupada». Del builtin de `uarts()`, `__capsArray`, con una clase más, la 8, de `uart_sistema`: en las STM32,
+    `[1]`; en las ESP32, `[0]` (en la P4X, ninguna); en la RP2350, cuyo cable es el USB, y en el PC, ninguna (en la
+    VM-Java, también).
+  - `PinesPlaca`, una línea más: «uart del sistema: 1» (en el PC, «ninguna»); `Caps`, la lista.
+  - `scripts/placas_doc.py` la lee (`--lee`) y la pone en la tabla de cada placa, «UART 1 | del sistema», en vez de
+    «—»; y en la introducción de `PLACAS.md`, que abrirla es «ocupada». Con las respuestas guardadas, que no la
+    traen, como hasta hoy.
+  - La stdlib, rehecha en limpio: cambian `Machine` y, por su interfaz, `Gpio`, `Pico` y `Rtc` (4 bytes cada uno).
+    El pack y los blobs de las tres familias, al día.
+  - La referencia (la tabla de `Machine`, es y en) y `BUILTINS.md` (el 250, su clase 8).
+  - Probado: en el PC, `Caps` y `PinesPlaca`, las dos VMs lo mismo; en la Nucleo y la DK2, grabadas con la imagen de
+    la 4a, `systemUarts [1]: 1` y «uart del sistema: 1» (con el `Machine.mod` nuevo en la carpeta del programa: el
+    pack de las placas es el de antes).
+  - La red, VERDE en 28:18: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1
+    SKIP; JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18. Sin un SKIP
+    nuevo.
+  - **Queda la 4b:** releer las doce placas con `placas_doc.py --lee`, para `PLACAS.md` (las respuestas de las ESP32
+    son de antes de `#1000`: no traen la UART 0). Cada una con su `Stdlib.pack` nuevo (en las STM32 no cabe sin
+    formatear la zona) y, la Pico 2 y las ESP32, con la imagen de su parte 3.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

@@ -2664,6 +2664,10 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
           («el número es la longitud del array»): <code>[0, 1]</code> en RP2350; en un ESP32-S3
           <code>spis() = [2, 3]</code>. Las UART, todas las del micro, también la que usa el sistema: en un
           ESP32-S3, <code>uarts() = [0, 1, 2]</code> (la 0 es la del cable del IDE).</td></tr>
+  <tr><td><code>systemUarts()</code>: <code>integer[]</code></td>
+      <td>De ésas, las <strong>del sistema</strong> (V9, <code>#990</code>): las que usa la imagen —el cable del
+          IDE, la consola—; abrirlas es «<code>ocupada</code>» (70031). En las STM32, <code>[1]</code>; en las ESP32,
+          <code>[0]</code> (en la P4X, ninguna); en la RP2350, cuyo cable es el USB, y en el PC, ninguna.</td></tr>
   <tr><td><code>pins()</code> · <code>analogPins()</code> · <code>pwmPins()</code> · <code>pulsePins()</code> · <code>openDrainPins()</code>: <code>integer[]</code></td>
       <td>El <strong>mapa de pines</strong>: los GPIO que existen, y cuáles pueden leer analógico
           (<code>AnPin</code>), dar PWM, contar pulsos o salir en colector abierto. Lo que en BP se

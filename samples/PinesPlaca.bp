@@ -132,6 +132,12 @@ import Str
     print "colector abierto: " + lista(Machine.openDrainPins())
     print "sólo entrada: " + soloEntrada()
     print "uart: " + ids(Machine.uarts())
+    var sis: integer[] := Machine.systemUarts()   // V9 #990: la que usa el sistema, «ocupada»
+    if len(sis) == 0 then
+      print "uart del sistema: ninguna"
+    else
+      print "uart del sistema: " + ids(sis)
+    endif
     print "i2c: " + ids(Machine.i2cs())
     print "spi: " + ids(Machine.spis())
     sistema()

@@ -230,6 +230,11 @@ module Machine
   public function uarts(): integer[]
     return __capsArray(0)
   end uarts
+  // V9 #990 — las UART del sistema: de las de uarts(), las que usa la imagen (el cable del IDE, la consola); abrirlas
+  // da «ocupada». En las STM32, la 1; en las ESP32, la 0 (en la P4X, ninguna); en la RP2350 y en el PC, ninguna.
+  public function systemUarts(): integer[]
+    return __capsArray(8)
+  end systemUarts
   public function i2cs(): integer[]
     return __capsArray(1)
   end i2cs

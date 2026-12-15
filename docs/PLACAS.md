@@ -14,7 +14,8 @@ la pantalla, los conectores. **No te inventes un número de pin**: mira aquí o 
   suyos: los de la tabla, ya sin los del sistema; con otro pin, el bus no contesta. Si no queda ninguno que cuadre, un I2C
   por software (`modSoftI2C.SoftI2C(sda, scl)`) vale en dos pines cualesquiera ([referencia §14.3](referencia.html#stdlib-i2c)).
 - **Los del sistema** —la flash, la PSRAM, el cable del IDE; en algunas, la pantalla, el sonido y la radio— no son del
-  programa: pedir uno es un `RuntimeError` que lo dice.
+  programa: pedir uno es un `RuntimeError` que lo dice. Tampoco la UART del sistema (la del cable del IDE o la de la
+  consola): abrirla es «ocupada».
 - Que un pin sea del programa no quiere decir que esté libre en la placa: puede llevar algo soldado, o no salir a ningún
   conector. Eso lo dice el fabricante.
 
