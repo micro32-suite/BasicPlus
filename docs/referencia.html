@@ -2002,8 +2002,9 @@ port.write(tx, <span class="num">4</span>)
 <span class="kw">endif</span></code></pre>
 <p>
   <strong>Abrirla y cerrarla</strong> (V9, <code>#990</code>), aparte del constructor, como un fichero.
-  <code>Uart.HardUART(id)</code> la abre por sus pines por defecto —con un <code>-1</code>, los de la placa o, si no,
-  los del micro; en el PC, los del RP2350A: la UART 0, por el 0 y el 1; la 1, por el 4 y el 5— y a 9600 8N1; los
+  <code>Uart.HardUART(id)</code> la abre por sus pines por defecto —con un <code>-1</code>, los de la placa (su línea
+  <code>uartN</code> del ENV, <a href="#env">apéndice A</a>) o, si no, los del micro; en el PC, los del RP2350A: la
+  UART 0, por el 0 y el 1; la 1, por el 4 y el 5— y a 9600 8N1; los
   demás, si se dan, en el orden de siempre (<code>Uart.HardUART(1, -1, -1, 115200)</code>), y el último,
   <code>open</code>, a <code>false</code>, la crea cerrada: sin tocar la UART, para ponerle antes el modo RS-485 o
   <code>configure</code>. Con <code>Uart.UART.NO_PIN</code> en uno de los pines, sin él: una que sólo envía o sólo
@@ -2017,9 +2018,11 @@ port.write(tx, <span class="num">4</span>)
   (<a href="manual.html#props-solo-lectura">§9.5</a>): dicen lo que hay (con un <code>-1</code>, el pin de verdad).
   <code>release()</code>, en cambio, la suelta para siempre. Lo mismo en las otras, cada una con lo suyo:
   <code>PcUART</code> (<a href="#stdlib-pcuart">§14.5.1</a>) y <code>PioUART</code> (<a href="#stdlib-pio">§14.5b</a>).
-  En una placa, hasta que su familia lo ponga, los pines por
-  defecto y <code>configure</code> con ella abierta, todavía no: «<code>la UART 1 no tiene pines por defecto en …:
-  dalos en el constructor</code>» (70088), y «<code>… todavía no en … (ciérrala antes, con close)</code>» (70089).
+  En una placa, hasta que su familia lo ponga, los pines del
+  micro y <code>configure</code> con ella abierta, todavía no: sin la línea del ENV, «<code>la UART 1 no tiene pines
+  por defecto en …: dalos en el constructor</code>» (70088), y «<code>… todavía no en … (ciérrala antes, con
+  close)</code>» (70089). Con la línea mal escrita, «<code>la UART 1: su línea del ENV, uart1, no vale; …</code>»
+  (70090), y no los del micro.
 </p>
 <pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// la UART 1, por sus pines, a 9600 8N1</span>
 u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// abierta: cambia ya</span>
@@ -4731,6 +4734,7 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   <tr><td><code>led</code></td><td>una lista de pines</td><td>El LED de la placa: lo puede usar un <code>Gpio.Pin</code> o un PWM; un bus o una UART, no. La S31: <code>led=55</code></td><td>todas</td><td>al arrancar</td></tr>
   <tr><td><code>rs485</code></td><td><code>tx:N,rx:N</code>; y <code>dir:N</code>, el de la dirección</td><td>El RS485 de la placa: sus pines, sólo para una UART, y enteros: su tx y su rx, los de la línea (otro par, o el de la dirección, es un error con nombre); un <code>Gpio.Pin</code>, un PWM o un bus no los pueden usar. La UART aún no mueve el de la dirección. La S31: <code>rs485=tx:6,rx:7,dir:61</code></td><td>todas</td><td>al arrancar</td></tr>
   <tr><td><code>can</code></td><td><code>tx:N,rx:N</code></td><td>El CAN de la placa. No tiene driver: sus pines no los puede usar nadie. La S31: <code>can=tx:4,rx:5</code></td><td>todas</td><td>al arrancar</td></tr>
+  <tr><td><code>uartN</code></td><td><code>tx:N,rx:N</code></td><td>Los pines de la UART N en la placa: los de un <code>-1</code> en <code>Uart.HardUART</code> (<a href="#stdlib-uart">§14.5</a>), delante de los del micro. No los reserva: los mira la UART al abrirse, como los del constructor (con <code>conector</code>, tienen que estar en él). Mal escrita, un <code>-1</code> es un error con nombre (70090), y no los del micro. Por ejemplo, <code>uart1=tx:8,rx:9</code></td><td>todas</td><td>al crear la UART</td></tr>
   <tr><td colspan="5"><strong>La WiFi</strong></td></tr>
   <tr><td><code>wifi</code></td><td><code>1</code> / <code>0</code></td><td>1: se enciende al arrancar, con lo que diga <code>/sys/wifi.json</code>. 0: no se enciende, aunque el fichero diga <code>"autoStart": true</code>. Sin la clave, lo dice el fichero; y sin fichero, apagada</td><td>P4 · S3 · C5 · S31</td><td>al arrancar</td></tr>
   <tr><td><code>radio</code></td><td><code>c6</code></td><td>La placa lleva una ESP32-C6 de radio (no todas las P4). Sin esta línea no tiene WiFi ni Bluetooth y sus pines son de quien los quiera; con ella, los de la SDIO y el reset de la C6 son del sistema</td><td>P4</td><td>al arrancar</td></tr>

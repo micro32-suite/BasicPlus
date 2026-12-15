@@ -1061,8 +1061,10 @@ check_sim() {
   # rutas_smoke: V9 #981 (11-dic) —una ruta relativa es de la carpeta del programa, en todas las funciones de ficheros:
   # en el sim (en /app/<proyecto> y suelto en /app), en la VM-Java como el IDE y en el PC; antes, en la placa, caía en
   # la raíz—.
+  # uart_env_smoke: V9 #990, la parte 2 (15-dic) —los pines por defecto de una UART (un -1 en Uart.HardUART): los de su
+  # línea del ENV, uartN=tx:N,rx:N, delante de los del micro, sin reiniciar; mal escrita, su error (70090)—.
   local smokes="sim_smoke boardsim_smoke io_smoke list_trunc_smoke sd_smoke reset_smoke env_smoke sim_dbg_smoke run_smoke run_tarea_smoke stat_base_smoke traza_smoke overlay_smoke raices_smoke sim_packs_fichero_smoke" total   # reset_smoke: V7/H8 (28-sep); env_smoke: #626
-  smokes="$smokes rutas_smoke"
+  smokes="$smokes rutas_smoke uart_env_smoke"
   total=$(( $(echo $smokes | wc -w) + 1 ))
   bash "$HERE/stdlib_pack.sh" || fails=$((fails+1))
   if ls "$ROOT"/bpgenvm-c/build/.flavor-*lvgl1 >/dev/null 2>&1; then

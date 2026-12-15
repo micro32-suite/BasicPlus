@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b y 1c, hechas** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c y 2, hechas** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3221,6 +3221,23 @@ mantiene sola.»*
     VM-Java, por el stdout del programa; en la VM-C, nada. Arreglarlo es de la VM entera (que lo que escriba una
     librería no vaya al stdout del programa), no de `PcUART`. Sin probar: hay que desenchufarlo. Se queda anotado
     aquí (Eduardo, 15-dic: *«Si»*, a dejarlo en `#990` o pasarlo a V10).
+- **Hecho, la parte 2** (15-dic; `38e8227` en `runtime`, `01a0c36` en `toolchain`): lo común de la VM-C en las
+  placas, la línea `uartN=tx:N,rx:N` del ENV.
+  - Los pines de un -1 en `Uart.HardUART` son los de su línea (`uart0`, `uart1`…), delante de los de la tabla del
+    micro; sin ella, los del micro, como en la 1a; y sin tabla (las familias, hasta la parte 3), 70088.
+  - Se lee al crear la UART, del ENV de la flash, como `Machine.getEnv`: un cambio vale sin reiniciar. Estricta, como
+    las de `rs485` y `can`. Mal escrita (sin el rx, el mismo pin dos veces, con `dir`, una letra, vacía, una que no
+    cabe): un error con nombre, «la UART 1: su línea del ENV, uart1, no vale; se escribe uart1=tx:N,rx:N» (70090), y
+    no los del micro, que no son los que quería la placa; el porqué, en el log.
+  - No reserva nada: sus pines los mira la UART al abrirse, como los del constructor. Con `conector`, tienen que estar
+    en él (si no, «el pin 3 es de la placa»); uno que la UART no lleva, 70087.
+  - Probado en las pruebas de C (`test_placa`, con la S31 de mentira, sin la tabla del micro y con ella: 134 bien) y
+    en el micro simulado (`uart_env_smoke`, nuevo, en la red: sin la línea; con ella, sin reiniciar; una que la UART
+    no lleva; mal escrita, en los dos idiomas; sin ella otra vez, y tras reiniciar: 25 bien).
+  - La referencia (§14.5 y el apéndice A, es y en): la línea `uartN` y su error.
+  - La red, VERDE en 28:42: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1
+    SKIP; JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18 (con
+    `uart_env_smoke`). Sin un SKIP nuevo.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

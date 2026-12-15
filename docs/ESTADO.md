@@ -27,6 +27,16 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, la parte 2)** — **los pines por defecto de una UART, de su línea del ENV (`uartN=tx:N,rx:N`), delante de los del micro**
+> - Hecha la parte 2 (detalle en FICHAS, `#990`; `38e8227` en `runtime`, `01a0c36` en `toolchain`): se lee al
+>   crear la UART, del ENV de la flash, sin reiniciar; mal escrita, «su línea del ENV, uart1, no vale» (70090), y no
+>   los del micro; sus pines, mirados al abrirla. Probada en `test_placa` y en el micro simulado (`uart_env_smoke`,
+>   nuevo, en la red).
+> - La red, VERDE en 28:42: MOD9, 246; MOD8, 236 y 10 SKIP; dos workers, 246; inglés, 245 y 1 SKIP; JC, 244 y 2
+>   SKIP; C#, 63; hacia atrás, 59; pruebas de C, 136; el micro simulado, 18 de 18. Sin un SKIP nuevo.
+> - **Lo siguiente:** la parte 3, cada familia en sus placas, pide el OK de Eduardo para grabar (las dos STM32 están
+>   conectadas; la Pico 2 y las ESP32, cuando vuelva); y la parte 4, `Machine.systemUarts()` y `PLACAS.md`.
+
 > **15-dic (tarde; `#990`, la 1c)** — **la VM-Java, como la VM-C con un puerto del PC que no existe y con uno muerto (lo que Eduardo decidió de la 1b)**
 > - Un puerto que no existe, «no existe» (con `/dev/…`, en Windows, decía «ocupado»: jtermios lo da por ocupado), y
 >   con el puerto cerrado por dentro por purejavacomm, `available` y `read`, un error, y no 0 (`661fc03` en

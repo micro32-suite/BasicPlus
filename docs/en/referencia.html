@@ -2012,8 +2012,9 @@ port.write(tx, <span class="num">4</span>)
 <span class="kw">endif</span></code></pre>
 <p>
   <strong>Opening and closing it</strong> (V9, <code>#990</code>), apart from the constructor, like a file.
-  <code>Uart.HardUART(id)</code> opens it on its default pins —with a <code>-1</code>, the board's or, if none, the
-  micro's; on the PC, the RP2350A's: the UART 0, on 0 and 1; the 1, on 4 and 5— and at 9600 8N1; the others, if given,
+  <code>Uart.HardUART(id)</code> opens it on its default pins —with a <code>-1</code>, the board's (its
+  <code>uartN</code> line in the ENV, <a href="#env">appendix A</a>) or, if none, the micro's; on the PC, the
+  RP2350A's: the UART 0, on 0 and 1; the 1, on 4 and 5— and at 9600 8N1; the others, if given,
   in the usual order (<code>Uart.HardUART(1, -1, -1, 115200)</code>), and the last one, <code>open</code>, set to
   <code>false</code>, creates it closed: without touching the UART, to set its RS-485 mode or <code>configure</code>
   first. With <code>Uart.UART.NO_PIN</code> as one of the pins, without it: one that only sends or only receives.
@@ -2027,9 +2028,11 @@ port.write(tx, <span class="num">4</span>)
   href="manual.html#props-solo-lectura">§9.5</a>): they say what there is (with a <code>-1</code>, the actual pin).
   <code>release()</code>, instead, releases it for good. The same in the other two, each with its own:
   <code>PcUART</code> (<a href="#stdlib-pcuart">§14.5.1</a>) and <code>PioUART</code> (<a
-  href="#stdlib-pio">§14.5b</a>). On a board, until its family provides them, the default pins
-  and <code>configure</code> while open, not yet: «<code>the UART 1 has no default pins on …: give them in the
-  constructor</code>» (70088), and «<code>… is not available on … yet (close it first)</code>» (70089).
+  href="#stdlib-pio">§14.5b</a>). On a board, until its family provides them, the micro's pins
+  and <code>configure</code> while open, not yet: without the ENV line, «<code>the UART 1 has no default pins on …:
+  give them in the constructor</code>» (70088), and «<code>… is not available on … yet (close it first)</code>»
+  (70089). With the line mistyped, «<code>the UART 1: its ENV line, uart1, is not valid; …</code>» (70090), and not
+  the micro's.
 </p>
 <pre><code><span class="kw">var</span> u: Uart.HardUART := Uart.HardUART(<span class="num">1</span>)          <span class="comment">// the UART 1, on its pins, at 9600 8N1</span>
 u.configure(<span class="num">115200</span>, <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)  <span class="comment">// open: it changes now</span>
@@ -4734,6 +4737,7 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <tr><td><code>led</code></td><td>a list of pins</td><td>The board's LED: a <code>Gpio.Pin</code> or a PWM can use it; a bus or a UART cannot. The S31: <code>led=55</code></td><td>all</td><td>at boot</td></tr>
   <tr><td><code>rs485</code></td><td><code>tx:N,rx:N</code>; and <code>dir:N</code>, the direction's</td><td>The board's RS485: its pins, only for a UART, and whole: its tx and its rx, the line's (another pair, or the direction's, is an error with a name); a <code>Gpio.Pin</code>, a PWM or a bus cannot use them. The UART does not drive the direction's yet. The S31: <code>rs485=tx:6,rx:7,dir:61</code></td><td>all</td><td>at boot</td></tr>
   <tr><td><code>can</code></td><td><code>tx:N,rx:N</code></td><td>The board's CAN. It has no driver: nobody can use its pins. The S31: <code>can=tx:4,rx:5</code></td><td>all</td><td>at boot</td></tr>
+  <tr><td><code>uartN</code></td><td><code>tx:N,rx:N</code></td><td>The pins of the UART N on the board: those of a <code>-1</code> in <code>Uart.HardUART</code> (<a href="#stdlib-uart">§14.5</a>), ahead of the micro's. It does not reserve them: the UART checks them when it opens, like the constructor's (with <code>conector</code>, they must be in it). Mistyped, a <code>-1</code> is an error with a name (70090), and not the micro's. For example, <code>uart1=tx:8,rx:9</code></td><td>all</td><td>when the UART is created</td></tr>
   <tr><td colspan="5"><strong>WiFi</strong></td></tr>
   <tr><td><code>wifi</code></td><td><code>1</code> / <code>0</code></td><td>1: it is switched on at boot, with what <code>/sys/wifi.json</code> says. 0: it is not, even if the file says <code>"autoStart": true</code>. Without the key, the file decides; and without a file, it stays off</td><td>P4 · S3 · C5 · S31</td><td>at boot</td></tr>
   <tr><td><code>radio</code></td><td><code>c6</code></td><td>The board carries an ESP32-C6 as its radio (not every P4 does). Without this line it has no WiFi or Bluetooth and its pins are free; with it, the SDIO and reset pins of the C6 belong to the system</td><td>P4</td><td>at boot</td></tr>
