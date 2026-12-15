@@ -5714,7 +5714,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   stdlib lo mira antes y lanza el suyo, en español y sin código (0). Se quedan así, con los demás `throw` de la
   stdlib.
 
-#### 🔵 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante**)
+#### 🧊 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante** · 🧊 **para V10**, 15-dic)
 
 - **Lo visto:** lo que el IDE, el compilador y las VMs escriben para quien los desarrolla —las trazas a la salida de
   errores (`diag()`, `System.err`) y el log de la placa (`log=1`, `bpvm_diag`)— sigue en español. En la VM-C, unas 265
@@ -5724,6 +5724,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Visto de paso** (5-dic, el arranque de la Pico 2 en inglés): una línea del log con los dos idiomas, «sd: this board
   declares no SD reader (there is no 'sd' entry in the env) — no se monta». `bpvm_sd_placa.c` mete el motivo, que ya
   sale en el idioma de la placa (`BPVM_M_sd_noDeclara`), en su formato del log, en español. Con esta ficha.
+- **A V10** (15-dic; Eduardo: *«#926 lo pasamos a V10»*), con la línea mezclada del `sd:` (que el 15-dic salió también
+  en la Nucleo y la DK2). Lo que le propuse: dejar las trazas en español, como el código, y arreglar sólo ésa; o
+  traducirlas por la tabla de mensajes, del orden de 14 KB más de flash en cada imagen.
 
 #### ✅ `#925` — `bp` habla en español, y lo que comparte con el IDE, en el idioma del sistema (abierta el 2-dic, al hacer el H7.2 · fuera del IDE: Eduardo, *«Si ves algo que hay que revisar que no es del IDE lo apuntas como pendiente»* · analizada el 4-dic · **decidida** el mismo día: (a), el idioma del PC, con `--idioma=` · **CERRADA el 4-dic**, el H8.5: `094a12a` en `toolchain`)
 
