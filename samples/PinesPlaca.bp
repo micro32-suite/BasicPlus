@@ -67,7 +67,9 @@ import Str
   end soloEntrada
 
   // Por qué un pin no está para el programa, con las palabras de la placa: «de la flash o la PSRAM», «del cable del
-  // IDE (el wire)», «de la pantalla»… "" si es que no existe. La placa lo dice antes de tocar el pin.
+  // IDE (el wire)», «de la pantalla»… "" si es que no existe. La placa lo dice antes de tocar el pin. V9 #931 (15-dic,
+  // #929): por el CÓDIGO del error, no por su texto, que sale en el idioma de la placa (sin `idioma` en su ENV, en
+  // inglés: los pines del sistema no salían).
   function motivo(pin: integer): string
     if Machine.hasPin(pin) then return ""
     try
@@ -75,12 +77,23 @@ import Str
       p.release()
       return ""
     catch e: RuntimeError
-      var i: integer := indexOf(e.msg, " es de")
-      var f: integer := indexOf(e.msg, ": no se puede usar")
-      if i < 0 or f < i then return ""
-      return substring(e.msg, i + 4, f)
+      return porque(e.code)
     endtry
   end motivo
+
+  // Los porqués de los pines del sistema, por su código (los pin.* de codigos/micro.properties); los demás errores, "":
+  // un pin que no existe, el de un bus, el del RS485 de la placa…
+  function porque(codigo: integer): string
+    if codigo == 70044 then return "de la flash o la PSRAM"
+    if codigo == 70045 then return "del cable del IDE (el wire)"
+    if codigo == 70046 then return "de la pantalla"
+    if codigo == 70047 then return "del sonido"
+    if codigo == 70048 then return "de la radio"
+    if codigo == 70049 then return "de la tarjeta SD"
+    if codigo == 70050 then return "de la placa (no está en su conector)"
+    if codigo == 70052 then return "del CAN de la placa"
+    return ""
+  end porque
 
   // Los del sistema, juntando los seguidos que son de lo mismo.
   function sistema()

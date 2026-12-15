@@ -27,6 +27,19 @@
 
 ## Última sesión
 
+> **15-dic (mañana; `#931`, la parte 6: la 6a y la 6b)** — **El corpus, también en inglés, en la red (`check-ingles`); y `PinesPantalla` y `PinesPlaca`, por el código de cada error (`#929`)**
+> - Eduardo, a lo propuesto para la 6 (el corpus en inglés; los pines, por el código; los contratos de los buses, por
+>   el código): *«Haz 6a y 6b. La 6c como veas»*.
+> - `compat.sh check-ingles`, en el grupo C de la red (7:30, sin alargarla): las dos VMs en inglés, comparadas entre
+>   sí. La marca `// idioma: es` saca un sample de esa pasada; hoy, sólo `JsonErrores`.
+> - `PinesPantalla` (`e8a29c0` de `runtime`), por el 70046, el 70054 y el 70060; `PinesPlaca`, por los del 70044 al
+>   70050 y el 70052. En el PC, lo de siempre: sus casos sólo existen en las placas.
+> - La red, VERDE (25 min; en inglés, 243 y el SKIP de `JsonErrores`); el corpus en JC, verde.
+> - **Lo siguiente:** la 6c, los contratos de los buses por el código.
+> - **Lo que acecha:** `PinesPantalla` ya no comprueba de quién es el bus del táctil (va en el texto, sin código); y
+>   lo de los pines, sin ver en una placa hasta la 7. Nada subido (V9, abierta). En el árbol, sin commitear:
+>   `docs/iconos/uC32_icon.zip`.
+
 > **14-dic (noche; `#931`, la parte 5)** — **Que no vuelva a pasar: el generador lee lo que lanzan las dos VMs y exige su código; encontró tres errores que salían con 0 (`fueraBuffer`, y la lectura a medias de `readFile` y `readFileBytes`), ahora con su número (60040–60042)**
 > - Propuesta primero la grande: un tipo nuevo para las claves, que comprobaran gcc y javac (unos 600 sitios).
 >   Eduardo: *«No se, demasiados cambios a estas alturas. Me da miedo que entremos otra vez en bucle de errores»*. La

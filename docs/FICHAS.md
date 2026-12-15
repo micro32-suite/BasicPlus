@@ -4985,7 +4985,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (49152 bytes); con sitio otra vez, se instala y se repone. Sin el arreglo, tres en rojo. Las nueve imágenes compilan
   (la Pico, las seis ESP32, la Nucleo y la Discovery), y no se grabó ninguna. La red, sin nada nuevo (la de `#933`).
 
-#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`)
+#### ⏳ `#931` — los errores, con su código: que las pruebas miren el código y no el texto (propuesta de Eduardo, 5-dic · analizada el mismo día · **decidida** el mismo día: un número por grupos, en decimal, con diez grupos · **el paso 1, hecho** el mismo día, `6fa3be3` de `toolchain` y `0c60443` de `runtime` · el paso 2, **empezado el 10-dic** —Eduardo: *«ok 931»*—: la parte 1, `9e90216` de `runtime`; la 2a, `9fa283c` de `toolchain` y `793e153` de `runtime`; la 2b, `d69d1ee` de `toolchain` y `e59555f` de `runtime`; la 3, `24bc3a0` de `toolchain` y `fe5db2e` de `runtime`; la 4a, el 14-dic, `1f47fa3` de `toolchain` y `aa1d4f5` de `runtime`; la 4b, el mismo día, `2a537b5` de `toolchain` y `6efcb72` de `runtime`; la 4c, también, `3764dc0` de `toolchain` y `36f5181` de `runtime`; la 4d, también, `91a0e6c` de `toolchain` y `cb85d05` de `runtime`; la 5, también, `09810d5` de `toolchain` y `cdabbfc` de `runtime`; la 6a y la 6b, el 15-dic, `e8a29c0` de `runtime`)
 
 - **La propuesta** (Eduardo, 5-dic, mirando el H8): *«Los errores y excepciones que tengan un código de error, y en
   vez de verificar los textos, verifiquemos los códigos.»*
@@ -5425,6 +5425,31 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
       generador, vuelto a correr, y los sabotajes, bien.
     - Para un programa sólo cambia eso: los tres errores, de 0 a su número. Lo siguiente, la 6: el corpus en los dos
       idiomas y las pruebas que miran el código; `PinesPantalla`, con `#929`.
+  - **La 6, en tres** (15-dic; Eduardo, *«continuamos 931»*, y a lo propuesto, *«Haz 6a y 6b. La 6c como veas»*): (6a)
+    el corpus, también en inglés, en la red; (6b) `PinesPantalla` y `PinesPlaca`, por el código (`#929`); y (6c) los
+    contratos de los buses, por el código (lo que dejó `#884`).
+  - **La 6a y la 6b, hechas** (`e8a29c0` de `runtime`; en BasicPlus, `compat.sh` y `PinesPlaca`):
+    - El corpus en inglés: `compat.sh check-ingles`, con las dos VMs en inglés, comparadas entre sí (sin referencia:
+      lo que se mira es que digan lo mismo). En la red, en el grupo C (7:30, sin alargarla: el C sigue acabando antes
+      que el A), y en `check-serie`. Un sample que compara sus errores con textos en español lleva `// idioma: es — <su
+      porqué>`, y esa pasada lo salta, con la razón a la vista; una marca que el arnés no conoce, FAIL. Hoy la lleva
+      sólo `JsonErrores` (los textos de `Json` y, dentro, uno de la VM).
+    - `PinesPantalla`: un pin de la pantalla, por el 70046 (`pin.deLaPantalla`); uno del bus del táctil, por el 70054
+      (`bus.pinDelBus`) y el dato, su bus («I2C 0», igual en los dos idiomas); el bus con otros pines, por el 70060
+      (`bus.yaEs.pides`). Las líneas FALLO llevan el código (con una imagen anterior a la 4a, el 0). De quién es el bus
+      —la imagen, el ENV o el programa— va en el texto y no tiene código: sale en la línea OK, a la vista, y ya no se
+      comprueba (antes se buscaba «el táctil de la pantalla», en español).
+    - `PinesPlaca`: el porqué de cada pin del sistema, de su código (del 70044 al 70050, y el 70052), con las palabras
+      de antes; en inglés no daba ninguna línea `sistema:`.
+    - Probado: la pasada en inglés, con un corpus pequeño (el SKIP con su razón; la marca desconocida, FAIL; y un
+      sample que da FALLO con un error en español pasa en inglés y falla en español: las dos VMs hablan inglés de
+      verdad). `PinesPantalla`, con una copia que abre un bus del programa en el PC (el original, sin pantalla de la
+      imagen, dice «nada que comprobar»): OK y FALLO donde tocan, con el 70054 y el 70034, en las dos VMs y en los dos
+      idiomas. `PinesPlaca`, en el PC, la misma salida que antes: los pines del sistema sólo existen en las placas (el
+      micro simulado no lee los del ENV). La red, VERDE (25 min; en inglés, 243 y el SKIP de `JsonErrores`); el corpus
+      en JC, verde.
+    - Queda, de la 6, la 6c; y en las placas, con la 7: `PinesPantalla` en la P4, la DK2 y la S31, y `PinesPlaca`,
+      otra vez en la S31 y la P4 Waveshare, para `PLACAS.md`.
 
 #### ✅ `#930` — textos que escribe el IDE y que el H7 dejó en español: «exit 1 (…) en 2 ms», la placa «en COM15», las líneas de `[sim]` y `[vm-java]` al arrancar y parar (abierta el 5-dic, al mirar Eduardo el H8 con el IDE en inglés · Eduardo: *«OK»* a apuntarla y arreglarla de una vez, tras su prueba · **hecha** el mismo día, `e3e91bf` de `toolchain`; vista por Eduardo y **CERRADA el 8-dic**)
 
@@ -5454,7 +5479,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Cerrada** (8-dic; Eduardo, con el IDE en uso desde entonces: *«930 ya están no? ya he abierto el IDE varias veces y
   he visto el icono»*, el de `#922`).
 
-#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000`)
+#### 🔵 `#929` — `PinesPantalla` se comprueba con los textos en español, y en una placa que habla inglés —lo de por defecto desde el H8.4— se da por fallada (abierta el 4-dic · la tanda de V7 en la P4, la del arreglo de las cachés de la S31 · **decidida** el 5-dic: con el paso 2 de `#931` · el 8-dic, lo mismo en `PinesPlaca`: pierde los pines del sistema · el 13-dic, igual en la P4 Waveshare, con `#1000` · **el 15-dic, por el código**, con la 6b de `#931`, `e8a29c0` de `runtime`; en las placas, con su parte 7)
 
 - **Lo visto** (`compat/informes/tanda_v7_p4c5_4dic.md`): en la P4, `PinesPantalla` FALLO: «FALLO la luz (26): the
   esp32p4 pin 26 belongs to the screen: it cannot be used», y lo mismo con el reset del panel (27), los dos pines del
@@ -5480,6 +5505,12 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   `sistema:`; en `PLACAS.md` se queda su lectura del 25-nov, y se lee otra vez con la S31. Al leerla: su ENV no lleva
   `audio` (la placa: «sonido: esta placa no lo tiene»), y los pines del sonido de esa lectura (9, 10, 12, 13 y 53)
   salen libres.
+- **Hecho, por el código** (15-dic, con la 6b de `#931`, `e8a29c0` de `runtime`; en BasicPlus, `PinesPlaca`):
+  `PinesPantalla` mira el 70046 (un pin de la pantalla), el 70054 y su bus (un pin del bus del táctil) y el 70060 (el
+  bus con otros pines); `PinesPlaca` saca el porqué de cada pin del sistema de su código (del 70044 al 70050, y el
+  70052). De quién es el bus del táctil va en el texto, sin código, y ya no se comprueba: sale en la línea OK. En el
+  PC, lo de siempre (sus casos sólo existen en las placas). **Queda:** verlo en las placas, con la parte 7 de `#931`
+  —`PinesPantalla` en la P4, la DK2 y la S31; `PinesPlaca`, otra vez en la S31 y la P4 Waveshare, para `PLACAS.md`—.
 
 #### ✅ `#928` — en inglés, una native y el intérprete no dicen lo mismo: la división por cero y las conversiones estrechas que escribe el AOT llevan su texto en español (abierta el 3-dic, al pasar la red del H8.4 · Eduardo: *«Puedes hacer lo de la división»* · **la división, hecha** el 3-dic, `f260f0f` de `toolchain` y `aff1819` de `runtime`; **las estrechas y el método de un null, hechos con `#931`** el 5-dic, `6fa3be3` de `toolchain` y `0c60443` de `runtime`: **CERRADA**)
 

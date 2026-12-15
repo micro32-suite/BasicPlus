@@ -82,8 +82,18 @@
 #                           (Eduardo, 12-dic: «OK, añadelos a la red»): en #990 la red
 #                           salió verde y los 63 cayeron, y se vio al correrlos a mano.
 #
+# V9 #931 (15-dic, el paso 2, parte 6) — EL CORPUS EN INGLÉS:
+#
+#   ./compat.sh check-ingles  El corpus con las dos VMs en inglés, lo que habla una placa sin
+#                             `idioma` en su ENV (lo de por defecto desde el H8.4): VM-Java ==
+#                             VM-C, el código de salida y las líneas FALLO, como la pasada
+#                             principal (en español), pero sin referencia: son otras palabras.
+#                             Lo que sólo vale en español lo declara el sample en su cabecera,
+#                             `// idioma: es — por que`. Entra en check, en el grupo C.
+#
 # V8 #775 (3-nov) — EN NINGUNA PASADA UN SAMPLE DEL CORPUS QUE NO COMPILA ES UN SKIP: es un FAIL, con su error. Un
-# SKIP es sólo lo que el sample declara en su cabecera (`// mod8: fuera`, `// smp: fuera`, `// jc: fuera`), a la vista.
+# SKIP es sólo lo que el sample declara en su cabecera (`// mod8: fuera`, `// smp: fuera`, `// jc: fuera`, y desde
+# #931, `// idioma: es`), a la vista.
 #
 # V8 #726 (23-oct) — LA RED EN TRES GRUPOS. Eduardo: «Si podemos dividir por 3 y cada uno lleva 15 min, pasamos de
 # 45 min a 15 min» y «De momento con 3 grupos es suficiente». Medida de una en una, eran 22:51 min:
@@ -114,6 +124,7 @@ PAR_REF=""       # dir con <s>.out de referencia: un stdout distinto es FAIL (MO
 PAR_C_ARGS=""    # opciones de la VM-C en la pasada ("--smp=2" en check-smp)
 PAR_J_ARGS=""    # opciones de miVM en la pasada ("--workers=2" en check-smp)
 PAR_JC=""        # V8 #698: no vacio -> cada sample, ademas, escrito en JC y ejecutado (check-jc)
+PAR_IDIOMA=""    # V9 #931: no vacio -> la pasada en ingles (check_ingles): lo de `// idioma: es`, fuera
 PAR_REF_QUE="la pasada MOD9"   # de donde sale $PAR_REF, para el mensaje de un FAIL
 RUN_ARG=""       # V8 #763: el argumento de ejecucion del sample en curso (su marca `// argumento:`), a las dos VMs
 WORK="$(mktemp -d)"
@@ -145,6 +156,7 @@ V3_C="$ROOT/bpgenvm-c/build/bpgenvm-c.exe"
 # V9 H8.3 — las VMs de ahora dicen sus mensajes en el idioma del sistema, o en el que se les pida (H8.2 y H8.3): la
 # red, que mira sus textos en español (sus esperados y sus grep), se lo pide a las dos; y sus smokes, a los micros
 # simulados que arrancan (--idioma=es). Las de V2 no conocen la opción.
+# V9 #931 (15-dic) — y check_ingles, el corpus en inglés, las cambia en su pasada (con `local`: al volver, éstas).
 ES_J="-Dbasicplus.idioma=es"
 ES_C="--idioma=es"
 JAVA_OPC="$ROOT/toolchain/miVM/src/main/java/edu/bpgenvm/bytecode/OpCode.java"
@@ -386,7 +398,7 @@ check_parity() {
     # V8 #775 (3-nov) — UN SAMPLE DEL CORPUS QUE NO ESTA, NO COMPILA O NO DA SU .mod ES UN FAIL, no un SKIP: el 2-nov
     # una regresion del compilador (Interfaces dejo de compilar) salio como «1 SKIP» y la red, VERDE. Los que fallan a
     # proposito viven en samples/errores, fuera del corpus. Un SKIP es sólo lo que el sample declara en su cabecera, con
-    # su porque: `// mod8: fuera`, `// smp: fuera`, `// jc: fuera`.
+    # su porque: `// mod8: fuera`, `// smp: fuera`, `// jc: fuera`, `// idioma: es`.
     if [ ! -f "$bp" ]; then
       echo "  FAIL $s (no existe $bp)"; fail=$((fail+1)); continue
     fi
@@ -404,6 +416,21 @@ check_parity() {
           echo "  SKIP $s — // mod8: $(printf '%s' "$mod8_marca" | cut -c1-110)"; skip=$((skip+1)); continue ;;
         *)
           echo "  FAIL $s — la marca '// mod8: $mod8_marca' no la conoce el arnes (es 'fuera')"
+          fail=$((fail+1)); continue ;;
+      esac
+    fi
+    # V9 #931 (15-dic) — en la pasada en inglés (check_ingles), un sample que sólo vale en español (compara lo que dice
+    # con lo que espera, en español) lo DECLARA en su cabecera, `// idioma: es — <por que>`, y se queda fuera de ESTA
+    # pasada, a la vista: un SKIP que dice la razón. Antes de compilar, como la de MOD8; una marca que no conoce, ROJO.
+    if [ -n "$PAR_IDIOMA" ]; then
+      local idioma_marca
+      idioma_marca="$(sed -nE 's|^//[[:space:]]*idioma:[[:space:]]*(.*)$|\1|p' "$bp" | head -1 | tr -d '\r')"
+      case "$idioma_marca" in
+        "") ;;
+        "es"|"es"[[:space:]]*)
+          echo "  SKIP $s — // idioma: $(printf '%s' "$idioma_marca" | cut -c1-110)"; skip=$((skip+1)); continue ;;
+        *)
+          echo "  FAIL $s — la marca '// idioma: $idioma_marca' no la conoce el arnes (es 'es')"
           fail=$((fail+1)); continue ;;
       esac
     fi
@@ -715,6 +742,22 @@ check_smp() {   # $1 = "sin-referencia" cuando check ya hizo la pasada principal
   check_parity; rc=$?
   PAR_C_ARGS=""; PAR_J_ARGS=""; PAR_REF=""; PAR_REF_QUE="la pasada MOD9"
   echo "  smp: $([ "$rc" -eq 0 ] && echo 'el corpus dice lo mismo con dos workers que con uno' || echo 'dos workers en ROJO')"
+  return "$rc"
+}
+
+# ------------------------------------------------------------- el corpus en inglés (V9 #931)
+# V9 #931 (15-dic, el paso 2, parte 6) — la red pide español a las dos VMs (ES_J y ES_C, arriba): sus esperados y sus
+# grep están en español. Pero una placa sin `idioma` en su ENV habla inglés (lo de por defecto desde el H8.4), y eso no
+# lo miraba nadie. Esta pasada corre el corpus con las dos VMs en inglés: VM-Java == VM-C, el código de salida y las
+# líneas FALLO, como la principal, pero sin referencia (su stdout no es el de la pasada en español: son otras palabras).
+# Lo que sólo vale en español lo declara el sample, `// idioma: es — <por que>` (ver check_parity). Medida el 15-dic,
+# sola: 7:20 min; 243 PASS y JsonErrores (compara sus errores con lo que espera, en español: el que lleva la marca).
+check_ingles() {
+  echo "-- el corpus en ingles (las dos VMs en ingles: VM-Java == VM-C, sin referencia) --"
+  # `local`: las ven check_parity y run_vm, por debajo; y al volver, ES_J y ES_C son otra vez las de español
+  local ES_J="-Dbasicplus.idioma=en" ES_C="--idioma=en" PAR_IDIOMA="en" rc
+  check_parity; rc=$?
+  echo "  ingles: $([ "$rc" -eq 0 ] && echo 'el corpus, igual en las dos VMs, en ingles' || echo 'ingles en ROJO')"
   return "$rc"
 }
 
@@ -1615,6 +1658,7 @@ check_serie() {
   check_mod8 sin-referencia || fails=$((fails+1))
   # V7/H7 (#599) — el mismo corpus con dos workers, contra la misma referencia.
   check_smp sin-referencia || fails=$((fails+1))
+  check_ingles || fails=$((fails+1))   # V9 #931: el corpus, con las dos VMs en inglés
   # V7/H7 #610, #611 — el estres del heap: lo que casi siempre sale bien (la tabla de handles que crece, sin GC;
   # el heap justo con varios workers, en las dos VMs); y #613, un hilo que cede con cuatro workers.
   check_estres || fails=$((fails+1))
@@ -1622,7 +1666,7 @@ check_serie() {
   check_mods_embebidos || fails=$((fails+1))
   check_mensajes || fails=$((fails+1))
   check_cs || fails=$((fails+1))   # V9 #991
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# VERDE' || echo "$fails frente(s) en ROJO") =="
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# + ingles VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1635,8 +1679,8 @@ check_serie() {
 #   A  el corpus: MOD9, MOD8 y dos workers, en ese orden —las dos últimas comparan su stdout con el de MOD9 sample a
 #      sample, y por eso van detrás y en el mismo grupo—;
 #   B  las pruebas de C: comparten bpgenvm-c/build y las fixtures de bpgenvm-c/samples/, y siguen de una en una;
-#   C  lo demás: la cápsula V6, hacia delante, la norma, packs-abi, la stdlib embebida, los mensajes y los casos de
-#      C# (V9 #991).
+#   C  lo demás: la cápsula V6, hacia delante, la norma, packs-abi, la stdlib embebida, los mensajes, los casos de
+#      C# (V9 #991) y el corpus en inglés (V9 #931: solo, 7:20 min; el C sigue acabando antes que el A).
 # ANTES, en serie, `make`: los .o de la VM-C los usan el sim (C) y las pruebas de C (B) —si hubiera que compilarlos, a
 # la vez se pisarían—, y diez pruebas de C dependen del binario de la VM que el corpus (A) está ejecutando: tiene que
 # estar hecho antes. Con el host compilado con LVGL no se compila nada (cada frente lo dice, como siempre). DESPUÉS,
@@ -1646,7 +1690,9 @@ check_serie() {
 # mide hilos y el heap justo con varios workers.
 # Lo que se comparte y no se pisa: los puertos (los smokes del sim, 5107-5145; la sombra, 5461; test-net, 47391;
 # test-listen, uno libre) y los .mod de las fixtures en samples/, que el corpus no lee —un hermano de un sample del
-# corpus («InvocaRanuraBase») el compilador lo toma de su fuente: «es un resto fuera de outDir»—.
+# corpus («InvocaRanuraBase») el compilador lo toma de su fuente: «es un resto fuera de outDir»—. Y desde #931, dos
+# pasadas del corpus a la vez, la del A y la del inglés (C): cada sample compila y corre en su $caso y con su flash, las
+# de su $WORK, y ninguno del corpus abre un puerto fijo ni toca una ruta fuera de ellas (mirado el 15-dic).
 # Cada frente deja su salida en $LOGS/<n>-<frente>.log; mientras corren sale una línea por frente acabado, y al final
 # las salidas enteras, en el orden de siempre. `check-serie` es la red de antes, de una en una (y se queda).
 # Y EL PROGRESO (24-oct; Eduardo: «cuando ejecutas el worker sería posible ver una barra de progreso o algo
@@ -1670,7 +1716,7 @@ frente() {   # $1=grupo $2=fichero, sin extension $3=nombre para el progreso $4.
 mmss() { printf '%d:%02d' $(( $1 / 60 )) $(( $1 % 60 )); }
 seg_de() { cat "$LOGS/$1.seg" 2>/dev/null || echo 0; }
 FRENTES="01-paridad 02-mod7 03-fwd 04-norma 05-sim 06-testc 07-sombra 08-mod8 09-smp 10-estres 11-packs-abi"
-FRENTES="$FRENTES 12-embebidos 13-mensajes 14-cs"
+FRENTES="$FRENTES 12-embebidos 13-mensajes 14-cs 15-ingles"
 check() {
   aviso_v2
   exec 3>&1   # el progreso (progreso()): a la salida de `check`, no al registro de cada frente
@@ -1701,6 +1747,7 @@ check() {
     frente C 12-embebidos "stdlib embebida" check_mods_embebidos
     frente C 13-mensajes "mensajes" check_mensajes
     frente C 14-cs "C#" check_cs   # V9 #991
+    frente C 15-ingles "en ingles" check_ingles   # V9 #931
     echo $(( SECONDS - t0 )) > "$LOGS/grupoC.seg" ) & pc=$!
   # Un Ctrl-C para los tres: en un script sin control de trabajos, lo que va con `&` no recibe el SIGINT.
   trap 'kill $pa $pb $pc 2>/dev/null; rm -rf "$WORK"; exit 130' INT TERM
@@ -1715,7 +1762,7 @@ check() {
     [ "$(cat "$LOGS/$f.rc" 2>/dev/null)" = 0 ] || fails=$((fails+1))
   done
   echo "  (en tres grupos a la vez: A, el corpus, $(mmss "$(seg_de grupoA)"); B, las pruebas de C, $(mmss "$(seg_de grupoB)"); C, lo demas, $(mmss "$(seg_de grupoC)"); y despues, solos, el sim, la sombra y el estres. En total, $(mmss $(( SECONDS - t0 ))))"
-  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# VERDE' || echo "$fails frente(s) en ROJO") =="
+  echo "== check: $([ "$fails" -eq 0 ] && echo 'paridad dual-VM (MOD9) + capsula V6 + norma + sim + pruebas de C + sombra + MOD8 + dos workers + estres del heap + packs-abi + stdlib embebida + mensajes + C# + ingles VERDE' || echo "$fails frente(s) en ROJO") =="
   [ "$fails" -eq 0 ]
 }
 
@@ -1742,5 +1789,6 @@ case "${1:-}" in
                                 # la paridad sola no ve (si las dos VMs cambian igual, sigue verde)
   check-jc)   check_jc ;;          # V8 #698 (18-oct): el corpus, también en JC
   check-cs)   check_cs ;;          # V9 #991 (12-dic): los casos del traductor de C#
-  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-mods-embebidos|check-mensajes|check-paridad|check-jc|check-cs}"; exit 2 ;;
+  check-ingles) check_ingles ;;    # V9 #931 (15-dic): el corpus, con las dos VMs en inglés
+  *) echo "uso: $0 {gen|gen-v6|check|check-serie|check-mod7|check-fwd|check-norma|check-sim|check-testc|check-sombra|check-mod8|check-smp|check-estres|check-packs-abi|check-mods-embebidos|check-mensajes|check-paridad|check-jc|check-cs|check-ingles}"; exit 2 ;;
 esac
