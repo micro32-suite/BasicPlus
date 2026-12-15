@@ -3,10 +3,11 @@
 # las STM32; en las ESP32, por cualquiera—, sacado de los datos del fabricante y no copiado a mano:
 #   - la RP2350, de su SDK (hardware/regs/io_bank0.h: las funciones de cada GPIO);
 #   - las STM32, de los datos abiertos de ST (github.com/STMicroelectronics/STM32_open_pin_data: el XML del micro, con los
-#     pines de su encapsulado, y el de sus funciones alternas; los mismos que trae CubeMX en db/mcu y db/mcu/IP), y sólo
-#     con las funciones alternas que pone la imagen (bpgenvm-c/stm32/port/gpio_stm32.c: los I2C, AF4, y el I2C6, AF2;
-#     SPI1 y SPI2, AF5, y SPI3, AF6; USART2, 3 y 6, AF7; UART4 y 5, AF8; y la LPUART1, AF8, con su número en BP, detrás
-#     de las normales: la 6 en el U575 y la 7 en el U5G9): un pin que la tiene en otra no le vale.
+#     pines de su encapsulado, y el de sus funciones alternas; los mismos que trae CubeMX en db/mcu y db/mcu/IP): los
+#     I2C y los SPI, sólo con las funciones alternas que pone la imagen (bpgenvm-c/stm32/port/gpio_stm32.c: los I2C,
+#     AF4, y el I2C6, AF2; SPI1 y SPI2, AF5, y SPI3, AF6), y un pin que la tiene en otra no le vale; las UART, con
+#     cualquiera (V9 #990: la imagen pone la de cada pin, de su tabla; la USART2 también recibe por el PA15, con la
+#     AF3), y la LPUART1 con su número en BP, detrás de las normales: la 6 en el U575 y la 7 en el U5G9.
 # Escribe scripts/placas/buses.json, que es lo que lee placas_doc.py. Se vuelve a pasar si cambia la imagen o el micro.
 #
 #   python -I -X utf8 scripts/placas_buses.py <pico-sdk> <carpeta con los XML de ST>
@@ -28,9 +29,7 @@ ST = {
 def af_de_la_imagen(bus, n):
     if bus == 'I2C':
         return 'AF2' if n == 6 else 'AF4'     # V9 #1000: el I2C6 (sólo el U5G9) no tiene otra
-    if bus == 'SPI':
-        return 'AF6' if n == 3 else 'AF5'
-    return 'AF7' if n in (2, 3, 6) else 'AF8'
+    return 'AF6' if n == 3 else 'AF5'         # los SPI; las UART, con cualquiera (V9 #990)
 
 
 def de_rp2350(sdk):
@@ -63,9 +62,8 @@ def de_st(carpeta, mcu, gpio, lpuart):
             senal, af = s.groups()
             lp = re.match(r'LPUART1_(TX|RX)$', senal)             # V9 #1000: la LPUART1, con su número en BP
             if lp:
-                if af == 'AF8':
-                    b.setdefault('UART%d' % lpuart, {}).setdefault(lp.group(1), []).append(
-                        (ord(pin[1]) - 65) * 16 + int(pin[2:]))
+                b.setdefault('UART%d' % lpuart, {}).setdefault(lp.group(1), []).append(
+                    (ord(pin[1]) - 65) * 16 + int(pin[2:]))
                 continue
             k = re.match(r'(I2C|SPI|USART|UART)(\d)_(SCL|SDA|SCK|MISO|MOSI|TX|RX)$', senal)
             if not k:
@@ -74,7 +72,7 @@ def de_st(carpeta, mcu, gpio, lpuart):
             bus = 'UART' if bus == 'USART' else bus
             if bus == 'UART' and n == 1:          # el cable del IDE
                 continue
-            if bus == 'SPI' and n > 3 or af != af_de_la_imagen(bus, n):
+            if bus == 'SPI' and n > 3 or bus != 'UART' and af != af_de_la_imagen(bus, n):
                 continue
             b.setdefault('%s%d' % (bus, n), {}).setdefault(que, []).append((ord(pin[1]) - 65) * 16 + int(pin[2:]))
     return b

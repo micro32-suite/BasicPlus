@@ -27,6 +27,25 @@
 
 ## Última sesión
 
+> **15-dic (tarde; `#990`, el paso 2, la parte 3a)** — **las STM32: por qué pines sale cada UART, con la AF de cada pin, y `configure` con ella abierta**
+> - Hecha la parte 3a (detalle en FICHAS, `#990`; `0496f5c` en `runtime`, `782ff8d` en `toolchain`): la tabla de la U575
+>   y la de la U5G9, de los XML de ST, con la AF de cada pin (el RX de la USART2 por el PA15, con la AF3, ya va);
+>   `configure` abierta, con su error si el micro no puede (70091: sigue como estaba); el formato, en el error de
+>   abrir (70032).
+> - Arreglado de paso, el formato de las STM32: con paridad, la palabra era siempre de 9 bits (7 datos con paridad,
+>   mal), y 5 y 6 bits salían como 8 sin decirlo.
+> - La Nucleo y la DK2, grabadas (el OK de Eduardo: *«OK, adelante.»*) y probadas con `UartStm32`, a mano: los pines
+>   por defecto, el 70087, el PA15, los tiempos de cada formato y lo que vuelve por los puentes de `#1000`.
+> - La red, VERDE en 27:37: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1 SKIP;
+>   JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18. Sin un SKIP nuevo.
+> - **Pregunta para Eduardo:** `configure` no vacía antes el stream de salida de la UART (`close` sí): lo que quede
+>   en su búfer saldría después, con el formato nuevo.
+> - **Lo siguiente:** la parte 3 de la Pico 2 y las ESP32, con sus placas, cuando vuelva Eduardo; y la parte 4
+>   (`Machine.systemUarts()` y `PLACAS.md`), que no necesita placas.
+> - **Riesgo:** las dos STM32 siguen con el `Stdlib.pack` de esta mañana, de antes de la 1a (el nuevo no cabe sin
+>   formatear la zona, y eso es con el OK de Eduardo): un programa con la UART nueva necesita el `Uart.mod` nuevo en
+>   su carpeta, como `UartStm32` en `/app/p990`.
+
 > **15-dic (tarde; `#958`, un resto)** — **la UART mueve la dirección del RS485 en su modo RS-485, y dos docs aún decían que no**
 > - La fila `rs485` del apéndice A de la referencia y la línea `rs485` de `INSTALAR_FIRMWARE`, en los dos idiomas,
 >   decían que la UART aún no mueve el pin de la dirección; desde `#958` (12-dic), en su modo RS-485, sí, en las ESP32.

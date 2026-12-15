@@ -3002,7 +3002,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c y 2, hechas** el 15-dic)
+#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2 y 3a (las STM32), hechas** el 15-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3238,6 +3238,41 @@ mantiene sola.»*
   - La red, VERDE en 28:42: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1
     SKIP; JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18 (con
     `uart_env_smoke`). Sin un SKIP nuevo.
+- **Hecho, la parte 3a, las STM32** (15-dic; `0496f5c` en `runtime`, `782ff8d` en `toolchain`; la Nucleo y la DK2,
+  grabadas con el OK de Eduardo: *«OK, adelante.»*): por qué pines sale cada UART, y `configure` con ella abierta.
+  - La tabla de cada micro, la U575 y la U5G9, de los datos de ST (los XML de CubeMX), con la AF de cada pin; el
+    primero de cada lista, el de por defecto. Antes, una AF por UART: el RX de la USART2 por el PA15 (la AF3) no iba;
+    ahora sí. Comparada con los XML: las 12 listas de la U575 y las 14 de la U5G9, iguales.
+  - `configure`, abierta: una operación nueva de la familia (`config`), que cambia la velocidad y el formato sin
+    soltar sus pines ni su interrupción. Si el micro no puede (una velocidad que su reloj no da, un formato que no
+    tiene), «la UART 2 no se ha podido cambiar a 1000 baudios 8N1: sigue como estaba» (70091), y sigue como estaba.
+    Una familia sin ella (la Pico 2 y las ESP32, hasta su parte), 70089, como antes.
+  - **Un arreglo de paso, en el formato:** en las STM32 la palabra cuenta el bit de la paridad y va de 7 a 9 bits.
+    Antes, con paridad, la palabra era siempre de 9 (7 datos con paridad salían con 8: mal), y con 5 y 6 bits, de 8,
+    sin decirlo. Ahora, lo que no tiene es un error al abrirla (70032, que también dice el formato: «…no se ha podido
+    abrir a 100 baudios 8N1 (tx 4, rx 5)») o al cambiarlo (70091). Y lo que llega, sin el bit de la paridad.
+  - En las pruebas de C (`test_placa`, 145 bien), `configure` con ella abierta, con una familia de mentira: cerrada,
+    70027, sin llamar a la familia; lo que pide, tal cual; si no puede, 70091, y sigue abierta y con sus pines.
+  - Probado en la Nucleo y la DK2 con un programa a mano (`UartStm32`, fuera del corpus: sus pines son los de estas
+    dos placas), dos veces seguidas:
+    - los pines por defecto: la UART 2, el 2 y el 3; la 3, el 7 y el 5; la 4, el 0 y el 1; la 5, el 44 y el 50; la
+      LPUART1 (la 6 en la Nucleo, la 7 en la DK2), el 2 y el 3; la USART6 de la DK2, el 35 y el 34; la 1, «ocupada»;
+    - un pin que no lleva, 70087 («…no sale por el pin 4 en stm32u575; su tx: 2, 53»); el RX de la UART 2 por el
+      PA15, abierta;
+    - `configure`, medido por lo que tarda en salir lo escrito (192 bytes a 9600: 8N1, 200 ms; 8E1 y 8N2, 220; 7N1 y
+      6O1, 180; 7E1, 200; a 115200, 20); 5N1 y 1000 baudios, 70091, y sigue a 9600 6O1;
+    - con los puentes de `#1000` (la LPUART1 de la Nucleo, por el PG7 y el PG8; la UART 3 y la 4 de la DK2, por el
+      PC10 y el PC11), lo que vuelve, también tras cada `configure`; con 7E1, 193, 65, 255 y 0 vuelven como 65, 65,
+      127 y 0 (sin el octavo bit, el de la paridad). La UART 2 de la Nucleo, sin puente (el PD5 y el PD6).
+  - En las placas sigue el `Stdlib.pack` de esta mañana (de antes de la 1a). Para la prueba, el `Uart.mod` nuevo, en
+    la carpeta del programa (`/app/p990`), que sólo la ve él. El pack nuevo no cabe sin formatear la zona: con el
+    lote.
+  - La referencia (§14.5, es y en): en las STM32, los pines del micro y `configure` abierta, y su error; el formato,
+    en el error de abrir. El «todavía no», ya sólo para la Pico 2 y las ESP32. `scripts/placas_buses.py`: las UART,
+    con cualquier AF, como la imagen; en `buses.json` y en `PLACAS.md`, el PA15 en el RX de la UART 2 de las dos.
+  - La red, VERDE en 27:37: MOD9, 246; MOD8, 236 y sus 10 SKIP de siempre; dos workers, 246; en inglés, 245 y 1 SKIP;
+    JC, 244 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18 de 18. Sin un SKIP nuevo.
+  - **Queda de la parte 3:** la Pico 2 (el RP2350 A y B) y las ESP32, con sus placas, cuando vuelva Eduardo.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
