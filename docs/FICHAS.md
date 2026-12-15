@@ -3382,7 +3382,7 @@ mantiene sola.»*
   SD, y la imagen con «..», sin cargar, en los cinco sitios de `RutasPlaca`. Y `RutaFueraFlash`, por `bp run --placa`:
   los mismos códigos que en el PC, línea a línea (136 líneas; el texto, en inglés: la placa no tiene `language`).
 
-#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812` · el 12-dic, mirada, y no se reproduce: el caso G dice ya lo de cada RUN, `eb48077` de `runtime`; **pendiente** de la próxima vez que salga rojo)
+#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812` · el 12-dic, mirada, y no se reproduce: el caso G dice ya lo de cada RUN, `eb48077` de `runtime`; **pendiente** de la próxima vez que salga rojo · Eduardo, 15-dic: abierta **hasta las pruebas finales**)
 
 - **Lo visto** (10-dic, 22:38, en la red de `#980`): el sim, 15/16, ROJO sólo por el caso G (1,48 s contra 0,52). Solo,
   dos veces seguidas, con la máquina quieta (la CPU en reposo; el temporizador de Windows, en 15,625 ms): 1,53 contra
@@ -3411,6 +3411,9 @@ mantiene sola.»*
   (el tiempo, fuera). Y el frente del sim de la red (`check-sim`), en verde.
 - **Lo que queda:** que vuelva a salir rojo, y leer en su línea dónde se va el tiempo. El temporizador cambia solo
   (el 12-dic, en una hora, de 1 ms a 15,625 y vuelta): lo pide algún programa del PC; por eso se lee en cada medida.
+- **Hasta las pruebas finales** (15-dic; a cerrarla por no haber vuelto a salir, recordado su criterio del 14-nov, que
+  ninguna se cierra por no repetirse, Eduardo: *«OK, las dejamos de momento, al menos hasta las pruebas finales»*):
+  abierta. Desde el 12-dic, el caso G, verde en todas las redes.
 
 #### ✅ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y una placa, la S31: `d9bd0c1` y `4c96ecf` de `runtime`, `d65d9a3` de `toolchain`; a la P4, cuando `Estacion` abra `/estacion.db`)
 
@@ -4922,7 +4925,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   en la Nucleo): a ver con el contrato, como aquí. No explica `#934`: aquel id se leyó en el modo 0, sin cambio de
   reposo.
 
-#### 🔵 `#934` — el SPI del periférico de la Nucleo leyó una vez el id del BME688 con un bit corrido: 194 (0xC2) por 97 (0x61) (abierta el 5-dic · vista en el H3, `#884`, en el contrato del SPI · una prueba razonable, sin repetirse · **un error esporádico, una vez: apuntada por si vuelve**)
+#### 🔵 `#934` — el SPI del periférico de la Nucleo leyó una vez el id del BME688 con un bit corrido: 194 (0xC2) por 97 (0x61) (abierta el 5-dic · vista en el H3, `#884`, en el contrato del SPI · una prueba razonable, sin repetirse · **un error esporádico, una vez: apuntada por si vuelve** · Eduardo, 15-dic: abierta **hasta las pruebas finales**)
 
 - **Lo visto** (5-dic, la Nucleo con el BME688: el SPI 1 en PA5, PA7 y PA6, y el CS en PD14): `SpiContrato`, en la
   primera de dos vueltas. El id leído por el periférico (un `writeRead` de un `Spi.Device`, en el modo 0; antes,
@@ -4939,6 +4942,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Si vuelve:** apuntar qué corrió antes, el modo, y qué operación era tras `openDevice`, y repetir el contrato varias
   veces tras ese mismo programa: si sale en unas condiciones, es intermitente, y se buscan. Con un analizador lógico en
   SCK y SDO se vería el flanco de más.
+- **Hasta las pruebas finales** (15-dic; Eduardo: *«OK, las dejamos de momento, al menos hasta las pruebas finales»*):
+  abierta. En la Nucleo ya no puede salir: el BME688 está en la S31 desde el 5-dic (en la parte 7 de `#931`, el
+  contrato del SPI, sin él, leyó ceros por los dos buses).
 
 #### ✅ `#933` — el IDE no conectaría con una placa detrás de un pseudoterminal de Linux: `BpvmClient.connectSerial` pone DTR y RTS, y en un pseudoterminal purejavacomm lanza (abierta el 5-dic · vista en el código al arreglar lo mismo en la VM-Java, en el H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha y CERRADA** el 7-dic, `11ec30e` de `toolchain`)
 
