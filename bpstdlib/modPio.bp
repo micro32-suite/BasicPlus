@@ -35,6 +35,13 @@
 //   sm.active(true)
 //   print pio0.freeInstructions(), pio0.freeMachines()
 //
+// LOS PINES DE UNA PIO (V9 #953, 16-dic): cada una llega a 32 seguidos, los del 0 al 31 con
+// modPio.PIO(n), o los del 16 al 47 —los que el RP2350B de la Metro tiene de más— con modPio.PIO(n, 16).
+// Cada PIO, los suyos: los toma al cargar su primer programa, y sólo cambia vacía; si no, y con un pin
+// fuera de los suyos, un error que dice por qué.
+//
+//   var pio1: modPio.PIO := modPio.PIO(1, 16)      // la PIO 1, con los pines del 16 al 47
+//
 // put y get esperan, cediendo el turno, si la FIFO está llena o vacía; para no esperar, rxLevel()
 // y txLevel() dicen cuántas palabras hay, como el available() de la UART. transfer(tx, rx, n), una
 // palabra por cada una, de un tirón en C. Sólo en el RP2350: en otra placa, la máquina dice que no
@@ -163,6 +170,13 @@ module modPio
   public function __pioI2c(pio: integer, sm: integer, addr: integer, ops: integer[], nops: integer, tx: integer[], rx: integer[]): integer
     inline CALL_BUILTIN 363
   end __pioI2c
+  // V9 #953 (16-dic) — la de los pines de la PIO: el programa a la PIO, que trabaja con los 32 desde `base` (0, o 16:
+  // del 16 al 47). Vacía, la PIO pasa a ellos; ya con ellos, como __pioAdd (que es ésta con la base 0); con programas
+  // en los otros, OTRO_GRUPO (la PIO sólo cambia vacía). En la misma primitiva que la carga: dos máquinas a la vez no
+  // pueden dejar la PIO en una base y su programa en la otra.
+  public function __pioAddBase(pio: integer, base: integer, code: integer[], n: integer): integer
+    inline CALL_BUILTIN 370
+  end __pioAddBase
   public function __micro(): string
     inline CALL_BUILTIN 233
   end __micro
@@ -171,6 +185,7 @@ module modPio
   public const OCUPADA:  integer := -1    // la máquina, o ninguna libre; la memoria, sin sitio; la frecuencia, baja
   public const SIN_PIO:  integer := -2    // esta placa no tiene PIO (la frecuencia: alta)
   public const NO_HAY:   integer := -3    // esa PIO no existe
+  public const OTRO_GRUPO: integer := -6  // V9 #953: la PIO tiene programas con los otros pines (sólo cambia vacía)
 
   // Las PIO del RP2350, y sus máquinas.
   public const PIOS:     integer := 3
@@ -204,6 +219,9 @@ module modPio
     var outInit_:  integer[]
     var setInit_:  integer[]
     var sideInit_: integer[]
+    // V9 #953: el pin más bajo y el más alto de sus WAIT GPIO (-1: ninguno), para la PIO que lo cargue
+    var gpioMin_: integer
+    var gpioMax_: integer
 
     public function Program(name: string)
       if name == null or name == "" then throw RuntimeError("modPio.Program: falta su nombre")
@@ -219,6 +237,8 @@ module modPio
       this.wrapTarget_ := -1
       this.wrap_       := -1
       this.entry_      := -1
+      this.gpioMin_    := -1
+      this.gpioMax_    := -1
     end Program
 
     // ---- las instrucciones
@@ -243,7 +263,7 @@ module modPio
     end addJump
 
     // WAIT: espera a que `src` (GPIO, PIN o IRQ) tenga la polaridad `pol` (0 o 1); `index`, el
-    // pin (0..31) o el IRQ (0..7, o rel(n)).
+    // pin (con GPIO, su número, 0..47; con PIN, desde el de IN, 0..31) o el IRQ (0..7, o rel(n)).
     public function addWait(pol: integer, src: integer, index: integer): Program
       if pol != 0 and pol != 1 then throw RuntimeError(this.name_() + ": addWait: la polaridad es 0 o 1 (" + intToString(pol) + ")")
       var s: integer := -1
@@ -253,10 +273,18 @@ module modPio
       if s < 0 then throw RuntimeError(this.name_() + ": addWait: la fuente no vale (GPIO, PIN, IRQ)")
       if s == 2 then
         this.irqIndex_("addWait", index)
-      elseif index < 0 or index > 31 then
+      elseif s == 1 and (index < 0 or index > 31) then
         throw RuntimeError(this.name_() + ": addWait: el pin va de 0 a 31 (" + intToString(index) + ")")
+      elseif s == 0 then
+        // V9 #953: en la instrucción, sus 5 bits bajos, como pioasm (al cargarlo, la SDK los cuenta desde los pines de
+        // la PIO); y la máquina que lo cargue mira que el pin sea de los suyos (__waitFuera)
+        if index < 0 or index > 47 then
+          throw RuntimeError(this.name_() + ": addWait: el pin va de 0 a 47 (" + intToString(index) + ")")
+        endif
+        if this.gpioMin_ < 0 or index < this.gpioMin_ then this.gpioMin_ := index
+        if index > this.gpioMax_ then this.gpioMax_ := index
       endif
-      return this.add_(0x2000 | (pol shl 7) | (s shl 5) | index)
+      return this.add_(0x2000 | (pol shl 7) | (s shl 5) | (index & 31))
     end addWait
 
     // IN: `bits` (1..32) de `src` (PINS, X, Y, NONE, ISR, OSR) al ISR.
@@ -502,6 +530,14 @@ module modPio
       return this.entry_
     end __entry
 
+    // V9 #953 (interno, para la máquina) — el pin de un WAIT GPIO que una PIO con los pines desde `base` (0 o 16) no
+    // alcanza, o -1.
+    public function __waitFuera(base: integer): integer
+      if this.gpioMin_ >= 0 and this.gpioMin_ < base then return this.gpioMin_
+      if this.gpioMax_ > base + 31 then return this.gpioMax_
+      return -1
+    end __waitFuera
+
     // Lo del side-set, para la máquina (internos).
     public function __sideBits(): integer
       return this.sideBits_
@@ -613,15 +649,24 @@ module modPio
   end Program
 
   // ============================================================
-  // Clase PIO — una de las 3 PIO del RP2350: sus 32 instrucciones, que comparten sus 4 máquinas.
+  // Clase PIO — una de las 3 PIO del RP2350: sus 32 instrucciones, que comparten sus 4 máquinas, y
+  // los 32 pines seguidos a los que llega.
   // ============================================================
   public class PIO
 
-    public property number: integer      // 0..2
+    public property number: integer           // 0..2
+    public property const gpioBase: integer   // V9 #953: su primer pin, 0 (del 0 al 31) o 16 (del 16 al 47)
 
+    // La PIO `n`, con los pines del 0 al 31.
     public function PIO(n: integer)
-      if n < 0 or n >= PIOS then throw RuntimeError("modPio.PIO: el RP2350 tiene 3 PIO, de 0 a 2 (" + intToString(n) + ")")
-      this.number := n
+      this.inicia_(n, 0)
+    end PIO
+
+    // V9 #953 (16-dic) — la PIO `n`, con los pines desde `gpioBase`: 0, del 0 al 31 (como PIO(n)); 16, del 16 al
+    // 47 (los del RP2350B). Dos constructores y no un valor por defecto: el de uno, ya compilado, se llama por su
+    // firma (#711).
+    public function PIO(n: integer, gpioBase: integer)
+      this.inicia_(n, gpioBase)
     end PIO
 
     // Una máquina suya, la primera libre, que corre `p` (cargado en la PIO si no lo estaba).
@@ -649,6 +694,16 @@ module modPio
       return "PIO " + intToString(this.number)
     end name_
 
+    function inicia_(n: integer, gpioBase: integer)
+      if n < 0 or n >= PIOS then throw RuntimeError("modPio.PIO: el RP2350 tiene 3 PIO, de 0 a 2 (" + intToString(n) + ")")
+      if gpioBase != 0 and gpioBase != 16 then
+        var m: string := "modPio.PIO: gpioBase es 0 (pines del 0 al 31) o 16 (del 16 al 47), no "
+        throw RuntimeError(m + intToString(gpioBase))
+      endif
+      this.number := n
+      this.gpioBase := gpioBase
+    end inicia_
+
     function free_(): integer
       var f: integer := __pioFree(this.number)
       if f == SIN_PIO then throw RuntimeError("modPio: esta placa no tiene PIO (es del RP2350)")
@@ -672,16 +727,25 @@ module modPio
     var running_: boolean
     var pc_:      boolean      // en el PC: las primitivas escriben lo que harían, y lo leído es 0
     var cfg_:     integer[]    // lo que recibe __pioStart (ver cfg_ más abajo)
+    var base_:    integer      // V9 #953: el primer pin de su PIO (0 o 16): los suyos, del base_ al base_ + 31
 
     public function StateMachine(pio: PIO, i: integer, p: Program)
       if pio == null then throw RuntimeError("modPio.StateMachine: falta su PIO")
       if p == null then throw RuntimeError("modPio.StateMachine: falta su programa")
       this.pio := pio.number
+      this.base_ := pio.gpioBase
       this.index := i
       this.program := p
       this.offset_ := -1
       this.pc_ := __micro() == "host"
       var code: integer[] := p.getInstructions()      // y lo que el programa tenga mal, aquí
+      // V9 #953: un WAIT GPIO a un pin que su PIO no alcanza esperaría a otro
+      var fuera: integer := p.__waitFuera(this.base_)
+      if fuera >= 0 then
+        var m: string := "PIO " + intToString(this.pio) + ": el pin " + intToString(fuera) + " de addWait no es de los suyos"
+        m := m + ", del " + intToString(this.base_) + " al " + intToString(this.base_ + 31) + " (programa «" + p.name + "»)"
+        throw RuntimeError(m)
+      endif
       var sm: integer := __pioClaim(this.pio, i)
       if sm == SIN_PIO then throw RuntimeError("modPio: esta placa no tiene PIO (es del RP2350)")
       if sm < 0 then
@@ -690,7 +754,14 @@ module modPio
       endif
       this.index := sm
       this.tomado_ := true
-      var off: integer := __pioAdd(this.pio, code, len(code))
+      var off: integer := __pioAddBase(this.pio, this.base_, code, len(code))
+      if off == OTRO_GRUPO then
+        this.release()
+        var otros: integer := 16 - this.base_
+        var m: string := "PIO " + intToString(this.pio) + ": tiene programas con los pines del " + intToString(otros)
+        m := m + " al " + intToString(otros + 31) + "; a los del " + intToString(this.base_) + " al "
+        throw RuntimeError(m + intToString(this.base_ + 31) + " sólo cambia vacía")
+      endif
       if off < 0 then
         var libres: integer := __pioFree(this.pio) & 0xFF
         this.release()
@@ -784,20 +855,21 @@ module modPio
 
     // Sin el sincronizador de la entrada en `pin` (interno, para PioSPI): la PIO lo lee sin sus 2
     // ciclos de retraso, para un bus síncrono rápido (la SDK, en su SPI: «SPI is synchronous, so
-    // bypass input synchroniser to reduce input delay»). Hasta el pin 31.
+    // bypass input synchroniser to reduce input delay»). En la máscara, desde el primero de su PIO.
     public function __syncBypass(pin: integer)
       this.parada_("__syncBypass")
       this.pin_("__syncBypass", pin)
-      if pin < 32 then this.cfg_[23] := this.cfg_[23] | (1 shl pin)
+      this.cfg_[23] := this.cfg_[23] | this.bit_(pin)
     end __syncBypass
 
     // En colector abierto (interno, para PioI2C; el gpio_set_oeover de la SDK): la dirección que pone la máquina va
     // al revés —un 1 suelta el pin, que sube por su resistencia; un 0 lo baja (su salida, siempre a 0)—, y con la
-    // resistencia de dentro a la alimentación (pull-up), como el I2C del micro. Hasta el pin 31.
+    // resistencia de dentro a la alimentación (pull-up), como el I2C del micro. En la máscara, desde el primero de su
+    // PIO.
     public function __openDrain(pin: integer)
       this.parada_("__openDrain")
       this.pin_("__openDrain", pin)
-      if pin < 32 then this.cfg_[25] := this.cfg_[25] | (1 shl pin)
+      this.cfg_[25] := this.cfg_[25] | this.bit_(pin)
     end __openDrain
 
     // ---- la máquina
@@ -926,8 +998,16 @@ module modPio
       if threshold < 1 or threshold > 32 then throw RuntimeError(this.name_() + ": " + op + ": el umbral va de 1 a 32 bits (" + intToString(threshold) + ")")
     end umbral_
 
+    // V9 #953 — el bit de `pin` en una máscara de cfg_ (de la 20 a la 23, y la 25): desde el primer pin de su PIO,
+    // como los cuenta ella. Uno que no es de los suyos, ninguno: está en un grupo de la máquina (OUT, SET, el side-set
+    // o IN), y al arrancarla la VM dice por qué no llega.
+    function bit_(pin: integer): integer
+      if pin < this.base_ or pin > this.base_ + 31 then return 0
+      return 1 shl (pin - this.base_)
+    end bit_
+
     // El estado de los pines al arrancar: el del programa (sus set…Init) en las bases de ahora, en
-    // las casillas 20 (cuáles), 21 (de salida) y 22 (a 1) de cfg_. Hasta el pin 31.
+    // las casillas 20 (cuáles), 21 (de salida) y 22 (a 1) de cfg_: máscaras desde el primer pin de su PIO.
     function pinesInit_()
       var m: integer := 0
       var d: integer := 0
@@ -959,13 +1039,10 @@ module modPio
           if len(st) > cuantos then throw RuntimeError(this.name_() + ": el programa «" + this.program.name + "» pone el estado de " + np + " de " + grupo + " y la máquina tiene " + intToString(cuantos))
           var i: integer := 0
           while i < len(st) do
-            var p: integer := base + i
-            if p < 32 then
-              var b: integer := 1 shl p
-              m := m | b
-              if st[i] == OUT_LOW or st[i] == OUT_HIGH then d := d | b
-              if st[i] == OUT_HIGH or st[i] == IN_HIGH then v := v | b
-            endif
+            var b: integer := this.bit_(base + i)
+            m := m | b
+            if st[i] == OUT_LOW or st[i] == OUT_HIGH then d := d | b
+            if st[i] == OUT_HIGH or st[i] == IN_HIGH then v := v | b
             i := i + 1
           endwh
         endif

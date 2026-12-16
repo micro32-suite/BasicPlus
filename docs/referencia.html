@@ -2297,7 +2297,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
           <code>NOT_OSRE</code>.</td></tr>
   <tr><td><code>addWait(pol, src, index)</code></td>
       <td>WAIT: hasta que <code>src</code> (<code>GPIO</code>, <code>PIN</code> o <code>IRQ</code>) valga
-          <code>pol</code>.</td></tr>
+          <code>pol</code>. Con <code>GPIO</code>, el número del pin (de 0 a 47), que ha de ser de los de la
+          PIO.</td></tr>
   <tr><td><code>addIn(src, bits)</code> · <code>addOut(dst, bits)</code></td>
       <td>IN, al ISR; OUT, del OSR (de 1 a 32 bits).</td></tr>
   <tr><td><code>addPush()</code> · <code>addPull()</code> · <code>addPush(ifFull, block)</code> ·
@@ -2333,6 +2334,21 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
   cargado en la PIO si no lo estaba; <code>freeInstructions()</code> y <code>freeMachines()</code>, lo que le queda.
   Una máquina se configura antes de arrancarla; en marcha, su configuración ya no cambia.
 </p>
+<p>
+  <strong>Los pines de una PIO.</strong> Cada PIO llega a 32 pines seguidos. La Pico 2 tiene 30, y le llegan todos;
+  el RP2350B de la Metro, 48: <code>modPio.PIO(n)</code> trabaja con los del 0 al 31, y <code>modPio.PIO(n, 16)</code>,
+  con los del 16 al 47 (su <code>gpioBase</code> dice cuál: 0 o 16). Cada PIO, con los suyos: la 1 con los de arriba y
+  la 2 con los de abajo, por ejemplo. Los toma con su primera máquina y, sin ninguna, vuelve a los del 0 al 31; con
+  programas, no cambia, y pedirle los otros es un error que dice por qué. También lo es, al arrancar una máquina, un
+  pin suyo que la PIO no alcanza, y en <code>stateMachine</code>, el de un <code>addWait</code> de un
+  <code>GPIO</code>. Un NeoPixel (<a href="#stdlib-neopixel">§14.11</a>) también va por una PIO, con una máquina y su
+  programa, y la que lo lleva tampoco cambia: el de la placa, si su <code>/sys/board.json</code> lo declara (en la
+  Metro, el del pin 25), en la PIO 0, con los del 0 al 31.
+</p>
+<pre><code><span class="kw">var</span> pio1: modPio.PIO := modPio.PIO(<span class="num">1</span>, <span class="num">16</span>)   <span class="comment">// la PIO 1, con los pines del 16 al 47</span>
+<span class="kw">var</span> sm: modPio.StateMachine := pio1.stateMachine(p)
+sm.setSetPins(<span class="num">41</span>, <span class="num">1</span>)                         <span class="comment">// el GP41 de la Metro</span>
+sm.active(<span class="kw">true</span>)</code></pre>
 <table>
   <tr><th>Método de una <code>StateMachine</code></th><th>Descripción</th></tr>
   <tr><td><code>setFreq(hz)</code></td>
@@ -2936,7 +2952,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
   contra la tabla del micro: uno que no existe, que es de un bus, de la flash, del cable del IDE o de la pantalla da
   un <code>RuntimeError</code> con el motivo. A la vez caben tantas tiras como canales tiene el micro
   (12 en el RP2350 —las 4 máquinas de cada una de sus 3 PIO, empezando por la 0: las mismas que reparte
-  <code>modPio</code>, <a href="#stdlib-pio">§14.5b</a>, así que con las que use, menos—; 4 en la S3, el P4 y la
+  <code>modPio</code>, <a href="#stdlib-pio">§14.5b</a>, así que con las que use, menos; cada tira, en una PIO que
+  llegue a su pin: en la Metro, una del 32 al 47, en una con los del 16 al 47—; 4 en la S3, el P4 y la
   S31; 2 en la C3, la C5 y la C6); con una más, <code>RuntimeError</code> («no se pudo iniciar: …»). Patrón
   framebuffer: los <code>set*</code> escriben en memoria y <code>show()</code> vuelca la tira entera, y vuelve con la
   trama ya en los LEDs: una tira tras otra, cada <code>show()</code> espera al suyo (en el RP2350, una matriz de 256

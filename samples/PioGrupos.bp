@@ -1,0 +1,140 @@
+// PioGrupos.bp — V9 #953 (16-dic): los pines de una PIO, en el PC. Cada PIO llega a 32 pines seguidos: los del 0 al
+// 31 con modPio.PIO(n), o los del 16 al 47 con modPio.PIO(n, 16) (los que el RP2350B de la Metro tiene de más). Cada
+// PIO, los suyos: los toma al cargar su primer programa —la línea [pio] base— y, sin ninguno, vuelve a los del 0 al 31;
+// las máscaras de la configuración van desde su primer pin, y las líneas [pio] start dicen cada pin con su número. Un
+// WAIT GPIO lleva sus 5 bits bajos, como pioasm. Y los errores, con su porqué: una base que no es 0 ni 16, la PIO con
+// programas con los otros pines, un pin de la máquina que no es de los suyos (al arrancarla; también un grupo que se
+// sale), y el pin de un WAIT GPIO.
+//
+// El PC simula un RP2350A, con los pines del 0 al 29: con la base 16, del 16 al 29 (del 30 al 47, «no existe»). Todo se
+// suelta a mano, en su sitio (ver PioMaquinas.bp).
+module PioGrupos
+
+  import Core
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  // un SET y un OUT, con el estado de sus pines al arrancar
+  function iniciado(): modPio.Program
+    var p: modPio.Program := modPio.Program("iniciado")
+    p.addSet(modPio.PINS, 0)
+    p.addOut(modPio.PINS, 2)
+    p.setSetInit([modPio.OUT_HIGH])
+    p.setOutInit([modPio.OUT_LOW, modPio.IN_HIGH])
+    return p
+  end iniciado
+
+  // pone a 1 su pin de SET, sin el estado de ninguno al arrancar
+  function pon(): modPio.Program
+    var p: modPio.Program := modPio.Program("pon")
+    p.addSet(modPio.PINS, 1)
+    return p
+  end pon
+
+  // espera a que el pin `pin` esté a 1 (WAIT GPIO), lo lee y lo empuja
+  function espera(pin: integer): modPio.Program
+    var p: modPio.Program := modPio.Program("espera" + intToString(pin))
+    p.addWait(1, modPio.GPIO, pin)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    return p
+  end espera
+
+  // Un caso de error: lo que toma, lo suelta después, haya error o no.
+  function falla(nombre: string, caso: integer)
+    var c: modPio.StateMachine := null
+    try
+      if caso == 1 then
+        var otra: modPio.PIO := modPio.PIO(2, 8)
+      elseif caso == 2 then
+        c := modPio.PIO(1).stateMachine(iniciado())
+      elseif caso == 3 then
+        c := modPio.PIO(0, 16).stateMachine(iniciado())
+      elseif caso == 4 then
+        c := modPio.PIO(2).stateMachine(pon())
+        c.setSetPins(41, 1)
+        c.active(true)
+      elseif caso == 5 then
+        c := modPio.PIO(2, 16).stateMachine(pon())
+        c.setSetPins(5, 1)
+        c.active(true)
+      elseif caso == 6 then
+        c := modPio.PIO(2).stateMachine(pon())
+        c.setOutPins(29, 4)
+        c.active(true)
+      elseif caso == 7 then
+        c := modPio.PIO(2, 16).stateMachine(espera(20))
+        c.setJmpPin(3)
+        c.active(true)
+      elseif caso == 8 then
+        c := modPio.PIO(2).stateMachine(espera(41))
+      elseif caso == 9 then
+        c := modPio.PIO(2, 16).stateMachine(espera(5))
+      elseif caso == 10 then
+        var p: modPio.Program := espera(48)
+      elseif caso == 11 then
+        c := modPio.PIO(2, 16).stateMachine(pon())
+        c.setSetPins(41, 1)
+        c.active(true)
+      endif
+      mal := mal + 1
+      print nombre + ": SIN ERROR"
+    catch e: RuntimeError
+      bien := bien + 1
+      print nombre + ": " + intToString(e.code) + ": " + e.msg
+    endtry
+    if c != null then c.release()
+  end falla
+
+  public function main()
+    print "== la PIO 1, con los pines del 16 al 47"
+    var pio1: modPio.PIO := modPio.PIO(1, 16)
+    var pio0: modPio.PIO := modPio.PIO(0)
+    print "  pio1.gpioBase: " + intToString(pio1.gpioBase) + "; la PIO 0, como siempre: " + intToString(pio0.gpioBase)
+    var a: modPio.StateMachine := pio1.stateMachine(iniciado())
+    a.setSetPins(20, 1)
+    a.setOutPins(26, 2)
+    a.setInBase(28)
+    a.setJmpPin(29)
+    a.active(true)
+
+    print "== otra máquina suya: la PIO ya está con ellos; su WAIT GPIO 41, con sus 5 bits bajos (el 9)"
+    var b: modPio.StateMachine := pio1.stateMachine(espera(41))
+    b.setInBase(16)
+    b.active(true)
+
+    print "== en la PIO 0, con los pines del 0 al 31, otro WAIT GPIO: el 20 vale en las dos"
+    var c: modPio.StateMachine := pio0.stateMachine(espera(20))
+    c.setInBase(20)
+    c.active(true)
+    var d: modPio.StateMachine := pio1.stateMachine(espera(20))
+    d.setInBase(20)
+    d.active(true)
+
+    print "== los errores"
+    falla("una base que no es 0 ni 16", 1)
+    falla("la PIO 1, con programas con los pines del 16 al 47", 2)
+    falla("la PIO 0, con programas con los del 0 al 31", 3)
+    falla("un pin que no es de los suyos", 4)
+    falla("uno por debajo de los suyos", 5)
+    falla("un grupo que se sale", 6)
+    falla("el pin de JMP", 7)
+    falla("un WAIT GPIO que no llega", 8)
+    falla("uno por debajo", 9)
+    falla("un WAIT GPIO del 48", 10)
+    falla("con los del 16 al 47, uno que el PC no tiene", 11)
+
+    print "== soltarlas: la PIO 1, sin programas, vuelve a los pines del 0 al 31"
+    a.release()
+    b.release()
+    d.release()
+    print "  pio1.gpioBase sigue en " + intToString(pio1.gpioBase) + ": su próxima máquina la vuelve a poner"
+    var e: modPio.StateMachine := pio1.stateMachine(espera(41))
+    e.release()
+    c.release()
+    print "bien: " + intToString(bien) + " mal: " + intToString(mal)
+  end main
+
+end PioGrupos

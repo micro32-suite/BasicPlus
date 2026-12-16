@@ -7,10 +7,11 @@ cuerpo es `inline CALL_BUILTIN n`, y `scripts/gen_builtins.py` GENERA de ahí el
 id—. Las de una sola familia, en su módulo (V9 H6: la PIO del RP2350, en `modPio.bp`),
 con sus ids detrás de los que tenía `Core.bp` entonces; y las de un módulo que no se quieren
 en `Core` (V9 H10: las de los streams de un socket, en `Net.bp`; en `Core`, sus 40 módulos
-cambiarían; y V9 `#958`, la del modo RS-485 de la UART, en `Uart.bp`). Hoy son **367** (0–366):
-346 en `Core.bp` (0–344 y, desde V9 `#931`, 358), 18 en `modPio.bp` (345–357; desde el 6-dic,
-359–362; y desde el 7-dic, 363), 2 en `Net.bp` (364–365, desde el 10-dic) y 1 en `Uart.bp`
-(366, desde el 12-dic). Cada builtin tiene:
+cambiarían; y V9 `#958`, la del modo RS-485 de la UART, en `Uart.bp`). Hoy son **371** (0–370):
+346 en `Core.bp` (0–344 y, desde V9 `#931`, 358), 19 en `modPio.bp` (345–357; desde el 6-dic,
+359–362; desde el 7-dic, 363; y desde el 16-dic, 370), 2 en `Net.bp` (364–365, desde el 10-dic),
+3 en `Uart.bp` (366, desde el 12-dic, y 367–368, desde el 15-dic) y 1 en `modPcUart.bp` (369,
+desde el 15-dic). Cada builtin tiene:
 - `id` = `ordinal()` del enum `Builtin` (estable; **se añade siempre al
   final** para no romper compat con `.mod` ya emitidos).
 - `bpName`: el nombre de su función en `Core`. El compilador ya no resuelve
@@ -1020,6 +1021,25 @@ leído lo tira la clase, con su `available` y su `read`. Si no puede, la clase l
 en las dos VMs, con un mensaje para los dos porqués: purejavacomm cierra el puerto cuando le falla una velocidad, y la
 VM-C no. Se declara en `modPcUart.bp` (`PROPIAS` de `gen_builtins.py`). Las pruebas: `samples/UartAbrirOtras.bp` (el
 corpus, con el puerto cerrado) y, a mano, `samples/UartPcPar.bp`, con un par de puertos.
+
+## 370 — un programa en una PIO con sus pines, en `modPio.bp`  *(V9, `#953`, 16-dic)*
+
+| id | nombre | firma | uso |
+|---|---|---|---|
+| 370 | `__pioAddBase` | `(pio: integer, base: integer, code: integer[], n: integer): integer` | como el 346 (`__pioAdd`), con la PIO en los pines desde `base` (0: del 0 al 31; 16: del 16 al 47): si ya lo está o, sin ningún programa, pasa a ellos, su sitio; si tiene programas con los otros, -6 (`modPio.OTRO_GRUPO`); una base que no es 0 ni 16, -3 |
+
+Cada PIO del RP2350 llega a 32 pines seguidos desde su base, y el RP2350B (la Metro) tiene 48: los del 32 al 47 piden
+la base 16. La elige el programa al crear la PIO (`modPio.PIO(n, 16)`; `modPio.PIO(n)`, la 0) y la pone su primera
+máquina, en la misma primitiva que carga su programa: bajo el cerrojo de la HAL, dos hilos no pueden dejar la PIO en una
+base y su programa en la otra. El 346 es el 370 con la base 0. La SDK (`pio_set_gpio_base`) sólo la cambia sin ningún
+programa —de `modPio` o del NeoPixel—; sin ninguno, la PIO vuelve a la 0. Al arrancar una máquina (347), un pin suyo
+—OUT, SET y side-set con su cuenta; IN y JMP— fuera de los de la PIO es un -4 con su porqué, `pio.fueraDelGrupo` (70016,
+`pioMaquina`). La configuración (347) va, desde entonces, con sus máscaras (los estados al arrancar, el sincronizador,
+el colector abierto) desde la base; y un WAIT GPIO, con los 5 bits bajos del pin (el 41, el 9), como pioasm: la SDK los
+recoloca al cargarlo con la base 16. La fachada, `src/pio.c`; el backend, `pico/pio_bp.c` (`b_base`); el NeoPixel
+(`pico/neopixel.c`) busca una PIO que ya llegue a su pin y, si no, una vacía, que pasa a sus pines. En el PC
+(`src/pio_host.c` y `PioSim` de miVM), la línea `[pio] base …` al cambiar, y en `[pio] start …` cada pin con su
+número: iguales en las dos VMs. La prueba: `samples/PioGrupos.bp` (el corpus).
 
 ---
 

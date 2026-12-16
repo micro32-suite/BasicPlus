@@ -1154,7 +1154,7 @@ The operands, by name: `X`, `Y`, `PINS`, `PINDIRS`, `PC`, `ISR`, `OSR`, `EXEC`, 
 | Method of a `Program` | Description |
 |---|---|
 | `addJump(label)` · `addJump(cond, label)` | JMP to a label; with `cond`, if it holds: `NOT_X`, `X_DEC`, `NOT_Y`, `Y_DEC`, `X_NOT_Y`, `PIN` or `NOT_OSRE`. |
-| `addWait(pol, src, index)` | WAIT: until `src` (`GPIO`, `PIN` or `IRQ`) is `pol`. |
+| `addWait(pol, src, index)` | WAIT: until `src` (`GPIO`, `PIN` or `IRQ`) is `pol`. With `GPIO`, the pin number (0 to 47), which must be one of the PIO's pins. |
 | `addIn(src, bits)` · `addOut(dst, bits)` | IN, to the ISR; OUT, from the OSR (1 to 32 bits). |
 | `addPush()` · `addPull()` · `addPush(ifFull, block)` · `addPull(ifEmpty, block)` | PUSH, the ISR to the receive FIFO; PULL, from the transmit FIFO to the OSR. Without flags, always and blocking. |
 | `addMov(dst, src)` · `addMov(dst, op, src)` | MOV; `op`, `INVERT` or `REVERSE`. |
@@ -1167,6 +1167,15 @@ The operands, by name: `X`, `Y`, `PINS`, `PINDIRS`, `PC`, `ISR`, `OSR`, `EXEC`, 
 | `getInstructions()` · `getWrapTarget()` · `getWrap()` | The program, resolved: its codes —`pioasm`'s— and its loop. |
 
 `modPio.PIO(n)` is one of the three (`n`, 0 to 2): `stateMachine(program)` gives its first free machine, and `stateMachine(i, program)`, machine `i` (0 to 3), with the program loaded in the PIO if it was not; `freeInstructions()` and `freeMachines()`, what it has left. A machine is configured before starting it; once running, its configuration no longer changes.
+
+**The pins of a PIO.** Each PIO reaches 32 consecutive pins. The Pico 2 has 30, and it reaches them all; the Metro's RP2350B has 48: `modPio.PIO(n)` works with pins 0 to 31, and `modPio.PIO(n, 16)`, with pins 16 to 47 (its `gpioBase` says which: 0 or 16). Each PIO, with its own: PIO 1 with the upper ones and PIO 2 with the lower ones, for example. It takes them with its first machine and, with none left, goes back to pins 0 to 31; while it has programs it does not change, and asking it for the others is an error that says why. So is, when starting a machine, a pin of it that the PIO does not reach, and in `stateMachine`, the pin of an `addWait` on a `GPIO`. A NeoPixel ([§14.11](#stdlib-neopixel)) also runs on a PIO, with a machine and its program, and the PIO holding it does not change either: the board's own, if its `/sys/board.json` declares it (on the Metro, the one on pin 25), on PIO 0, with pins 0 to 31.
+
+```
+var pio1: modPio.PIO := modPio.PIO(1, 16)   // PIO 1, with pins 16 to 47
+var sm: modPio.StateMachine := pio1.stateMachine(p)
+sm.setSetPins(41, 1)                         // the Metro's GP41
+sm.active(true)
+```
 
 | Method of a `StateMachine` | Description |
 |---|---|
@@ -1486,7 +1495,7 @@ end main
 <a id="stdlib-neopixel"></a>
 ### 14.13 `Neopixel`
 
-WS2812 ("NeoPixel") LED strip. It is driven by the PIO on the RP2350 (Pico 2 / Metro) and by the RMT on the ESP32 family (S3, C3, C5, C6, P4, S31; tested with the S3's LED, on GPIO48); on the STM32 the constructor raises `RuntimeError` ("no implementado en esta plataforma"). The pin is validated against the micro's table: one that does not exist, belongs to a bus, to the flash, to the IDE cable or to the screen raises a `RuntimeError` with the reason. As many strips fit at once as the micro has channels (12 on the RP2350 —the 4 machines of each of its 3 PIOs, starting with PIO 0: the same ones `modPio` hands out, [§14.5b](#stdlib-pio), so fewer with the ones it uses—; 4 on the S3, the P4 and the S31; 2 on the C3, C5 and C6); one more raises `RuntimeError` ("no se pudo iniciar: …"). Framebuffer pattern: the `set*` calls write to memory and `show()` flushes the whole strip, and returns with the frame already on the LEDs: one strip after another, each `show()` waits for its own (on the RP2350, a 256-LED matrix, about 8 ms).
+WS2812 ("NeoPixel") LED strip. It is driven by the PIO on the RP2350 (Pico 2 / Metro) and by the RMT on the ESP32 family (S3, C3, C5, C6, P4, S31; tested with the S3's LED, on GPIO48); on the STM32 the constructor raises `RuntimeError` ("no implementado en esta plataforma"). The pin is validated against the micro's table: one that does not exist, belongs to a bus, to the flash, to the IDE cable or to the screen raises a `RuntimeError` with the reason. As many strips fit at once as the micro has channels (12 on the RP2350 —the 4 machines of each of its 3 PIOs, starting with PIO 0: the same ones `modPio` hands out, [§14.5b](#stdlib-pio), so fewer with the ones it uses; each strip, on a PIO that reaches its pin: on the Metro, one on pins 32 to 47, on a PIO with pins 16 to 47—; 4 on the S3, the P4 and the S31; 2 on the C3, C5 and C6); one more raises `RuntimeError` ("no se pudo iniciar: …"). Framebuffer pattern: the `set*` calls write to memory and `show()` flushes the whole strip, and returns with the frame already on the LEDs: one strip after another, each `show()` waits for its own (on the RP2350, a 256-LED matrix, about 8 ms).
 
 ```
 import Neopixel

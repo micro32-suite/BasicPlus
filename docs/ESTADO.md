@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **16-dic (mañana, después; en remoto: `#953`, `#938`, `#927` y `#990`)** — **`#953`, hecha y CERRADA: la PIO con los pines del 16 al 47, probada en la Metro**
+> - Eduardo, a lo de la mañana: `#938`, cerrada; `#927`, a V10; los `Stdlib` de antes, retirados en la S31, la P4 y
+>   la Metro (`44038d43`, en FICHAS); el 5 de `#921`, cuando esté en casa.
+> - `#953`, decidida (*«1) OK, 2) vale con 16, no hay problema 3) Si, que se generen los errores que corresponda…»*) y
+>   hecha: `modPio.PIO(n, 16)`, los pines del 16 al 47, con sus errores; el `Neopixel`, en una PIO que llegue a su pin
+>   (`af53e2d` en `toolchain`, `1deb0c3` del runtime y su commit en BasicPlus). La red, VERDE (27:45; la paridad, 247,
+>   con `PioGrupos`; ningún SKIP nuevo).
+> - La Metro y la Pico 2, grabadas (Eduardo: *«Puedes grabar las placas que necesites»*) con la imagen de hoy (09:27)
+>   y el `Stdlib.pack` nuevo; el que se grabó por la mañana, retirado: en cada una, un solo `Stdlib` vivo. En la Metro,
+>   `PioGruposPlaca`, 10 de 10, dos veces; en la Pico 2, `PioI2cPlaca` con el BME280, 23 de 23.
+> - La S31 y la P4 siguen con el `Stdlib.pack` de la mañana: del de ahora cambian `modPio` y el índice, `Stdlib.mod`, y
+>   allí no hay PIO. Y la Metro no tiene `/sys/board.json` (su arranque, `npx=-1`: sin el NeoPixel de la placa).
+> - **Lo que queda de V9 antes de la documentación y las pruebas finales:** `#990` (las otras ocho placas de la 4b y la
+>   prueba del cable, con Eduardo y las placas) y el 5 de `#921` (con Eduardo, en casa).
+
 > **16-dic (mañana, en remoto; `#990`, `#953` y el 5 de `#921`)** — **La 4b, hecha y en cuatro placas; `#953` y el 5 de `#921`, analizados y propuestos**
 > - El código de la 4b (`2bcb5130`): `PLACAS.md` dice, sacado del IDF, por qué pines sale la UART de bajo consumo de
 >   las ESP32 (la S31 y la P4, ya con su fila; la C5 y la C6, al releerlas; la S3 y la C3 no la tienen).

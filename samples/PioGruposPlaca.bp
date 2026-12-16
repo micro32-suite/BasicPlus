@@ -1,0 +1,191 @@
+// PioGruposPlaca.bp — V9 #953 (16-dic): la PIO con los pines del 16 al 47, en la placa, de verdad: en la Metro (el
+// RP2350B, con 48 pines), sin cables. La pareja de PioGrupos, la de la red. Se comprueba sola («OK …» o «FALLO …») y
+// acaba con la cuenta (no va en la red):
+//
+//   bp run --placa=COM4 samples/PioGruposPlaca.bp
+//
+// Lo que prueba: una máquina de la PIO 1, con los pines del 16 al 47, pone el 41 a 1 y a 0 y lo lee; un WAIT GPIO 42
+// espera hasta que un Gpio.Pin lo pone a 1 (la SDK recoloca su número al cargarlo); la PIO 0, con un programa en los
+// del 0 al 31, no cambia de pines (un error); el 43 desde una PIO con los del 0 al 31, el 70016; un NeoPixel en el 44,
+// a la PIO 1, que ya llega; un PioI2C en el 45 y el 46 (sin nadie: un NAK, la máquina anda, con sus resistencias y su
+// colector abierto en sus pines); con las tres PIO con programas en los del 0 al 31, un NeoPixel en el 43, el 70083,
+// con su porqué; y con las tres en los del 16 al 47, uno en el 5. Al final, el del 43, en una PIO vacía, que pasa a los
+// del 16 al 47. (El NeoPixel de la placa, el del 25, sólo si su /sys/board.json lo declara: entonces, en la PIO 0.)
+module PioGruposPlaca
+
+  import Core
+  import Gpio
+  import I2c
+  import Neopixel
+  import modPio
+
+  var bien: integer := 0
+  var mal: integer := 0
+
+  function mira(nombre: string, ok: boolean, extra: string)
+    if ok then
+      bien := bien + 1
+      print "OK " + nombre + extra
+    else
+      mal := mal + 1
+      print "FALLO " + nombre + extra
+    endif
+  end mira
+
+  // pone su pin de SET a 1 y lo lee, y a 0 y lo lee: 1, 0, 1, 0…
+  function eco(): modPio.Program
+    var p: modPio.Program := modPio.Program("eco")
+    p.addSet(modPio.PINS, 1).delay(7)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    p.addSet(modPio.PINS, 0).delay(7)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    p.setSetInit([modPio.OUT_LOW])
+    return p
+  end eco
+
+  // espera a que el pin `pin` esté a 1 (WAIT GPIO), lo lee y lo empuja
+  function espera(pin: integer): modPio.Program
+    var p: modPio.Program := modPio.Program("espera" + intToString(pin))
+    p.addWait(1, modPio.GPIO, pin)
+    p.addIn(modPio.PINS, 1)
+    p.addPush()
+    return p
+  end espera
+
+  // lo que empuja la máquina, hasta `n` palabras: "1" o "0" cada una; sin nada en 200 ms, para
+  function lee(sm: modPio.StateMachine, n: integer): string
+    var s: string := ""
+    var i: integer := 0
+    var vueltas: integer := 0
+    while i < n and vueltas < 200 do
+      if sm.rxLevel() > 0 then
+        if sm.get() != 0 then
+          s := s + "1"
+        else
+          s := s + "0"
+        endif
+        i := i + 1
+      else
+        sleep(1)
+        vueltas := vueltas + 1
+      endif
+    endwh
+    return s
+  end lee
+
+  public function main()
+    print "== la PIO 1, con los pines del 16 al 47: el 41, puesto y leído"
+    var pio1: modPio.PIO := modPio.PIO(1, 16)
+    var a: modPio.StateMachine := pio1.stateMachine(eco())
+    a.setSetPins(41, 1)
+    a.setInBase(41)
+    a.active(true)
+    var leido: string := lee(a, 4)
+    mira("el 41, a 1 y a 0", leido == "1010", " (" + leido + ")")
+
+    print "== un WAIT GPIO 42, en la PIO 1"
+    var g: Gpio.Pin := Gpio.Pin(42, Gpio.Pin.OUTPUT)
+    g.off()
+    var w: modPio.StateMachine := pio1.stateMachine(espera(42))
+    w.setInBase(42)
+    w.active(true)
+    sleep(20)
+    mira("con el 42 a 0, espera", w.rxLevel() == 0, " (" + intToString(w.rxLevel()) + ")")
+    g.on()
+    leido := lee(w, 2)
+    mira("con el 42 a 1, sigue, y lo lee", leido == "11", " (" + leido + ")")
+
+    print "== la PIO 0, con un programa en los del 0 al 31: no cambia de pines"
+    var m0: modPio.StateMachine := modPio.PIO(0).stateMachine(eco())
+    var x: modPio.StateMachine := null
+    try
+      x := modPio.PIO(0, 16).stateMachine(eco())
+      mira("PIO(0, 16): un error", false, "")
+    catch e: RuntimeError
+      mira("PIO(0, 16): un error", true, ": " + e.msg)
+    endtry
+    if x != null then x.release()
+    m0.release()
+
+    print "== el 43, desde la PIO 2 con los del 0 al 31"
+    var c: modPio.StateMachine := null
+    try
+      c := modPio.PIO(2).stateMachine(eco())
+      c.setSetPins(43, 1)
+      c.active(true)
+      mira("el 70016", false, "")
+    catch e: RuntimeError
+      mira("el 70016", e.code == 70016, ": " + intToString(e.code) + ": " + e.msg)
+    endtry
+    if c != null then c.release()
+
+    print "== un NeoPixel en el 44: a la PIO 1, que ya llega"
+    var libres: integer := pio1.freeMachines()
+    var np: Neopixel.Strip := Neopixel.Strip(44, 1)
+    np.setPixel(0, 0, 0, 8)
+    np.show()
+    mira("en la PIO 1: una máquina menos", pio1.freeMachines() == libres - 1,
+         " (" + intToString(libres) + " → " + intToString(pio1.freeMachines()) + ")")
+
+    print "== un PioI2C en el 45 y el 46, en la PIO 2 con los del 16 al 47: nadie en 0x10"
+    var bus: I2c.I2C := modPio.PioI2C(modPio.PIO(2, 16), 45, 46)
+    var r: integer := bus.write(0x10, [1], 1)
+    mira("un NAK (-1): la máquina anda", r == -1, " (" + intToString(r) + ")")
+    bus.release()
+
+    print "== soltarlas: la PIO 1, sin programas, vuelve a los del 0 al 31"
+    a.release()
+    w.release()
+    np.release()
+    g.release()
+
+    print "== las tres PIO con programas en los del 0 al 31: un NeoPixel en el 43"
+    m0 := modPio.PIO(0).stateMachine(eco())
+    var m1: modPio.StateMachine := modPio.PIO(1).stateMachine(eco())
+    var m2: modPio.StateMachine := modPio.PIO(2).stateMachine(eco())
+    var np2: Neopixel.Strip := null
+    try
+      np2 := Neopixel.Strip(43, 1)
+      mira("el 70083", false, "")
+    catch e: RuntimeError
+      mira("el 70083", e.code == 70083, ": " + intToString(e.code) + ": " + e.msg)
+    endtry
+    if np2 != null then np2.release()
+    m0.release()
+    m1.release()
+    m2.release()
+
+    print "== las tres con programas en los del 16 al 47: un NeoPixel en el 5"
+    m0 := modPio.PIO(0, 16).stateMachine(eco())
+    m1 := modPio.PIO(1, 16).stateMachine(eco())
+    m2 := modPio.PIO(2, 16).stateMachine(eco())
+    np2 := null
+    try
+      np2 := Neopixel.Strip(5, 1)
+      mira("el 70083", false, "")
+    catch e: RuntimeError
+      mira("el 70083", e.code == 70083, ": " + intToString(e.code) + ": " + e.msg)
+    endtry
+    if np2 != null then np2.release()
+    m0.release()
+    m1.release()
+    m2.release()
+
+    print "== y vacías, el mismo NeoPixel: una PIO pasa a los del 16 al 47"
+    var np3: Neopixel.Strip := null
+    try
+      np3 := Neopixel.Strip(43, 1)
+      np3.setPixel(0, 8, 0, 0)
+      np3.show()
+      mira("el 43, sin error", true, "")
+    catch e: RuntimeError
+      mira("el 43, sin error", false, ": " + intToString(e.code) + ": " + e.msg)
+    endtry
+    if np3 != null then np3.release()
+
+    print "bien: " + intToString(bien) + " mal: " + intToString(mal)
+  end main
+
+end PioGruposPlaca
