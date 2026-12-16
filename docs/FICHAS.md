@@ -6357,7 +6357,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); quedan el 5, ver el 10 y el IDE del ZIP nuevo con Eduardo, en las pruebas finales, y lo que asomó con el 4, abierta como `#987`)
+#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); el 5 el 16-dic, `d6e9f9b`, `7735849` y `8848396` de `runtime`, `32236f6` de `toolchain` y los scripts en BasicPlus, y el IDE del ZIP nuevo, visto con Eduardo el mismo día (lo que asomó con el 4, en `#987`, cerrada); queda ver el 10 con Eduardo)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -6603,11 +6603,12 @@ su `bin/` (sin ventana).
   - **Asomó**: `Overlay.load` con una ruta de más de 255 bytes; la VM-C la corta sin decirlo (`read_bp_string`, en
     un búfer de 256), y la VM-Java la usa entera. Como `#980` con `IO.pathAbsolute`; abierta como `#987` (Eduardo,
     12-dic: *«OK»* a que las dos lancen el mismo error).
-- **Queda:** el 5 (la ventana en Linux; y con ella, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los
-  de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
-  de ver el ZIP lo podemos hacer durante las pruebas finales»*) (lo que asomó con el 4 de lo que asomó con el 6, en
-  `#987`; lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
-- **El 5, analizado** (16-dic, sin tocar código; **por decidir**): hoy los de Linux van sin LVGL, y un programa con GUI
+- **Queda:** ver el 10 con Eduardo (la lista de puertos, a ojo, y un USB de verdad). Lo demás, hecho: el 5 (16-dic,
+  abajo; y con él, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los de Windows) y el IDE del ZIP
+  nuevo (`./bpide`), visto con Eduardo el mismo día (Eduardo, 11-dic: *«Lo de ver el ZIP lo podemos hacer durante las
+  pruebas finales»*) (lo que asomó con el 4 de lo que asomó con el 6, en `#987`, cerrada; lo de lo que asomó con el 7,
+  todo hecho o resuelto: el 3 y el 4, por `#981`).
+- **El 5, analizado** (16-dic; **decidido y hecho**, abajo): hoy los de Linux van sin LVGL, y un programa con GUI
   corre sin ventana y sin decirlo. Las dos Ubuntu de WSL, sin la SDL2. Dos maneras:
   - (A) Como en Windows: la SDL2 2.30.9, la del `SDL2.dll`, compilada de sus fuentes en la 22.04, en `bin/` junto a
     los binarios (`libSDL2-2.0.so.0`, que buscan a su lado). Así carga X11 sólo al abrir la ventana, y los binarios
@@ -6668,6 +6669,19 @@ su `bin/` (sin ventana).
     nuevos, y la ventana, como antes. **La red, en VERDE** (31 min), con los mismos SKIP que la de `#953`. Y en la
     22.04, la biblioteca de las ventanas del Java (`libawt_xawt.so`) va en el `openjdk-8-jre-headless`: con él, la
     VM-Java abre la ventana en la pantalla de WSLg.
+  - **La segunda parte, hecha** (16-dic): `scripts/linux_bin.py` compila en la 22.04 la SDL2 de sus fuentes
+    (`bpgenvm-c/third_party/SDL2-2.30.9.tar.gz`, con su SHA-256; si sale sin el vídeo de X11, para) y la VM-C y el
+    micro simulado con `LVGL=1`; la `libSDL2-2.0.so.0`, sin los símbolos de depurar (1,9 MB), a su lado en `bin/`.
+    `--comprobar`, además, que los dos la pidan y la busquen allí (`$ORIGIN`); `--probar-zip`, además, `GuiDemo` sin
+    `DISPLAY` en las dos VMs. `montar-zip.sh`, con ella en la lista de `zip_con_permisos.py`. Y la documentación (GUI
+    §18.4, §23.2 y el 30014 en §23.4; la guía del IDE, §1; `PUBLICAR.md`; el README de `third_party`). El puente de
+    SQLite de los simulados era de antes de `#931`: rehecho (`make aot-sqlite`). **El ZIP de prueba**
+    (`Micro32-Suite-v9-prueba.zip`), bien en Windows y en la 22.04; **y con Eduardo, en WSLg**, el IDE del ZIP: Run (la
+    VM-Java), Run Window (la VM-C) y el micro simulado, con sus ventanas, enteras y respondiendo (Eduardo: *«Todo
+    bien»*; el micro simulado, la primera vez, sin inicializar: lo normal en uno nuevo). **Asomó**: la ventana del
+    micro simulado se llamaba «LVGL Simulator». Su título llevaba una raya (—), y en el locale «C», en el que corre la
+    VM a propósito, Xlib no la pasa a UTF-8: la SDL no cambiaba el `_NET_WM_NAME`, el que enseñan los escritorios. Con
+    un guion (Eduardo: *«Guion (-), en los dos»*), `8848396` de `runtime`.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 

@@ -366,7 +366,7 @@
 <table>
   <tr><th></th><th><code>Gui.run()</code></th><th><code>Gui.start()</code></th></tr>
   <tr><td>What it does</td><td>Starts the loop <strong>and waits for it</strong>: it is <code>start()</code> + <code>join()</code>.</td><td>Starts the loop <strong>and returns</strong>.</td></tr>
-  <tr><td>When it returns</td><td>When the GUI ends. On the PC, when the window is closed; <strong>on a board there is no window to close</strong>: it only returns if a handler calls <code>Gui.stop()</code> or the IDE kills the program. In practice, whatever follows <code>run()</code> runs "when the application ends". <strong>Without a screen</strong> —in tests: the C VM with <code>--no-screen</code> or without LVGL, or miVM without a window (<code>-Djava.awt.headless=true</code>)—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself.</td><td>Right away. The program stays alive while the loop runs, even if <code>Main</code> ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (<code>Gui.click</code>, §24.4) goes before <code>Gui.run()</code>, which handles it and returns; afterwards, it raises an error that says so.</td></tr>
+  <tr><td>When it returns</td><td>When the GUI ends. On the PC, when the window is closed; <strong>on a board there is no window to close</strong>: it only returns if a handler calls <code>Gui.stop()</code> or the IDE kills the program. In practice, whatever follows <code>run()</code> runs "when the application ends". <strong>Without a screen</strong> —in tests: the C VM with <code>--no-screen</code> or without LVGL, or miVM without a window (<code>-Djava.awt.headless=true</code>); and on Linux, both, without <code>DISPLAY</code>—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself.</td><td>Right away. The program stays alive while the loop runs, even if <code>Main</code> ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (<code>Gui.click</code>, §24.4) goes before <code>Gui.run()</code>, which handles it and returns; afterwards, it raises an error that says so.</td></tr>
   <tr><td>The main thread</td><td>Stays <strong>parked</strong> in the <code>join()</code>: it does nothing else until the GUI ends.</td><td><strong>Keeps running alongside</strong> the GUI: it can read sensors, wait, write into widgets…</td></tr>
   <tr><td>Where handlers run</td><td colspan="2">In both cases, <strong>on the GUI thread</strong> (a BP thread of its own, 8&nbsp;KB stack), never on the main one. Between iterations the loop sleeps for as long as LVGL asks, with a BP <code>sleep</code>, so it does not starve the other threads.</td></tr>
   <tr><td>To finish</td><td>From a handler, <code>Gui.stop()</code>.</td><td><code>Gui.stop()</code> asks the loop to end (does not wait; another thread or a handler may call it) and <code>Gui.join()</code> waits for it. A second <code>start()</code> does not start another loop.</td></tr>
@@ -1035,6 +1035,14 @@ scr.onKey := screen::key
   <tr><td><code>--libdir=DIR</code></td><td>The PC's <code>/lib</code>: where the standard library is when it is not next to the program (what <code>stdlibDir</code> in <code>BpVM.cfg</code> is for the Java VM). Modules are looked up in the program's folder, then here, then in the packs (<code>--pack=</code>).</td></tr>
   <tr><td><code>--trace</code></td><td>Per-instruction trace (diagnostics).</td></tr>
 </table>
+<p>
+  On Linux, the same: <code>bin/bpgenvm-c</code>, with its SDL2 next to it (<code>bin/libSDL2-2.0.so.0</code>), and
+  the window, on the desktop. <strong>Without a screen</strong> —without <code>DISPLAY</code>, as over SSH—, both
+  VMs do by themselves what <code>--no-screen</code> does, and say so on the error output (<code>GUI: no screen (no
+  DISPLAY): the program goes on without a window, as with --no-screen</code>). And if <code>DISPLAY</code> points
+  to a screen that does not answer (an <code>ssh -X</code> with no X server at the other end), the first
+  <code>Gui.Screen()</code> says so, with an error: 30014 (<a href="#ej-sin-pack">§23.4</a>).
+</p>
 
 <h3 id="ej-placa">23.3 On the board</h3>
 <p>
@@ -1184,6 +1192,7 @@ packRam=136</code></pre>
   <tr><td>the display driver is not there (on the C5 and the C6, <code>DriverSpi.pack</code>)</td><td><code>GUI: no screen driver ('PANT'): burn this board's driver pack</code></td><td>30013</td></tr>
   <tr><td>an ENV line of the display is wrong</td><td>the reason, by name, as the driver writes it (in Spanish): <code>GUI: screen: ENV lcd: falta 'dc'</code></td><td>30013</td></tr>
   <tr><td>the display does not start</td><td><code>GUI: the screen did not start: its driver failed to initialize (the reason, in the log)</code></td><td>30011</td></tr>
+  <tr><td>on a Linux PC, the screen does not answer: <code>DISPLAY</code> points to an X server that is not there (an <code>ssh -X</code> with no X server at the other end; without <code>DISPLAY</code> it is not an error: it goes on without a window, §23.2)</td><td><code>GUI: the screen does not answer (DISPLAY=:99): to run without a window, --no-screen</code></td><td>30014</td></tr>
 </table>
 <p>
   The rest is in the board's log: which engines it loaded and, if one did not, why.

@@ -180,7 +180,8 @@ cp "$RAIZ/bpgenvm-c/build/bpgenvm-c.exe" "$OUT/bin/"
 # Los compila scripts/linux_bin.py en una Ubuntu 22.04 de WSL: un binario de Linux pide la glibc con que se compiló,
 # y la de allí, la 2.35, es la de Ubuntu 22.04, Debian 12 y las de estos años (compilados en la Ubuntu 26.04, pedían
 # la 2.43). Aquí se mira que estén, que sean de x86-64 y de esa glibc, y que salgan de las fuentes de hoy (como en
-# Windows, con SQLite en el simulado). Sin LVGL, por ahora: la ventana en Linux es el 5 de #921.
+# Windows, con SQLite en el simulado). Y con la ventana (el 5 de #921), como los de Windows: con LVGL, y su SDL2 de
+# Linux, libSDL2-2.0.so.0, a su lado, en bin/ (linux_bin.py mira que la pidan y que la busquen allí).
 # Y los copia él, NO `cp`: en este bash, con bin/bpvm-sim.exe al lado, `cp … bin/` escribe bpvm-sim en bpvm-sim.exe
 # (la magia del .exe de Cygwin), y pisaba los de Windows con los de Linux (11-dic; lo cazó zip_con_permisos.py).
 if ! python -I -X utf8 "$RAIZ/scripts/linux_bin.py" --copiar "$OUT/bin"; then
@@ -545,9 +546,10 @@ rm -f "$NOMBRE.zip"
 # V9 #921 — y con los permisos de Unix: en Linux, bp, bpide y los de bin/ tienen que salir ejecutables, y eso lo dice el
 # ZIP. Hasta la 8.5 lo escribía `jar` (en el bash de Git no hay `zip`), que no los guarda: en Linux, `./bp` daba
 # «Permission denied». Lo escribe scripts/zip_con_permisos.py, con la lista de lo que se ejecuta: un fichero que empiece
-# como un ejecutable de Unix (#! o ELF) y no esté en ella, y el ZIP no se escribe.
+# como un ejecutable de Unix (#! o ELF) y no esté en ella, y el ZIP no se escribe. La SDL2 de Linux también va en
+# la lista: empieza como un ELF, y sale con los permisos que le pone su `make install` (755).
 python -I -X utf8 "$RAIZ/scripts/zip_con_permisos.py" "$NOMBRE" "$NOMBRE.zip" \
-    bp bpide bin/bpvm-sim bin/bpgenvm-c
+    bp bpide bin/bpvm-sim bin/bpgenvm-c bin/libSDL2-2.0.so.0
 
 # Guardián de lo anterior: un solo `\` dentro de un nombre y el paquete no vale.
 if jar tf "$NOMBRE.zip" | grep -q '\\'; then

@@ -394,10 +394,13 @@ vez**.
       `bin/`, sin `.exe`): `python -I -X utf8 scripts/linux_bin.py` los compila en la Ubuntu 22.04 de WSL,
       porque un binario de Linux pide la glibc con que se compiló: la de allí, la 2.35, es la de Ubuntu 22.04,
       Debian 12 y posteriores (compilados en la 26.04, pedían la 2.43). De las fuentes de hoy y, como en
-      Windows, con SQLite en el simulado (el mismo puente: después de `make aot-sqlite`); sin LVGL, por ahora
-      (la ventana en Linux es el 5 de `#921`). El empaquetador para si no son de x86-64, si piden una glibc
-      posterior o si las fuentes (o el puente) han cambiado después. La 22.04, con lo suyo: `sudo apt update &&
-      sudo apt install -y build-essential unzip openjdk-8-jre-headless` (`unzip` y Java, porque el
+      Windows, con SQLite en el simulado (el mismo puente: después de `make aot-sqlite`) y con la ventana (el 5
+      de `#921`): LVGL y la SDL2 2.30.9, compilada allí de sus fuentes (`bpgenvm-c/third_party/SDL2-2.30.9.tar.gz`,
+      de dónde, en su `README.md`), cuya `libSDL2-2.0.so.0` va con ellos en `bin/`. El empaquetador para si no
+      son de x86-64, si piden una glibc posterior, si no llevan la ventana o si las fuentes (o el puente) han
+      cambiado después. La 22.04, con lo suyo: `sudo apt update && sudo apt install -y build-essential
+      libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxfixes-dev libxrender-dev libxss-dev
+      unzip openjdk-8-jre-headless` (las cabeceras de X11, para la ventana de la SDL; `unzip` y Java, porque el
       empaquetador prueba allí el ZIP).
 - [ ] **Las placas con `tanda.py`** — la prueba de que la imagen que se publica
       CORRE, no solo que compila: con la placa conectada,
@@ -428,9 +431,9 @@ vez**.
       (hallazgo 35) · hay un `.mod` sin su `.bp` en `bpstdlib/` · la ayuda tiene
       enlaces rotos · el paquete no compila con su propia stdlib · **algún
       fichero de proyecto (`.bpbuild`/`.bpproject`) no abre** (hallazgo 42) · el
-      simulado no lleva LVGL · un pack lleva un `.mod` viejo · un fichero empieza como un
-      ejecutable de Unix (`#!` o ELF) y no está en la lista de los que se ejecutan
-      (`zip_con_permisos.py`) · el ZIP no va en Linux.
+      simulado no lleva LVGL (el de Windows o el de Linux) · un pack lleva un `.mod`
+      viejo · un fichero empieza como un ejecutable de Unix (`#!` o ELF) y no está en
+      la lista de los que se ejecutan (`zip_con_permisos.py`) · el ZIP no va en Linux.
       ℹ️ El de los proyectos mira **sólo la sintaxis**: que al proyecto le falte el
       `.mod` por compilar es normal en un paquete recién montado y NO es fallo.
       📌 **Si se rehace después de probarlo**, se compara con el probado: los dos

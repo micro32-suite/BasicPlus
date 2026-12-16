@@ -365,7 +365,7 @@
 <table>
   <tr><th></th><th><code>Gui.run()</code></th><th><code>Gui.start()</code></th></tr>
   <tr><td>Qué hace</td><td>Arranca el lazo <strong>y lo espera</strong>: es <code>start()</code> + <code>join()</code>.</td><td>Arranca el lazo <strong>y vuelve</strong>.</td></tr>
-  <tr><td>Cuándo vuelve</td><td>Cuando la GUI termina. En el PC, al cerrar la ventana; <strong>en la placa no hay ventana que cerrar</strong>: sólo vuelve si un handler llama a <code>Gui.stop()</code> o si el IDE mata el programa. En la práctica, lo que va después de <code>run()</code> corre «al terminar la aplicación». <strong>Sin pantalla</strong> —en las pruebas: la VM-C con <code>--no-screen</code> o sin LVGL, o miVM sin ventana (<code>-Djava.awt.headless=true</code>)—, en cuanto no le queda nada que atender: atiende lo que haya en la cola y vuelve, y así un programa con GUI acaba solo.</td><td>En seguida. El programa sigue vivo mientras el lazo corra, aunque <code>Main</code> termine. Sin pantalla, el lazo acaba en cuanto no le queda trabajo, y lo que se inyecte después no lo atiende nadie: un clic de prueba (<code>Gui.click</code>, §24.4) va antes de<code>Gui.run()</code>, que lo atiende y vuelve; después, da un error que lo dice.</td></tr>
+  <tr><td>Cuándo vuelve</td><td>Cuando la GUI termina. En el PC, al cerrar la ventana; <strong>en la placa no hay ventana que cerrar</strong>: sólo vuelve si un handler llama a <code>Gui.stop()</code> o si el IDE mata el programa. En la práctica, lo que va después de <code>run()</code> corre «al terminar la aplicación». <strong>Sin pantalla</strong> —en las pruebas: la VM-C con <code>--no-screen</code> o sin LVGL, o miVM sin ventana (<code>-Djava.awt.headless=true</code>); y en Linux, las dos, sin <code>DISPLAY</code>—, en cuanto no le queda nada que atender: atiende lo que haya en la cola y vuelve, y así un programa con GUI acaba solo.</td><td>En seguida. El programa sigue vivo mientras el lazo corra, aunque <code>Main</code> termine. Sin pantalla, el lazo acaba en cuanto no le queda trabajo, y lo que se inyecte después no lo atiende nadie: un clic de prueba (<code>Gui.click</code>, §24.4) va antes de<code>Gui.run()</code>, que lo atiende y vuelve; después, da un error que lo dice.</td></tr>
   <tr><td>El hilo principal</td><td>Se queda <strong>parado</strong> en el <code>join()</code>: no hace nada más hasta que la GUI acaba.</td><td><strong>Sigue corriendo a la vez</strong> que la GUI: puede leer sensores, esperar, escribir en los widgets…</td></tr>
   <tr><td>Dónde corren los handlers</td><td colspan="2">En los dos casos, <strong>en el hilo del GUI</strong> (un hilo BP propio, con 8&nbsp;KB de pila), nunca en el principal. El lazo duerme entre vueltas lo que LVGL le pide, con un <code>sleep</code> de BP, así que no le quita tiempo a los demás hilos.</td></tr>
   <tr><td>Para terminar</td><td>Desde un handler, <code>Gui.stop()</code>.</td><td><code>Gui.stop()</code> pide al lazo que termine (no espera; puede llamarla otro hilo o un handler) y <code>Gui.join()</code> espera a que lo haga. Una segunda llamada a <code>start()</code> no arranca otro lazo.</td></tr>
@@ -1025,6 +1025,14 @@ scr.onKey := pant::tecla
   <tr><td><code>--libdir=DIR</code></td><td>El <code>/lib</code> del PC: dónde está la biblioteca estándar cuando no está junto al programa (lo que <code>stdlibDir</code> de <code>BpVM.cfg</code> es para la VM Java). Los módulos se buscan en la carpeta del programa, luego aquí, luego en los packs (<code>--pack=</code>).</td></tr>
   <tr><td><code>--trace</code></td><td>Traza por instrucción (diagnóstico).</td></tr>
 </table>
+<p>
+  En Linux, igual: <code>bin/bpgenvm-c</code>, con su SDL2 al lado (<code>bin/libSDL2-2.0.so.0</code>), y la
+  ventana, en el escritorio. <strong>Sin pantalla</strong> —sin <code>DISPLAY</code>, como por SSH—, las dos VMs
+  hacen solas lo de <code>--no-screen</code> y lo avisan en la salida de errores (<code>GUI: no hay pantalla (sin
+  DISPLAY): el programa sigue sin ventana, como con --no-screen</code>). Y si <code>DISPLAY</code> apunta a una
+  pantalla que no contesta (un <code>ssh -X</code> sin servidor X al otro lado), lo dice el primer
+  <code>Gui.Screen()</code>, con un error: el 30014 (<a href="#ej-sin-pack">§23.4</a>).
+</p>
 
 <h3 id="ej-placa">23.3 En la placa</h3>
 <p>
@@ -1170,6 +1178,7 @@ packRam=136</code></pre>
   <tr><td>no está el driver de la pantalla (en la C5 y la C6, <code>DriverSpi.pack</code>)</td><td><code>GUI: no hay driver de pantalla ('PANT'): graba el pack del driver de esta placa</code></td><td>30013</td></tr>
   <tr><td>una línea del ENV de la pantalla está mal</td><td>el motivo, con nombre: <code>GUI: pantalla: ENV lcd: falta 'dc'</code></td><td>30013</td></tr>
   <tr><td>la pantalla no arranca</td><td><code>GUI: la pantalla no arranco: su driver fallo al iniciarse (el motivo, en el log)</code></td><td>30011</td></tr>
+  <tr><td>en el PC con Linux, la pantalla no contesta: <code>DISPLAY</code> apunta a un servidor X que no está (un <code>ssh -X</code> sin servidor X al otro lado; sin <code>DISPLAY</code> no es error: sigue sin ventana, §23.2)</td><td><code>GUI: la pantalla no contesta (DISPLAY=:99): para ejecutar sin ventana, --no-screen</code></td><td>30014</td></tr>
 </table>
 <p>
   El resto lo cuenta el log de la placa: qué motores cargó y, si alguno no, por qué.

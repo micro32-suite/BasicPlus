@@ -65,7 +65,7 @@ Once the tree is built, somebody has to *pump* the GUI: serve the display, the t
 |  | `Gui.run()` | `Gui.start()` |
 |---|---|---|
 | What it does | Starts the loop **and waits for it**: it is `start()` + `join()`. | Starts the loop **and returns**. |
-| When it returns | When the GUI ends. On the PC, when the window is closed; **on a board there is no window to close**: it only returns if a handler calls `Gui.stop()` or the IDE kills the program. In practice, whatever follows `run()` runs "when the application ends". **Without a screen** —in tests: the C VM with `--no-screen` or without LVGL, or miVM without a window (`-Djava.awt.headless=true`)—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself. | Right away. The program stays alive while the loop runs, even if `Main` ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (`Gui.click`, §24.4) goes before `Gui.run()`, which handles it and returns; afterwards, it raises an error that says so. |
+| When it returns | When the GUI ends. On the PC, when the window is closed; **on a board there is no window to close**: it only returns if a handler calls `Gui.stop()` or the IDE kills the program. In practice, whatever follows `run()` runs "when the application ends". **Without a screen** —in tests: the C VM with `--no-screen` or without LVGL, or miVM without a window (`-Djava.awt.headless=true`); and on Linux, both, without `DISPLAY`—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself. | Right away. The program stays alive while the loop runs, even if `Main` ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (`Gui.click`, §24.4) goes before `Gui.run()`, which handles it and returns; afterwards, it raises an error that says so. |
 | The main thread | Stays **parked** in the `join()`: it does nothing else until the GUI ends. | **Keeps running alongside** the GUI: it can read sensors, wait, write into widgets… |
 | Where handlers run | In both cases, **on the GUI thread** (a BP thread of its own, 8 KB stack), never on the main one. Between iterations the loop sleeps for as long as LVGL asks, with a BP `sleep`, so it does not starve the other threads. |  |
 | To finish | From a handler, `Gui.stop()`. | `Gui.stop()` asks the loop to end (does not wait; another thread or a handler may call it) and `Gui.join()` waits for it. A second `start()` does not start another loop. |
@@ -711,6 +711,8 @@ Useful options:
 | `--libdir=DIR` | The PC's `/lib`: where the standard library is when it is not next to the program (what `stdlibDir` in `BpVM.cfg` is for the Java VM). Modules are looked up in the program's folder, then here, then in the packs (`--pack=`). |
 | `--trace` | Per-instruction trace (diagnostics). |
 
+On Linux, the same: `bin/bpgenvm-c`, with its SDL2 next to it (`bin/libSDL2-2.0.so.0`), and the window, on the desktop. **Without a screen** —without `DISPLAY`, as over SSH—, both VMs do by themselves what `--no-screen` does, and say so on the error output (`GUI: no screen (no DISPLAY): the program goes on without a window, as with --no-screen`). And if `DISPLAY` points to a screen that does not answer (an `ssh -X` with no X server at the other end), the first `Gui.Screen()` says so, with an error: 30014 ([§23.4](#ej-sin-pack)).
+
 <a id="ej-placa"></a>
 ### 23.3 On the board
 
@@ -812,6 +814,7 @@ The first `Gui.Screen()` says so, with a (catchable) `RuntimeError` and its code
 | the display driver is not there (on the C5 and the C6, `DriverSpi.pack`) | `GUI: no screen driver ('PANT'): burn this board's driver pack` | 30013 |
 | an ENV line of the display is wrong | the reason, by name, as the driver writes it (in Spanish): `GUI: screen: ENV lcd: falta 'dc'` | 30013 |
 | the display does not start | `GUI: the screen did not start: its driver failed to initialize (the reason, in the log)` | 30011 |
+| on a Linux PC, the screen does not answer: `DISPLAY` points to an X server that is not there (an `ssh -X` with no X server at the other end; without `DISPLAY` it is not an error: it goes on without a window, §23.2) | `GUI: the screen does not answer (DISPLAY=:99): to run without a window, --no-screen` | 30014 |
 
 The rest is in the board's log: which engines it loaded and, if one did not, why.
 
