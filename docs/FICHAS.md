@@ -112,7 +112,7 @@ en §ABIERTAS, en el bloque de V9:
 |---|---|---|
 | **H1** | **una IA trabaja con BasicPlus**: lo que les falta a las herramientas para que una IA escriba, compile, ejecute y compruebe un programa —en el PC, en el micro simulado y en la placa— con sólo lo publicado (`#852`–`#861`) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si, cierra H1»*): los diez apartados, hechos y vistos —los últimos, por Eduardo con el ZIP de prueba de la V8.5, y `#861`, con las placas del lote, el 27-nov—; la prueba de la base de datos y la prueba final, la de una IA sin contexto (`#902` a `#911`); y la de una persona que no programa, con la V8.5 (`#913` a `#916`) |
 | **H2** | **la IA maneja el IDE** (`#728`): cargar un fuente, compilar, conectar a un dispositivo, ejecutar, depurar y cerrar, desde la IA; cada acción del IDE, un comando, con la `Action` de Swing como su cara en la ventana y MCP como la de la IA (Eduardo, 22-nov). Va antes que el H1 | ✅ **CERRADO el 7-dic** (Eduardo: *«Yo cerraría H2, ya damos de alta los pendientes que faltan. Lo importante de H2 es que la IA funcione»*): los cuatro apartados, hechos —la IA carga un fuente, lo compila y lo ejecuta en el PC, en el micro simulado y en la placa, y depura: para en un punto, lee las variables y da los pasos—; lo que salió por el camino, a las sueltas, pendiente: `#865` (*«fuera de H2, no tiene que ver nada con la IA»*), `#946` a `#949` (*«lo resolvemos como pendientes»*), `#951` (los tipos «?» de la prueba; hecha el 7-dic) y `#952` (los objetos por dentro); lo de antes: abierto el 22-nov; H2.1, el análisis, H2.2, los comandos (53, probados por Eduardo), y H2.3, la IA por MCP (probado por una IA de verdad en la Pico 2 y en la VM-C), hechos; H2.4 (el depurador, por la IA), analizado y aplazado a una segunda fase (23-nov; el 25, fuera de la V8.5): lo que haga falta, lo dirá el uso, en el H1; el 28-nov, Eduardo: *«Lo de la IA quedó bastante bien. Mas adelante lo retomaremos y terminamos con los comandos de debug y en principio nada mas»* (y lo del rodaje, en el H2, abajo); **retomado el 7-dic** (*«continuamos, H2»*): los tres detalles del rodaje, hechos (`202bee8` en `toolchain`), y el H2.4, empezando por la prueba de una IA depurando con los comandos de hoy: hecha; `#944` y `#945`, hechas (`3dfbff4` en `toolchain`); las globales en el resultado, hechas (`bc68d95` en `toolchain`), y `#950`, vista al probarlas, también |
-| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ✅ **cerrado el 5-dic** (Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*), abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; el 5-dic, la Pico 2 con la imagen de hoy, `#920`, hecha, y el `Ad7177` con un `Spi.Device`, hecho y probado en el PC; y visto en la Nucleo y en la S31 con el BME688 (en la S31, `#935` y `#937`, hechas). El `Ad7177` en una placa, a `#938` (🧊, falta el chip); `#934`, suelta (un bit corrido una vez, apuntada por si vuelve) |
+| **H3** | **el I2C y el SPI por software** (Eduardo, 24-nov): una clase base por bus, la del periférico y la de software, que se intercambian cambiando sólo el constructor; las de software, cada una en su módulo (`#881`–`#884`) | ✅ **cerrado el 5-dic** (Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*), abierto el 24-nov; el I2C, hecho y visto en las tres familias con un sensor; el SPI, decidido y hecho el 29-nov (Eduardo: *«OK, adelante»*), y visto en la Pico 2 con un BME688; el 5-dic, la Pico 2 con la imagen de hoy, `#920`, hecha, y el `Ad7177` con un `Spi.Device`, hecho y probado en el PC; y visto en la Nucleo y en la S31 con el BME688 (en la S31, `#935` y `#937`, hechas). El `Ad7177` en una placa, a `#938` (🧊, falta el chip; **cerrada sin probarlo** el 16-dic); `#934`, suelta (un bit corrido una vez, apuntada por si vuelve) |
 | **H4** | **Mono, la 2ª parte** (`#745`): los temas de H8 que quedaron, del 12 (el `switch`) al 22 (los genéricos), tema a tema y con el método de V8 (`V8_IDEAS`, «H8, tema a tema»): lo que el traductor y `CsSystem` pueden, y los ajustes pequeños del lenguaje que decida Eduardo (*«si hay algun ajuste pequeño que no represente demasiado problema lo podemos hacer»*) | ✅ **CERRADO el 28-nov** (Eduardo: *«Si cierra H4»*), el día que se abrió (*«Al #745 lo ponemos como H4 y lo empezamos ahora»*); el 12 (el `switch`), 19 de 22, y el 13 (los bucles), 11 de 11; el 14 (los inicializadores), 9 de 14, y el 15 (las tuplas), 3 de 10; el 16 (los operadores propios), 34 de 48, el 17 (los indexadores), 25 de 48, y el 18 (`??` y `?.`, por el traductor y no al lenguaje: *«A mi el operador ? no me gusta»*), 9 de 24, y el 19 (los patrones), 1 de 8: cerrados el 28-nov; en el lote, 923 (eran 848); el 20 (`struct`) y el 21 (los delegados), aplazados (a `PENDIENTES`: *«Lo del struct es delicado»*; *«hay que pensarlo un poco mas»*); y el 22 (los genéricos), 204 de 910 (eran 184), por el traductor; y al cerrarlo, un `bool` como texto, «True» como en C# (*«Y también arregla lo del bool»*). En el lote de Mono, de 848 a 943 |
 | **H5** | **la UART del PC** (Eduardo, 28-nov): como el I2C del H3, una clase base y dos que heredan de ella, con los mismos métodos y otro constructor: la de la UART del micro y la del PC (un puerto serie de Windows o Linux, por su nombre) | ✅ **CERRADO el 5-dic** (Eduardo: *«OK, cierra H5»*): visto en las placas y con un puerto USB de verdad; lo de antes: abierto el 28-nov (Eduardo: *«Para H5 ( o el que corresponda ) hacemos un UART para PC»*); analizado y decidido el mismo día (*«OK»*): `Uart.UART`, `Uart.HardUART` (y `Port`, el de siempre) y `modPcUart.PcUART`, sin los streams; hecho y probado con un par de puertos unidos: en Windows (COM40 ↔ COM41), las dos VMs, igual byte a byte; en Linux (WSL), la VM-C; y **la VM-Java en Linux, el 5-dic**: no abría un pseudoterminal —sin DTR ni RTS, purejavacomm lanza; la VM-C no hace caso del fallo— y ahora sí (`d7e913e` en `toolchain`); las dos VMs, igual byte a byte, e iguales que en Windows salvo el nombre del puerto y el fin de línea; y **visto en las placas el 5-dic**: `PcUART` da su error en la S31 y en la Nucleo, grabadas con las imágenes de `#931` (*«Sí, las dos»*), y en el micro simulado (`UartPcPlaca`, 6 de 6 en las tres); y con un puerto USB de verdad, un FTDI en bucle, las dos VMs, igual byte a byte de 9600 a 921600 baudios (`UartPcBucle`). **Lo que faltaba, hecho**, y cerrado |
 | **H6** | **la PIO del RP2350, `modPio`** (Eduardo, 29-nov: *«Estoy pensando en hacer una librería para la PIO de la Pico»*): elegir la PIO, varios programas cortos en cada una y una máquina por bus; y sobre ella, `PioSPI`, `PioI2C` y `PioUART`, que heredan de `Spi.SPI`, `I2c.I2C` y `Uart.UART` | ✅ **CERRADO el 7-dic** (Eduardo: *«OK, haz la documentación. Los pines a pendientes y cerramos H6»*): `modPio` —la PIO y sus máquinas desde BP, sin ensamblador— y, sobre ella, `PioSPI`, `PioI2C` y `PioUART`, probados en la Pico 2, y su documentación (`referencia.html` §14.5b, en los dos idiomas); los pines del 32 al 47, a las sueltas, `#953`; lo de antes: abierto el 29-nov (*«OK, H6»*); hechas la fase 1, el writer (`modPio.Program`: los códigos de `pioasm`), y la 2, la PIO y la máquina (`modPio.PIO` y `StateMachine`, en C; sus primitivas, en `modPio.bp`: 19 de 19 en la Pico 2); de la 3, los buses, `PioSPI` (el contrato del SPI, 40 de 40 con el BME688) y `PioUART` (6-dic: en la Pico 2, contra el eco de un FTDI en el PC, 9 de 9 a 9600, 115200 y 921600), y `PioI2C` (7-dic: en la Pico 2 con un BME280, el contrato del I2C como el del periférico, y 23 de 23) |
@@ -1147,7 +1147,8 @@ lo mismo con el SPI.
   13, las 13 del idioma, como en la Pico 2 y en la Nucleo, dos vueltas. De paso, la UART 1 de la misma regleta,
   contra el FTDI del PC: `#936`, hecha.
 - **Cerrada, el 5-dic** (Eduardo, a cerrarla con el `Ad7177` aparte: *«Ad7177 ahora no podemos probarlo, quizás mas
-  adelante pero no se si en v9»*): lo de una ESP32, visto (arriba); el `Ad7177` en una placa, a `#938`, aplazada.
+  adelante pero no se si en v9»*): lo de una ESP32, visto (arriba); el `Ad7177` en una placa, a `#938`, aplazada
+  (y cerrada sin probarlo el 16-dic).
   `#934` (el bit corrido de una vez en la Nucleo) queda abierta, suelta: apuntada por si vuelve.
 
 #### ✅ `#890` — `scan()` e `isPresent()` no ven un dispositivo I2C que no contesta a una lectura (abierta el 24-nov · vista al hacer `#888` · Eduardo: *«1) si»* · hecha el mismo día)
@@ -3417,7 +3418,10 @@ mantiene sola.»*
     avisos. La de la S31 ya estaba al día. Las dos STM32, también otra vez (eran de las 20:03), con los cuatro avisos
     de siempre de `builtins.c` en la Nucleo. La de la Pico, la de anoche (la de la Pico 2: `ninja`, nada que hacer).
   - El `Stdlib.pack`, el de `bpstdlib` byte a byte (`compat/stdlib_pack.sh`). En las tres, el de antes sigue activo,
-    tapado por el nuevo (gana el último grabado, `bpvm_pack.c`); retirarlo, con el OK de Eduardo.
+    tapado por el nuevo (gana el último grabado, `bpvm_pack.c`); retirarlo, con el OK de Eduardo. **Retirado** el
+    mismo día (Eduardo: *«si»*), por su offset y mirando antes su fecha (`packdel` se lleva todos los vivos con ese
+    nombre): en la S31 y la P4, el del 15-dic a las 16:32; en la Metro, el del 25-nov. Las tres se reinician (tienen
+    motores, `#671`), y `SqlDemo` sale como por la mañana, con la stdlib del pack de hoy.
   - La Metro, con la imagen del 3-dic hasta hoy: `SqlDemo`, bien, con su pack de SQLite del 26-nov. En la S31 y la
     P4, también; y la lista de la parte 7 de `#931`, 24 de 24, como el 15-dic
     (`compat/informes/tanda_990_4b_16dic.md`).
@@ -5218,7 +5222,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   (`#990`, la 3b) sólo lleva los de la función UART: con uno de ésos, 70087. Sería otra columna en la tabla, la
   función de cada pin, como la AF en las STM32.
 
-#### 🧊 `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»*)
+#### ✅ `#938` — el `Ad7177` con un `Spi.Device`, en una placa: falta el chip (abierta el 5-dic, al cerrar el H3 y `#884` · 🧊 **aplazada** el mismo día, Eduardo: *«Ad7177 ahora no podemos probarlo, quizás mas adelante pero no se si en v9»* · **CERRADA sin probarlo** el 16-dic, Eduardo: *«#938 cierralo»*)
 
 - **Lo hecho** (en `#884`, 5-dic): el constructor `Adc(dev, sync)` del `Ad7177`, detrás del de siempre;
   `bpdevices/Ad7177.mod`, recompilado; `samples/AdcIdDevice.bp`, el id con un `HardSPI` (y, en un comentario, con un
@@ -5226,6 +5230,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   con el número, los mismos bytes por el cable.
 - **Lo que falta, con el chip:** `AdcIdDevice` en una placa, con los dos buses; y `adcid`, `adcpower` y `adctemp`, con
   la librería nueva. El modo 3, el del `Ad7177`, ya se vio con el BME688 en las tres familias (en la S31, tras `#935`).
+- **Cerrada sin probarlo** (16-dic; Eduardo, a la pregunta de pasarla a V10: *«#938 cierralo»*): sin el chip, no hay
+  prueba en una placa. Lo hecho se queda como estaba (arriba): el constructor, la muestra y la referencia, probados en
+  el PC.
 
 #### ✅ `#937` — en las ESP32, escribir, leer o transferir 0 bytes por el SPI del periférico daba -1; en las demás familias y por software, 0 (abierta el 5-dic · vista en el H3, `#884`, en el contrato del SPI en la S31 · grabada con el OK de la tarea, Eduardo: *«ok, puedes grabar»* · **hecha y vista en la S31** el mismo día, `7654658` de `runtime`: **CERRADA**; las demás ESP32, con su próxima imagen)
 
@@ -6036,7 +6043,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   estrecha), y `test-aotestrecha`, con una pasada nueva en inglés, 23 de 23: el código y el texto, los mismos con el
   AOT y sin él.
 
-#### 🧊 `#927` — los mensajes de los módulos (la stdlib, escrita en BP), sólo en español (abierta el 3-dic, al decidir el H8.4 · Eduardo: *«En los módulos no lo hemos pensado pero también se podría hacer, un resource que se incluye en el código compilado, o en los packs. Aquí no pasa nada que se grabe en archivos.»* · analizada el 4-dic · 🧊 **aplazada** el mismo día: *«Lo aplazamos de momento»*)
+#### 🧊 `#927` — los mensajes de los módulos (la stdlib, escrita en BP), sólo en español (abierta el 3-dic, al decidir el H8.4 · Eduardo: *«En los módulos no lo hemos pensado pero también se podría hacer, un resource que se incluye en el código compilado, o en los packs. Aquí no pasa nada que se grabe en archivos.»* · analizada el 4-dic · 🧊 **aplazada** el mismo día: *«Lo aplazamos de momento»* · 🧊 **para V10**, 16-dic, Eduardo: *«#927 a v10»*)
 
 - **Lo visto** (H8.2): los mensajes de la stdlib, escrita en BP —unos 74 `throw`: «List: índice fuera de rango 3»,
   «Map.put con una clave null», «SPI 0: ya se soltó con release()»—, siguen en español en las dos VMs, y el del método
@@ -6115,6 +6122,8 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   `scan` o un `connect` con el Bluetooth apagado, y un `turnOn` en una placa sin él, no llegan a la VM: la
   stdlib lo mira antes y lanza el suyo, en español y sin código (0). Se quedan así, con los demás `throw` de la
   stdlib.
+- **A V10** (16-dic; Eduardo, a la pregunta de pasarla a V10: *«#927 a v10»*): la ficha entera, con el mecanismo de
+  arriba (`docs/V10_IDEAS.md` §E1). Hasta entonces, la stdlib habla español.
 
 #### 🧊 `#926` — las trazas de diagnóstico y el log de la placa, sólo en español (abierta el 2-dic, al abrir el H8 · Eduardo: *«Lo podemos dejar para mas adelante, de momento no lo tocamos, pero apuntalo como pendiente»* · **más adelante** · 🧊 **para V10**, 15-dic)
 
@@ -6538,6 +6547,7 @@ su `bin/` (sin ventana).
   - Propuesta, la (A). Cambian el `Makefile`, `linux_bin.py` (que compila la SDL2 y mira que los dos la lleven: la
     otra mitad del 5), `zip_con_permisos.py`, `gui_display_sdl.c` y la documentación. Hace falta el OK para bajar
     `SDL2-2.30.9.tar.gz` (a `third_party`, fuera de git) y que Eduardo instale en la 22.04 las cabeceras de X11.
+  - Eduardo, 16-dic: *«Cuando esté en casa»*: se decide entonces.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
