@@ -41,6 +41,9 @@
 >   allí no hay PIO. Y la Metro no tiene `/sys/board.json` (su arranque, `npx=-1`: sin el NeoPixel de la placa).
 > - **Lo que queda de V9 antes de la documentación y las pruebas finales:** `#990` (las otras ocho placas de la 4b y la
 >   prueba del cable, con Eduardo y las placas) y el 5 de `#921` (con Eduardo, en casa).
+> - **Preparado para la tarde**, sin placas: las nueve imágenes, compiladas desde este árbol (con `#953`; las ESP32, con
+>   el IDF 6.1.1, así que la S3, la C3, la C5 y la C6 adelantan `#959`), sin avisos nuevos. Con el `nm`, frente a las de
+>   la mañana, los packs sellados aguantan. En la C5, al grabarla, regrabar `Gui` y `DriverSpi`, con el OK de Eduardo.
 
 > **16-dic (mañana, en remoto; `#990`, `#953` y el 5 de `#921`)** — **La 4b, hecha y en cuatro placas; `#953` y el 5 de `#921`, analizados y propuestos**
 > - El código de la 4b (`2bcb5130`): `PLACAS.md` dice, sacado del IDF, por qué pines sale la UART de bajo consumo de
