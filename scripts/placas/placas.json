@@ -40,6 +40,7 @@
    "id": "esp32s3",
    "nombre": "ESP32-S3-DevKitC-1",
    "imagen": "bpvm_esp32_merged.bin",
+   "buses": "esp32s3",
    "enlaces": [
     ["La placa y sus pines (la v1.0: el LED RGB, en el GPIO48)", "The board and its pins (v1.0: the RGB LED, on GPIO48)", "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html"],
     ["La v1.1 (el LED RGB, en el GPIO38)", "v1.1 (the RGB LED, on GPIO38)", "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html"],
@@ -51,6 +52,7 @@
    "id": "esp32c3",
    "nombre": "ESP32-C3",
    "imagen": "bpvm_esp32c3_merged.bin",
+   "buses": "esp32c3",
    "enlaces": [
     ["La ESP32-C3-DevKitM-1 y sus pines", "The ESP32-C3-DevKitM-1 and its pins", "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html"],
     ["La ESP32-C3-DevKitC-02 y sus pines", "The ESP32-C3-DevKitC-02 and its pins", "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitc-02/user_guide.html"],
@@ -62,6 +64,7 @@
    "id": "esp32c5",
    "nombre": "Waveshare ESP32-C5-Touch-LCD-2.8",
    "imagen": "bpvm_esp32c5_merged.bin",
+   "buses": "esp32c5",
    "nota_es": "La pantalla, su táctil y la ranura TF van por pines de los del programa: los de sus líneas del ENV ([las líneas del panel](INSTALAR_FIRMWARE.md#panel-spi)), y su página los nombra. El I2C 0, el único, es de la placa (el táctil y el expansor), en el 0 (SDA) y el 1 (SCL), a 400 kHz, por su línea `i2c0` del ENV, y se comparte: `I2c.HardI2C(0, 0, 1, 400000)`; o uno por software en otros dos pines.",
    "nota_en": "The display, its touch and the TF slot go through pins of the program's: those of its ENV lines ([the panel lines](INSTALAR_FIRMWARE.md#panel-spi)), and its page names them. I2C 0, the only one, is the board's (the touch and the expander), on 0 (SDA) and 1 (SCL), at 400 kHz, by its ENV line `i2c0`, and it is shared: `I2c.HardI2C(0, 0, 1, 400000)`; or a software one on another two pins.",
    "enlaces": [
@@ -75,6 +78,7 @@
    "id": "esp32c6",
    "nombre": "Waveshare ESP32-C6-LCD-1.3",
    "imagen": "bpvm_esp32c6_merged.bin",
+   "buses": "esp32c6",
    "nota_es": "La pantalla y la ranura TF van por pines de los del programa: los de sus líneas del ENV ([las líneas del panel](INSTALAR_FIRMWARE.md#panel-spi)), y su esquema los nombra.",
    "nota_en": "The display and the TF slot go through pins of the program's: those of its ENV lines ([the panel lines](INSTALAR_FIRMWARE.md#panel-spi)), and its schematic names them.",
    "enlaces": [
@@ -88,6 +92,7 @@
    "id": "esp32p4-kit",
    "nombre": "ESP32-P4-Function-EV",
    "imagen": "bpvm_esp32p4_merged.bin",
+   "buses": "esp32p4",
    "nota_es": "El I2C 0 es de la placa (el táctil), en el 7 (SDA) y el 8 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 7, 8, 100000)` lo usa con ella (sus direcciones, ya cogidas). Para un sensor tuyo, mejor el I2C 1, en otros dos: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "nota_en": "I2C 0 is the board's (the touch), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "enlaces": [
@@ -101,6 +106,7 @@
    "id": "esp32p4-waveshare",
    "nombre": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
    "imagen": "bpvm_esp32p4_merged.bin",
+   "buses": "esp32p4",
    "nota_es": "El I2C 0 es de la placa (el táctil y el sonido), en el 7 (SDA) y el 8 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 7, 8, 100000)` lo usa con ella (sus direcciones, ya cogidas). Para un sensor tuyo, mejor el I2C 1, en otros dos: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "nota_en": "I2C 0 is the board's (the touch and the sound), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "enlaces": [
@@ -114,6 +120,7 @@
    "id": "esp32p4x",
    "nombre": "ESP32-P4X-Function-EV",
    "imagen": "bpvm_esp32p4x_merged.bin",
+   "buses": "esp32p4",
    "nota_es": "El I2C 0 es de la placa (el táctil), en el 7 (SDA) y el 8 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 7, 8, 100000)` lo usa con ella (sus direcciones, ya cogidas). Para un sensor tuyo, mejor el I2C 1, en otros dos: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "nota_en": "I2C 0 is the board's (the touch), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.",
    "enlaces": [
@@ -126,6 +133,7 @@
    "id": "esp32s31",
    "nombre": "Waveshare ESP32-S31-Touch-LCD-4.3C",
    "imagen": "bpvm_esp32s31_merged.bin",
+   "buses": "esp32s31",
    "nota_es": "El I2C 0 es de la placa (el táctil, el sonido, el reloj, el IMU y el medidor de la batería), en el 0 (SDA) y el 1 (SCL), a 100 kHz, y se comparte: `I2c.HardI2C(0, 0, 1, 100000)` lo usa con ella (sus direcciones, ya cogidas); sale también a los pines 5 y 6 del conector H4, por un adaptador de nivel. Para un sensor tuyo, mejor el I2C 1, en dos de los seis libres del conector (sus pines 11 a 16: los GPIO 48 a 53): `I2c.HardI2C(1, 49, 48, 100000)`. Al sensor, la tensión del pin 3 (3,3 V, de fábrica); el 1 es la ENTRADA de la placa (de 5 a 40 V): nunca a un sensor.",
    "nota_en": "I2C 0 is the board's (the touch, the sound, the clock, the IMU and the battery gauge), on 0 (SDA) and 1 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 0, 1, 100000)` uses it along with the board (its addresses are taken); it also reaches pins 5 and 6 of the H4 header, through a level shifter. For a sensor of yours, better I2C 1, on two of the header's six free ones (its pins 11 to 16: GPIOs 48 to 53): `I2c.HardI2C(1, 49, 48, 100000)`. Power the sensor from pin 3 (3.3 V, as shipped); pin 1 is the board's INPUT (5 to 40 V): never to a sensor.",
    "enlaces": [

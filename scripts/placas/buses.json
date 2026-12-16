@@ -1,4 +1,128 @@
 {
+ "esp32c3": {
+  "I2C0": "cualquiera",
+  "SPI2": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera"
+ },
+ "esp32c5": {
+  "I2C0": "cualquiera",
+  "SPI2": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera",
+  "UART2": {
+   "RX": [
+    4
+   ],
+   "TX": [
+    5
+   ]
+  }
+ },
+ "esp32c6": {
+  "I2C0": "cualquiera",
+  "SPI2": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera",
+  "UART2": {
+   "RX": [
+    4
+   ],
+   "TX": [
+    5
+   ]
+  }
+ },
+ "esp32p4": {
+  "I2C0": "cualquiera",
+  "I2C1": "cualquiera",
+  "SPI2": "cualquiera",
+  "SPI3": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera",
+  "UART2": "cualquiera",
+  "UART3": "cualquiera",
+  "UART4": "cualquiera",
+  "UART5": {
+   "RX": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "TX": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ },
+ "esp32s3": {
+  "I2C0": "cualquiera",
+  "I2C1": "cualquiera",
+  "SPI2": "cualquiera",
+  "SPI3": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera",
+  "UART2": "cualquiera"
+ },
+ "esp32s31": {
+  "I2C0": "cualquiera",
+  "I2C1": "cualquiera",
+  "SPI2": "cualquiera",
+  "SPI3": "cualquiera",
+  "UART0": "cualquiera",
+  "UART1": "cualquiera",
+  "UART2": "cualquiera",
+  "UART3": "cualquiera",
+  "UART4": {
+   "RX": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "TX": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ },
  "rp2350": {
   "I2C0": {
    "SCL": [

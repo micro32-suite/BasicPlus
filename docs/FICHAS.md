@@ -3394,6 +3394,22 @@ mantiene sola.»*
   - La red, VERDE en 30:29: MOD9, 247 (con `UartConfigVacia`); MOD8, 237 y sus 10 SKIP de siempre; dos workers, 247;
     en inglés, 246 y 1 SKIP; JC, 245 y 2 SKIP; C#, 63; hacia atrás, 59; las pruebas de C, 136; el micro simulado, 18
     de 18. Sin un SKIP nuevo.
+- **Hecho, el código de la 4b** (16-dic): `PLACAS.md` dice por qué pines sale la UART de bajo consumo de las ESP32; las
+  demás, «cualquiera», como hasta hoy.
+  - `scripts/placas_buses.py` lee también el IDF (un argumento más, su carpeta). De cada ESP32, los I2C, los SPI y
+    las UART normales, «cualquiera»: van por la matriz del GPIO. La de bajo consumo, sus pines: con su propia matriz
+    (la P4 y la S31), los de su dominio (`rtc_io_num_map`, lo que mira `uart_set_pin`), en la P4 del 0 al 15 y en la
+    S31 del 0 al 7; sin ella (la C5 y la C6), los suyos, el 5 (tx) y el 4 (rx). Lo mismo que la imagen, que da esas
+    listas en su error (70087). Cuántos buses de cada uno, los que pone la imagen. La RP2350 y las STM32, igual.
+  - `scripts/placas/placas.json`: las ocho ESP32, con su tabla (`buses`), como las demás; `placas_doc.py` ya no
+    escribe una placa sin ella.
+  - `placas_doc.py`: los de «cualquiera», juntos en una fila; la de bajo consumo, en la suya, con los pines del
+    programa. Con lo leído el 15-dic, la S31: «UART | 1, 2, 3: cualquiera…» y «UART 4 | TX 0, 1, 4, 5, 6, 7 · RX …»
+    (sin el CAN, como se decidió: el 4 y el 5, los del CAN de la placa, salen aunque la UART los rechaza); la P4 de
+    Waveshare, la UART 5, por el 0-8 y el 11. Las otras seis ESP32, al releerlas: sus respuestas son de antes de
+    `#1000`, y no traen esa UART.
+  - La introducción de `PLACAS.md` (es y en): la UART de bajo consumo, por los suyos; y, con otro pin, la UART da un
+    `RuntimeError` que los dice (el 70087), y el I2C y el SPI no contestan.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

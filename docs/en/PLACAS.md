@@ -10,9 +10,11 @@ button, the display, the connectors. **Do not invent a pin number**: look here, 
 
 - **A pin's number** is that of the microcontroller's GPIO. On STM32 it is port × 16 + number: `PA5` is 5; `PB5`, 21;
   `PC13`, 45.
-- **The buses.** On ESP32 they go out through any of the program's pins. On RP2350 and STM32 each bus goes out through its own:
-  those in the table, already without the system's; with any other pin, the bus does not answer. If none of them fits, a
-  software I2C (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
+- **The buses.** On ESP32 they go out through any of the program's pins, except the low-power UART (on the C5, the
+  C6, the P4 and the S31, the last one), which goes out through its own. On RP2350 and STM32 each bus goes out through
+  its own. Its own are those in the table, already without the system's; with any other pin, the UART gives a
+  `RuntimeError` that lists them, and I2C and SPI do not answer. If none of them fits, a software I2C
+  (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
 - **The system's** —the flash, the PSRAM, the IDE's cable; on some, the display, the sound and the radio— are not the
   program's: asking for one is a `RuntimeError` that says so. Neither is the system's UART (the IDE cable's or the
   console's): opening it is «busy».
@@ -216,7 +218,8 @@ Image: `bpvm_esp32p4_merged.bin`.
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
 | UART 0 | the system's |
-| UART | 1, 2, 3, 4, 5: any of the program's |
+| UART | 1, 2, 3, 4: any of the program's |
+| UART 5 | TX 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 · RX 0, 1, 2, 3, 4, 5, 6, 7, 8, 11 |
 | The system's: not for the program | 9-10, 12-13, 53: the sound; 14-19, 54: the radio; 26-27: the display; 37-38: the IDE's cable (the wire) |
 
 I2C 0 is the board's (the touch and the sound), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.
@@ -268,7 +271,8 @@ Image: `bpvm_esp32s31_merged.bin`.
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
 | UART 0 | the system's |
-| UART | 1, 2, 3, 4: any of the program's |
+| UART | 1, 2, 3: any of the program's |
+| UART 4 | TX 0, 1, 4, 5, 6, 7 · RX 0, 1, 4, 5, 6, 7 |
 | The system's: not for the program | 2, 8-19, 33-36, 40, 43-47: the display; 3, 42, 54, 60: de la placa (no está en su conector); 20-25, 56: de la tarjeta SD; 26-28, 30-32: the flash or the PSRAM; 37-39, 57: the sound; 58-59: the IDE's cable (the wire) |
 
 I2C 0 is the board's (the touch, the sound, the clock, the IMU and the battery gauge), on 0 (SDA) and 1 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 0, 1, 100000)` uses it along with the board (its addresses are taken); it also reaches pins 5 and 6 of the H4 header, through a level shifter. For a sensor of yours, better I2C 1, on two of the header's six free ones (its pins 11 to 16: GPIOs 48 to 53): `I2c.HardI2C(1, 49, 48, 100000)`. Power the sensor from pin 3 (3.3 V, as shipped); pin 1 is the board's INPUT (5 to 40 V): never to a sensor.

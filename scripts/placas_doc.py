@@ -4,7 +4,8 @@
 #   - scripts/placas/placas.json  el nombre de cada placa, su imagen y sus enlaces (lo que no sabe la imagen);
 #   - scripts/placas/<id>.txt     lo que contesta la placa (samples/PinesPlaca.bp). Con una línea «origen: …», lo mismo sacado
 #                                 del código de la imagen, hasta preguntarle: se dice debajo de su tabla y sigue faltando;
-#   - scripts/placas/buses.json   por qué pines sale cada bus en la RP2350 y en las STM32 (placas_buses.py).
+#   - scripts/placas/buses.json   por qué pines sale cada bus de cada micro (placas_buses.py); la de cada placa, la
+#                                 de su «buses» en placas.json.
 #
 #   python -I -X utf8 scripts/placas_doc.py                   escribe los dos
 #   python -I -X utf8 scripts/placas_doc.py --comprobar       dice si están al día y si faltan placas (sale con 1 si no)
@@ -79,23 +80,24 @@ def nombre(n, st):
 
 
 def de_buses(placa, r, st):
-    """Los buses de la placa y sus pines: los fijos del micro que le quedan al programa; en las ESP32, cualquiera. Y la
-    UART del sistema (V9 #990), «del sistema»: abrirla es «ocupada»."""
+    """Los buses de la placa y sus pines: los fijos del micro que le quedan al programa; los que van por la matriz (en
+    las ESP32, todos menos la UART de bajo consumo: V9 #990), cualquiera. Y la UART del sistema (V9 #990), «del
+    sistema»: abrirla es «ocupada»."""
     libres = numeros(r['pines'])
     out = []
-    fijos = json.loads(lee('buses.json')).get(placa.get('buses')) if placa.get('buses') else None
+    fijos = json.loads(lee('buses.json'))[placa['buses']]
     sis = [x.strip() for x in r.get('uart del sistema', '').split(',') if x.strip().isdigit()]
     for clave, bus in (('i2c', 'I2C'), ('spi', 'SPI'), ('uart', 'UART')):
         ids = [x.strip() for x in r.get(clave, '').split(',') if x.strip().isdigit()]
         if bus == 'UART' and sis:
             out.extend((bus, i, 'del sistema') for i in ids if i in sis)
             ids = [i for i in ids if i not in sis]
-        if not ids:
-            continue
-        if fijos is None:
-            out.append((bus, ', '.join(ids), None))
-            continue
+        cualquiera = [i for i in ids if fijos.get(bus + i) == 'cualquiera']
+        if cualquiera:
+            out.append((bus, ', '.join(cualquiera), None))
         for i in ids:
+            if i in cualquiera:
+                continue
             quien = fijos.get(bus + i, {})
             orden = [q for q in ('SCL', 'SDA', 'SCK', 'MOSI', 'MISO', 'TX', 'RX') if q in quien]
             txt = []
@@ -153,9 +155,11 @@ la pantalla, los conectores. **No te inventes un número de pin**: mira aquí o 
 
 - **El número de un pin** es el del GPIO del micro. En las STM32 es puerto × 16 + número: `PA5` es el 5; `PB5`, el 21;
   `PC13`, el 45.
-- **Los buses.** En las ESP32 salen por cualquier pin de los del programa. En la RP2350 y en las STM32, cada bus sale por los
-  suyos: los de la tabla, ya sin los del sistema; con otro pin, el bus no contesta. Si no queda ninguno que cuadre, un I2C
-  por software (`modSoftI2C.SoftI2C(sda, scl)`) vale en dos pines cualesquiera ([referencia §14.3](referencia.html#stdlib-i2c)).
+- **Los buses.** En las ESP32 salen por cualquier pin de los del programa, salvo la UART de bajo consumo (en la C5, la
+  C6, la P4 y la S31, la última), que sale por los suyos. En la RP2350 y en las STM32, cada bus sale por los suyos. Los
+  suyos son los de la tabla, ya sin los del sistema; con otro pin, la UART da un `RuntimeError` que los dice, y el I2C
+  y el SPI no contestan. Si no queda ninguno que cuadre, un I2C por software (`modSoftI2C.SoftI2C(sda, scl)`) vale en
+  dos pines cualesquiera ([referencia §14.3](referencia.html#stdlib-i2c)).
 - **Los del sistema** —la flash, la PSRAM, el cable del IDE; en algunas, la pantalla, el sonido y la radio— no son del
   programa: pedir uno es un `RuntimeError` que lo dice. Tampoco la UART del sistema (la del cable del IDE o la de la
   consola): abrirla es «ocupada».
@@ -175,9 +179,11 @@ button, the display, the connectors. **Do not invent a pin number**: look here, 
 
 - **A pin's number** is that of the microcontroller's GPIO. On STM32 it is port × 16 + number: `PA5` is 5; `PB5`, 21;
   `PC13`, 45.
-- **The buses.** On ESP32 they go out through any of the program's pins. On RP2350 and STM32 each bus goes out through its own:
-  those in the table, already without the system's; with any other pin, the bus does not answer. If none of them fits, a
-  software I2C (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
+- **The buses.** On ESP32 they go out through any of the program's pins, except the low-power UART (on the C5, the
+  C6, the P4 and the S31, the last one), which goes out through its own. On RP2350 and STM32 each bus goes out through
+  its own. Its own are those in the table, already without the system's; with any other pin, the UART gives a
+  `RuntimeError` that lists them, and I2C and SPI do not answer. If none of them fits, a software I2C
+  (`modSoftI2C.SoftI2C(sda, scl)`) works on any two pins ([reference §14.3](referencia.html#stdlib-i2c)).
 - **The system's** —the flash, the PSRAM, the IDE's cable; on some, the display, the sound and the radio— are not the
   program's: asking for one is a `RuntimeError` that says so. Neither is the system's UART (the IDE cable's or the
   console's): opening it is «busy».
@@ -193,6 +199,8 @@ def escribe(en):
     out = [TEXTO['en' if en else 'es']]
     faltan = []
     for p in d['placas']:
+        if p.get('buses') not in json.loads(lee('buses.json')):   # sin ella, sus buses no se pueden decir
+            raise SystemExit('placas_doc: %s, sin su tabla de buses («buses» en placas.json, de buses.json)' % p['id'])
         out.append('## %s\n' % p['nombre'])
         out.append(('Image: `%s`.\n' if en else 'La imagen: `%s`.\n') % p['imagen'])
         r = responde(p['id'])
