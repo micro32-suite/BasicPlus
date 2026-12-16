@@ -6357,7 +6357,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   ZIP para que cada uno lo descomprima donde quiera, tanto en Windows como en Linux. El que quiera que se cree un
   .desktop o un bat. Se supone que un usuario que va a desarrollar aplicaciones debería saber hacerlo.»* Cerrada.
 
-#### ⏳ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · **en curso**: hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); el 5 el 16-dic, `d6e9f9b`, `7735849` y `8848396` de `runtime`, `32236f6` de `toolchain` y los scripts en BasicPlus, y el IDE del ZIP nuevo, visto con Eduardo el mismo día (lo que asomó con el 4, en `#987`, cerrada); queda ver el 10 con Eduardo)
+#### ✅ `#921` — el IDE en Linux (abierta el 1-dic · probado con Eduardo en la Ubuntu de WSL, con el ZIP de la 8.5 · hechos el 1, el 2, el 3, el 4, el 8 y el 9, `9a957e2` de `toolchain` y `d069c1e` de `runtime`; el 10 el 4-dic, `e368b4e` de `toolchain`, y el 7 el mismo día, `26a063c` de `toolchain`; de lo que asomó con el 7, el 7 el 9-dic, `d6c77e2` de `toolchain`; de lo que asomó, el 3 y el 4, resueltos por `#981` (comprobado el 11-dic); el 6 el 11-dic, `8185799` de `runtime`, `6fffb89` de `toolchain` y los scripts en BasicPlus; de lo que asomó con el 6, el 2 y el 1 el mismo día, `69d27a9` y `702c4f9` de `runtime`, el 4 el 12-dic, `779ad23` de `runtime`, y el 3, a V10 (`#985`); el 5 el 16-dic, `d6e9f9b`, `7735849` y `8848396` de `runtime`, `32236f6` de `toolchain` y los scripts en BasicPlus, y el IDE del ZIP nuevo, visto con Eduardo el mismo día (lo que asomó con el 4, en `#987`, cerrada); el 10, visto con Eduardo el 16-dic, y lo que asomó al verlo, hecho el mismo día, `1425e2e` de `toolchain` · **CERRADA el 16-dic**)
 
 Eduardo, 1-dic: *«Teníamos pendiente probar el IDE en linux»* (del H5, «la VM-Java en Linux»; y de antes, «el IDE en
 Linux»). La prueba: el ZIP de la 8.5 descomprimido en la Ubuntu de WSL (recién instalada: el OpenJDK 8 y WSLg; sin
@@ -6438,6 +6438,33 @@ su `bin/` (sin ventana).
   vacía. En Windows, la de siempre. Las pruebas del IDE que tocan el panel de la placa (`GuionSmoke`, contra el micro
   simulado), verdes. **Por ver con Eduardo:** la lista abierta, a ojo, y un USB de verdad (el FTDI por `usbipd`, o la
   Raspberry).
+- **El 10, visto con Eduardo** (16-dic, con el IDE del ZIP de prueba en la Ubuntu 22.04 de WSL): sin nada, la lista,
+  vacía (*«Los puertos salen vacios»*); con el FTDI pasado por `usbipd`, su puerto (*«Si, se ve el puerto»*).
+  **Asomó**, al conectar (su usuario, `duardo`, no está en el grupo `dialout`, y `/dev/ttyUSB0` es `crw-rw---- root
+  dialout`): el IDE dijo *«ttyUSB0 is busy: another program has it open (the IDE, connected to that board? a serial
+  monitor?) [errno() == 13]»*. El 13 es `EACCES`, sin permiso, no ocupado: purejavacomm (1.0.5, visto con `javap`)
+  reintenta abrir hasta el plazo y lanza siempre `PortInUseException`, con el errno sólo en su texto (`errno() == N`).
+  Lo mismo con un `PcUART` en la VM-Java (*«está ocupado»*), mientras la VM-C da *«no se puede abrir»* y en su stderr
+  *«sin permiso (¿el usuario está en el grupo dialout?)»*: las dos VMs, distintas. **Lo acordado** (Eduardo: *«OK»*):
+  el IDE (y `bp placa`, y la IA), con el 13, que lo diga y qué hacer; la VM-Java decide por ese errno como la VM-C por
+  el suyo (en Windows, como hoy: jtermios lo da todo por ocupado menos el 2); la documentación, con `dialout`; y lo
+  visto al buscar el `bp.bat` del que habló Eduardo (*«Hay bp.bat pero nada para linux»*): en Linux, el aviso del
+  servidor de la IA dice `bpide.bat --ia=…`, y la referencia §16 no nombra Linux. **Hecho** (16-dic, `1425e2e` de
+  `toolchain`; en BasicPlus, `AGENTS.md` y la documentación): la VM-Java lee el errno del texto de purejavacomm
+  (`PuertosPc.errnoAlAbrir`, pública para el IDE) y decide como la VM-C (`porQueNoAbre`): sin permiso, *«no se puede
+  abrir»* y el aviso de `dialout` por el stderr; `ENOENT` o `ENOTDIR`, no existe; `EBUSY` o sin errno, como antes;
+  otro, no se puede abrir, con su número. El IDE, con el 13: *«ttyUSB0: sin permiso para abrirlo: en Linux, tu usuario
+  tiene que estar en el grupo dialout (sudo usermod -aG dialout $USER, y volver a entrar)»*; vale también para `bp
+  placa` y para la IA. El aviso del servidor de la IA, con el lanzador de cada sistema (`IdePrefs.lanzadorDelIde`).
+  **Asomó, al probarlo:** `bp placa ttyUSB0`, con el nombre de la lista del IDE, buscaba una placa en la red (*«is its
+  WiFi on…?»*): `PlacaCli` toma por puerto serie también los `tty…` y los `rfcomm…` de Linux; su ayuda y `AGENTS.md`,
+  con `ttyUSB0`. La documentación: la guía del IDE §1 y la referencia §14.5.1 (`dialout`) y §16 (Linux: `bp` y
+  `ttyUSB0`). **Probado** en la Ubuntu, con el FTDI: sin el grupo, el IDE (Eduardo, con su captura) y `bp placa`
+  (`ttyUSB0` y `/dev/ttyUSB0`) lo dicen, y un `PcUART` da lo mismo en las dos VMs; con el grupo (Eduardo: `sudo
+  usermod -aG dialout duardo`; vale en una sesión nueva de WSL, sin reiniciarla), el IDE y `bp placa` abren el puerto
+  y dicen que no contesta (no hay placa detrás), y las dos VMs lo abren; y el aviso de la IA, con `./bpide` (Eduardo,
+  con su captura). En Windows, `UartPcPar` (COM40↔COM41), igual en las dos VMs, con «no existe» y «ocupado»; las
+  pruebas de la VM-Java y del compilador, bien; y la red, **VERDE** (29 min, con los mismos SKIP que la de la tarde).
 - **El 7, analizado** (4-dic, sin tocar código; **por decidir**): no es de Linux. En Windows, `bp run
   --placa=127.0.0.1:7399 samples/hello.bp` contra una VM-Java con la orden de `VmJavaRunner` (`--listen 7399
   --workdir <carpeta>`) da *«PUT_BEGIN: path escapa del workdir: /lib/Core.mod»*: el Run en la VM-Java como placa no
@@ -6603,7 +6630,7 @@ su `bin/` (sin ventana).
   - **Asomó**: `Overlay.load` con una ruta de más de 255 bytes; la VM-C la corta sin decirlo (`read_bp_string`, en
     un búfer de 256), y la VM-Java la usa entera. Como `#980` con `IO.pathAbsolute`; abierta como `#987` (Eduardo,
     12-dic: *«OK»* a que las dos lancen el mismo error).
-- **Queda:** ver el 10 con Eduardo (la lista de puertos, a ojo, y un USB de verdad). Lo demás, hecho: el 5 (16-dic,
+- **Queda:** nada (16-dic): el 10, visto con Eduardo, y lo que asomó al verlo, hechos (abajo). Y antes, el 5 (16-dic,
   abajo; y con él, que `montar-zip.sh` mire que los de Linux llevan LVGL, como mira los de Windows) y el IDE del ZIP
   nuevo (`./bpide`), visto con Eduardo el mismo día (Eduardo, 11-dic: *«Lo de ver el ZIP lo podemos hacer durante las
   pruebas finales»*) (lo que asomó con el 4 de lo que asomó con el 6, en `#987`, cerrada; lo de lo que asomó con el 7,

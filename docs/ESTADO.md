@@ -27,6 +27,27 @@
 
 ## Última sesión
 
+> **16-dic (tarde-noche, con Eduardo en la Ubuntu: `#921`)** — **El 5 y el 10, hechos y vistos: `#921`, CERRADA**
+> - **El 5, la ventana en Linux:** la SDL2 2.30.9, compilada de sus fuentes en la 22.04 por `linux_bin.py`, va a su
+>   lado en `bin/`; por software; sin `DISPLAY`, las dos VMs siguen sin ventana y lo avisan; con uno que no contesta,
+>   el 30014 (lo que decidió Eduardo, en FICHAS). El ZIP de prueba (`MONTAR_ETIQUETA=v9-prueba`), dos veces, bien en
+>   Windows y en la 22.04; y Eduardo, en WSLg, el IDE del ZIP con sus ventanas: *«Todo bien»*. Asomó el título del
+>   micro simulado, «LVGL Simulator» (con la raya, en el locale «C», Xlib no lo pasa a UTF-8): con guion. El puente de
+>   SQLite de los simulados era de antes de `#931`: rehecho.
+> - **El 10, visto:** la lista de puertos, vacía; con el FTDI por `usbipd`, su puerto. **Asomó**, al conectar sin el
+>   grupo `dialout`: «ocupado» (purejavacomm lo lanza todo así, con el errno, el 13, sólo en su texto). Ahora el IDE
+>   dice lo que es y qué hacer; la VM-Java, como la VM-C; el aviso de la IA, con `./bpide`; y `bp placa`, con los
+>   `tty…` de Linux. Eduardo, ya en `dialout` (vale en una sesión nueva de WSL, sin reiniciarla); el FTDI, devuelto a
+>   Windows (el COM18).
+> - **La red, en VERDE dos veces:** la de la tarde (31 min), tras una primera en ROJO por el host con LVGL (la red no
+>   cambia el sabor: `make GUI=1 LVGL=0` y `… sim` antes de lanzarla); y la de la noche (29 min, con los mismos SKIP).
+> - **Lo que queda de las pruebas** (se puede borrar): en la Ubuntu, `~/m32-zip-ventana`, `~/m32-921-permiso`,
+>   `~/m32-linux`, `~/m32-paso2`, `~/m32-sdl`, `~/m32-ventana` y `~/m32-x11`; en `dist/`,
+>   `Micro32-Suite-v9-prueba.zip`.
+> - **Lo que queda de V9** (Eduardo: *«queda documentar, las pruebas finales y los pendientes que van con las pruebas
+>   finales»*): las tres fichas de las pruebas finales (`#959`, el trabajo de verdad; `#982` y `#934`, esporádicas), la
+>   documentación y publicar (con las imágenes de todas las placas, del mismo árbol y con la stdlib del día).
+
 > **16-dic (tarde, con Eduardo y las placas: `#990`)** — **La 4b, en las otras ocho y con el cable: `#990`, CERRADA**
 > - Las ocho que faltaban (la S3, la C3, la C5, la C6, la P4 del kit, la P4X, la Nucleo y la DK2), con las imágenes
 >   compiladas por la mañana desde el árbol de `#953` y el `Stdlib.pack` de hoy (Eduardo, a los cuatro OK: *«OK»*; y a

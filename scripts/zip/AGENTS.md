@@ -83,7 +83,8 @@ The same `bp`, with the IDE's own upload: only what the board does not already h
 
 ```
 bp run --sim X.bp              # on the simulated micro (it starts it if it is not running, and stops it at the end)
-bp run --placa=COM22 X.bp      # on a board, by its serial port (ask the user which); one on the network: --placa=<its IP>
+bp run --placa=COM22 X.bp      # on a board, by its serial port (ask the user which; on Linux, like ttyUSB0 or ttyACM0);
+                               # one on the network: --placa=<its IP>
 bp placa COM22 ls              # its files, with their size (also: bp placa sim ls)
 bp placa COM22 get /app/X.shot # download one, with its path as ls prints it
 bp placa COM22 info            # which board it is: name, architecture, memory, flash, pins…

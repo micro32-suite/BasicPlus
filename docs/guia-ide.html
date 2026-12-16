@@ -239,7 +239,9 @@
   y van en cualquiera. Con su ventana, como en Windows: la SDL2 va con ellos
   (<code>bin/libSDL2-2.0.so.0</code>), y una GUI se abre en el escritorio; sin él (sin
   <code>DISPLAY</code>, como por SSH), sigue sin ventana y lo avisa
-  (<a href="gui.html#ej-host">GUI §23.2</a>).
+  (<a href="gui.html#ej-host">GUI §23.2</a>). Y para conectar con una placa por USB, tu usuario tiene que
+  estar en el grupo <code>dialout</code>, el de los puertos serie (<code>sudo usermod -aG dialout $USER</code>, y
+  volver a entrar): si no, al conectar, el IDE lo dice.
 </p>
 <p>
   Junto al <code>.jar</code> viajan las carpetas de las que el IDE tira solo,

@@ -2167,7 +2167,10 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
   The port belongs to whoever opens it: if it is already open —the IDE connected to that board, a serial monitor,
   another <code>PcUART</code>—, an error says so («<code>PcUART COM40: está ocupado: ya está abierto (por otro
   programa, o por éste)</code>»); and one that does not exist, too («<code>PcUART COM99: no existe (¿está enchufado?
-  ¿es otro nombre?)</code>»). No flow control, and DTR and RTS at 1, like the IDE: on an ESP32, another combination
+  ¿es otro nombre?)</code>»). On Linux, the port belongs to the <code>dialout</code> group, and your user must be in
+  it (<code>sudo usermod -aG dialout $USER</code>, then log in again): otherwise «<code>PcUART /dev/ttyUSB0: no se
+  puede abrir</code>», and the VM says why on its error output. No flow control, and DTR and RTS at 1, like the IDE:
+  on an ESP32, another combination
   resets the board or leaves it waiting to be flashed. If the device goes away (a USB cable unplugged),
   <code>write</code>, <code>read</code> and <code>available</code> throw <code>RuntimeError</code>. The timeout of a
   <code>read</code> is that of the whole read.
@@ -4015,7 +4018,8 @@ imported exactly like one living in <code>/lib</code>.</p>
 
 <p>
   From the command line, everything goes through <code>bp</code> (at the root of the installation:
-  <code>bp.bat</code>, and <code>bp</code> for bash). <code>bp build</code> compiles a source or a
+  <code>bp.bat</code> on Windows, and <code>bp</code> on Linux and for bash). <code>bp build</code> compiles a
+  source or a
   project (the <code>.mod</code> goes to <code>out/</code> next to the source) and only says where it
   went, or the errors, each one with its file (<code>App.bp:7:15: semantic error: …</code>, V8.5): the first
   ten, or all of them with <code>--max-errores=0</code>; <code>bp run</code>
@@ -4034,7 +4038,8 @@ bp run --c samples/out/Blink.mod   (on the C VM)</code></pre>
 
 <p>
   <strong>On a board or on the simulated micro</strong> (V8.5), without opening the IDE: <code>bp run --placa=COM22</code>
-  (or the IP of a board on the network) and <code>bp run --sim</code> compile, upload what is needed —the same as the
+  (on Linux, <code>ttyUSB0</code>, as in the IDE's list; or the IP of a board on the network) and
+  <code>bp run --sim</code> compile, upload what is needed —the same as the
   IDE's <em>Run on Device</em>: only what the board does not already have— and run; the output and the exit code, as
   with the PC VMs, and the argument, after the program. The simulated micro is the IDE's, with its settings and its
   folder: if it is not running, <code>bp</code> starts it and stops it at the end. <code>bp placa</code> does the rest:

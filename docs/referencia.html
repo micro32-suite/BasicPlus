@@ -2151,7 +2151,10 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// en la S3
   El puerto es de quien lo abre: si ya está abierto —el IDE conectado a esa placa, un monitor serie, otro
   <code>PcUART</code>—, un error que lo dice («<code>PcUART COM40: está ocupado: ya está abierto (por otro programa, o
   por éste)</code>»); y uno que no existe, también («<code>PcUART COM99: no existe (¿está enchufado? ¿es otro
-  nombre?)</code>»). Sin control de flujo, y con DTR y RTS a 1, como el IDE: en una ESP32, otra combinación reinicia la
+  nombre?)</code>»). En Linux, el puerto es del grupo <code>dialout</code>, y tu usuario tiene que estar en él
+  (<code>sudo usermod -aG dialout $USER</code>, y volver a entrar): si no, «<code>PcUART /dev/ttyUSB0: no se puede
+  abrir</code>», y la VM dice por qué en su salida de errores. Sin control de flujo, y con DTR y RTS a 1, como el IDE:
+  en una ESP32, otra combinación reinicia la
   placa o la deja esperando a que la graben. Si el dispositivo desaparece (un USB que se desenchufa),
   <code>write</code>, <code>read</code> y <code>available</code> lanzan <code>RuntimeError</code>. El plazo de un
   <code>read</code> es el de la lectura entera.
@@ -4008,7 +4011,7 @@ ra.onWheel := pant::rueda
 
 <p>
   Desde la línea de órdenes, todo pasa por <code>bp</code> (en la raíz de la instalación:
-  <code>bp.bat</code>, y <code>bp</code> para bash). <code>bp build</code> compila un fuente o un
+  <code>bp.bat</code> en Windows, y <code>bp</code> en Linux y para bash). <code>bp build</code> compila un fuente o un
   proyecto (el <code>.mod</code>, en <code>out/</code> junto al fuente) y dice sólo dónde quedó, o los
   errores, cada uno con su fichero (<code>App.bp:7:15: error semántico: …</code>, V8.5): los diez primeros, o
   todos con <code>--max-errores=0</code>; <code>bp run</code> compila si
@@ -4026,7 +4029,8 @@ bp run --c samples/out/Blink.mod   (con la VM-C)</code></pre>
 
 <p>
   <strong>En una placa o en el micro simulado</strong> (V8.5), sin abrir el IDE: <code>bp run --placa=COM22</code>
-  (o la IP de una placa en la red) y <code>bp run --sim</code> compilan, suben lo que haga falta —lo mismo que el
+  (en Linux, <code>ttyUSB0</code>, como en la lista del IDE; o la IP de una placa en la red) y
+  <code>bp run --sim</code> compilan, suben lo que haga falta —lo mismo que el
   <em>Run on Device</em> del IDE: sólo lo que la placa no tiene igual— y ejecutan; la salida y el código, como con las
   VMs del PC, y el argumento, detrás del programa. El micro simulado es el del IDE, con su configuración y su carpeta:
   si no está en marcha, <code>bp</code> lo arranca y lo para al acabar. <code>bp placa</code> hace lo demás:

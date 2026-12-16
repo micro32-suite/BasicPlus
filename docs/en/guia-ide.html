@@ -239,7 +239,9 @@
   and run on any. With their window, as on Windows: SDL2 comes with them
   (<code>bin/libSDL2-2.0.so.0</code>), and a GUI opens on the desktop; without one (without
   <code>DISPLAY</code>, as over SSH), it goes on without a window and says so
-  (<a href="gui.html#ej-host">GUI §23.2</a>).
+  (<a href="gui.html#ej-host">GUI §23.2</a>). And to connect to a board over USB, your user must be in
+  the <code>dialout</code> group, the serial ports' one (<code>sudo usermod -aG dialout $USER</code>, then log in
+  again): otherwise the IDE says so when connecting.
 </p>
 <p>
   Next to the <code>.jar</code> travel the folders the IDE finds by itself,
