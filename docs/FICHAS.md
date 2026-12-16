@@ -3425,6 +3425,12 @@ mantiene sola.»*
     Pico 2 y la Metro, con «uart del sistema: ninguna» (la línea de la 4a). `PLACAS.md`, sin cambios.
   - **Quedan, cuando vuelva Eduardo:** las otras ocho (la S3, la C3, la C5, la C6, la P4 del kit, la P4X, la Nucleo y
     la DK2; las STM32, con su zona formateada) y la prueba del cable en una ESP32 y en una STM32.
+  - En las cuatro, ningún módulo de la stdlib suelto en `/lib` ni en `/app`, que taparía al pack (el paso 5 del
+    lote): el 24 de 24, con la stdlib nueva.
+  - **La prueba del cable, preparada:** `UartVacia`, la de la Pico 2, en dos copias, fuera del corpus como ella. En la
+    P4 de Waveshare, la UART 1 del GPIO47 (pata 37 de su conector) al GPIO48 (pata 39). El cable de `#1000` ya no está
+    (ni el del 4 al 3): la prueba lo mira primero, dice «SIN CABLE» y acaba. En la Nucleo, la UART 6 (la LPUART1),
+    por el puente del D1 al D0 (el PG7 y el PG8) de `#1000`, si sigue.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
@@ -4736,6 +4742,21 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   driver, `pico/neopixel.c`, va siempre por la PIO 0, con la base 0).
 - **Se queda en V9** (15-dic; Eduardo, a mi propuesta de pasarla a V10, al repasar lo que quedaba abierto:
   *«#953 lo mantenemos en V9»*). Hace falta la Metro, que no está conectada.
+- **Analizada** (16-dic, sin tocar código; Eduardo, en remoto; **por decidir**):
+  - La SDK sólo cambia la base de una PIO sin ningún programa cargado (`pio_set_gpio_base`; si no, un error), y
+    `modPio` carga el de una máquina al crearla (`__pioAdd`, en el constructor de `StateMachine`), antes de saber sus
+    pines. Que la PIO pase sola a la base 16, como decía esta ficha, obliga a descargarlo en `active(true)`, cambiar la
+    base y volver a cargarlo, y sólo si la PIO no tiene otro.
+  - **La propuesta:** una propiedad de la PIO, `gpioBase` (0 o 16), que se pone antes de crear sus máquinas, como el
+    `PIO.gpio_base` de MicroPython. Con algo cargado, un error con nombre (en la PIO 0, el NeoPixel de la placa ya
+    está); con un pin fuera de su ventana, el 70016 con el porqué, en vez de «no se pudo arrancar».
+  - De paso: lo que `modPio` sólo pone hasta el 31 (sus máscaras son de 32 bits: el colector abierto de `PioI2C`, el
+    bypass de `PioSPI` y el estado inicial de los pines); y un `Neopixel` del 32 al 47, que hoy no da error y no hace
+    nada (`pico/neopixel.c` no pone la base): que elija una PIO que llegue al pin, o un error.
+  - Qué cambia: `modPio` (la propiedad y una primitiva: la stdlib entera y su pack), las dos VMs (`pio_host.c`,
+    `PioSim.java`), `pio_bp.c`, la referencia (§14.5b) y `BUILTINS.md`. La prueba: en el PC, la base 16 con los pines
+    del 16 al 29 (el simulado es un RP2350A) y los errores; en la Metro, sin cables, una máquina que pone el 40 y lo lee
+    con `in pins`, y un `Neopixel` en el 40.
 
 #### 🧊 `#952` — el depurador, los objetos por dentro: una referencia sale como «@» y un número, sin su clase ni sus campos, y una lista, sin lo que tiene (abierta el 7-dic, al cerrar el H2 · lo que faltó de verdad en la prueba del H2.4, con las globales · Eduardo, 7-dic: *«para mas adelante»*, y al cerrar el H2, *«a pendientes»*; una suelta · **a V10** el 10-dic, Eduardo: *«952 lo pasamos a V10, no es nada urgente»*)
 
@@ -6505,6 +6526,18 @@ su `bin/` (sin ventana).
   de Windows); ver el 10 y el IDE del ZIP nuevo (`./bpide`) con Eduardo, en las pruebas finales (Eduardo, 11-dic: *«Lo
   de ver el ZIP lo podemos hacer durante las pruebas finales»*) (lo que asomó con el 4 de lo que asomó con el 6, en
   `#987`; lo de lo que asomó con el 7, todo hecho o resuelto: el 3 y el 4, por `#981`).
+- **El 5, analizado** (16-dic, sin tocar código; **por decidir**): hoy los de Linux van sin LVGL, y un programa con GUI
+  corre sin ventana y sin decirlo. Las dos Ubuntu de WSL, sin la SDL2. Dos maneras:
+  - (A) Como en Windows: la SDL2 2.30.9, la del `SDL2.dll`, compilada de sus fuentes en la 22.04, en `bin/` junto a
+    los binarios (`libSDL2-2.0.so.0`, que buscan a su lado). Así carga X11 sólo al abrir la ventana, y los binarios
+    siguen pidiendo sólo la glibc: sin GUI, corren en cualquier Linux, como hoy.
+  - (B) La de la distribución, que habría que instalar: sin ella, los dos binarios no arrancan, ni sin GUI.
+  - Y en los dos sistemas, sin pantalla (por SSH, un servidor): LVGL no mira si la SDL abrió la ventana
+    (`lv_sdl_window_create`), y el programa corre sin que se vea nada, con un aviso que no dice por qué («sin
+    windowID»). La VM lo diría y pararía, con `--no-screen` en el mensaje.
+  - Propuesta, la (A). Cambian el `Makefile`, `linux_bin.py` (que compila la SDL2 y mira que los dos la lleven: la
+    otra mitad del 5), `zip_con_permisos.py`, `gui_display_sdl.c` y la documentación. Hace falta el OK para bajar
+    `SDL2-2.30.9.tar.gz` (a `third_party`, fuera de git) y que Eduardo instale en la 22.04 las cabeceras de X11.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
