@@ -91,6 +91,7 @@ Image: `bpvm_esp32_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
+| UART 0 | the system's |
 | UART | 1, 2: any of the program's |
 | The system's: not for the program | 26-37: the flash or the PSRAM; 43-44: the IDE's cable (the wire) |
 
@@ -115,6 +116,7 @@ Image: `bpvm_esp32c3_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0: any of the program's |
 | SPI | 2: any of the program's |
+| UART 0 | the system's |
 | UART | 1: any of the program's |
 | The system's: not for the program | 11-17: the flash or the PSRAM; 18-19: the IDE's cable (the wire) |
 
@@ -139,7 +141,9 @@ Image: `bpvm_esp32c5_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0: any of the program's |
 | SPI | 2: any of the program's |
+| UART 0 | the system's |
 | UART | 1: any of the program's |
+| UART 2 | TX 5 · RX 4 |
 | The system's: not for the program | 13-14: the IDE's cable (the wire); 15-22: the flash or the PSRAM |
 
 The display, its touch and the TF slot go through pins of the program's: those of its ENV lines ([the panel lines](INSTALAR_FIRMWARE.md#panel-spi)), and its page names them. I2C 0, the only one, is the board's (the touch and the expander), on 0 (SDA) and 1 (SCL), at 400 kHz, by its ENV line `i2c0`, and it is shared: `I2c.HardI2C(0, 0, 1, 400000)`; or a software one on another two pins.
@@ -165,7 +169,9 @@ Image: `bpvm_esp32c6_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0: any of the program's |
 | SPI | 2: any of the program's |
+| UART 0 | the system's |
 | UART | 1: any of the program's |
+| UART 2 | TX 5 · RX 4 |
 | The system's: not for the program | 12-13: the IDE's cable (the wire); 24-30: the flash or the PSRAM |
 
 The display and the TF slot go through pins of the program's: those of its ENV lines ([the panel lines](INSTALAR_FIRMWARE.md#panel-spi)), and its schematic names them.
@@ -184,15 +190,17 @@ Image: `bpvm_esp32p4_merged.bin`.
 | | |
 |---|---|
 | Microcontroller | `esp32p4` |
-| The program's | 0-25, 28-36, 39-54 |
+| The program's | 0-25, 28-36, 40-42, 46-54 |
 | Analog | 16-23, 49-54 |
 | PWM | all the program's |
 | Pulse counter | all the program's |
 | Open drain | all the program's |
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
-| UART | 1, 2: any of the program's |
-| The system's: not for the program | 26-27: the display; 37-38: the IDE's cable (the wire) |
+| UART 0 | the system's |
+| UART | 1, 2, 3, 4: any of the program's |
+| UART 5 | TX 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 · RX 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 |
+| The system's: not for the program | 26-27: the display; 37-38: the IDE's cable (the wire); 39, 43-45: de la tarjeta SD |
 
 I2C 0 is the board's (the touch), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.
 
@@ -245,7 +253,8 @@ Image: `bpvm_esp32p4x_merged.bin`.
 | Open drain | all the program's |
 | I2C | 0, 1: any of the program's |
 | SPI | 2, 3: any of the program's |
-| UART | 1, 2: any of the program's |
+| UART | 0, 1, 2, 3, 4: any of the program's |
+| UART 5 | TX 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 · RX 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 |
 | The system's: not for the program | 24-25: the IDE's cable (the wire); 26-27: the display |
 
 I2C 0 is the board's (the touch), on 7 (SDA) and 8 (SCL), at 100 kHz, and it is shared: `I2c.HardI2C(0, 7, 8, 100000)` uses it along with the board (its addresses are taken). For a sensor of yours, better I2C 1, on another two: `I2c.HardI2C(1, 28, 29, 100000)`.
@@ -305,7 +314,7 @@ Image: `bpvm_stm32_nucleo.bin`.
 | SPI 1 | SCK PA1, PA5, PB3, PE13, PG2 · MOSI PA7, PA12, PB5, PE15, PG4 · MISO PA6, PA11, PB4, PE14, PG3 |
 | SPI 2 | SCK PB10, PB13, PD1 · MOSI PB15, PC3, PD4 · MISO PB14, PC2, PD3 |
 | SPI 3 | SCK PB3, PC10, PG9 · MOSI PB5, PC12 · MISO PB4, PC11, PG10 |
-| UART 1 | — |
+| UART 1 | the system's |
 | UART 2 | TX PA2, PD5 · RX PA3, PA15, PD6 |
 | UART 3 | TX PA7, PB10, PC10, PD8 · RX PA5, PB11, PC11, PD9 |
 | UART 4 | TX PA0, PC10 · RX PA1, PC11 |
@@ -341,7 +350,7 @@ Image: `bpvm_stm32_dk2.bin`.
 | SPI 1 | SCK PA1, PA5, PB3 · MOSI PA7, PA12, PB5 · MISO PA6, PA11, PB4 |
 | SPI 2 | SCK PB10, PB13 · MOSI PB15, PC3, PD4 · MISO PB14, PC2 |
 | SPI 3 | SCK PB3, PC10, PG9 · MOSI PB5, PC12 · MISO PB4, PC11, PG10 |
-| UART 1 | — |
+| UART 1 | the system's |
 | UART 2 | TX PA2, PD5 · RX PA3, PA15 |
 | UART 3 | TX PA7, PB10, PC10 · RX PA5, PB11, PC11 |
 | UART 4 | TX PA0, PC10 · RX PA1, PC11 |

@@ -3003,7 +3003,7 @@ mantiene sola.»*
   (deja el `.jc.nuevo` al lado), sin `dotnet` en el PATH y con el traductor que no compila. La red, verde (23:45,
   como antes): el frente C#, 63 bien en 38 s, dentro del grupo C, que acabó en 2:17.
 
-#### 🔵 `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2, 3 (3a, las STM32; 3b, la Pico 2; 3c, las ESP32) y 4a, hechas** el 15-dic · y, de lo decidido el mismo día, **`configure` con los búferes vacíos**, hecho)
+#### ✅ `#990` — las propiedades de los dispositivos mienten: `u.baudrate := 9600` compila, la propiedad dice 9600 y la UART sigue a 115200; y una propiedad sin `set`, que la gramática dice de sólo lectura, se puede asignar (el compilador le pone uno). La UART, con el constructor aparte de abrirla, `open`, `close`, `isOpen` y `configure`, y los pines por defecto de la placa o del micro (abierta el 12-dic, al cerrar `#958` · Eduardo: *«Mira puedes hacer la propiedades de solo lectura. Y en cuanto a la clase, separar el constructor del open o el init. Lo arreglamos en V9 porque es bastante grave.»* · el paso 3, los demás dispositivos, **a V10** el 13-dic, en `#939` · **el paso 2, en cuatro partes**, el 15-dic: Eduardo, *«OK, puedes empezar»*; **las partes 1a, 1b, 1c, 2, 3 (3a, las STM32; 3b, la Pico 2; 3c, las ESP32) y 4a, hechas** el 15-dic · y, de lo decidido el mismo día, **`configure` con los búferes vacíos**, hecho · **la 4b, en las doce placas, y la prueba del cable, hechas, y CERRADA** el 16-dic)
 
 - **Lo visto** (12-dic, en las dos VMs):
   - Con la UART abierta a 115200, `u.baudrate := 9600` compila y `print u.baudrate` dice 9600, y la UART sigue a
@@ -3427,14 +3427,50 @@ mantiene sola.»*
     (`compat/informes/tanda_990_4b_16dic.md`).
   - Releídas con `placas_doc.py --lee` y `--mira`, dos veces cada una: la S31 y la P4, lo mismo que el 15-dic; la
     Pico 2 y la Metro, con «uart del sistema: ninguna» (la línea de la 4a). `PLACAS.md`, sin cambios.
-  - **Quedan, cuando vuelva Eduardo:** las otras ocho (la S3, la C3, la C5, la C6, la P4 del kit, la P4X, la Nucleo y
-    la DK2; las STM32, con su zona formateada) y la prueba del cable en una ESP32 y en una STM32.
+  - **Quedaban, para la tarde** (hecho, en el punto siguiente): las otras ocho (la S3, la C3, la C5, la C6, la P4 del
+    kit, la P4X, la Nucleo y la DK2; las STM32, con su zona formateada) y la prueba del cable en una ESP32 y en una
+    STM32.
   - En las cuatro, ningún módulo de la stdlib suelto en `/lib` ni en `/app`, que taparía al pack (el paso 5 del
     lote): el 24 de 24, con la stdlib nueva.
   - **La prueba del cable, preparada:** `UartVacia`, la de la Pico 2, en dos copias, fuera del corpus como ella. En la
     P4 de Waveshare, la UART 1 del GPIO47 (pata 37 de su conector) al GPIO48 (pata 39). El cable de `#1000` ya no está
     (ni el del 4 al 3): la prueba lo mira primero, dice «SIN CABLE» y acaba. En la Nucleo, la UART 6 (la LPUART1),
     por el puente del D1 al D0 (el PG7 y el PG8) de `#1000`, si sigue.
+- **Hecho, la 4b en las otras ocho y la prueba del cable** (16-dic, por la tarde, con Eduardo y las placas; su *«OK»* a
+  grabar las ocho, a retirar el `Stdlib` viejo y quitar los módulos sueltos, a formatear la zona de la Nucleo y de la
+  DK2 y a regrabar los packs nativos que no carguen; y *«si formatea la c6»*): la S3, la C3, la C5, la C6, la P4 del
+  kit, la P4X, la Nucleo y la DK2, con las imágenes compiladas esta mañana desde el árbol de `#953` y el
+  `Stdlib.pack` de hoy.
+  - Las ESP32, con `idf flash` (su tabla de particiones, la misma: el FS y el ENV, intactos); las STM32, por SWD y el
+    número de serie de su ST-Link. En todas, el arranque con la imagen de hoy y, al acabar, `/lib` vacía y ningún
+    módulo de la stdlib suelto en `/app` (los dos viejos de la C5, `Spi` y `Uart`, los repuso la imagen y se fueron
+    con el pack).
+  - El `Stdlib.pack`: en la S3, la C3, la P4X, la C5 y la P4 del kit, el nuevo, y el viejo retirado por su offset; en
+    la Nucleo, la DK2 y la C6, con su zona formateada (no cabía). Los nativos que no cargaban con la imagen nueva
+    («relocated for ANOTHER address»: la zona se movió una página), sellados otra vez: el `SQLite` y el `Gui` de la
+    P4X y de la P4 del kit, el `GuiMini` y el `DriverSpi` de la C6, y el `Gui` y el `DriverSpi` de la C5, que no
+    tenía GUI desde el 4-dic. El `Gui` de la DK2 cargaba (en las STM32 la zona no se mueve), y va con la zona
+    formateada. En todas, el `STATE` sin «casi»; `SqlDemo`, en la P4X y en la P4 del kit, lo mismo que en la de
+    Waveshare por la mañana.
+  - Releídas con `placas_doc.py --lee` y `--mira`: la línea de la 4a (`uart del sistema`) y, en las ESP32, las UART
+    de `#1000`; en la P4 del kit, además, los pines de su SD (el 39 y del 43 al 45, por el 70049 de la parte 7 de
+    `#931`), como en la S31. `PLACAS.md` (es y en), rehecho; `--comprobar`, las 12 al día.
+  - La tanda de la parte 7 de `#931`, placa a placa (`compat/informes/tanda_990_4b_16dic.md`): 88 de 96 bien y 8
+    saltadas, las que la placa no puede correr (las dos de la pantalla en la S3, la C3 y la Nucleo; y en la S3, que es
+    Xtensa, las dos del código nativo). Ni un DIFIERE. Las capturas de `GuiShot`, miradas: las de siempre (en la C5 y
+    en la C6, el mismo CRC que en los informes de antes).
+  - La prueba del cable, dos veces seguidas e iguales: en la Nucleo, `UartVaciaStm` por el puente del D1 al D0 (la
+    UART 6, la LPUART1); en la P4 de Waveshare, `UartVaciaEsp` con un cable del GPIO47 al GPIO48 (la UART 1). Las 10
+    comprobaciones, lo esperado, como en la Pico 2 el 15-dic: lo escrito sale antes; lo recibido y sin leer se tira;
+    el `configure` que falla (70091) no tira nada; y tras `close()` y `open()`, nada de antes.
+  - Visto al grabar: el `esptool` del IDF 6.1.1 sólo reescribe los sectores que cambian frente a la última imagen que
+    se grabó desde esa carpeta de compilación, y la P4 del kit y la de Waveshare comparten la suya: la verificación vio
+    que la placa no tenía esa imagen y la grabó entera. Y la P4 del kit se queda con 24 KB libres en su zona (con tres
+    lápidas): el próximo pack, con la zona formateada.
+  - La S31 y la P4 de Waveshare siguen con la imagen de esta mañana (sin `#953`, que allí no cambia nada): se igualan
+    al publicar.
+- **CERRADA** el 16-dic: sus pasos 1 y 2, hechos y probados (el 2, con la 4b, en las doce placas). Su paso 3 y los
+  pines de la función AUX de la RP2350, en `#939` (V10).
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 
@@ -4493,6 +4529,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **La C5, además** (lo que acechaba desde el 4-dic, el paso 2 del H9): grabada ese día con la imagen del gancho de los
   nativos, sus packs `Gui` y `DriverSpi` siguen sellados para la del 26-nov y no cargan («relocated for ANOTHER
   address»): su GUI no va. Al grabarla con el 6.1.1, regrabarlos (con el OK de Eduardo).
+- **Hecho, el 16-dic** (con la 4b de `#990`): las cuatro, grabadas con el 6.1.1 (las imágenes de esa mañana) y con la
+  tanda de la parte 7 de `#931`, bien; y en la C5, `Gui` y `DriverSpi`, sellados otra vez (Eduardo: *«OK»*): su GUI
+  vuelve, 12 de 12. Falta lo demás: su RAM, su batería de rendimiento y QIO; y en la P4, su flash.
 - **Hecho cuando:** las cuatro, compiladas y probadas con el 6.1.1 (la tanda y la batería), y QIO, medido en las que lo
   admitan y decidido por Eduardo; en la P4, lo mismo con su flash.
 

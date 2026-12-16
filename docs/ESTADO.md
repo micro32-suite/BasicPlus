@@ -27,6 +27,24 @@
 
 ## Última sesión
 
+> **16-dic (tarde, con Eduardo y las placas: `#990`)** — **La 4b, en las otras ocho y con el cable: `#990`, CERRADA**
+> - Las ocho que faltaban (la S3, la C3, la C5, la C6, la P4 del kit, la P4X, la Nucleo y la DK2), con las imágenes
+>   compiladas por la mañana desde el árbol de `#953` y el `Stdlib.pack` de hoy (Eduardo, a los cuatro OK: *«OK»*; y a
+>   formatear la C6, *«si formatea la c6»*). En todas, el `STATE` sin «casi», `/lib` vacía y `placas_doc.py` dos veces
+>   (`PLACAS.md`, rehecho: la UART del sistema, las de `#1000` y, en la P4 del kit, los pines de su SD). La tanda, 88 de
+>   96 y 8 saltadas, las que la placa no puede correr; ni un DIFIERE.
+> - Los nativos, sellados otra vez donde la imagen nueva movió la zona: la P4X y la P4 del kit (`SQLite` y `Gui`), la
+>   C6 (`GuiMini` y `DriverSpi`, con la zona formateada) y la C5 (`Gui` y `DriverSpi`: su GUI vuelve, sin ella desde el
+>   4-dic; en `#959`). La Nucleo y la DK2, con la zona formateada (el `Stdlib` nuevo no cabía).
+> - La prueba del cable, en la Nucleo (el puente del D1 al D0) y en la P4 de Waveshare (un cable del 47 al 48): lo
+>   esperado, dos veces seguidas, como en la Pico 2.
+> - **Lo que acecha:** la P4 del kit, con 24 KB libres en su zona (el próximo pack, formateándola); y el `esptool` del
+>   IDF 6.1.1 reescribe sólo lo que cambia frente a la última imagen grabada desde esa carpeta de compilación: con dos
+>   placas de la misma (las P4), la verificación lo caza y la graba entera. La S31 y la P4 de Waveshare siguen con la
+>   imagen de la mañana (sin `#953`, que allí no cambia nada): se igualan al publicar.
+> - **Lo que queda de V9 antes de la documentación y las pruebas finales:** el 5 de `#921` (el IDE en Linux, con
+>   Eduardo en casa).
+
 > **16-dic (mañana, después; en remoto: `#953`, `#938`, `#927` y `#990`)** — **`#953`, hecha y CERRADA: la PIO con los pines del 16 al 47, probada en la Metro**
 > - Eduardo, a lo de la mañana: `#938`, cerrada; `#927`, a V10; los `Stdlib` de antes, retirados en la S31, la P4 y
 >   la Metro (`44038d43`, en FICHAS); el 5 de `#921`, cuando esté en casa.
