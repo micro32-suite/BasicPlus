@@ -6620,6 +6620,54 @@ su `bin/` (sin ventana).
     otra mitad del 5), `zip_con_permisos.py`, `gui_display_sdl.c` y la documentación. Hace falta el OK para bajar
     `SDL2-2.30.9.tar.gz` (a `third_party`, fuera de git) y que Eduardo instale en la 22.04 las cabeceras de X11.
   - Eduardo, 16-dic: *«Cuando esté en casa»*: se decide entonces.
+- **La (A), decidida** (16-dic, por la tarde; Eduardo: *«ok, descarga sdl2»*). Bajado `SDL2-2.30.9.tar.gz` de la
+  release de la SDL en GitHub (`libsdl-org/SDL`, `release-2.30.9`) a `bpgenvm-c/third_party`, fuera de git: 7 681 555
+  bytes, los que da GitHub (para las de 2024 no da la suma); SHA-256
+  `24b574f71c87a763f50704bbb630cbe38298d544a1f890f099a4696b1d6beba4`. Sus 77 cabeceras, las del paquete de MinGW del
+  `SDL2.dll` (difieren las dos que se generan al compilar). Falta que Eduardo instale en la 22.04 las cabeceras de X11
+  (la parte de X11 de la lista de la SDL, su `docs/README-linux.md`); `cmake` y `pkg-config` no hacen falta: el fuente
+  trae su `configure`.
+  - **Visto al mirar el fuente:** LVGL pide a la SDL un renderer acelerado (`LV_SDL_ACCELERATED 1`, en
+    `include/lv_conf.h`). En Windows es Direct3D; en Linux, sólo los de OpenGL: sin OpenGL al compilar la SDL, o en la
+    máquina (WSL, SSH, una máquina virtual), `SDL_CreateRenderer` no da ninguno («Couldn't find matching render
+    driver») y la ventana sale vacía. **Propuesto:** en Linux, el de software (`LV_SDL_ACCELERATED 0`, sólo allí). LVGL
+    ya dibuja todo él; la SDL sólo copia la imagen a la ventana. Así no hace falta OpenGL, ni para compilar ni en la
+    máquina. Windows, como está.
+  - **Probado** (16-dic, por la tarde; Eduardo, *«prueba ahora»*, con las cabeceras de X11 ya instaladas): la SDL2,
+    compilada en la 22.04 con su `configure`: el vídeo de X11, cargado al abrir la ventana; como acelerado, sólo el
+    de OpenGL ES; y sólo pide la libc y la libm (la glibc 2.34). El `Makefile` de la VM-C, para Linux (sin commitear):
+    `SDL2_DIR`, la carpeta de la SDL; su biblioteca, copiada junto al binario, que la busca a su lado (`$ORIGIN`). En
+    Windows no cambia nada: con `LVGL=1`, `make -n` da lo mismo que antes. La VM-C de Linux con `LVGL=1`, sin avisos.
+  - `GuiDemo`, en la ventana de WSLg: con el renderer acelerado de hoy, la ventana sale negra (Eduardo: *«solo sale
+    el marco»*) y la VM avisa «sin windowID»: la 22.04 tiene OpenGL y EGL, pero no `libGLESv2`. Con el de software
+    (cambiado sólo en la copia de la prueba), la ventana enseña el programa: sus píxeles, leídos de X11, son los de
+    la captura de LVGL, 0 distintos de 153 600. Y la ventana sale a los 0,1 s con el programa y la stdlib en el disco
+    de la Linux; desde `/mnt/c`, el disco de Windows visto desde WSL, a los 3-6 s.
+  - **El de software en Linux, decidido** (Eduardo, 16-dic: *«OK, por software»*): `include/lv_conf.h`,
+    `LV_SDL_ACCELERATED` a 1 sólo con `_WIN32`.
+  - **Sin pantalla, mirado en la 22.04:** sin `DISPLAY` (por SSH, en un servidor), la VM-Java ya sigue sin ventana,
+    como con `--no-screen` (sale 0), pero la VM-C se cuelga: la SDL no falla, cae sola en su vídeo «offscreen» (una
+    ventana en memoria, que no se ve y nadie cierra) y `Gui.run()` espera para siempre (lo cortó el plazo, rc 124).
+    Y con un `DISPLAY` que no contesta (`ssh -X` sin servidor X al otro lado; probado con `:99`), la VM-Java falla
+    antes de imprimir nada: «fallo interno de la VM: java.awt.AWTError: Can't connect to X11 window server…» (sale
+    3). No puede seguir sin ventana: Java decide si hay pantalla sólo por `DISPLAY` al arrancar, y su AWT, si no
+    conecta, ya no arranca en esa JVM. **Decidido** (Eduardo, 16-dic): sin `DISPLAY`, *«Sin ventana, avisando»*: las
+    dos VMs, como con `--no-screen`, con un aviso a su salida de errores (`gui.sinPantalla`, en `mensajes/Vm`); con un
+    `DISPLAY` que no contesta, *«Error en Gui.Screen(), las dos»*: un `RuntimeError` atrapable,
+    `gui.pantallaNoContesta` («GUI: la pantalla no contesta (DISPLAY=:99): para ejecutar sin ventana, --no-screen»),
+    con su código, el 30014; como una placa cuyo panel no arranca (`#473`). La VM-C distingue los dos casos como Java:
+    por `DISPLAY`.
+  - **Hecho** (`d6e9f9b` en el runtime y `32236f6` en el toolchain): la VM-C, en `gui_display_sdl.c` (sin
+    `DISPLAY`, la ventana de `--no-screen` y el aviso; si la SDL no abre la pantalla o elige un vídeo que no se ve
+    —«offscreen», «dummy», «evdev»—, por debajo sin ventana, y el dato para el error) y en el builtin de
+    `Gui.Screen()` (sólo el PC: `BPVM_LVGL`); la VM-Java, en `GuiBackend` (lo mira una vez, antes de tocar Swing; con
+    la pantalla muerta, `start()` como sin pantalla) y en su `Gui.Screen()`. **Probado en la 22.04** (`GuiDemo` y una
+    prueba que atrapa el error), las dos VMs con la misma salida: sin `DISPLAY`, el aviso y sin ventana, sale 0; con
+    `DISPLAY=:99`, el error 30014 (sin atrapar, sale 1; atrapado, sigue, y `Gui.run()` vuelve en seguida); con
+    `--no-screen`, como antes; y en la pantalla de WSLg, la ventana. En Windows, la VM-C con `LVGL=1`, sin avisos
+    nuevos, y la ventana, como antes. **La red, en VERDE** (31 min), con los mismos SKIP que la de `#953`. Y en la
+    22.04, la biblioteca de las ventanas del Java (`libawt_xawt.so`) va en el `openjdk-8-jre-headless`: con él, la
+    VM-Java abre la ventana en la pantalla de WSLg.
 
 #### ✅ `#920` — los samples del id del BME688 por SPI dan por hecho que el sensor está en la página alta: tras el de las medidas, leen otro registro y dicen FAIL (abierta el 29-nov · vista en el H3, con el contrato del SPI · Eduardo, 5-dic: *«#920 Si»* · **hecha y CERRADA el 5-dic**, `ef5e18ff`)
 
