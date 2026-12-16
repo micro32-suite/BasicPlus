@@ -27,6 +27,26 @@
 
 ## Última sesión
 
+> **16-dic (mañana, en remoto; `#990`, `#953` y el 5 de `#921`)** — **La 4b, hecha y en cuatro placas; `#953` y el 5 de `#921`, analizados y propuestos**
+> - El código de la 4b (`2bcb5130`): `PLACAS.md` dice, sacado del IDF, por qué pines sale la UART de bajo consumo de
+>   las ESP32 (la S31 y la P4, ya con su fila; la C5 y la C6, al releerlas; la S3 y la C3 no la tienen).
+> - La S31, la P4 de Waveshare y la Metro, grabadas en remoto con su imagen y el `Stdlib.pack` de hoy, y releídas con
+>   la Pico 2 (`b5aa8911`). Las imágenes de las ESP32 del 15-dic a las 20:04 no llevaban el último cambio de
+>   `configure`: compiladas otra vez (y las STM32). `SqlDemo`, bien en las tres; la lista de la parte 7 de `#931`, 24 de
+>   24; y ningún módulo de la stdlib suelto en `/lib` ni en `/app` de las cuatro.
+> - `#953` y el 5 de `#921`, analizados y propuestos, sin tocar código (`83e993f0`, en FICHAS). `#953`: una propiedad
+>   `gpioBase` de la PIO, puesta antes de sus máquinas (la ficha decía que la PIO pasara sola a la base 16). El 5: la
+>   SDL2 2.30.9 en el ZIP de Linux, como en Windows, y el error sin pantalla.
+> - La prueba del cable, preparada (`UartVaciaEsp` y `UartVaciaStm`, en la carpeta de trabajo, de `UartVacia`): en la
+>   P4 el cable de `#1000` ya no está.
+> - **Esperan a Eduardo:** su OK a las dos propuestas (para el 5, bajar `SDL2-2.30.9.tar.gz` e instalar él las
+>   cabeceras de X11 en la 22.04); retirar los `Stdlib` de antes en la S31, la P4 y la Metro (activos y tapados);
+>   pasar a V10 `#938` (el `Ad7177`, sin el chip) y `#927` (los mensajes de la stdlib, en español).
+> - **Lo siguiente, con Eduardo y las placas:** las otras ocho de la 4b (la S3, la C3, la C5, la C6, la P4 del kit, la
+>   P4X, la Nucleo y la DK2; las STM32, con la zona formateada, con OK), por el procedimiento del lote; la prueba del
+>   cable en la P4 (del GPIO47, pata 37, al GPIO48, pata 39) y en la Nucleo (el puente del D1 al D0, si sigue). Con eso,
+>   `#990`, cerrable.
+
 > **15-dic (noche; `#931`, los dos contratos que quedaban, en la Pico 2)** — **`#931`, CERRADA**
 > - Eduardo cableó los sensores, uno cada vez. El BME688, traído de la S31, por el GP2 al GP5: `PioSpiContrato`, con su
 >   id (0x61) por los dos buses, 40 iguales y ninguna distinta. El BME280, por el GP4 y el GP5: `I2cContrato`, 43 y
