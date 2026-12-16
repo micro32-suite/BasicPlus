@@ -3410,6 +3410,21 @@ mantiene sola.»*
     `#1000`, y no traen esa UART.
   - La introducción de `PLACAS.md` (es y en): la UART de bajo consumo, por los suyos; y, con otro pin, la UART da un
     `RuntimeError` que los dice (el 70087), y el I2C y el SPI no contestan.
+- **Hecho, la 4b en cuatro placas** (16-dic, por la mañana, en remoto; Eduardo: *«Si, puedes grabar las placas»*): la
+  S31, la P4 de Waveshare y la Metro, grabadas con su imagen y el `Stdlib.pack` de hoy, y releídas, con la Pico 2.
+  - Las imágenes, compiladas otra vez: las de la P4, la S3, la C3, la C5, la C6 y la P4X, de las 20:04 del 15-dic, no
+    llevaban el `uart_flush_input` de `configure` (`280d19e`, de las 20:44; sin grabar ninguna); las de hoy, sí, sin
+    avisos. La de la S31 ya estaba al día. Las dos STM32, también otra vez (eran de las 20:03), con los cuatro avisos
+    de siempre de `builtins.c` en la Nucleo. La de la Pico, la de anoche (la de la Pico 2: `ninja`, nada que hacer).
+  - El `Stdlib.pack`, el de `bpstdlib` byte a byte (`compat/stdlib_pack.sh`). En las tres, el de antes sigue activo,
+    tapado por el nuevo (gana el último grabado, `bpvm_pack.c`); retirarlo, con el OK de Eduardo.
+  - La Metro, con la imagen del 3-dic hasta hoy: `SqlDemo`, bien, con su pack de SQLite del 26-nov. En la S31 y la
+    P4, también; y la lista de la parte 7 de `#931`, 24 de 24, como el 15-dic
+    (`compat/informes/tanda_990_4b_16dic.md`).
+  - Releídas con `placas_doc.py --lee` y `--mira`, dos veces cada una: la S31 y la P4, lo mismo que el 15-dic; la
+    Pico 2 y la Metro, con «uart del sistema: ninguna» (la línea de la 4a). `PLACAS.md`, sin cambios.
+  - **Quedan, cuando vuelva Eduardo:** las otras ocho (la S3, la C3, la C5, la C6, la P4 del kit, la P4X, la Nucleo y
+    la DK2; las STM32, con su zona formateada) y la prueba del cable en una ESP32 y en una STM32.
 
 #### 🧊 `#989` — para V10, lo que sigue de `#954`, para las matrices de LEDs: `show()` que no espera (por DMA en la RP2350, sin esperar al RMT en la ESP32), con todas las tiras a la vez, y lo de BP (una imagen de golpe, y el orden de los LEDs) (abierta el 12-dic, al cerrar `#954` · 🧊 **para V10**, Eduardo: *«OK, entendido. De momento tengo esta matriz nada mas. Pero si, en algún momento lo ampliaré a varias matrices.»*)
 

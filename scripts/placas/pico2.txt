@@ -8,5 +8,6 @@ pulsos: 0-29
 colector abierto: 0-29
 sólo entrada: ninguno
 uart: 0, 1
+uart del sistema: ninguna
 i2c: 0, 1
 spi: 0, 1
