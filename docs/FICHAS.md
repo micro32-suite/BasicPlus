@@ -2746,6 +2746,21 @@ mantiene sola.»*
   probadas, «Qué trae v8.0» en la portada), al publicar.
 - **Hecho cuando:** cada documento, al día en los dos idiomas; las herramientas de los docs, bien; y `CLAUDE.md`, al
   día.
+- **Hecho** (17-dic): los documentos, uno a uno y en los dos idiomas, cada cambio comprobado a mano (las citas
+  inglesas, contra los textos de las VMs, el compilador y el IDE; la API, con `bp api`). El manual, `6733ad10` y
+  `ae393e3c` (la `const` sin tipo); `CLAUDE.md` y lo de abrir, `7f6ec4d6`; JC y la base de datos, `7756cdd8`; la
+  portada, los README, `INSTALAR_FIRMWARE`, `PENDIENTES` y `PUBLICAR`, `31ba0c14` (y el README de `bpgenvm-c`, runtime
+  `b2785e2`); la GUI, los créditos y la chuleta, `95bcb715`; la guía del IDE, `QUICKSTART` y `AGENTS.md`, `8acca84f`;
+  «BasicPlus desde dentro», `ae393e3c`; la referencia, `e76fb88e`; el protocolo del cable, sacado del código,
+  `69278bb6` (58 peticiones y 12 mensajes; las 66 órdenes de su tabla, en el código); `Overlay.isLoaded` y la cabecera
+  de `Compress.bp`, `35833e3f`; y las copias que lleva el IDE, toolchain `977d2a9` (`af9597d2`). Las herramientas,
+  después: `doc_frags`, 911 bloques en 29 documentos, 0 FALLO (y los 80 módulos JC); `enlaces_docs`, los tres rotos de
+  siempre, de `V4_IDEAS.md`; `seo_paginas`, `guiones_doc` y `placas_doc`, al día.
+- **Queda, de Eduardo:** `opcodes.html` (el boceto del AOT de V3, 120 códigos, que la portada llama «vista
+  navegable»): quitarlo, dejarlo con su enlace aclarado o rehacerlo; las capturas del IDE de `docs/img/` (de junio, del
+  IDE de V2, las mismas en las dos guías): rehacerlas o dejarlas; y la copia `manual.html` que lleva el jar del IDE,
+  que nadie lee desde `#363` (la Ayuda abre los `docs/` de la instalación): quitarla. Y para las pruebas finales: la
+  tabla de los guiones dice «los dos kits» de la P4X sin haberlo probado en una P4X.
 
 #### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
 
