@@ -83,11 +83,10 @@ one syntax to the other.
 4. Or from the command line, in the same folder: **`bp run samples/blink.bp`**
    compiles and runs, and `bp help` tells the rest.
 
-No board is needed to start. When you have one, the ZIP also carries the nine
+No board is needed to start. When you have one, the ZIP also carries the ten
 firmware images and the packs: **[Installing the
 firmware](docs/en/INSTALAR_FIRMWARE.md)** says what to burn on each board, and
-**Run on Device** does the rest. On Linux or macOS, [build it from
-source](#build-from-source).
+the **Run on Device** button does the rest.
 
 ## Why BasicPlus
 
@@ -125,9 +124,9 @@ source](#build-from-source).
 
 ## Boards
 
-Nine firmware images, eleven boards, three architectures — and the PC, which
-runs both VMs (Windows, Linux or macOS) and, on Windows, shows the graphical
-interface in a window.
+Ten firmware images, twelve boards, three architectures — and the PC, which
+runs both VMs (Windows or Linux) and shows the graphical interface in a
+window.
 
 | Board | Chip | Screen (LVGL) | WiFi · Bluetooth | `native` (AOT) |
 |---|---|---|---|---|
@@ -138,6 +137,7 @@ interface in a window.
 | Waveshare **ESP32-C5-Touch-LCD-2.8** | ESP32-C5 — RISC-V | 240×320, SPI, touch | ✅ | RISC-V |
 | Waveshare **ESP32-P4** 4.3" | ESP32-P4 — RISC-V, 2 cores | 480×800, MIPI-DSI, touch | ✅ (through its ESP32-C6) | RISC-V |
 | Espressif **ESP32-P4-Function-EV** · **ESP32-P4X-Function-EV** | ESP32-P4 · P4X — RISC-V, 2 cores | 1024×600, MIPI-DSI, touch | untested | RISC-V |
+| Waveshare **ESP32-S31-Touch-LCD-4.3C** | ESP32-S31 — RISC-V, 2 cores | 800×480, RGB, touch | ✅ | RISC-V |
 | ST **Nucleo-U575ZI-Q** | STM32U575 — Cortex-M33 | — | — | Thumb-2 |
 | ST **Discovery STM32U5G9J-DK2** | STM32U5G9 — Cortex-M33 | 800×480, LTDC, touch | — | Thumb-2 |
 
@@ -190,20 +190,25 @@ slogan.
 - **Modules** (the Modula-2 DEFINITION model): `import` resolves against the
   module's compiled interface, which travels inside the `.mod` itself.
 - **`native function`**: compiled ahead of time to Thumb-2 (RP2350, STM32) or
-  RISC-V (ESP32-P4, C3, C5 and C6), with faults propagated to BP
+  RISC-V (ESP32-P4, C3, C5, C6 and S31), with faults propagated to BP
   `try/catch`. Inside, almost the whole language: any builtin, calls to BP,
   `try/catch/finally`; and a long one yields to the other threads and stops
-  with Stop.
+  with **Stop**.
 - **Graphical interface**: the `Gui` module over **LVGL** — ~20 OO widgets,
   forms designed in JSON (`.win`), color and fonts, touch. Since V7 LVGL comes
   in a **pack** that you burn on the board: a board without a screen doesn't
   pay for it.
 - **Standard library**: `Core`, `Math`, `IO` (files with `IO.File` and
-  `IO.TextFile`, prompt), `Str`, `Collections` (with a typed `Map`), `Stats`,
-  `Compress` (LZSS), `Log`, `Json`, `Net` (TCP client), `Air` (WiFi and
-  Bluetooth), `App`, `Packs`, `Machine` (chip id, temperature, clock, reset),
-  `Time` (dates), `Heap` (memory) and the hardware zoo: `Gpio`, `I2c`, `Spi`,
-  `Uart`, `Pwm`, `Adc`, `Rtc`, `Wdt`, `Timer`, `Pulse`, `Freq`, `Neopixel`.
+  `IO.TextFile`, prompt, and the byte streams, `IO.InputStream` and
+  `IO.OutputStream`, from `Net.Tcp` and `Uart`), `Str`, `Collections` (with a
+  typed `Map`), `Stats`, `Compress` (LZSS), `Log`, `Json`, `Net` (TCP client),
+  `Air` (WiFi and Bluetooth), `Keyboards` and `Mice` (the keyboard and the
+  mouse), `Sound`, `App`, `Overlays` (a program that loads another), `Packs`,
+  `Machine` (chip id, temperature, clock, reset), `Time` (dates), `Heap`
+  (memory), `Assert` (tests) and the hardware zoo: `Gpio`, `I2c`, `Spi`,
+  `Uart`, `Pwm`, `Adc`, `Rtc`, `Wdt`, `Timer`, `Pulse`, `Freq`, `Neopixel`; and,
+  apart, I2C and SPI in software (`modSoftI2C` and `modSoftSpi`), the RP2350's
+  PIO (`modPio`) and a serial port of the PC (`modPcUart`).
 
 The whole language, in the **[manual](https://micro32-suite.github.io/BasicPlus/en/manual.html)**;
 what it does not do yet, stated plainly, in the
@@ -211,14 +216,18 @@ what it does not do yet, stated plainly, in the
 
 ## The IDE and the board
 
-`BpIde` is a single jar (Swing): a tabbed editor with diagnostics, Run and
-Debug on the PC or inside the board — breakpoints and stepping in both —, and
-a board explorer with its files, its console (`dir`, `run`, `kill`, `autorun`,
-`log`, …) and its management: partitions, the board's environment and the
-**Packs** panel, from which the screen, SQLite or the standard library are
-burned. It reaches the board by cable or, on the boards with WiFi, over the
+`BpIde` is a single jar (Swing): a tabbed editor with diagnostics, **Run** and
+**Debug** on the PC or inside the board — breakpoints and stepping in both —,
+and a board explorer with its files, its console (`dir`, `run`, `kill`,
+`autorun`, `log`, …) and its management: partitions, the board's environment
+and the **Packs** panel, from which the screen, SQLite or the standard library
+are burned. A **script** from `guiones/` (**Scripts → Run a Script…**) sets a
+board up for the screen or the database in one go: its environment and its
+packs. It reaches the board by cable or, on the boards with WiFi, over the
 network. And when there is no board at hand, a **simulated micro**, with its
-screen.
+screen. The IDE speaks English or Spanish: the system's, or the one chosen in
+**Help → Language**; the board, English, unless its environment says
+`language=es`.
 
 On the board, **Stop** halts a program without resetting it, and **autorun**
 (`/sys/auto.txt`) starts your program on power-up — a truly standalone
@@ -241,7 +250,9 @@ mvn -f toolchain/pack/pom.xml install
 mvn -f toolchain/miVM/pom.xml install
 mvn -f toolchain/lexer-java/pom.xml install
 
-# 2. Host C VM  (add LVGL=1 for the GUI window; see bpgenvm-c/README)
+# 2. Host C VM  (add LVGL=1 for the GUI window; on Linux, also SDL2_DIR=,
+#    the folder of SDL2 2.30.9, which scripts/linux_bin.py builds;
+#    see bpgenvm-c/README)
 cd bpgenvm-c && make && cd ..
 
 # 3. Compile and run an example on BOTH VMs
@@ -256,7 +267,7 @@ java -jar toolchain/BpIde/target/BpIde-8.5.jar
 ```
 
 The firmwares are built with their usual toolchains (pico-sdk + ninja,
-ESP-IDF, STM32CubeIDE); see `bpgenvm-c/{pico,esp32,esp32c3,esp32c5,esp32c6,esp32p4,stm32}/`.
+ESP-IDF, STM32CubeIDE); see `bpgenvm-c/{pico,esp32,esp32c3,esp32c5,esp32c6,esp32p4,esp32s31,stm32}/`.
 The GUI packs (`Gui`, `GuiMini`, `DriverSpi`) are built from `bpstdlib/gui/`
 (each `.bpbuild` says how). Or grab the **prebuilt binaries** — images and
 packs — from the [latest release](https://github.com/micro32-suite/BasicPlus/releases/latest).
@@ -275,11 +286,12 @@ toolchain/    the Java side — submodule: micro32-suite/toolchain
   miVM/         Java VM + debugger + TCP daemon
   lexer-java/   BP and JC compiler: .bp/.jc → .mod + .dbg (native code inside the .mod)
   BpIde/        Swing IDE (fat-jar)
-bpgenvm-c/    C99 VM: host + firmwares for RP2350, ESP32-S3/C3/C5/C6/P4, STM32
+bpgenvm-c/    C99 VM: host + firmwares for RP2350, ESP32-S3/C3/C5/C6/P4/S31, STM32
               — submodule: micro32-suite/runtime
 bpstdlib/     standard library (.bp sources + compiled .mod); the GUI packs, in gui/
 packs/        the packs; in the repo, only Stdlib.pack (the others are built or come in the release)
 samples/      example programs
+guiones/      the IDE's scripts: setting a board up for the screen or the database
 compat/       the test net: dual-VM parity, the old formats, the endurance test
 scripts/      the packager, the generators and the tools for the docs and the corpus
 docs/         manual, GUI guide, specs (.mod, opcodes, heap, wire), backlog
@@ -294,6 +306,8 @@ In **English** and **[Spanish](README.es.md)**, also on the
 - **[Installing the firmware](docs/en/INSTALAR_FIRMWARE.md)** — flashing the
   VM on each micro (prebuilt image or built by you), and the packs a board
   with a screen needs.
+- **[The boards and their pins](docs/en/PLACAS.md)** — the pins a program can
+  use on each board, its buses, and its maker's documentation.
 - **[Language manual](https://micro32-suite.github.io/BasicPlus/en/manual.html)** —
   lexicon, types, classes, modules, exceptions, concurrency.
 - **[JC, BasicPlus with braces](https://micro32-suite.github.io/BasicPlus/en/jc.html)** —
@@ -304,6 +318,9 @@ In **English** and **[Spanish](README.es.md)**, also on the
 - **[GUI guide](https://micro32-suite.github.io/BasicPlus/en/gui.html)** — the
   `Gui` module: widgets, colors and fonts, forms (`.win`), running on host and
   board.
+- **[Databases](https://micro32-suite.github.io/BasicPlus/en/basedatos.html)** —
+  SQLite on the micro: the pack, plain SQL, `@BD` entities and the ORM with its
+  generated DAOs.
 - **[IDE guide](https://micro32-suite.github.io/BasicPlus/en/guia-ide.html)** —
   the window, projects, Run/Stop, the board explorer, the micro console and the
   debugger.

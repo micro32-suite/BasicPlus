@@ -187,7 +187,7 @@
   </p>
   <div class="badges">
     <span class="badge">V8.5</span>
-    <span class="badge">RP2350 · ESP32 S3/C3/C5/C6/P4 · STM32</span>
+    <span class="badge">RP2350 · ESP32 S3/C3/C5/C6/P4/S31 · STM32</span>
     <span class="badge">Two VMs · one byte-identical output</span>
     <span class="badge">Handle-based memory</span>
     <span class="badge">Tested on real hardware</span>
@@ -205,7 +205,7 @@
 
 <p>
   The same program you debug on your desktop later blinks an LED on a
-  Raspberry Pi Pico 2, an ESP32 (S3, C3, C5, C6 or P4) or an STM32 — no recompiling, no
+  Raspberry Pi Pico 2, an ESP32 (S3, C3, C5, C6, P4 or S31) or an STM32 — no recompiling, no
   <code>#ifdef</code>, no surprises. On a PC with no GPIO the hardware
   builtins log to the console; on the board they drive real pins. The
   bytecode is the same, byte for byte.
@@ -308,7 +308,7 @@
   </a>
   <a class="card" href="INSTALAR_FIRMWARE.md">
     <span class="t">Installing the firmware →</span>
-    <span class="d">Flash the VM on each micro (prebuilt image or built by you): Pico/Metro, ESP32 (S3, C3, C5, C6, P4), STM32; and the packs a board with a screen needs.</span>
+    <span class="d">Flash the VM on each micro (prebuilt image or built by you): Pico/Metro, ESP32 (S3, C3, C5, C6, P4, S31), STM32; and the packs a board with a screen needs.</span>
   </a>
 </div>
 
@@ -380,7 +380,7 @@
 <p style="margin-top:1.2rem">Low-level specs <em>(Spanish)</em>:</p>
 <ul class="specs">
   <li>→ <a href="../MOD_FORMAT.md"><code>.mod</code> format</a> — the bytecode binary spec.</li>
-  <li>→ <a href="../OPCODES.md">Opcodes</a> — the semantics of all 189 instructions (plus a <a href="../opcodes.html">browsable view</a>, partial: the V1 opcodes with their AOT translation).</li>
+  <li>→ <a href="../OPCODES.md">Opcodes</a> — the semantics of all 195 instructions (plus a <a href="../opcodes.html">browsable view</a>, partial: the V1 opcodes with their AOT translation).</li>
   <li>→ <a href="../HEAP_LAYOUT.md">Heap layout</a> — the runtime <code>memory[]</code>.</li>
   <li>→ <a href="../BUILTINS.md">Builtins</a> — the <code>CALL_BUILTIN</code> catalog.</li>
   <li>→ <a href="../BPVM_WIRE_PROTOCOL.md">Wire protocol</a> — the JSON-per-line PC↔board link.</li>
@@ -390,7 +390,7 @@
 <table>
   <tr><th>Platform</th><th>Transport</th><th>Notes</th></tr>
   <tr>
-    <td>PC (Windows/Linux/macOS)</td>
+    <td>PC (Windows/Linux)</td>
     <td>—</td>
     <td>Both VMs; TCP daemon for the IDE.</td>
   </tr>
@@ -420,14 +420,19 @@
     <td>LVGL GUI on a MIPI-DSI panel + touch: the panel driver comes in the image, LVGL in the <code>Gui</code> pack. A <strong>single image</strong> for the boards with revision v1.x of the chip, the Function-EV kit (EK79007 1024×600) and the Waveshare 4.3" (ST7701 480×800); the panel is chosen at <em>runtime</em> from the environment (<code>display=st7701</code>). Since V8, another one for v3.x, the <strong>ESP32-P4X</strong> (its Function-EV kit, with the same 7" panel), from the same code: the IDF does not let one image serve both revisions. By default two BP threads run at once, one per core. AOT enabled (RISC-V).</td>
   </tr>
   <tr>
+    <td><strong>ESP32-S31</strong> (RISC-V, dual core) — <em>new in V9</em>, with a screen</td>
+    <td>UART0 (its USB-UART bridge, a CH343)</td>
+    <td>The Waveshare ESP32-S31-Touch-LCD-4.3C: 16 MB of PSRAM, a TF slot, sound, WiFi and Bluetooth, and an RGB 800×480 display with touch: the panel driver comes in the image, LVGL in the <code>Gui</code> pack. What it has soldered on is told by a few environment lines (<code>sd</code>, <code>audio</code>, <code>led</code>…). By default two BP threads run at once, one per core. AOT enabled (RISC-V).</td>
+  </tr>
+  <tr>
     <td><strong>STM32</strong> (Nucleo-U575ZI-Q · Discovery U5G9J-DK2)</td>
     <td>ST-LINK VCP</td>
     <td>FS in internal flash; AOT enabled (same Cortex-M33 as the RP2350). The <strong>Discovery DK2</strong> adds an LTDC 800×480 screen + touch: the panel driver comes in the image, LVGL in the <code>Gui</code> pack. <code>Adc</code> works (ADC1, since V7); <code>Wdt</code> does not: its IWDG cannot be stopped once started.</td>
   </tr>
 </table>
 <p>
-  Nine images for eleven boards. A board with a screen needs, besides its image, the screen's
-  packs — burned from the IDE: <em>Placa</em> → <em>Packs</em> — and a RAM block for their
+  Ten images for twelve boards. A board with a screen needs, besides its image, the screen's
+  packs — burned from the IDE: <em>Board</em> → <em>Packs</em> — and a RAM block for their
   engine (<code>packRam=</code> in the environment): what to burn on each one, in
   <a href="INSTALAR_FIRMWARE.md">Installing the firmware</a>. Each one's pins and the links to its manufacturer's
   documentation, in <a href="PLACAS.md">The boards and their pins</a>.
@@ -448,8 +453,8 @@
 <p>
   This is not desk theory: the full stack has been exercised on silicon.
   On a <strong>Raspberry Pi Pico 2 / Pico 2 W</strong> (RP2350) the whole
-  hardware ladder was validated end to end — from the IDE, with
-  <em>Run on Device</em>, running the <strong>same bytecode</strong> as on
+  hardware ladder was validated end to end — from the IDE, with the
+  <em>Run on Device</em> button, running the <strong>same bytecode</strong> as on
   the PC:
 </p>
 <table>
@@ -479,7 +484,8 @@
   shares the firmware image with the Pico — one <code>.uf2</code> for both, the
   variant is detected at runtime. V6 added the <strong>ESP32-C3</strong> and
   <strong>ESP32-C6</strong> (and the UART gained a 512-byte receive ring), V7 the
-  <strong>ESP32-C5</strong> and V8 the <strong>ESP32-P4X</strong>. The V8 test round passed,
+  <strong>ESP32-C5</strong>, V8 the <strong>ESP32-P4X</strong> and V9 the
+  <strong>ESP32-S31</strong>. The V8 test round passed,
   with the images being released, on <strong>all eleven boards and three
   architectures</strong>: Pico 2, Metro, S3, C3, C5, C6, the three P4s (the Function-EV kit, the
   Waveshare and the P4X kit), Nucleo and DK2.
@@ -487,12 +493,13 @@
 
 <p>
   <strong>Boards with a screen (since V3).</strong> The GUI (LVGL) has been verified on
-  hardware on all six: <strong>STM32U5G9J-DK2</strong> (LTDC 800×480 + GT911 touch),
+  hardware on all seven: <strong>STM32U5G9J-DK2</strong> (LTDC 800×480 + GT911 touch),
   <strong>ESP32-P4-Function-EV</strong> (EK79007 1024×600), since V8 the
   <strong>ESP32-P4X-Function-EV</strong> (the same panel),
   <strong>Waveshare ESP32-P4</strong> (ST7701 480×800),
-  <strong>Waveshare ESP32-C6-LCD-1.3</strong> (ST7789 240×240 over SPI) and, since V7,
-  <strong>Waveshare ESP32-C5-Touch-LCD-2.8</strong> (ST7789 240×320 over SPI + touch) — widget
+  <strong>Waveshare ESP32-C6-LCD-1.3</strong> (ST7789 240×240 over SPI), since V7,
+  <strong>Waveshare ESP32-C5-Touch-LCD-2.8</strong> (ST7789 240×320 over SPI + touch) and,
+  since V9, <strong>Waveshare ESP32-S31-Touch-LCD-4.3C</strong> (RGB 800×480 + GT911 touch) — widget
   catalogue, colour, <code>.win</code> forms, touch and screen capture (<code>Gui.shot</code>),
   with the same bytecode on all of them. Since V7, with LVGL from a pack. The
   program's screen is the size of the panel.
@@ -529,7 +536,7 @@
 <footer>
   BasicPlus — documentation written alongside the development.
   Frontend <code>lexer-java</code> · VMs <code>miVM</code> (Java) and
-  <code>bpgenvm-c</code> (host + RP2350 / ESP32 S3·C3·C5·C6·P4 / STM32) · IDE
+  <code>bpgenvm-c</code> (host + RP2350 / ESP32 S3·C3·C5·C6·P4·S31 / STM32) · IDE
   <code>BpIde</code>. MIT license.
 </footer>
 

@@ -77,17 +77,16 @@ programa de una sintaxis a la otra.
 2. Descarga **`Micro32-Suite-8.5-win.zip`** de la
    [última versión](https://github.com/micro32-suite/BasicPlus/releases/latest)
    y descomprímelo donde quieras.
-3. Ejecuta **`bpide.bat`**. Abre `samples/blink.bp`, pulsa **Compile** y
-   después **Run**: la salida aparece en la consola. Para la interfaz gráfica,
-   lo mismo con `samples/GuiColorDemo.bp`, con **Run Window**.
+3. Ejecuta **`bpide.bat`**. Abre `samples/blink.bp`, pulsa **Compilar** y
+   después **Ejecutar**: la salida aparece en la consola. Para la interfaz
+   gráfica, lo mismo con `samples/GuiColorDemo.bp` y el botón **Con ventana**.
 4. O desde la línea de órdenes, en la misma carpeta: **`bp run samples/blink.bp`**
    compila y ejecuta, y `bp help` cuenta lo demás.
 
 Para empezar no hace falta placa. Cuando la tengas, el ZIP trae también las
-nueve imágenes de firmware y los packs: **[Instalar el
-firmware](docs/INSTALAR_FIRMWARE.md)** dice qué grabar en cada placa, y
-**Run on Device** hace el resto. En Linux o macOS, [compílalo desde el
-código](#compilar-desde-el-código).
+diez imágenes de firmware y los packs: **[Instalar el
+firmware](docs/INSTALAR_FIRMWARE.md)** dice qué grabar en cada placa, y el
+botón **En la placa** hace el resto.
 
 ## Por qué BasicPlus
 
@@ -124,9 +123,9 @@ código](#compilar-desde-el-código).
 
 ## Placas
 
-Nueve imágenes de firmware, once placas, tres arquitecturas — y el PC, que
-ejecuta las dos VMs (Windows, Linux o macOS) y, en Windows, enseña la interfaz
-gráfica en una ventana.
+Diez imágenes de firmware, doce placas, tres arquitecturas — y el PC, que
+ejecuta las dos VMs (Windows o Linux) y enseña la interfaz gráfica en una
+ventana.
 
 | Placa | Chip | Pantalla (LVGL) | WiFi · Bluetooth | `native` (AOT) |
 |---|---|---|---|---|
@@ -137,6 +136,7 @@ gráfica en una ventana.
 | Waveshare **ESP32-C5-Touch-LCD-2.8** | ESP32-C5 — RISC-V | 240×320, SPI, táctil | ✅ | RISC-V |
 | Waveshare **ESP32-P4** 4,3" | ESP32-P4 — RISC-V, 2 núcleos | 480×800, MIPI-DSI, táctil | ✅ (por su ESP32-C6) | RISC-V |
 | Espressif **ESP32-P4-Function-EV** · **ESP32-P4X-Function-EV** | ESP32-P4 · P4X — RISC-V, 2 núcleos | 1024×600, MIPI-DSI, táctil | sin probar | RISC-V |
+| Waveshare **ESP32-S31-Touch-LCD-4.3C** | ESP32-S31 — RISC-V, 2 núcleos | 800×480, RGB, táctil | ✅ | RISC-V |
 | ST **Nucleo-U575ZI-Q** | STM32U575 — Cortex-M33 | — | — | Thumb-2 |
 | ST **Discovery STM32U5G9J-DK2** | STM32U5G9 — Cortex-M33 | 800×480, LTDC, táctil | — | Thumb-2 |
 
@@ -190,20 +190,25 @@ un eslogan.
 - **Módulos** (modelo DEFINITION de Modula-2): `import` resuelve contra la
   interfaz compilada del módulo, que viaja dentro del propio `.mod`.
 - **`native function`**: compilada por adelantado a Thumb-2 (RP2350, STM32) o
-  RISC-V (ESP32-P4, C3, C5 y C6), con los faults propagados al `try/catch` de
-  BP. Dentro, casi todo el lenguaje: cualquier builtin, llamadas a BP,
-  `try/catch/finally`; y una larga cede a los demás hilos y se para con Stop.
+  RISC-V (ESP32-P4, C3, C5, C6 y S31), con los faults propagados al `try/catch`
+  de BP. Dentro, casi todo el lenguaje: cualquier builtin, llamadas a BP,
+  `try/catch/finally`; y una larga cede a los demás hilos y se detiene con
+  **Parar**.
 - **Interfaz gráfica**: el módulo `Gui` sobre **LVGL** — ~20 widgets OO,
   formularios diseñados en JSON (`.win`), color y fuentes, táctil. Desde V7,
   LVGL va en un **pack** que se graba en la placa: la que no tiene pantalla no
   lo paga.
 - **Biblioteca estándar**: `Core`, `Math`, `IO` (ficheros con `IO.File` e
-  `IO.TextFile`, prompt), `Str`, `Collections` (con un `Map` tipado), `Stats`,
-  `Compress` (LZSS), `Log`, `Json`, `Net` (cliente TCP), `Air` (la WiFi y el
-  Bluetooth), `App`, `Packs`, `Machine` (id del chip, temperatura, reloj,
-  reset), `Time` (fechas), `Heap` (memoria) y el zoo de hardware: `Gpio`,
-  `I2c`, `Spi`, `Uart`, `Pwm`, `Adc`, `Rtc`, `Wdt`, `Timer`, `Pulse`, `Freq`,
-  `Neopixel`.
+  `IO.TextFile`, prompt, y los streams de bytes, `IO.InputStream` e
+  `IO.OutputStream`, de `Net.Tcp` y `Uart`), `Str`, `Collections` (con un `Map`
+  tipado), `Stats`, `Compress` (LZSS), `Log`, `Json`, `Net` (cliente TCP), `Air`
+  (la WiFi y el Bluetooth), `Keyboards` y `Mice` (el teclado y el ratón),
+  `Sound`, `App`, `Overlays` (un programa que carga a otro), `Packs`, `Machine`
+  (id del chip, temperatura, reloj, reset), `Time` (fechas), `Heap` (memoria),
+  `Assert` (las pruebas) y el zoo de hardware: `Gpio`, `I2c`, `Spi`, `Uart`,
+  `Pwm`, `Adc`, `Rtc`, `Wdt`, `Timer`, `Pulse`, `Freq`, `Neopixel`; y, aparte,
+  el I2C y el SPI por software (`modSoftI2C` y `modSoftSpi`), la PIO de la
+  RP2350 (`modPio`) y un puerto serie del PC (`modPcUart`).
 
 Todo el lenguaje, en el **[manual](https://micro32-suite.github.io/BasicPlus/manual.html)**;
 lo que aún no hace, dicho sin adornos, en las
@@ -211,15 +216,20 @@ lo que aún no hace, dicho sin adornos, en las
 
 ## El IDE y la placa
 
-`BpIde` es un único jar (Swing): editor con pestañas y diagnósticos, Run y
-Debug en el PC o dentro de la placa —breakpoints y paso a paso en los dos—, y
-un explorador de la placa con sus ficheros, su consola (`dir`, `run`, `kill`,
-`autorun`, `log`, …) y su gestión: las particiones, el entorno de la placa y
-el panel de **Packs**, desde el que se graban la pantalla, SQLite o la
-biblioteca estándar. Llega a la placa por cable o, en las que tienen WiFi, por
-la red. Y cuando no hay placa a mano, un **micro simulado**, con su pantalla.
+`BpIde` es un único jar (Swing): editor con pestañas y diagnósticos,
+**Ejecutar** y **Depurar** en el PC o dentro de la placa —breakpoints y paso a
+paso en los dos—, y un explorador de la placa con sus ficheros, su consola
+(`dir`, `run`, `kill`, `autorun`, `log`, …) y su gestión: las particiones, el
+entorno de la placa y el panel de **Packs**, desde el que se graban la
+pantalla, SQLite o la biblioteca estándar. Un **guion** de los de `guiones/`
+(**Guiones → Ejecutar un guion…**) prepara una placa de una vez para la
+pantalla o la base de datos: su entorno y sus packs. Llega a la placa por cable
+o, en las que tienen WiFi, por la red. Y cuando no hay placa a mano, un **micro
+simulado**, con su pantalla. El IDE habla español o inglés: el del sistema, o
+el que se elija en **Ayuda → Idioma**; la placa, inglés, salvo con
+`language=es` en su entorno.
 
-En la placa, **Stop** para un programa sin resetearla, y el **autorun**
+En la placa, **Parar** detiene un programa sin resetearla, y el **autorun**
 (`/sys/auto.txt`) arranca tu programa al encender —un dispositivo autónomo de
 verdad—; el IDE puede conectarse después y recuperar el control. El cable
 tiene su propio hilo de SO, aparte del programa: el IDE sigue hablando con la
@@ -240,7 +250,9 @@ mvn -f toolchain/pack/pom.xml install
 mvn -f toolchain/miVM/pom.xml install
 mvn -f toolchain/lexer-java/pom.xml install
 
-# 2. VM C de host  (añade LVGL=1 para la ventana de la GUI; ver bpgenvm-c/README)
+# 2. VM C de host  (añade LVGL=1 para la ventana de la GUI; en Linux, también
+#    SDL2_DIR=, la carpeta de la SDL2 2.30.9, que compila scripts/linux_bin.py;
+#    ver bpgenvm-c/README)
 cd bpgenvm-c && make && cd ..
 
 # 3. Compilar y ejecutar un ejemplo en AMBAS VMs
@@ -255,7 +267,7 @@ java -jar toolchain/BpIde/target/BpIde-8.5.jar
 ```
 
 Los firmwares se compilan con sus toolchains habituales (pico-sdk + ninja,
-ESP-IDF, STM32CubeIDE); ver `bpgenvm-c/{pico,esp32,esp32c3,esp32c5,esp32c6,esp32p4,stm32}/`.
+ESP-IDF, STM32CubeIDE); ver `bpgenvm-c/{pico,esp32,esp32c3,esp32c5,esp32c6,esp32p4,esp32s31,stm32}/`.
 Los packs de la GUI (`Gui`, `GuiMini`, `DriverSpi`) se construyen desde
 `bpstdlib/gui/` (cada `.bpbuild` dice cómo). O coge los **binarios
 precompilados** —imágenes y packs— de la [última versión](https://github.com/micro32-suite/BasicPlus/releases/latest).
@@ -274,11 +286,12 @@ toolchain/    lo de Java — submódulo: micro32-suite/toolchain
   miVM/         VM Java + debugger + daemon TCP
   lexer-java/   compilador de BP y JC: .bp/.jc → .mod + .dbg (el código nativo va dentro del .mod)
   BpIde/        IDE Swing (fat-jar)
-bpgenvm-c/    VM C99: host + firmwares de RP2350, ESP32-S3/C3/C5/C6/P4, STM32
+bpgenvm-c/    VM C99: host + firmwares de RP2350, ESP32-S3/C3/C5/C6/P4/S31, STM32
               — submódulo: micro32-suite/runtime
 bpstdlib/     biblioteca estándar (fuentes .bp + .mod compilados); los packs de la GUI, en gui/
 packs/        los packs; en el repo, sólo Stdlib.pack (los demás se construyen o vienen en la release)
 samples/      programas de ejemplo
+guiones/      los guiones del IDE: preparar una placa para la pantalla o la base de datos
 compat/       la red de pruebas: la paridad dual-VM, los formatos viejos, la de resistencia
 scripts/      el empaquetador, los generadores y las herramientas de los documentos y el corpus
 docs/         manual, guía gráfica, specs (.mod, opcodes, heap, wire), backlog
@@ -293,6 +306,8 @@ En **español** y en **[inglés](README.md)**, también en la
 - **[Instalar el firmware](docs/INSTALAR_FIRMWARE.md)** — flashear la VM en
   cada micro (imagen precompilada o compilada por ti), y los packs que pide
   una placa con pantalla.
+- **[Las placas y sus pines](docs/PLACAS.md)** — los pines que un programa
+  puede usar en cada placa, sus buses, y la documentación de su fabricante.
 - **[Manual del lenguaje](https://micro32-suite.github.io/BasicPlus/manual.html)** —
   léxico, tipos, clases, módulos, excepciones, concurrencia.
 - **[JC, BasicPlus con llaves](https://micro32-suite.github.io/BasicPlus/jc.html)** —
@@ -303,9 +318,12 @@ En **español** y en **[inglés](README.md)**, también en la
 - **[Guía de interfaz gráfica](https://micro32-suite.github.io/BasicPlus/gui.html)** —
   el módulo `Gui`: widgets, color y fuentes, formularios (`.win`), ejecución
   en host y placa.
+- **[Bases de datos](https://micro32-suite.github.io/BasicPlus/basedatos.html)** —
+  SQLite en el micro: el pack, SQL directo, entidades `@BD` y el ORM con sus
+  DAO generados.
 - **[Guía del IDE](https://micro32-suite.github.io/BasicPlus/guia-ide.html)** —
-  la ventana, proyectos, Run/Stop, el explorador de la placa, la consola del
-  micro y el depurador.
+  la ventana, proyectos, Ejecutar/Parar, el explorador de la placa, la consola
+  del micro y el depurador.
 - **[Cómo se prueba BasicPlus](https://micro32-suite.github.io/BasicPlus/pruebas.html)** —
   todas las pruebas que pasa cada versión, en el PC y en las placas, con sus
   números y los fallos que cazaron.

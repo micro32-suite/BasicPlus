@@ -7,7 +7,7 @@
 A general-purpose language for 32-bit microcontrollers: modern BASIC syntax, object orientation, a **graphical interface** and a first-class debugger. It compiles to bytecode that runs **identically** on the PC and on the micro.
 
 - V8.5
-- RP2350 · ESP32 S3/C3/C5/C6/P4 · STM32
+- RP2350 · ESP32 S3/C3/C5/C6/P4/S31 · STM32
 - Two VMs · one byte-identical output
 - Handle-based memory
 - Tested on real hardware
@@ -17,7 +17,7 @@ A general-purpose language for 32-bit microcontrollers: modern BASIC syntax, obj
 
 `GuiColorDemo` on a board — GUI with LVGL. The same bytecode runs on the PC and on the micro.
 
-The same program you debug on your desktop later blinks an LED on a Raspberry Pi Pico 2, an ESP32 (S3, C3, C5, C6 or P4) or an STM32 — no recompiling, no `#ifdef`, no surprises. On a PC with no GPIO the hardware builtins log to the console; on the board they drive real pins. The bytecode is the same, byte for byte.
+The same program you debug on your desktop later blinks an LED on a Raspberry Pi Pico 2, an ESP32 (S3, C3, C5, C6, P4 or S31) or an STM32 — no recompiling, no `#ifdef`, no surprises. On a PC with no GPIO the hardware builtins log to the console; on the board they drive real pins. The bytecode is the same, byte for byte.
 
 ```
 // blink.bp — blinks the Pico on-board LED (GP25) using the OO API.
@@ -71,7 +71,7 @@ And also: what was pending from V7 and what came up along the way, fixed; string
 ## Getting started
 
 - [Quick start → Zero to blink, platform by platform: compile, run on the PC and upload to the board.](QUICKSTART.md)
-- [Installing the firmware → Flash the VM on each micro (prebuilt image or built by you): Pico/Metro, ESP32 (S3, C3, C5, C6, P4), STM32; and the packs a board with a screen needs.](INSTALAR_FIRMWARE.md)
+- [Installing the firmware → Flash the VM on each micro (prebuilt image or built by you): Pico/Metro, ESP32 (S3, C3, C5, C6, P4, S31), STM32; and the packs a board with a screen needs.](INSTALAR_FIRMWARE.md)
 
 ## The language and the tools
 
@@ -96,7 +96,7 @@ And also: what was pending from V7 and what came up along the way, fixed; string
 Low-level specs *(Spanish)*:
 
 - → [`.mod` format](../MOD_FORMAT.md) — the bytecode binary spec.
-- → [Opcodes](../OPCODES.md) — the semantics of all 189 instructions (plus a [browsable view](../opcodes.html), partial: the V1 opcodes with their AOT translation).
+- → [Opcodes](../OPCODES.md) — the semantics of all 195 instructions (plus a [browsable view](../opcodes.html), partial: the V1 opcodes with their AOT translation).
 - → [Heap layout](../HEAP_LAYOUT.md) — the runtime `memory[]`.
 - → [Builtins](../BUILTINS.md) — the `CALL_BUILTIN` catalog.
 - → [Wire protocol](../BPVM_WIRE_PROTOCOL.md) — the JSON-per-line PC↔board link.
@@ -105,21 +105,22 @@ Low-level specs *(Spanish)*:
 
 | Platform | Transport | Notes |
 |---|---|---|
-| PC (Windows/Linux/macOS) | — | Both VMs; TCP daemon for the IDE. |
+| PC (Windows/Linux) | — | Both VMs; TCP daemon for the IDE. |
 | Raspberry Pi **Pico 2** and Adafruit **Metro RP2350** (Cortex-M33, dual core) | USB-CDC | A **single image** for both boards: the variant (A/B) is detected in hardware; board name and pins come from `/sys/board.json`; the Metro's PSRAM is enabled in the environment (`psram=1`). By default two BP threads run at once, one per core. AOT enabled. |
 | **ESP32-S3** (Xtensa LX7, dual core) | UART0 | Persistent FS on a dedicated partition; console over native USB. 8 MB PSRAM as the VM heap, and a pack area. By default two BP threads run at once, one per core. `native` runs interpreted (no AOT on Xtensa). |
 | **ESP32-C3** and **ESP32-C6** (RISC-V without FPU, single core) — *since V6* | USB-Serial-JTAG (the only USB) | Same ESP-IDF port; the console goes over UART0. No PSRAM: the VM gets up to 128 KB. The Waveshare **C6** (ESP32-C6-LCD-1.3) has an **SPI** display, ST7789 240×240 with no touch, painted by the `GuiMini` and `DriverSpi` packs (with the `Stdlib` pack too, or the GUI doesn't fit). A pack area on both. AOT enabled since V7 (`ilp32`). |
 | **ESP32-C5** (RISC-V without FPU, single core) — *new in V7*, with a screen | USB-Serial-JTAG (the only USB) | The Waveshare ESP32-C5-Touch-LCD-2.8: 8 MB of PSRAM for the VM, 32 MB of flash, a TF slot and an ST7789 240×320 **SPI** display with touch, painted by the `Gui` and `DriverSpi` packs. The console goes over UART0. AOT enabled (`ilp32`). |
 | **ESP32-P4** (RISC-V, dual core) — with a screen | UART; on the P4X, USB-Serial-JTAG | LVGL GUI on a MIPI-DSI panel + touch: the panel driver comes in the image, LVGL in the `Gui` pack. A **single image** for the boards with revision v1.x of the chip, the Function-EV kit (EK79007 1024×600) and the Waveshare 4.3" (ST7701 480×800); the panel is chosen at *runtime* from the environment (`display=st7701`). Since V8, another one for v3.x, the **ESP32-P4X** (its Function-EV kit, with the same 7" panel), from the same code: the IDF does not let one image serve both revisions. By default two BP threads run at once, one per core. AOT enabled (RISC-V). |
+| **ESP32-S31** (RISC-V, dual core) — *new in V9*, with a screen | UART0 (its USB-UART bridge, a CH343) | The Waveshare ESP32-S31-Touch-LCD-4.3C: 16 MB of PSRAM, a TF slot, sound, WiFi and Bluetooth, and an RGB 800×480 display with touch: the panel driver comes in the image, LVGL in the `Gui` pack. What it has soldered on is told by a few environment lines (`sd`, `audio`, `led`…). By default two BP threads run at once, one per core. AOT enabled (RISC-V). |
 | **STM32** (Nucleo-U575ZI-Q · Discovery U5G9J-DK2) | ST-LINK VCP | FS in internal flash; AOT enabled (same Cortex-M33 as the RP2350). The **Discovery DK2** adds an LTDC 800×480 screen + touch: the panel driver comes in the image, LVGL in the `Gui` pack. `Adc` works (ADC1, since V7); `Wdt` does not: its IWDG cannot be stopped once started. |
 
-Nine images for eleven boards. A board with a screen needs, besides its image, the screen's packs — burned from the IDE: *Placa* → *Packs* — and a RAM block for their engine (`packRam=` in the environment): what to burn on each one, in [Installing the firmware](INSTALAR_FIRMWARE.md). Each one's pins and the links to its manufacturer's documentation, in [The boards and their pins](PLACAS.md).
+Ten images for twelve boards. A board with a screen needs, besides its image, the screen's packs — burned from the IDE: *Board* → *Packs* — and a RAM block for their engine (`packRam=` in the environment): what to burn on each one, in [Installing the firmware](INSTALAR_FIRMWARE.md). Each one's pins and the links to its manufacturer's documentation, in [The boards and their pins](PLACAS.md).
 
 On all of them: the cable has a system thread of its own, `io`, apart from the program, so the board keeps answering the cable while the program runs — and, since V7, also lists and reads files —; a "wire v1" REPL with file upload, remote RUN and a run argument (`run X <arg>`), **Stop** (cooperative KILL without resetting the board), **autorun** (`/sys/auto.txt` starts your program on power-up, and the IDE can attach live), unified exit codes and on-device debugging with breakpoints (while debugging, the program's threads take turns, as on a single core). On the dual-core boards, `vm.cores=1` and `vm.runs=1` in the environment take the board back to one core without reflashing.
 
 ## Verified on real hardware
 
-This is not desk theory: the full stack has been exercised on silicon. On a **Raspberry Pi Pico 2 / Pico 2 W** (RP2350) the whole hardware ladder was validated end to end — from the IDE, with *Run on Device*, running the **same bytecode** as on the PC:
+This is not desk theory: the full stack has been exercised on silicon. On a **Raspberry Pi Pico 2 / Pico 2 W** (RP2350) the whole hardware ladder was validated end to end — from the IDE, with the *Run on Device* button, running the **same bytecode** as on the PC:
 
 | Subsystem | On-board test |
 |---|---|
@@ -134,9 +135,9 @@ This is not desk theory: the full stack has been exercised on silicon. On a **Ra
 | Watchdog | feed / timeout / disable ✅ |
 | Timers | hardware alarms (polling, synchronized, stopwatch) ✅ |
 
-On the **STM32** (Nucleo-U575ZI-Q) the **four critical buses** were also validated on the board with real sensors: GPIO, **SPI** (BME688), **UART** (loopback) and **I2C** (BME280, T/P). And on the **ESP32-S3** (DevKitC) those **same four buses** were validated on the board with real sensors (BME688 over SPI, BME280 over I2C, GPIO and UART loopbacks) — the **three families are on par**. On STM32 and ESP32 the non-critical peripherals work too (PWM, ADC and RTC; the STM32's external ADC since V7); the watchdog, on the ESP32s — the STM32 has none, on purpose: its IWDG cannot be stopped once started. The **Metro RP2350B** shares the firmware image with the Pico — one `.uf2` for both, the variant is detected at runtime. V6 added the **ESP32-C3** and **ESP32-C6** (and the UART gained a 512-byte receive ring), V7 the **ESP32-C5** and V8 the **ESP32-P4X**. The V8 test round passed, with the images being released, on **all eleven boards and three architectures**: Pico 2, Metro, S3, C3, C5, C6, the three P4s (the Function-EV kit, the Waveshare and the P4X kit), Nucleo and DK2.
+On the **STM32** (Nucleo-U575ZI-Q) the **four critical buses** were also validated on the board with real sensors: GPIO, **SPI** (BME688), **UART** (loopback) and **I2C** (BME280, T/P). And on the **ESP32-S3** (DevKitC) those **same four buses** were validated on the board with real sensors (BME688 over SPI, BME280 over I2C, GPIO and UART loopbacks) — the **three families are on par**. On STM32 and ESP32 the non-critical peripherals work too (PWM, ADC and RTC; the STM32's external ADC since V7); the watchdog, on the ESP32s — the STM32 has none, on purpose: its IWDG cannot be stopped once started. The **Metro RP2350B** shares the firmware image with the Pico — one `.uf2` for both, the variant is detected at runtime. V6 added the **ESP32-C3** and **ESP32-C6** (and the UART gained a 512-byte receive ring), V7 the **ESP32-C5**, V8 the **ESP32-P4X** and V9 the **ESP32-S31**. The V8 test round passed, with the images being released, on **all eleven boards and three architectures**: Pico 2, Metro, S3, C3, C5, C6, the three P4s (the Function-EV kit, the Waveshare and the P4X kit), Nucleo and DK2.
 
-**Boards with a screen (since V3).** The GUI (LVGL) has been verified on hardware on all six: **STM32U5G9J-DK2** (LTDC 800×480 + GT911 touch), **ESP32-P4-Function-EV** (EK79007 1024×600), since V8 the **ESP32-P4X-Function-EV** (the same panel), **Waveshare ESP32-P4** (ST7701 480×800), **Waveshare ESP32-C6-LCD-1.3** (ST7789 240×240 over SPI) and, since V7, **Waveshare ESP32-C5-Touch-LCD-2.8** (ST7789 240×320 over SPI + touch) — widget catalogue, colour, `.win` forms, touch and screen capture (`Gui.shot`), with the same bytecode on all of them. Since V7, with LVGL from a pack. The program's screen is the size of the panel.
+**Boards with a screen (since V3).** The GUI (LVGL) has been verified on hardware on all seven: **STM32U5G9J-DK2** (LTDC 800×480 + GT911 touch), **ESP32-P4-Function-EV** (EK79007 1024×600), since V8 the **ESP32-P4X-Function-EV** (the same panel), **Waveshare ESP32-P4** (ST7701 480×800), **Waveshare ESP32-C6-LCD-1.3** (ST7789 240×240 over SPI), since V7, **Waveshare ESP32-C5-Touch-LCD-2.8** (ST7789 240×320 over SPI + touch) and, since V9, **Waveshare ESP32-S31-Touch-LCD-4.3C** (RGB 800×480 + GT911 touch) — widget catalogue, colour, `.win` forms, touch and screen capture (`Gui.shot`), with the same bytecode on all of them. Since V7, with LVGL from a pack. The program's screen is the size of the panel.
 
 ## Credits
 
@@ -146,4 +147,4 @@ BasicPlus is a stack of its own from top to bottom — compiler, two virtual mac
 
 > **The name.** BasicPlus is a homage to **Digital Equipment Corporation's BASIC-PLUS**, the structured dialect that ran under RSTS/E on the PDP-11s through the 70s and 80s — the BASIC whole systems were written in, and a generation learned to program with. The same idea (a language that is easy to read but doesn't treat you like a beginner) transplanted to today's small hardware.
 
-BasicPlus — documentation written alongside the development. Frontend `lexer-java` · VMs `miVM` (Java) and `bpgenvm-c` (host + RP2350 / ESP32 S3·C3·C5·C6·P4 / STM32) · IDE `BpIde`. MIT license.
+BasicPlus — documentation written alongside the development. Frontend `lexer-java` · VMs `miVM` (Java) and `bpgenvm-c` (host + RP2350 / ESP32 S3·C3·C5·C6·P4·S31 / STM32) · IDE `BpIde`. MIT license.

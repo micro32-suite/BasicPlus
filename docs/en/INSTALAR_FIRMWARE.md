@@ -34,14 +34,13 @@ The same folder holds one more file, which is not BasicPlus's:
 provides the radio on the Waveshare P4 ([its WiFi and Bluetooth](#p4-waveshare-radio)).
 
 <a id="instalar-primera-vez"></a>
-After flashing, the flow is the same everywhere: IDE → Explorer →
-**Connect** to the serial port → Run on Device / console / `autorun` (see
+After flashing, the flow is the same everywhere: IDE → board explorer →
+**Connect** to the serial port → **Run on Device** / console / `autorun` (see
 [QUICKSTART](QUICKSTART.md)). And two more steps, the first time only:
 
 - **A new board comes without partitions.** On connecting, the IDE offers
-  to open **Gestión de placa** (board management): *Proponer defaults*
-  (propose defaults) → *Aplicar tamaños* (apply sizes), and the board
-  restarts with its
+  to open **Board Management**: *Propose Defaults* → *Apply Sizes*, and the
+  board restarts with its
   filesystem and its pack zone ([IDE guide §9.2](guia-ide.html#particiones)).
   The C5 and the Waveshare P4, with 32 MB of flash, lay themselves out.
 - **A board with a display needs its packs** —the C5, the C6, the P4s, the
@@ -73,12 +72,13 @@ After flashing, the flow is the same everywhere: IDE → Explorer →
 
 > Board configuration comes in two halves. **Identity and pins** (`name`,
 > `ledPin`, `neopixelPin`) → `/sys/board.json`, and only on RP2350.
-> **Everything else** → the board's **ENV** (the IDE's **Entorno**
-> (environment) button): the PSRAM (`psram=1` on the Metro), the panel
+> **Everything else** → the board's **ENV** (the IDE's **Environment**
+> button): the PSRAM (`psram=1` on the Metro), the panel
 > (`display=st7701` on the Waveshare P4; the SPI panel lines on the C5 and
 > the C6), the RAM block for packs (`packRam`, `SQLite`), the card (`sd`),
 > what the board has soldered on (`led`, `rs485`, `can` and `conector`, on
-> the S31) and the cores (`vm.runs`, `vm.cores`). The ENV lives in its own
+> the S31), the cores (`vm.runs`, `vm.cores`) and the language of what the
+> board says (`language=es`, Spanish; without the key, English). The ENV lives in its own
 > partition, is read at boot —after changing it, `reset`— and survives a
 > reflash. The keys are in the [IDE guide §9.3](guia-ide.html#entorno).
 
@@ -91,11 +91,11 @@ After flashing, the flow is the same everywhere: IDE → Explorer →
 > `vm.runs=1` in the ENV. A program being debugged runs with one run. And
 > should anything go wrong with two cores, `vm.cores=1` and `vm.runs=1`
 > leave the board on one without reflashing it.
-> **Known limitation (`#665`, moved to V8):** on the Pico 2 and the Metro,
+> **Known limitation (`#665`, moved to V10):** on the Pico 2 and the Metro,
 > the dual-core image makes a single-threaded program slower —on the Metro,
-> by 35 %, also with `vm.cores=1`; on the Pico 2, PrintBench 1 270 ms
-> against 817—; if you notice it, you can build the single-core one (below,
-> *Building it*).
+> hardly (+3.5 %); on the Pico 2, a program that prints a lot, much more
+> (PrintBench, 1 321 ms against 745)—; if you notice it, you can build the
+> single-core one (below, *Building it*).
 
 ---
 
@@ -116,7 +116,7 @@ time. It uses both cores of the RP2350 ([two cores](#nucleos)).
 On the **Metro RP2350** the 48 GPIOs come on their own (variant B detected).
 Afterwards, two settings:
 
-- **PSRAM** (8 MB as heap): `psram=1` in the ENV — the IDE's **Entorno**
+- **PSRAM** (8 MB as heap): `psram=1` in the ENV — the IDE's **Environment**
   button, PSRAM checkbox — and `reset`. RP2350B only; the CS is fixed (GP47).
 - **Identity and pins**: upload `firmware/boards/metro-rp2350b.json` (from the package;
   `bpgenvm-c/pico/boards/` in the repo)
@@ -193,7 +193,7 @@ esptool --chip esp32s3 merge-bin -o bpvm_esp32_merged.bin \
 
 ⚠️ The `idf.py merge-bin` shortcut writes `build/merged-binary.bin`, **not**
 `bpvm_esp32_merged.bin`: if a `_merged.bin` was already sitting there, the
-old one stays. Check the date of the file you flash. (Applies to all five
+old one stays. Check the date of the file you flash. (Applies to all seven
 ESP32 images.)
 
 The module's 8 MB of PSRAM (WROOM-1) is enabled on its own: nothing to
@@ -207,7 +207,7 @@ the previous boot ended in a fatal fault), **Info** gives the cause of the
 last reset (`panic/exception` or `int-watchdog`) and the program is launched
 by hand from the IDE. The
 watchdog of the `Wdt` module is not a fatal fault: after it, the autorun is
-launched. (Applies to all five ESP32 images.)
+launched. (Applies to all seven ESP32 images.)
 
 ---
 
@@ -343,7 +343,7 @@ boot.
 ESP32-P4-Function-EV and the 4.3" 480×800 Waveshare Touch-LCD): the panel is
 chosen at runtime from the board's **ENV** (`display` key: `ek79007` or
 `st7701`); with no key, it boots with the EV profile. On the Waveshare, once:
-the IDE's **Entorno** button → `display=st7701` → `reset`. The ENV survives a
+the IDE's **Environment** button → `display=st7701` → `reset`. The ENV survives a
 reflash, so there is no need to repeat it ([GUI guide
 §23.4](gui.html#ej-pantalla)). `/sys/board.json` is not read on the P4.
 
@@ -451,8 +451,8 @@ esptool --chip esp32p4 -p <usb-serial-jtag-port> write-flash 0 bpvm_esp32p4x_mer
 ```
 
 After the erase, the board boots without partitions: as a new one
-([above](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* in the
-IDE's **Gestión de placa**, and it restarts with its filesystem and its pack
+([above](#instalar-primera-vez)), *Propose Defaults* → *Apply Sizes* in the
+IDE's **Board Management**, and it restarts with its filesystem and its pack
 zone.
 
 ### B. Building it (ESP-IDF v6.x)
@@ -496,7 +496,7 @@ needed: the image only knows its own.
 | `can=tx:4,rx:5` | the CAN: with no driver, nobody uses its pins |
 | `conector=48-53` | the six free pins of the H4 header |
 
-They are set once, with the IDE's **Entorno** button, and `reset`; they survive
+They are set once, with the IDE's **Environment** button, and `reset`; they survive
 a reflash. Without them the board boots, but without the card or the sound, and
 the pins of what it has soldered on are the program's like any other. Its pins,
 one by one, in [The boards and their pins](PLACAS.md).
@@ -514,8 +514,8 @@ esptool --chip esp32s31 -p <bridge-port> write-flash 0 bpvm_esp32s31_merged.bin
 ```
 
 After the erase, the board boots without partitions: as a new one
-([above](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* in the
-IDE's **Gestión de placa**, and it restarts with its filesystem and its pack
+([above](#instalar-primera-vez)), *Propose Defaults* → *Apply Sizes* in the
+IDE's **Board Management**, and it restarts with its filesystem and its pack
 zone.
 
 ### B. Build it (ESP-IDF 6.1.1)
@@ -582,8 +582,8 @@ Since V7 **the graphical interface is in no image**: LVGL, the display
 engine, comes in a **pack** that is burned separately, into the board's pack
 zone —like SQLite—. That way there is one image per micro, and the display is
 the choice of whoever has one. **Without its packs, a display board does not
-paint**: the first `Gui.Screen()` throws «GUI: esta placa no tiene el pack
-'LVGL' grabado» (this board has no 'LVGL' pack burned).
+paint**: the first `Gui.Screen()` throws «GUI: this board has no 'LVGL' pack
+burned (the GUI comes with the pack)».
 
 The packs ship in the package's **`packs/`** folder:
 
@@ -601,7 +601,7 @@ The packs ship in the package's **`packs/`** folder:
 |---|---|---|---|---|
 | ESP32-C5 (Waveshare 2.8") | `Stdlib.pack` (recommended), `Gui.pack`, `DriverSpi.pack` | `packRam=512` | the panel lines ([below](#panel-spi)) | `gui-esp32c5` |
 | ESP32-C6 (Waveshare 1.3") | `Stdlib.pack`, `GuiMini.pack`, `DriverSpi.pack` | `packRam=136` | the panel lines ([below](#panel-spi)) | `gui-esp32c6` |
-| ESP32-P4 (EV kit and Waveshare 4.3") | `Stdlib.pack` (recommended), `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-esp32p4-kit`, `gui-esp32p4-waveshare` |
+| ESP32-P4 (EV kit, P4X kit and Waveshare 4.3") | `Stdlib.pack` (recommended), `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-esp32p4-kit` (both kits), `gui-esp32p4-waveshare` |
 | ESP32-S31 (Waveshare 4.3") | `Stdlib.pack` (recommended), `Gui.pack` | `SQLite=4` | its six lines ([above](#esp32-s31)) | `gui-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack` (recommended), `Gui.pack` | `packRam=768` | — | `gui-stm32-dk2` |
 
@@ -613,14 +613,14 @@ The P4, the S31 and the DK2 take no driver pack: the driver for their display
 | board | packs, in this order | RAM block (ENV) | more ENV | script |
 |---|---|---|---|---|
 | Metro RP2350 (with PSRAM) | `Stdlib.pack`, `SQLite.pack` | `SQLite=2` | `psram=1` | `bd-metro` |
-| ESP32-P4, with the graphical interface | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-bd-esp32p4-kit`, `gui-bd-esp32p4-waveshare` |
+| ESP32-P4 (EV kit, P4X kit and Waveshare 4.3"), with the graphical interface | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` on the Waveshare | `gui-bd-esp32p4-kit` (both kits), `gui-bd-esp32p4-waveshare` |
 | ESP32-S31, with the graphical interface | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | its six lines ([above](#esp32-s31)) | `gui-bd-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack`, `SQLite.pack` | `packRam=512` | — | `bd-stm32-dk2` |
 
 ### All at once: your board's script
 
-With the board connected, in the IDE: **Guiones → Ejecutar un guion…** (run a
-script) and the one in the tables (V8.5; they are in `guiones/`). It checks that it
+With the board connected, in the IDE: **Scripts → Run a Script…** and the one
+in the tables (V8.5; they are in `guiones/`). It checks that it
 is that board, formats its packs area —it asks first, with the packs that will be
 lost; with a «No», it touches nothing—, sets its ENV variables, reboots it and
 burns the packs. It is the same as what follows, by hand. Scripts, in the
@@ -628,42 +628,40 @@ burns the packs. It is the same as what follows, by hand. Scripts, in the
 
 ### How to burn them
 
-1. **The ENV.** The IDE's **Entorno** button → **Añadir / editar…** (add /
-   edit), one line at a time (the key, what goes left of the `=`; the value,
-   what goes right): the RAM block and, on the C5 and the C6, the panel
-   lines (on the S31, the board's six). Then `reset` in the console: the ENV
-   is read at boot.
-2. **The zone.** The **Placa** button (the *Gestión de placa* window, board
-   management): on the right, the packs panel. If it says «zona sin
-   formatear» (zone not formatted), **Formatear zona…** (format zone; it
-   wipes it).
-3. **The packs.** **Copiar pack a la placa…** (copy pack to the board) and
-   pick each one in `packs/`, in the order of the table. The IDE prepares it
-   for that board as it burns it —it keeps the engine for its family and
-   seals it for the spot the board assigns— and, if the engine does not fit
-   in the RAM block, it says so before burning. (Without the IDE, from the
-   command line: `bp placa COM22 pack Gui`; and `bp placa COM22 packs`, the
-   ones it has.)
+1. **The ENV.** The IDE's **Environment** button → **Add / Edit…**, one line
+   at a time (the key, what goes left of the `=`; the value, what goes
+   right): the RAM block and, on the C5 and the C6, the panel lines (on the
+   S31, the board's six). Then `reset` in the console: the ENV is read at
+   boot.
+2. **The zone.** The **Board** button (the *Board Management* window): on the
+   right, the packs panel. If it says «zone not formatted», **Format Zone…**
+   (it wipes it).
+3. **The packs.** **Copy Pack to the Board…** and pick each one in `packs/`,
+   in the order of the table. The IDE prepares it for that board as it burns
+   it —it keeps the engine for its family and seals it for the spot the board
+   assigns— and, if the engine does not fit in the RAM block, it says so
+   before burning. (Without the IDE, from the command line:
+   `bp placa COM22 pack Gui`; and `bp placa COM22 packs`, the ones it has. On
+   Linux, with its port: `./bp placa ttyUSB0 pack Gui`, or `ttyACM0`.)
 4. **Try it.** `samples/GuiDemo.bp` → **Run on Device**: the title and the
    button show up on the display (**Stop** to end).
 
-If it does not paint, the program says what is missing:
+If it does not paint, the program says what is missing (in Spanish if the ENV
+says `language=es`):
 
-- «GUI: esta placa no tiene el pack 'LVGL' grabado» (no 'LVGL' pack burned)
+- «GUI: this board has no 'LVGL' pack burned (the GUI comes with the pack)»
   — the GUI pack is missing.
-- «GUI: el pack de la GUI esta, pero su motor no cargo: …» (the GUI pack is
-  there, but its engine did not load) — the pack is burned and its engine
-  does not load. After the colon comes the reason: «falta packRam= en el
-  ENV» (packRam= missing in the ENV: no RAM block; **Info** says so too),
-  the engine's warning (for example, «realojado para OTRA direccion…»,
-  relocated for ANOTHER address: [when to burn again](#regrabar)) or «mira el
-  log de la placa» (look at the board's log).
-- «GUI: no hay driver de pantalla ('PANT')…» (no display driver) — on the
-  C5 and the C6, `DriverSpi.pack` is missing.
-- «GUI: pantalla: …» (display: …) — a typo in the panel lines
-  ([below](#panel-spi)).
-- «GUI: la pantalla no arranco…» (the display did not start) — the driver
-  failed to initialise; the reason is in the log (`log` in the console).
+- «GUI: the GUI pack is there, but its engine did not load: …» — the pack is
+  burned and its engine does not load. After the colon comes the reason:
+  «packRam= is missing from the ENV» (no RAM block; **Info** says so too),
+  the engine's warning (for example, «relocated for ANOTHER address — burn it
+  again from the IDE»: [when to burn again](#regrabar)) or «look at the
+  board's log».
+- «GUI: no screen driver ('PANT')…» — on the C5 and the C6, `DriverSpi.pack`
+  is missing.
+- «GUI: screen: …» — a typo in the panel lines ([below](#panel-spi)).
+- «GUI: the screen did not start…» — the driver failed to initialise; the
+  reason is in the log (`log` in the console).
 
 If the board already had engines loaded (the GUI or SQLite from before),
 burning, deleting or formatting **restarts it by itself** to load the current
@@ -677,8 +675,8 @@ board sets aside **at boot**, before the VM's memory, with the size the ENV
 gives: `packRam=<KB>` or, if absent, `SQLite=<MB>` (the database one, which
 also serves the GUI). With neither there is no block (on the Pico 2 and the
 Metro, 8 KB by default) and **no engine loads**: the **Info** button says so
-(«RAM packs: no hay: un pack nativo no podría cargar…», there is none: a
-native pack could not load). Whatever goes to the block is taken from the
+(«Packs RAM: there is none: a native pack could not load…»). Whatever goes to
+the block is taken from the
 VM; the values in the table are those of the tested boards.
 
 <a id="panel-spi"></a>
@@ -710,8 +708,9 @@ packRam=136
 For the TF slot, one more line: `sd=bus:2,cs:23,khz:10000` on the C5 and
 `sd=bus:2,cs:4,khz:10000` on the C6 (the card sits on the same bus as the
 display; the `miso` of `spi2` is for it). A typo does not just leave the
-display black: the program gets the reason (for example, «GUI: pantalla: ENV
-lcd: falta 'dc'», 'dc' is missing). What each field means, and how to
+display black: the program gets the reason (for example, «GUI: screen: ENV
+lcd: falta 'dc'» ('dc' is missing): what follows «screen:» is the driver's,
+which only speaks Spanish). What each field means, and how to
 describe another SPI panel, is in the header of
 `bpstdlib/gui/drivers/spi/nativo/src/driver_spi.c` (in the repository).
 
@@ -731,17 +730,15 @@ Nucleo and the DK2—, and on the C6 it is **essential for the GUI**: without
 it, `Gui` and the modules it uses go to RAM and do not fit. Library packs
 (the GUI, SQLite) carry no copy of the library: they take it from the
 `Stdlib.pack` or from `/lib`. If the board is missing something when you
-burn one, the panel warns: «graba tambien el Stdlib.pack» (burn the
-Stdlib.pack too).
+burn one, the panel warns: «burn the Stdlib.pack too».
 
 <a id="regrabar"></a>
 ### When to burn again
 
 A pack with an engine (`Gui`, `GuiMini`, `DriverSpi`, `SQLite`) is **sealed**
 for its spot in flash and in the RAM block. If that spot changes, the engine
-does not load (and the GUI says so: «el pack de la GUI esta, pero su motor
-no cargo: …», the GUI pack is there but its engine did not load). It must
-be burned again:
+does not load (and the GUI says so: «the GUI pack is there, but its engine
+did not load: …»). It must be burned again:
 
 - after changing `packRam` or `SQLite` in the ENV;
 - after flashing a new image, if it moves the zone or the block (simplest:
@@ -749,31 +746,32 @@ be burned again:
 - when moving from V6 to V7: **all of them**, with the ones in the package
   (V6 packs are not valid).
 
-The safe way is **Formatear zona…** and burn them all again, in the order of
+The safe way is **Format Zone…** and burn them all again, in the order of
 the table: the RAM block is handed out in burning order, and a new engine
-behind the old one may not fit (the IDE says so: «no cabe», it does not fit).
+behind the old one may not fit (the IDE says so: «it does not fit»).
 Formatting also wipes the `Stdlib.pack`: it goes first.
 
 ---
 
 ## Which version is on my board?
 
-On connecting, the IDE says it in the panel's bar: «bpvm-esp32p4, imagen 8.5»
-(image 8.5). If it is not the installation's, it warns in the Console and says what
+On connecting, the IDE says it in the panel's bar: «bpvm-esp32p4, image 8.5».
+If it is not the installation's, it warns in the Console and says what
 to do: with an older image, new things may not link or not work, and you flash this
 package's; if the image is newer, bring the installation up to date. An image
-**older than 8.5 does not say its version**, and that is what you read: «imagen
-anterior a la 8.5».
+**older than 8.5 does not say its version**, and that is what you read: «image
+earlier than 8.5».
 
-It is also in the **Info** button («Versión») and in `bp placa COM22 info`; and
-`bp run --placa` warns if it is not the same one. Info also gives the micro, flash,
-RAM and PSRAM, the packs' RAM block («RAM packs») and the image's **native ABI**
-(«ABI nativo»): «9 (la misma que genera este IDE)» (the same one this IDE
-generates) means that the board loads the native code this IDE generates (it is 9
-from V7 to V8.5; on the S3, which has no AOT, «sin receta», no recipe). It does not
-show the image's build date.
+It is also in the **Info** button («Version») and in `bp placa COM22 info` (on
+Linux, `./bp placa ttyUSB0 info`); and `bp run --placa` warns if it is not the
+same one. Info also gives the micro, flash,
+RAM and PSRAM, the packs' RAM block («Packs RAM») and the image's **native ABI**
+(«Native ABI»): «9 (the same this IDE generates)» means that the board loads the
+native code this IDE generates (it is 9 from V7 to V9; on the S3, which has no AOT,
+«(no recipe: this image does not run .mdn)»). It does not show the image's build
+date.
 
-If a program ends on the board with «lib 'I2c' presente pero no exporta…» and the
+If a program ends on the board with «lib 'I2c' present but it does not export…» and the
 board has that module in `/lib`, its image is of another version than the
 installation: flash it. The `Stdlib.pack` alone is not enough: the image puts its
 own modules back in `/lib` at every start —even if they are deleted—, and `/lib`

@@ -478,6 +478,12 @@ viaja, así que ése no obliga.
 📌 **Desde la 9.0 (`#921`), los README dicen el ZIP nuevo**: `Micro32-Suite-X.Y.zip`, sin `-win`, y que
 es el mismo en Linux, donde el IDE se arranca con `./bpide` (hasta la 8.5, sólo `bpide.bat`).
 
+📌 **Y las que no cambian solas** (vistas el 17-dic, en el repaso de los docs, `#1005`): la tarjeta de las
+*Notas de versión* en las dos portadas de Pages («Qué trae v8.0, qué cambia al actualizar desde v7…»); la
+línea de la descarga de `docs/llms.txt`, que escribe `scripts/docs_md.py` («The download (Windows)»); y «la
+descarga para Windows» de los README de los submódulos, `bpgenvm-c/README*.md` y `toolchain/README*.md`. Desde
+la 9.0, el ZIP es también el de Linux.
+
 ⚠️ **Por eso el número de versión de las portadas se sube ANTES de montar el
 ZIP.** El 22-ago se hizo al revés: las cuatro portadas seguían en `v4.0`, se
 corrigieron después de que Eduardo hubiera probado el ZIP, y hubo que rehacerlo

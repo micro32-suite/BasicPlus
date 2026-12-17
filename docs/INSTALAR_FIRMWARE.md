@@ -34,12 +34,12 @@ En la misma carpeta va un fichero más, que no es de BasicPlus:
 radio en la P4 de Waveshare ([su WiFi y su Bluetooth](#p4-waveshare-radio)).
 
 <a id="instalar-primera-vez"></a>
-Tras flashear, el flujo es el mismo en todas: IDE → Explorer → **Connect**
-al puerto serie → Run on Device / consola / `autorun` (ver
+Tras flashear, el flujo es el mismo en todas: IDE → explorador de la placa →
+**Conectar** al puerto serie → **En la placa** / consola / `autorun` (ver
 [QUICKSTART](QUICKSTART.md)). Y dos pasos más, sólo la primera vez:
 
 - **Una placa nueva viene sin particiones.** Al conectar, el IDE se ofrece a
-  abrir la **Gestión de placa**: *Proponer defaults* → *Aplicar tamaños*, y la
+  abrir la **Gestión de placa**: *Proponer por defecto* → *Aplicar tamaños*, y la
   placa se reinicia con su sistema de archivos y su zona de packs ([guía del
   IDE §9.2](guia-ide.html#particiones)). La C5 y la P4 de Waveshare, con 32 MB
   de flash, se reparten solas.
@@ -53,7 +53,7 @@ al puerto serie → Run on Device / consola / `autorun` (ver
 > pinta. Y los packs que tuvieras de V6 (SQLite) no valen en V7: formatea la
 > zona y graba los del paquete. Todo en [Los packs de la placa](#packs).
 > **Y recompila tus programas**: un `.mod` de V6 que use clases de la
-> biblioteca no enlaza con la de V7. El IDE recompila en cada Run; lo que hay
+> biblioteca no enlaza con la de V7. El IDE recompila cada vez que ejecuta; lo que hay
 > que mirar es lo que quedó en `/app` —el programa del autorun, sobre todo—:
 > vuelve a ejecutarlo desde el IDE, o bórralo ([notas de v7.0](RELEASES.md)).
 
@@ -75,8 +75,9 @@ al puerto serie → Run on Device / consola / `autorun` (ver
 > PSRAM (`psram=1` en la Metro), el panel (`display=st7701` en la P4 de
 > Waveshare; las líneas del panel SPI en la C5 y la C6), el bloque de RAM de
 > los packs (`packRam`, `SQLite`), la tarjeta (`sd`), lo que la placa lleva
-> soldado (`led`, `rs485`, `can` y `conector`, en la S31) y los núcleos
-> (`vm.runs`, `vm.cores`). El ENV vive en su propia partición, se lee al
+> soldado (`led`, `rs485`, `can` y `conector`, en la S31), los núcleos
+> (`vm.runs`, `vm.cores`) y el idioma de lo que dice la placa (`language=es`;
+> sin la clave, inglés). El ENV vive en su propia partición, se lee al
 > arrancar —tras cambiarlo, `reset`— y sobrevive al reflasheo. Las claves, en
 > la [guía del IDE §9.3](guia-ide.html#entorno).
 
@@ -88,10 +89,11 @@ al puerto serie → Run on Device / consola / `autorun` (ver
 > dos runs, pierde algo—: si es tu caso, `vm.runs=1` en el ENV. Un programa
 > que se depura va con un run. Y si algo fallara con los dos núcleos,
 > `vm.cores=1` y `vm.runs=1` dejan la placa en uno sin regrabarla.
-> **Limitación conocida (`#665`, a V8):** en la Pico 2 y la Metro, la imagen
-> de dos núcleos hace más lento un programa de un hilo —en la Metro, un 35 %,
-> también con `vm.cores=1`; en la Pico 2, PrintBench 1 270 ms frente a
-> 817—; quien lo note puede compilar la de un núcleo (abajo, *Compilarla*).
+> **Limitación conocida (`#665`, a V10):** en la Pico 2 y la Metro, la imagen
+> de dos núcleos hace más lento un programa de un hilo —en la Metro, casi
+> nada (+3,5 %); en la Pico 2, lo que imprime mucho, bastante (PrintBench,
+> 1 321 ms frente a 745)—; quien lo note puede compilar la de un núcleo
+> (abajo, *Compilarla*).
 
 ---
 
@@ -190,7 +192,7 @@ esptool --chip esp32s3 merge-bin -o bpvm_esp32_merged.bin \
 
 ⚠️ El atajo `idf.py merge-bin` escribe `build/merged-binary.bin`, **no**
 `bpvm_esp32_merged.bin`: si ya había una `_merged.bin` al lado, se queda la
-vieja. Comprueba la fecha del fichero que flasheas. (Vale para las cinco
+vieja. Comprueba la fecha del fichero que flasheas. (Vale para las siete
 imágenes ESP32.)
 
 La PSRAM de 8 MB del módulo (WROOM-1) se activa sola: no hay nada que
@@ -202,7 +204,7 @@ lo dice en el log (`log` en la consola) y en su consola de logs («[autorun]
 … NO arranca: el arranque anterior acabo en un fallo fatal»), el **Info** da
 la causa del último reset (`panic/exception` o `int-watchdog`) y el programa
 se lanza a mano desde el IDE. El perro guardián del módulo `Wdt` no es un fallo fatal: tras él, el
-autorun se lanza. (Vale para las cinco imágenes ESP32.)
+autorun se lanza. (Vale para las siete imágenes ESP32.)
 
 ---
 
@@ -441,7 +443,7 @@ esptool --chip esp32p4 -p <puerto-usb-serial-jtag> write-flash 0 bpvm_esp32p4x_m
 ```
 
 Tras el borrado, la placa arranca sin particiones: como una nueva
-([arriba](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* en la
+([arriba](#instalar-primera-vez)), *Proponer por defecto* → *Aplicar tamaños* en la
 **Gestión de placa** del IDE, y se reinicia con su sistema de archivos y su
 zona de packs.
 
@@ -503,7 +505,7 @@ esptool --chip esp32s31 -p <puerto-del-bridge> write-flash 0 bpvm_esp32s31_merge
 ```
 
 Tras el borrado, la placa arranca sin particiones: como una nueva
-([arriba](#instalar-primera-vez)), *Proponer defaults* → *Aplicar tamaños* en la
+([arriba](#instalar-primera-vez)), *Proponer por defecto* → *Aplicar tamaños* en la
 **Gestión de placa** del IDE, y se reinicia con su sistema de archivos y su
 zona de packs.
 
@@ -588,7 +590,7 @@ Los packs vienen en la carpeta **`packs/`** del paquete:
 |---|---|---|---|---|
 | ESP32-C5 (Waveshare 2,8") | `Stdlib.pack` (recomendado), `Gui.pack`, `DriverSpi.pack` | `packRam=512` | las líneas del panel ([abajo](#panel-spi)) | `gui-esp32c5` |
 | ESP32-C6 (Waveshare 1,3") | `Stdlib.pack`, `GuiMini.pack`, `DriverSpi.pack` | `packRam=136` | las líneas del panel ([abajo](#panel-spi)) | `gui-esp32c6` |
-| ESP32-P4 (kit EV y Waveshare 4,3") | `Stdlib.pack` (recomendado), `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-esp32p4-kit`, `gui-esp32p4-waveshare` |
+| ESP32-P4 (kit EV, kit P4X y Waveshare 4,3") | `Stdlib.pack` (recomendado), `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-esp32p4-kit` (los dos kits), `gui-esp32p4-waveshare` |
 | ESP32-S31 (Waveshare 4,3") | `Stdlib.pack` (recomendado), `Gui.pack` | `SQLite=4` | sus seis líneas ([arriba](#esp32-s31)) | `gui-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack` (recomendado), `Gui.pack` | `packRam=768` | — | `gui-stm32-dk2` |
 
@@ -600,7 +602,7 @@ RGB y LTDC, con su táctil) va en la imagen.
 | placa | packs, en este orden | bloque de RAM (ENV) | más ENV | guion |
 |---|---|---|---|---|
 | Metro RP2350 (con PSRAM) | `Stdlib.pack`, `SQLite.pack` | `SQLite=2` | `psram=1` | `bd-metro` |
-| ESP32-P4, con la interfaz gráfica | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-bd-esp32p4-kit`, `gui-bd-esp32p4-waveshare` |
+| ESP32-P4 (kit EV, kit P4X y Waveshare 4,3"), con la interfaz gráfica | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | `display=st7701` en la Waveshare | `gui-bd-esp32p4-kit` (los dos kits), `gui-bd-esp32p4-waveshare` |
 | ESP32-S31, con la interfaz gráfica | `Stdlib.pack`, `SQLite.pack`, `Gui.pack` | `SQLite=4` | sus seis líneas ([arriba](#esp32-s31)) | `gui-bd-esp32s31` |
 | Discovery STM32U5G9J-DK2 | `Stdlib.pack`, `SQLite.pack` | `packRam=512` | — | `bd-stm32-dk2` |
 
@@ -627,11 +629,13 @@ que sigue, a mano. Los guiones, en la [guía del IDE §14](guia-ide.html#guiones
    queda con el motor de su familia y lo sella para el sitio que ella le
    da— y, si el motor no cabe en el bloque de RAM, lo dice antes de grabar.
    (Sin el IDE, por línea de órdenes: `bp placa COM22 pack Gui`; y
-   `bp placa COM22 packs`, los que tiene.)
-4. **Probarlo.** `samples/GuiDemo.bp` → **Run on Device**: el título y el
-   botón salen en la pantalla (**Stop** para acabar).
+   `bp placa COM22 packs`, los que tiene. En Linux, con su puerto:
+   `./bp placa ttyUSB0 pack Gui`, o `ttyACM0`.)
+4. **Probarlo.** `samples/GuiDemo.bp` → **En la placa**: el título y el
+   botón salen en la pantalla (**Parar** para acabar).
 
-Si no pinta, el programa dice qué falta:
+Si no pinta, el programa dice qué falta (así, con `language=es` en el ENV; sin
+la clave, en inglés):
 
 - «GUI: esta placa no tiene el pack 'LVGL' grabado» — falta el pack de la
   GUI.
@@ -713,7 +717,7 @@ DK2—, y en la C6 es **imprescindible para la GUI**: sin él, `Gui` y los
 módulos que usa van a la RAM y no caben. Los packs de librería (la GUI,
 SQLite) no llevan copia de la biblioteca: la toman del `Stdlib.pack` o de
 `/lib`. Si al grabar uno a la placa le falta algo, el panel avisa: «graba
-tambien el Stdlib.pack».
+también el Stdlib.pack».
 
 <a id="regrabar"></a>
 ### Cuándo regrabar
@@ -744,11 +748,12 @@ paquete; si la imagen es más nueva, se pone al día la instalación. Una imagen
 **anterior a la 8.5 no dice su versión**, y eso es lo que se lee: «imagen anterior
 a la 8.5».
 
-Está también en el botón **Info** («Versión») y en `bp placa COM22 info`; y
-`bp run --placa`, si no es la misma, lo avisa. El Info da además el micro, la
+Está también en el botón **Info** («Versión») y en `bp placa COM22 info` (en
+Linux, `./bp placa ttyUSB0 info`); y `bp run --placa`, si no es la misma, lo
+avisa. El Info da además el micro, la
 flash, la RAM y la PSRAM, el bloque de RAM de los packs («RAM packs») y la **ABI
 de nativo** de la imagen: «9 (la misma que genera este IDE)» es que la placa carga
-el nativo que genera este IDE (es la 9 de V7 a la V8.5; en la S3, que no tiene AOT,
+el nativo que genera este IDE (es la 9 de V7 a V9; en la S3, que no tiene AOT,
 «sin receta»). No muestra la fecha de compilación de la imagen.
 
 Si un programa acaba en la placa con «lib 'I2c' presente pero no exporta…» y la

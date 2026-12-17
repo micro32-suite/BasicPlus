@@ -17,17 +17,21 @@
 > documento venía a evitar.
 >
 > **Mapa de docs:**
-> - **`docs/FICHAS.md`** — el registro de fichas. **La fuente de verdad.** Lo que viene
->   después de V8 —el bajo consumo, los streams y los dispositivos, y lo que V8 dejó para
->   entonces— está apuntado en su bloque de V8 («A V9»).
+> - **`docs/FICHAS.md`** — el registro de fichas. **La fuente de verdad.** Lo abierto, en
+>   su §ABIERTAS; lo que va a V10, sus fichas 🧊. Lo de V8 hacia atrás, archivado en
+>   `HECHO_V8_FICHAS.md`.
 > - **`docs/ESTADO.md`** — el traspaso entre sesiones (diario, por fechas).
-> - **`V8_IDEAS.md`** — el cuaderno de V8: el diseño de cada hito y el porqué de cada
+> - **`V10_IDEAS.md`** — el cuaderno de V10: lo que va a V10 y su diseño, antes del código.
+>   **`V8_IDEAS.md`** — el cuaderno de V8: el diseño de cada hito y el porqué de cada
 >   decisión. **`V7_BACKLOG.md`** / **`V7_IDEAS.md`** — los de V7.
 > - **`V6_BACKLOG.md`** / **`V5_BACKLOG.md`** / **`V4_BACKLOG.md`** / **`HECHO_V*.md`** —
 >   snapshots inmutables de versiones cerradas.
 >
 > Convención: L=limitación · N=hallazgo · M=mejora. (Los bugs, **B**, se fueron a
 > `FICHAS.md`: tienen estado.)
+>
+> Los mensajes que se citan aquí salen así en el PC en español y en una placa con
+> `language=es` en su ENV; sin la clave, la placa los dice en inglés.
 
 ---
 
@@ -79,7 +83,7 @@
   | | conserva el log | lo pierde |
   |---|---|---|
   | **ESP32-S3 / P4** | reset por software (el `reset` del IDE), panic/excepción, watchdog | **el botón RST de la placa** y desenchufar |
-  | **RP2350 (Pico 2 / Metro)** | reset por software (el `reset` del IDE) y, con la imagen de dos núcleos (la de V7), un fallo fatal: la reinicia el perro guardián (ver «Para V9») | **el botón de reset de la Metro** (el pin de RUN: medido el 3-oct, arranque en frío) y desenchufar |
+  | **RP2350 (Pico 2 / Metro)** | reset por software (el `reset` del IDE) y, con la imagen de dos núcleos (la de V7), un fallo fatal: la reinicia el perro guardián (ver «Para V10») | **el botón de reset de la Metro** (el pin de RUN: medido el 3-oct, arranque en frío) y desenchufar |
   | **STM32** | el botón NRST (medido en la Nucleo el 24-sep: «pin (NRST)» y las líneas de antes) y, desde V8, un fallo fatal: la reinicia el IWDG (`#839`; visto en la DK2: «RAM SUPERVIVIENTE») | desenchufar |
 
   La C3, la C5, la C6 y la S31 no están en la tabla porque no se ha medido: llevan el mismo log que la
@@ -227,14 +231,19 @@ end L16
     allí corre como código máquina; en el PC sí para, porque la VM Java la interpreta. El IDE
     lo avisa al poner el breakpoint; para seguirla paso a paso, quítale `native` mientras la
     depuras.
+  - **Dentro de una `native`, un error no dice su línea** (`#582`, decidido el 14-nov: no se
+    hace). Desde V8, un error sin atrapar en la placa trae su cadena de llamadas y el IDE la
+    traduce a fichero y línea (la placa da direcciones y el PC pone los nombres, con el
+    `.dbg`); dentro de una `native`, la línea es la de quien la llamó. Para ver la exacta,
+    quítale `native` y ejecútala interpretada: lo mismo que para depurarla.
   - **En el ESP32-S3 todo se ejecuta interpretado** (`#488`, fuera del plan). El AOT
     genera ARM Thumb-2 y RISC-V; **no genera Xtensa**, y de momento no se va a hacer. Las
     `native function` compilan y corren, pero a la velocidad del intérprete. Aceleran:
-    RP2350, STM32, ESP32-P4 y, desde V7, **la C5, la C3 y la C6** (RISC-V sin FPU, destino
-    `ilp32`; probado en placa en la C5, la C3 y la C6 el 25-sep). En ellas los `float` van
-    por las rutinas del firmware (`#559`): dan lo mismo que interpretados, pero aceleran
-    menos que el código entero. En el PC —VM Java y micro simulado— todo es interpretado,
-    y así se comparan los tiempos.
+    RP2350, STM32, ESP32-P4 (y, desde V9, la S31) y, desde V7, **la C5, la C3 y la C6**
+    (RISC-V sin FPU, destino `ilp32`; probado en placa en la C5, la C3 y la C6 el 25-sep).
+    En ellas los `float` van por las rutinas del firmware (`#559`): dan lo mismo que
+    interpretados, pero aceleran menos que el código entero. En el PC —VM Java y micro
+    simulado— todo es interpretado, y así se comparan los tiempos.
 - **La GUI, sólo en las placas con pantalla, y por packs** (V7/H6). La llevan las imágenes de
   la C5, la C6, las P4, la S31 y la DK2; las de la Pico 2 y la Metro, la S3, la C3 y la Nucleo, no:
   allí `Gui.Screen()` lanza `builtin 135 no soportado en esta VM (subconjunto C)`. Y donde
@@ -368,14 +377,22 @@ opcodes, a la entrada de un builtin (sus parámetros string, `#805`, y desde el 
 objetos, `#807`) y a la entrada de una native (`#805`). Lo que todavía no: dentro de una native, una referencia que no
 venga de sus argumentos (un campo leído allí: circula sin su generación).
 
-### Los errores de la VM con su código: los que aún no lo llevan (V9 `#931`, 5-dic)
+### Los errores con su código: los de la stdlib, todavía no (V9 `#931`, cerrada el 15-dic; lo que falta, V10 `#927`)
 
 Una excepción lleva su código en `e.code` (manual §11): grupo × 10 000 + número, el mismo en las dos VMs y en
-cualquier idioma. Desde el paso 1 lo llevan los errores que miraban las pruebas por su texto: la aritmética, los
-`null`, los índices de los arrays y de las cadenas, las conversiones (`parseInt`, `parseFloat`, las estrechas), el
-UTF-8 mal formado, algunos de los ficheros, el NeoPixel y el sonido. Los demás salen con 0 hasta el paso 2: entre
-ellos, los de los pines y los buses, la red y la carga; y los que lanza la stdlib escrita en BP (`List`, `Map`,
-`Json`…), más adelante, con `#927`.
+cualquier idioma. Lo llevan casi todos los errores de la VM: la aritmética, los `null`, los índices, las conversiones,
+los ficheros, y también los pines y los buses (70034, un pin que no existe), la radio, la carga y la GUI. Todavía no,
+los que lanza la stdlib escrita en BP con su `throw` (`IO.File`, `Json`, `Map`, un `scan` con el Bluetooth
+apagado…): salen con 0, hasta V10 (`#927`). Salvo, en los buses (`I2c`, `Spi` y `Uart`, y los de por software y la
+PIO: `modSoftI2C`, `modSoftSpi` y `modPio`), los que miran lo mismo que el periférico —los arrays y la cuenta de una
+transacción, la velocidad y el modo, una UART abierta o cerrada—: ésos llevan su código, el mismo que el periférico.
+
+### Los mensajes de la stdlib y el log de la placa, sólo en español (V10: `#927`, `#926`)
+
+Las VMs, el compilador, `bp` y el IDE hablan español o inglés, y la placa también (`language=es` en su ENV; sin la
+clave, inglés). Lo que no se traduce todavía: los mensajes que lanza la stdlib escrita en BP con su `throw` (los de
+`IO.File`, `Json`, `Gpio`, `Assert`…; van con su código, en `#927`), y el log de la placa y sus trazas (`#926`). En
+una placa que habla inglés, el error de la VM sale en inglés y el de la stdlib, en español. Los dos, para V10.
 
 ### Una ruta no lleva `..` (V9 `#983`, decidido el 11-dic)
 
@@ -425,7 +442,8 @@ haga, tres cosas por decidir:
 - **los `float` y los `double`**: piden sacar sus bits y volver de ellos (en Java, `Float.floatToRawIntBits` e
   `intBitsToFloat`), y BP no los da; los enteros, de 8 a 64 bits, sí se escriben en BP;
 - **sobre qué va**: sobre un `byte[]`, serviría sin esperar a nada (un driver, un paquete, la forma en bytes de los `struct`); sobre un
-  stream (`#723`), sería la hermana binaria de `TextReader` y `TextWriter`.
+  stream (los de `IO`, desde V9: `#723`), sería la hermana binaria de `TextReader` y `TextWriter`. Ni ésos ni los
+  `Data…Stream` están todavía: los tres, apuntados para V10 (`#979`).
 
 ### No hay variables de tipo función (aplazado el 28-nov)
 
@@ -451,12 +469,12 @@ interesante pero hay que pensarlo un poco mas.»* Para pensarlo:
   de las lambdas—, nada más (la propuesta y las cuentas, en `FICHAS.md`: el tema 21 del H4); en el lenguaje, o el
   compilador escribe esas clases él solo, o las VMs (y el AOT) aprenden a llamar por un valor.
 
-## ⏭️ Para V9 — lo que conviene saber al programar hoy
+## ⏭️ Para V10 — lo que conviene saber al programar hoy
 
-Lo que V8 deja para V9: los streams y los dispositivos, y lo que se aplazó al cerrar V8; el
-bajo consumo, para V10. No son bugs: son piezas que no están, o que están a medias. El estado
-de cada una, en su ficha, en `docs/FICHAS.md` (el 13-dic, buena parte, a V10); aquí, lo que
-cambia al escribir un programa.
+Lo que V9 deja para V10: el bajo consumo, lo que sigue de los streams y de los periféricos, y
+lo que se aplazó al cerrar V8. No son bugs: son piezas que no están, o que están a medias. El
+estado de cada una, en su ficha, en `docs/FICHAS.md` (las 🧊, para V10); aquí, lo que cambia
+al escribir un programa.
 
 - **No hay bajo consumo** (`#490`, para V10). El micro nunca duerme: sin nada que hacer sigue
   girando (y en el STM32 la tarea ociosa ni siquiera llega a correr). No existe un
@@ -466,8 +484,8 @@ cambia al escribir un programa.
   `IO.InputStream` e `IO.OutputStream`, y los dan `Net.Tcp` y `Uart.UART` (todas). Un
   fichero (`IO.File`) no tiene todavía los suyos, ni hay un `TextReader` o un `TextWriter`
   encima de un stream: el texto, con `fromBytes` y `toBytes` (o, del socket, `recvStr`).
-- **La WiFi, en la P4, la S3 y la C5; el Bluetooth (el teclado y el ratón), también** (V8:
-  H3 y H2). La C3 y la C6 (sin PSRAM) y las STM32 no tienen WiFi, y en ellas `Net` lanza
+- **La WiFi, en la P4, la S3, la C5 y la S31; el Bluetooth (el teclado y el ratón), también**
+  (V8: H3 y H2; la S31, desde V9). La C3 y la C6 (sin PSRAM) y las STM32 no tienen WiFi, y en ellas `Net` lanza
   `RuntimeError`; la Pico 2 W, aplazada. De la red, un programa enciende y apaga la WiFi
   (`Air.Wifi`) y abre conexiones TCP como cliente (`Net`); lo que no hay todavía: servir
   conexiones (`listen`/`accept`), UDP, TLS, la placa como punto de acceso y la hora por
@@ -498,46 +516,34 @@ cambia al escribir un programa.
   («boot: causa del reset = …») quedan en el log aunque esté apagado (`#837`, `#838`). El
   perro guardián de tareas del módulo `Wdt` no es un fallo fatal: tras él, el autorun sí se lanza (y
   si el programa vuelve a caer, la salida es la ventana del autorun: con el IDE conectado,
-  al arrancar da unos segundos para pararlo con *Stop*). Para V10 (`#997`, la tabla de la
+  al arrancar da unos segundos para pararlo con *Parar*). Para V10 (`#997`, la tabla de la
   robustez del 18-nov): terminar sólo el run que falla y que `io` siga, el MPU protegiendo la memoria
   del sistema, un contador de reinicios contra el bucle del autorun, un perro guardián del
   sistema para `io` y el informe del *panic* de las ESP32 en el log.
-- **Dentro de una `native`, un error no dice su línea** (`#582`; una limitación conocida,
-  Eduardo, 14-nov). Desde V8, un error sin atrapar en la placa trae su cadena de llamadas y
-  el IDE la traduce a fichero y línea (la placa da direcciones y el PC pone los nombres,
-  con el `.dbg`). Pero dentro de una `native` la línea es la de quien la llamó. Para ver la
-  exacta, quítale `native` y ejecútala interpretada: lo mismo que para depurarla.
-- **Un `.mod` lleva el código nativo de UNA familia** (`#584`). El IDE compila en cada Run
-  para la placa que tiene delante y funde en el `.mod` el bloque nativo de su familia;
+- **Un `.mod` lleva el código nativo de UNA familia** (`#584`). El IDE compila, cada vez que
+  ejecuta, para la placa que tiene delante y funde en el `.mod` el bloque nativo de su familia;
   llevado a mano a una placa de otra familia, el programa corre igual, pero sus `native` van
   interpretadas (la placa tolera el bloque ajeno). El `.mod` multifamilia —el mismo fichero
   para varias familias— es de V10 (`#584`), y sólo dentro de un proyecto que diga qué familias lleva.
 - **El depurador no despliega los objetos** (`M5`). Un local que es un objeto sale como
   `@<valor>`, sin sus campos ni sus properties (heredadas o no). La información ya está en
   la interfaz de cada clase, en el módulo; usarla y una vista en árbol en el IDE: V10 (`#952`).
-- **Con un run, un `read` de `Uart` que espera para a los demás hilos.**
-  `Uart.Port.read(datos, n, timeoutMs)` espera a nivel del sistema —el run duerme de
-  milisegundo en milisegundo hasta que llegan los bytes o vence el plazo—: con UN run (las
-  placas de un núcleo, o `vm.runs=1`), mientras un hilo espera ahí, los demás hilos BP no
-  avanzan. `sleep` no lo hace (duerme sólo su hilo), y con dos runs la espera retiene sólo
-  el suyo. Lo que funciona con un run: mirar `available()` y, si no hay nada, `sleep`. En
-  V9, con los streams (`#723`), esas esperas cederán el hilo, como `sleep`. *(10-dic: los
-  streams ya lo hacen: los de un socket, `Net.Tcp.getInputStream()`, y los de una UART,
-  `getInputStream()`, que leen sólo lo que dice `available()`; el `read` con plazo, no: en
-  V10, `#999`.)*
+- **Con un run, el `read` con plazo de una UART para a los demás hilos** (`#999`, para V10).
+  `read(datos, n, timeoutMs)` espera a nivel del sistema —el run duerme de milisegundo en
+  milisegundo hasta que llegan los bytes o vence el plazo—: con UN run (las placas de un
+  núcleo, o `vm.runs=1`), mientras un hilo espera ahí, los demás hilos BP no avanzan. `sleep`
+  no lo hace (duerme sólo su hilo), y con dos runs la espera retiene sólo el suyo. Lo que
+  funciona con un run: mirar `available()` y, si no hay nada, `sleep`; o los streams (`#723`,
+  desde V9), que ceden el hilo como `sleep`: los de un socket, `Net.Tcp.getInputStream()`, y
+  los de una UART, `getInputStream()`, leen sólo lo que dice `available()`.
 - **La C3 va justa de memoria.** Su heap de BP es de 96 KB desde V8 —eran 48: las pilas de
   los hilos BP salen ahora del heap (`#740`)—, y lo que no quepa ahí no corre en ella
   (`docs/MEMORIA.md`). Optimizarla —coser sus dos regiones de memoria, o controlar la
   reserva de memoria del IDF para evitar el hueco— es de V10 (`#992`).
-- **Lo que el silicio tiene y la HAL aún no da**: la PIO del RP2350, programable desde BP, y
-  más UART en las ESP32 (hoy un programa tiene, como mucho, la 1 y la 2: las de más de la
-  P4 y la de bajo consumo de la C5, la C6 y la P4, todavía no). Las dos, en V9: la PIO, hecha
-  (`modPio`, el H6); las UART, con `#1000`.
-- **Un proyecto compilado con una versión anterior puede no enlazar** (`#917`, en lo publicado;
-  a V9). Al compilar un proyecto, un módulo importado cuyo `.mod` de `out/` es más nuevo que su
-  fuente no se vuelve a compilar, aunque sea de un formato anterior; y al ejecutarlo: «ERROR DE
-  LINK: lib '…' presente pero no exporta '…' (… ¿version vieja?)». Borra la carpeta `out/` del
-  proyecto y vuelve a compilarlo.
+- **Lo que el silicio tiene y la HAL aún no da**: el IMU (el de la C5 y el de la S31), la
+  cámara de la P4, y el reloj, el medidor de batería y el CAN de la S31, con sus drivers
+  (`#939`, para V10). La PIO del RP2350 (`modPio`) y todas las UART del micro (`#1000`), ya
+  desde V9.
 
 ## 🔬 Prueba de resistencia larga (idea de Eduardo, 3-ago; hecha en V8)
 
