@@ -27,6 +27,24 @@
 
 ## Última sesión
 
+> **17-dic (todo el día, con Eduardo: `#1005`)** — **La documentación de V9, al día en los dos idiomas: `#1005`, CERRADA**
+> - **El repaso:** las herramientas de los docs y siete lectores, uno por documento largo, que sólo leían; unos 140
+>   hallazgos, cada uno comprobado a mano (la lista, en `notas/V9_documentacion.md`). Lo que había que decidir, lo
+>   decidió Eduardo (en FICHAS); los arreglos, documento a documento y en los dos idiomas a la vez, del manual
+>   (`6733ad10`) a las capturas (`682c4ec6`). Lo que se vio en el código salió en fichas: `#1006`–`#1012`.
+> - **Las capturas del IDE**, rehechas con el de hoy y una por idioma (`docs/img/` y la nueva `docs/img/en/`). Al IDE de
+>   Swing no se le puede hacer clic desde fuera; así que un arnés (en el scratchpad de la sesión, no en el repo) arranca
+>   el IDE de verdad y le da sus propios comandos (`Comandos`: abrir, construir, depurar…) desde un fichero de órdenes,
+>   y la captura se saca desde fuera, con `PrintWindow`. El INFO, de la Metro, que enchufó Eduardo (COM4; no se grabó
+>   nada). Los micros simulados de las capturas, en `C:\tmp\bpcap` (se puede borrar).
+> - **Dos restos, arreglados al verlos:** el mensaje inglés `igualNoAsigna` decía `@BD{ clave = valor }` (toolchain
+>   `b37a6b8`), y el comentario del proyecto de ejemplo, que se compila con `lexer-java --project` (hoy, `bp build`).
+> - **Lo que acecha:** el micro simulado de `bpgenvm-c/build/`, rehecho con `make LVGL=1 SQLITE=1 sim` (para
+>   GuiColorDemo y para `#1012`): antes de la red, lo de siempre, `make GUI=1 LVGL=0` y `… sim`. El jar del compilador
+>   y el del IDE, recompilados a las 21:20 (por el mensaje).
+> - **Lo que queda de V9:** las fichas de código de `#1005` (`#1006`–`#1012`), las pruebas finales (`#959`, `#982`,
+>   `#934` y `#1013`, los guiones del kit de la P4 en la P4X) y publicar.
+
 > **16-dic (tarde-noche, con Eduardo en la Ubuntu: `#921`)** — **El 5 y el 10, hechos y vistos: `#921`, CERRADA**
 > - **El 5, la ventana en Linux:** la SDL2 2.30.9, compilada de sus fuentes en la 22.04 por `linux_bin.py`, va a su
 >   lado en `bin/`; por software; sin `DISPLAY`, las dos VMs siguen sin ventana y lo avisan; con uno que no contesta,

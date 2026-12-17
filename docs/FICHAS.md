@@ -2722,7 +2722,7 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
-#### 🔵 `#1005` — la documentación de V9, al día: todos los documentos repasados, en los dos idiomas (abierta el 17-dic · Eduardo: *«continuamos, la documentación. […] lo que creo que haría falta es repasar que esté completa y al día. No hace falta documentos nuevos, simplemente mantener al día lo que hay»*)
+#### ✅ `#1005` — la documentación de V9, al día: todos los documentos repasados, en los dos idiomas (abierta el 17-dic · Eduardo: *«continuamos, la documentación. […] lo que creo que haría falta es repasar que esté completa y al día. No hace falta documentos nuevos, simplemente mantener al día lo que hay»* · **hecha y CERRADA** el mismo día: el último, `682c4ec6`)
 
 - **El repaso** (17-dic). Las herramientas de siempre (`doc_frags.py`, `enlaces_docs.py`, `docs_md.py`,
   `seo_paginas.py`, `guiones_doc.py` y `placas_doc.py`), bien, salvo la descripción de `basedatos` en la tabla de
@@ -2763,8 +2763,21 @@ mantiene sola.»*
   en las dos guías), *«Rehacerlas, por idioma»*: cada guía, con el IDE en su idioma; y la copia `manual.html` que
   llevaba el jar del IDE, que nadie leía desde `#363` (la Ayuda abre los `docs/` de la instalación), *«Quitarla»*:
   hecho, toolchain `a7745a7`. Y para las pruebas finales: la tabla de los guiones dice «los dos kits» de la P4X sin
-  haberlo probado en una P4X.
-- **Queda:** las capturas.
+  haberlo probado en una P4X (a `#1013`).
+- **Las capturas** (17-dic), hechas, `682c4ec6`: las siete, del IDE de hoy por sus propios comandos (un arnés que hace
+  lo que haría la persona) y capturadas desde fuera, en español (`docs/img/`) y en inglés (`docs/img/en/`, nueva: la
+  guía inglesa, `README.md` y la cabecera de las páginas inglesas); el INFO, de la Metro, enchufada por Eduardo
+  (*«Enchufo la Metro»*). Con ellas, los textos que las describen, en las dos guías: el §8, sin «la captura es
+  anterior a V7» (47 GPIO y 7 canales ADC: el GP47, el CS de la PSRAM, es del sistema, `#689`). Y dos restos, arreglados
+  al verlos: el mensaje inglés del `=` que no asigna ponía `@BD{ clave = valor }` (toolchain `b37a6b8`), y el
+  comentario del proyecto de ejemplo decía que se compila con `lexer-java --project` (hoy, `bp build`).
+
+#### 🔵 `#1013` — los guiones del kit de la P4 en una P4X: `INSTALAR_FIRMWARE` dice «los dos kits» y en la P4X no se han corrido (abierta el 17-dic, de `#1005`; para las pruebas finales)
+
+- **Hoy:** las dos tablas de los guiones de `INSTALAR_FIRMWARE.md` (en los dos idiomas: sin y con la interfaz
+  gráfica) dan `gui-esp32p4-kit` y `gui-bd-esp32p4-kit` para «los dos kits», el EV y el de la P4X (`31ba0c14`); en la
+  P4X no se han corrido.
+- **Hecho cuando:** los dos, corridos en la P4X de principio a fin; o, si no valen allí, la tabla corregida.
 
 #### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
 
@@ -2783,7 +2796,8 @@ mantiene sola.»*
   `@BD{ pk, columna = "codigo" }`, el borrado no borra (o, si la tabla tiene otra columna `id`, borra la que no es).
   Visto en el código y en el DAO generado; sin correrlo todavía: las VMs del PC no cargan el pack, y el micro
   simulado de `bpgenvm-c/build/` está compilado sin el motor («falta el codigo nativo del pack 'SQLI'»). El del
-  ZIP sí lo lleva (`make LVGL=1 SQLITE=1 sim`, comprobado el 17-dic en el de la 8.5): ahí se prueba.
+  ZIP sí lo lleva (`make LVGL=1 SQLITE=1 sim`, comprobado el 17-dic en el de la 8.5): ahí se prueba. (Y el de
+  `bpgenvm-c/build/`, desde el 17-dic por la noche, también: rehecho así para las capturas de `#1005`.)
 - **Hecho cuando:** el `delete(e)` generado borra por la columna de su clave (y con una clave `string`), con su
   prueba en el micro simulado con SQLite (`bp run --sim`).
 
