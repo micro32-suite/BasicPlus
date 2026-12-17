@@ -344,8 +344,11 @@ bp run samples/out/Hola.mod
 <h2 id="lexico">3. Léxico</h2>
 
 <h3 id="comentarios">3.1 Comentarios</h3>
-<p>Sólo de línea, con <code>//</code> hasta fin de línea.</p>
-<pre><code><span class="comment">// esto es un comentario</span></code></pre>
+<p>De línea, con <code>//</code> hasta fin de línea, y de bloque, entre <code>/*</code> y <code>*/</code>:
+pueden ocupar varias líneas, y no se anidan.</p>
+<pre><code><span class="comment">// esto es un comentario</span>
+<span class="comment">/* y esto, otro,
+   de dos líneas */</span></code></pre>
 
 <h3 id="identificadores">3.2 Identificadores</h3>
 <p>
@@ -382,6 +385,9 @@ bp run samples/out/Hola.mod
           <code>break</code> <code>continue</code> <code>return</code></td></tr>
   <tr><td>Excepciones</td>
       <td><code>try</code> <code>catch</code> <code>finally</code> <code>endtry</code> <code>throw</code> <code>instanceof</code></td></tr>
+  <tr><td>Tipos estrechos</td>
+      <td><code>byte</code> <code>int8</code> <code>word</code> <code>int16</code> <code>short</code>
+          (<a href="#primitivos">§4.1</a>)</td></tr>
   <tr><td>Booleanos / null</td>
       <td><code>true</code> <code>false</code> <code>null</code></td></tr>
   <tr><td>Operadores palabra</td>
@@ -390,6 +396,11 @@ bp run samples/out/Hola.mod
   <tr><td>I/O</td>
       <td><code>print</code></td></tr>
 </table>
+<p>
+  Las palabras reservadas no distinguen mayúsculas: <code>End</code>, <code>PRINT</code> o <code>Module</code> son
+  <code>end</code>, <code>print</code> y <code>module</code>, y tampoco sirven de nombre. Los identificadores sí las
+  distinguen (<a href="#identificadores">§3.2</a>).
+</p>
 
 <h3 id="literales">3.4 Literales</h3>
 <table>
@@ -851,8 +862,8 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   el mismo <code>RuntimeError</code> que con <code>""</code> («charAt: idx fuera de rango 0 (len=0)»), igual en las
   dos VMs. Un array global o un
   campo array sin valor sí es <code>null</code>: <code>len</code> da 0 y un <code>for</code> sobre él no da ninguna
-  vuelta, pero indexarlo lanza un <code>RuntimeError</code> (índice fuera de rango), igual en las
-  dos VMs; y <code>print</code> no enseña su contenido (de uno sin valor imprime 0).
+  vuelta, pero indexarlo lanza un <code>NullReferenceError</code> («referencia nula: acceso a un elemento de un array
+  null», código 20008), igual en las dos VMs; y <code>print</code> no enseña su contenido (de uno sin valor imprime 0).
 </p>
 <p id="string-null">
   <strong>Una cadena nunca es <code>null</code>; una variable <code>string</code>, sí puede serlo</strong> (<code>#774</code>,
@@ -867,9 +878,9 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   <li>un <code>switch</code> sobre ella va a su <code>case null</code> y, si no lo hay, al <code>default</code>;</li>
   <li>lo que pide una cadena —<code>len</code>, <code>upper</code>, <code>charAt</code>, <code>substring</code>,
       <code>contains</code>, <code>&lt;</code> y los demás de orden, <code>Str.compare</code>, los ficheros, la red, la
-      GUI…— lanza un <code>RuntimeError</code> atrapable, «referencia nula: <code>len</code> de un string null» (con
-      el nombre de la primitiva), como un objeto <code>null</code>; y una clave <code>null</code> en un <code>Map</code>,
-      «referencia nula: Map.put con una clave null».</li>
+      GUI…— lanza un <code>RuntimeError</code> atrapable, «referencia nula: strlen de un string null» (con
+      el nombre de la primitiva: <code>strlen</code> es la de <code>len</code>), como un objeto <code>null</code>; y una
+      clave <code>null</code> en un <code>Map</code>, «referencia nula: Map.put con una clave null».</li>
 </ul>
 <p>
   Una <em>local</em> <code>string</code> sin valor no vale <code>null</code> ni <code>""</code>: es indeterminada, y leerla
@@ -1340,8 +1351,9 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       <tr><td>STM32 (Nucleo-U575, Discovery U5G9J; ARM Cortex-M33)</td>
           <td>Acelerada por AOT — mismo código Thumb-2 que el RP2350
               (≈45× medido en un kernel LZSS en placa).</td></tr>
-      <tr><td>ESP32-P4 (RISC-V con FPU)</td>
-          <td>Acelerada por AOT (destino <code>riscv</code> —<code>riscv32-esp-p4</code>—, desde V4).</td></tr>
+      <tr><td>ESP32-P4 / ESP32-S31 (RISC-V con FPU)</td>
+          <td>Acelerada por AOT (destino <code>riscv</code> —<code>riscv32-esp-p4</code>—; la P4 desde V4, la S31
+              desde V9).</td></tr>
       <tr><td>ESP32-C5 / ESP32-C3 / ESP32-C6 (RISC-V sin FPU)</td>
           <td>Acelerada por AOT (destino <code>riscv-imc</code>, ABI <code>ilp32</code>,
               desde V7; probada en placa en la C5, la C3 y la C6). Sin FPU, cada
@@ -1391,7 +1403,7 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       largo <strong>cede el turno</strong> cada 5 ms —lo mira en sus bucles: en cada vuelta
       de un bucle que llama a algo, por una marca que el reloj de la placa sube cada 5 ms, así
       que cede a tiempo aunque cada vuelta sea lenta; y cada 1024 vueltas en uno sin llamadas,
-      cuyas vueltas son cortas por fuerza—, y el <strong>Stop</strong> del IDE la para aunque
+      cuyas vueltas son cortas por fuerza—, y el <strong>Parar</strong> del IDE la para aunque
       esté en un bucle infinito. Una <strong>recursión cuenta como un bucle</strong>: una native
       que se llama a sí misma —o a otra que la vuelve a llamar— lo mira al entrar,
       cada 1024 llamadas, así que también cede y se para aunque no tenga bucles.
@@ -1406,7 +1418,7 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       <code>float</code>, que allí también se emula, casi 6 (200 frente a 1141). El
       suelo lo pone la emulación, no el intérprete. Si buscas velocidad en el micro,
       usa <code>float</code>: las placas con FPU de simple precisión (Cortex-M33,
-      ESP32-P4) lo hacen con una instrucción.</li>
+      ESP32-P4, ESP32-S31) lo hacen con una instrucción.</li>
   <li><strong>Depurar</strong>: en el PC una native corre interpretada y se depura
       como cualquier función; en la placa, el depurador <strong>no para dentro de ella</strong>
       (corre como código máquina), y el IDE lo dice al poner un breakpoint dentro. Para
@@ -1420,16 +1432,18 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       y emite un <strong>warning de rendimiento</strong>. Si esa función se
       bloquea, la native se suspende con ella.</li>
   <li><strong>Cómo se genera el código nativo</strong>: el IDE lo hace
-      <strong>automáticamente</strong> en <em>Run on Device</em> según la placa
-      conectada: para RP2350/STM32 detecta el <strong>toolchain ARM bare-metal</strong>
+      <strong>automáticamente</strong> en <em>Ejecutar → Ejecutar en la placa</em> según la placa
+      conectada, y <code>bp run --placa</code> también (V9, <code>#923</code>):
+      para RP2350/STM32 detecta el <strong>toolchain ARM bare-metal</strong>
       (<code>arm-none-eabi-gcc</code> — instalación estándar del <em>Arm GNU
-      Toolchain</em> o <code>PATH</code>; se fija a mano en <em>Project → AOT
-      (toolchain)…</em>; instalación: <a href="guia-ide.html#aot">Guía del IDE
-      §5.1</a>); para las ESP32 RISC-V (la P4, la C3, la C5 y la C6), el
+      Toolchain</em> o <code>PATH</code>; se fija a mano en <em>Proyecto → AOT
+      (toolchain)...</em>; instalación: <a href="guia-ide.html#aot">Guía del IDE
+      §5.1</a>); para las ESP32 RISC-V (la P4, la S31, la C3, la C5 y la C6), el
       <code>riscv32-esp-elf-gcc</code> de la instalación de ESP-IDF. Emite C, compila código PIC y lo
       <strong>funde en el <code>.mod</code></strong> (en su sección <code>native</code>)
       antes de subirlo. Si no hay toolchain, <strong>avisa y el programa corre
-      interpretado</strong>. El paso también puede hacerse a mano
+      interpretado</strong>. Un proyecto que sale en pack lleva su código nativo dentro del pack (lo
+      montan así el IDE, <code>bp build</code> y <code>bp run</code>). El paso también puede hacerse a mano
       (<code>AotMain</code> emite C → gcc del destino → <code>MdnPack</code>
       empaqueta; el script <code>bpgenvm-c/pico/build_mdn.sh</code> encadena los
       tres para ARM).</li>
@@ -2332,8 +2346,8 @@ hace falta un control de versiones efectivo que hoy no existe. Se retomará ento
 ya está: desde V7, una librería puede <em>crecer</em> —añadir métodos, campos o properties— sin
 recompilar a quien la usa (<a href="#imports">§10.3</a>).</p>
 <p>Para componer funcionalidad hoy: <code>import</code> normal (§10.3), la
-<strong>herencia entre clases</strong> (§9), que sí existe y se usa —la biblioteca
-estándar tiene 38 casos, de <code>SyncList extends Core.List</code> a
+<strong>herencia entre clases</strong> (§9), que sí existe y se usa —en la biblioteca
+estándar, de <code>SyncList extends Core.List</code> a
 <code>RuntimeError extends Exception</code>—, y las interfaces de clase (§9.8).</p>
 
 <h3 id="encapsulacion">10.5 Encapsulación clase ↔ módulo</h3>
@@ -2555,9 +2569,9 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       GUI: 30013, el primer <code>Gui.Screen()</code> en una placa a la que le falta algo de su pantalla, con su
       porqué en el texto —la lista, en <a href="gui.html#ej-sin-pack">§23.4</a>—); todavía no, los que lanza la
       stdlib con su <code>throw</code> (<code>IO.File</code>, <code>Json</code>, un <code>scan</code> con el
-      Bluetooth apagado…): 0, hasta que tengan el suyo, salvo los de los buses por software y los de la PIO
-      (<code>modSoftI2C</code>, <code>modSoftSpi</code>, <code>modPio</code>), que miran lo mismo que el periférico
-      y llevan su código. Una excepción tuya lleva 0, o el que
+      Bluetooth apagado…): 0, hasta que tengan el suyo, salvo los de los buses —<code>I2c</code>, <code>Spi</code> y
+      <code>Uart</code>, y los de por software y la PIO (<code>modSoftI2C</code>, <code>modSoftSpi</code>,
+      <code>modPio</code>)— que miran lo mismo que el periférico: ésos llevan su código. Una excepción tuya lleva 0, o el que
       le des al crearla
       (<code>RuntimeError("sin papel", 42)</code>; en una clase tuya, <code>super(m, c)</code>): del 1 al 9 999, o
       con un grupo que no se use (del 100 en adelante).
@@ -2587,7 +2601,7 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       <strong>código de salida 1</strong> (igual en las dos VMs y en placa); en otro thread
       acaba <em>ese</em> thread, los demás siguen, y al final el programa sale igualmente con 1
       (<a href="#conc-modelo">§14.1</a>). El informe es diagnóstico, no salida del programa, y
-      el IDE lo recoge en su consola (<code>help error</code> lista los códigos); pero las dos
+      el IDE lo recoge en su consola (<code>help error</code> lista los códigos de salida); pero las dos
       VMs no lo dan igual. La VM-C —la de las placas— nombra la clase de la excepción y su
       mensaje, la lance el programa o la propia VM
       (<code>excepcion no atrapada: Core.ArithmeticError: División por cero</code>,
@@ -2609,7 +2623,8 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
       lanza. El stack trace de la VM Java es el mismo. Un marco sin su <code>.dbg</code> se queda en
       posiciones (<code>Collections+1815</code>: la biblioteca estándar del ZIP no lleva los
       suyos): la línea que sirve es la de tu código, que sí sale. Si el error nace dentro de una
-      función <code>native</code>, la línea es la de quien la llamó. Un marco en el final de una
+      función <code>native</code> que corre compilada (en la placa, <a href="#funciones-native">§8.3</a>), la línea
+      es la de quien la llamó; interpretada, como en el PC, la suya. Un marco en el final de una
       función —lo que pone ahí el compilador: soltar sus <code>owner</code> y volver— no tiene
       línea: sale con su función, sin ella (<code>en Prueba.bp (calcula)</code>).</li>
 </ul>
@@ -2666,7 +2681,7 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
   <em>opt-in</em>: <code>--workers=N</code> en la VM
   Java (ver <a href="referencia.html#cli-vm">§16.2</a>) y <code>--smp=N</code> en la
   VM-C de PC. En la placa, desde V7, las de <strong>dos núcleos</strong> —la Pico&nbsp;2, la
-  Metro, la ESP32-S3 y la ESP32-P4— ejecutan dos threads del programa a la vez de verdad, uno
+  Metro, la ESP32-S3 y la ESP32-P4, y desde V9 la ESP32-S31— ejecutan dos threads del programa a la vez de verdad, uno
   por núcleo (cada uno en un <em>run</em>, una tarea del sistema); las demás —la C3, la C5, la
   C6 y las STM32—, uno cada vez. En las de dos núcleos, las claves <code>vm.runs</code> y
   <code>vm.cores</code> del ENV lo cambian sin regrabar (<a href="guia-ide.html#entorno">guía del
@@ -2717,7 +2732,7 @@ pila. Un ejemplo completo, en <code>samples/overlay</code>.</p>
 <p>
   El quantum se cuenta en <strong>opcodes</strong>, igual en las dos VMs: 1024
   por defecto, ajustable con <code>quantum=N</code> en el ENV de la placa
-  (<code>--quantum=N</code> en el PC). Al agotarlo, el worker re-encola el thread
+  (<code>--quantum=N</code> en la VM-C del PC; la VM Java va siempre con 1024). Al agotarlo, el worker re-encola el thread
   y coge el siguiente RUNNABLE; así el reparto entre threads cae en las mismas
   instrucciones en la VM Java y en la VM-C (antes la Java usaba un temporizador
   de 10&nbsp;ms, y el orden de la salida cambiaba de una ejecución a otra). La
@@ -2880,7 +2895,7 @@ sb.appendStr(<span class="str">"Humedad: "</span> + h)
 </p>
 <p>
   Lo que se gana depende del programa y de la placa: dos threads que calculan a la vez van más
-  rápido, hasta el doble (medido: ×2 en la P4, ×1,55–1,68 en la Pico&nbsp;2, ×1,13 en la Metro); con cadenas,
+  rápido, hasta el doble (medido: ×2 en la P4, ×1,98 en la S31, ×1,55–1,68 en la Pico&nbsp;2, ×1,13 en la Metro); con cadenas,
   poco o nada (×1,33 en la P4; en la Pico&nbsp;2, ×0,83: pierde); y un programa de un solo thread
   no gana nada (<a href="#pendientes">§17</a>).
   Un programa que se depura, o que usa SQLite, va con un run aunque haya dos. Las cifras, y
@@ -2903,7 +2918,7 @@ sb.appendStr(<span class="str">"Humedad: "</span> + h)
   arma el módulo <code>Wdt</code>, no es un fallo fatal: tras él, el autorun sí se lanza. En las
   STM32, desde V8, igual: un HardFault deja el informe en el log, el IWDG reinicia la placa a
   los dos segundos y el arranque siguiente no lanza el autorun (<code>#839</code>; antes se
-  quedaban paradas). Que el fallo de un run no tumbe la placa entera es de V9.
+  quedaban paradas). Que el fallo de un run no tumbe la placa entera es de V10 (<code>#997</code>).
 </p>
 
 <h2 id="eventos">15. Eventos</h2>
@@ -3012,14 +3027,14 @@ el hilo que lo recibe.</p>
 
 <!-- =========================================================== -->
 <h2 id="pendientes">17. Pendientes / no soportado</h2>
-<p style="color:var(--fg-muted)">Estado al cierre de V7 (octubre de 2026). Lo
+<p style="color:var(--fg-muted)">Estado en V9 (diciembre de 2026). Lo
 que estaba aquí y ya se hizo: hasta V6, clases/properties en la interfaz
 (cross-module), tipos cualificados <code>Mod.Clase</code>,
 <code>Collections.Map</code>, fichero de proyecto, el safepoint
 stop-the-world del GC, el AOT automático desde el IDE, la GUI
 (<a href="gui.html">volumen aparte</a>), <code>catch e</code> como
 <code>Exception</code> (<a href="#excepciones">§11</a>) y el código nativo dentro
-del <code>.mod</code> (<a href="#funciones-native">§8.3</a>); y en V7, el módulo raíz con <code>import Core</code>
+del <code>.mod</code> (<a href="#funciones-native">§8.3</a>); en V7, el módulo raíz con <code>import Core</code>
 implícito (<a href="#raiz">§10.0</a>), el destructor y <code>try var</code>
 (<a href="#destructor">§9.4b</a>) —los owners se destruyen también cuando sale una
 excepción—, el cast desde cualquier antepasado (<a href="#any">§4.5</a>), el <code>step</code>
@@ -3028,7 +3043,7 @@ con signo (<a href="#for">§7.3</a>), <code>instanceof</code> de una clase de ot
 constructor entre módulos (<a href="#imports">§10.3</a>), <code>listDir</code> en las dos VMs,
 <code>try/catch/finally</code> dentro de una native (<a href="#funciones-native">§8.3</a>), los
 threads sin tope (<a href="#conc-modelo">§14.1</a>) y los dos núcleos en la placa
-(<a href="#conc-nucleos">§14.6</a>).</p>
+(<a href="#conc-nucleos">§14.6</a>); y en V8, la red y el Bluetooth en las placas (abajo, en cuáles).</p>
 <ul>
   <li><code>try var</code> (el recurso <code>owner</code> que el bloque suelta) DENTRO de una
       <code>native function</code>: decláralo antes con <code>var</code> y suéltalo en un
@@ -3046,8 +3061,9 @@ threads sin tope (<a href="#conc-modelo">§14.1</a>) y los dos núcleos en la pl
       DevKit S3: <code>fib(28)</code> tarda lo mismo por los dos caminos.</em> Sin fecha,
       fuera del plan de versiones.
       <br><strong>El ESP32-P4 SÍ acelera</strong> (RISC-V, desde V4), igual que el RP2350
-      y el STM32; y desde V7 también <strong>la C5, la C3 y la C6</strong> (RISC-V sin
-      FPU, destino <code>riscv-imc</code>, ABI <code>ilp32</code>: <a href="#funciones-native">§8.3</a>).</li>
+      y el STM32; desde V7 también <strong>la C5, la C3 y la C6</strong> (RISC-V sin
+      FPU, destino <code>riscv-imc</code>, ABI <code>ilp32</code>: <a href="#funciones-native">§8.3</a>); y desde V9,
+      <strong>la S31</strong>, como la P4.</li>
   <li><code>input()</code> sólo existe en la VM Java del PC; en la VM-C (PC y placas)
       lanza <code>RuntimeError</code> («builtin 37 no soportado en esta VM») — el mismo
       <code>.mod</code> no da la misma salida en las dos VMs. (<code>listDir()</code>, que
@@ -3061,7 +3077,7 @@ threads sin tope (<a href="#conc-modelo">§14.1</a>) y los dos núcleos en la pl
   <li>La red y el Bluetooth en los micros: desde V8, la WiFi (<code>Air.Wifi</code> y
       <code>Net</code>, <a href="referencia.html#stdlib-net">§14.15</a> y
       <a href="referencia.html#stdlib-air">§14.19</a>) y el Bluetooth, con teclados y ratones,
-      van en la P4, la S3 y la C5. La C3 y la C6 no los llevan (sin PSRAM, les quitarían la RAM
+      van en la P4, la S3 y la C5, y desde V9 en la S31. La C3 y la C6 no los llevan (sin PSRAM, les quitarían la RAM
       que necesitan los programas), y en la Pico&nbsp;2&nbsp;W, más adelante; allí lanzan
       RuntimeError atrapable.</li>
   <li><code>owner</code> / <code>final</code> no aplican a property de
@@ -3079,10 +3095,11 @@ threads sin tope (<a href="#conc-modelo">§14.1</a>) y los dos núcleos en la pl
       15-nov: el cálculo, un 3,5&nbsp;% en la Metro y un 7,7&nbsp;% en la Pico&nbsp;2), y en la
       Pico&nbsp;2 uno que imprime mucho, bastante más (<code>PrintBench</code>, 1&nbsp;321&nbsp;ms frente
       a 745). Con dos threads, la de dos núcleos gana en las dos (<a href="#conc-nucleos">§14.6</a>).
-      Por qué imprimir va tan lento en la Pico&nbsp;2 se investiga en V9 (<code>#665</code>).</li>
+      Por qué imprimir va tan lento en la Pico&nbsp;2 se investigará en V10 (<code>#665</code>).</li>
   <li>Que el fallo fatal de un run no tumbe la placa entera
-      (<a href="#conc-nucleos">§14.6</a>): en V9.</li>
-  <li>Genéricos / type parameters en clases del usuario.</li>
+      (<a href="#conc-nucleos">§14.6</a>): en V10 (<code>#997</code>).</li>
+  <li>Genéricos de verdad en las clases del usuario: una variable <code>T</code>, o más de un tipo. Hoy una clase se
+      hace genérica con <code>@element{tipo}</code>, con un solo tipo base (<a href="#genericos">§4.6</a>).</li>
   <li>Versionado explícito de contratos de librería (cubierto en la práctica por la
       generación de cada librería y el enlace tardío: <a href="#imports">§10.3</a>).</li>
 </ul>
@@ -3091,7 +3108,7 @@ threads sin tope (<a href="#conc-modelo">§14.1</a>) y los dos núcleos en la pl
 <p style="color:var(--fg-muted); font-size:0.85em">
   BasicPlus reference manual — generado al hilo del desarrollo.
   Frontend: <code>lexer-java</code> · VMs: <code>miVM</code> (Java) y
-  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / ESP32-C3 / ESP32-C5 / ESP32-C6 / ESP32-P4 / STM32U5) ·
+  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / ESP32-C3 / ESP32-C5 / ESP32-C6 / ESP32-P4 / ESP32-S31 / STM32U5) ·
   Formato <code>.mod</code> v9 (enlace tardío; interfaz y código nativo embebidos).<br>
   BasicPlus se apoya en trabajo de otros —
   <a href="creditos.html">créditos y agradecimientos</a>.

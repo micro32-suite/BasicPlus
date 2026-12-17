@@ -346,8 +346,11 @@ bp run samples/out/Hola.mod
 <h2 id="lexico">3. Lexical structure</h2>
 
 <h3 id="comentarios">3.1 Comments</h3>
-<p>Line comments only, with <code>//</code> to the end of the line.</p>
-<pre><code><span class="comment">// this is a comment</span></code></pre>
+<p>Line comments, with <code>//</code> to the end of the line, and block comments, between <code>/*</code>
+and <code>*/</code>: they can span several lines, and they do not nest.</p>
+<pre><code><span class="comment">// this is a comment</span>
+<span class="comment">/* and this is another,
+   on two lines */</span></code></pre>
 
 <h3 id="identificadores">3.2 Identifiers</h3>
 <p>
@@ -384,6 +387,9 @@ bp run samples/out/Hola.mod
           <code>break</code> <code>continue</code> <code>return</code></td></tr>
   <tr><td>Exceptions</td>
       <td><code>try</code> <code>catch</code> <code>finally</code> <code>endtry</code> <code>throw</code> <code>instanceof</code></td></tr>
+  <tr><td>Narrow types</td>
+      <td><code>byte</code> <code>int8</code> <code>word</code> <code>int16</code> <code>short</code>
+          (<a href="#primitivos">§4.1</a>)</td></tr>
   <tr><td>Booleans / null</td>
       <td><code>true</code> <code>false</code> <code>null</code></td></tr>
   <tr><td>Word operators</td>
@@ -392,6 +398,11 @@ bp run samples/out/Hola.mod
   <tr><td>I/O</td>
       <td><code>print</code></td></tr>
 </table>
+<p>
+  Reserved words are not case-sensitive: <code>End</code>, <code>PRINT</code> or <code>Module</code> are
+  <code>end</code>, <code>print</code> and <code>module</code>, and they cannot be used as names either. Identifiers
+  are case-sensitive (<a href="#identificadores">§3.2</a>).
+</p>
 
 <h3 id="literales">3.4 Literals</h3>
 <table>
@@ -467,7 +478,7 @@ bp run samples/out/Hola.mod
 <span class="kw">try</span>
   t := readFile(<span class="str">"latin1.txt"</span>)
 <span class="kw">catch</span> e: EncodingError
-  <span class="kw">print</span> e.msg      <span class="comment">// readFile('latin1.txt'): UTF-8 mal formado en el byte 1 (0xF1)</span>
+  <span class="kw">print</span> e.msg      <span class="comment">// readFile('latin1.txt'): malformed UTF-8 at byte 1 (0xF1)</span>
 <span class="kw">endtry</span></code></pre>
 <p>
   <code>readLine()</code> leaves the bad line read: a loop with a <code>try</code> carries on with the next one.
@@ -634,8 +645,8 @@ bp run samples/out/Hola.mod
 </p>
 <p>
   An enum is a type of its own, and closed: an integer does not convert into it —<code>Dia(2)</code>
-  is a compile error: "'Dia' es un enum: no se llama ni se convierte desde un entero (usa
-  Dia.VALOR)"—. When printed, or in a string, it gives its number: with <code>d</code> from
+  is a compile error: "'Dia' is an enum: it is not called nor converted from an integer (use
+  Dia.VALUE)"—. When printed, or in a string, it gives its number: with <code>d</code> from
   above, <code>print "d=" + d</code> gives <code>d=2</code>, just like <code>print d</code> (V7).
 </p>
 <p>
@@ -717,8 +728,8 @@ sensores.add(<span class="str">"hola"</span>)            <span class="comment">/
   The compiler writes the cast: it is the one that by hand would be <code>Sensor(sensores.get(0))</code>, with
   the same code. It stays because the compiler sees what goes in through <code>add</code>, but not what the
   class does inside, nor what takes a detour through an <code>Object</code> or a plain <code>List</code>: if
-  something else arrives there, the program stops on that line with «conversion invalida: el valor no es un
-  'Sensor'», and it does not corrupt the memory of the object next door.
+  something else arrives there, the program stops on that line with "invalid conversion: the value is not a
+  'Sensor'", and it does not corrupt the memory of the object next door.
 </p>
 <ul>
   <li><strong>Between <code>&lt;</code> and <code>&gt;</code> goes a class, an interface or <code>string</code></strong>,
@@ -850,11 +861,11 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   <code>:= ""</code>, on the other hand, runs after the <code>super()</code>, like every initializer (<code>#776</code>).
   It prints and concatenates as <code>""</code>, <code>len</code> gives 0, <code>== ""</code> gives <code>true</code> and
   <code>charAt(s, 0)</code> throws the same <code>RuntimeError</code> as with <code>""</code>
-  ("charAt: idx fuera de rango 0 (len=0)"), the same on both VMs. A global array or an
+  ("charAt: idx out of range 0 (len=0)"), the same on both VMs. A global array or an
   array field with no value is indeed <code>null</code>: <code>len</code> gives 0 and a <code>for</code> over it does
-  not loop at all, but indexing it throws a <code>RuntimeError</code> (index out of range), the
-  same on both VMs; and <code>print</code> does not show its contents (for one with no value it
-  prints 0).
+  not loop at all, but indexing it throws a <code>NullReferenceError</code> ("null reference: access to an element
+  of a null array", code 20008), the same on both VMs; and <code>print</code> does not show its contents (for one
+  with no value it prints 0).
 </p>
 <p id="string-null">
   <strong>A string is never <code>null</code>; a <code>string</code> variable can be</strong> (<code>#774</code>,
@@ -869,9 +880,10 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   <li>a <code>switch</code> on it goes to its <code>case null</code> or, if there is none, to the <code>default</code>;</li>
   <li>what needs a string —<code>len</code>, <code>upper</code>, <code>charAt</code>, <code>substring</code>,
       <code>contains</code>, <code>&lt;</code> and the other ordering operators, <code>Str.compare</code>, files, the
-      network, the GUI…— throws a catchable <code>RuntimeError</code>, «referencia nula: <code>len</code> de un string
-      null» (with the name of the primitive), like a <code>null</code> object; and a <code>null</code> key in a
-      <code>Map</code>, «referencia nula: Map.put con una clave null».</li>
+      network, the GUI…— throws a catchable <code>RuntimeError</code>, "null reference: strlen of a null string"
+      (with the name of the primitive: <code>strlen</code> is that of <code>len</code>), like a <code>null</code>
+      object; and a <code>null</code> key in a <code>Map</code>, «referencia nula: Map.put con una clave null» (null
+      reference: Map.put with a null key; the standard library's messages are in Spanish).</li>
 </ul>
 <p>
   A <em>local</em> <code>string</code> with no value is neither <code>null</code> nor <code>""</code>: it is indeterminate,
@@ -956,7 +968,7 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
       <strong>text</strong>: <code>==</code> and <code>!=</code>, the content; <code>&lt; &lt;= &gt; &gt;=</code>, the
       alphabetical order by code point (that of the UTF-8 bytes: <code>"Z" &lt; "a"</code>, <code>"ab" &lt; "abc"</code>,
       <code>"z" &lt; "ñ"</code>), like <code>Str.compare</code>. With a <code>string</code> variable set to <code>null</code>,
-      <code>==</code> is only equal to another <code>null</code>, and ordering throws «referencia nula»
+      <code>==</code> is only equal to another <code>null</code>, and ordering throws "null reference"
       (<a href="#string-null">§ the null variable</a>). Between two objects, <code>==</code> and
       <code>!=</code> tell whether they are <strong>the same object</strong>; they work with two of the same type, with an
       interface, with <code>null</code> and with a class and one of its ancestors (<code>Object</code> included), as in
@@ -969,7 +981,7 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   <tr><td>Type test</td><td><code>x instanceof Foo</code></td></tr>
   <tr><td>String</td><td><code>+</code> concatenates: it turns primitives, enums (their number) and objects
       (<code>toString()</code>) into text; an array, a tuple, the <code>null</code> literal or a call with no
-      value have no conversion, and it is a compile error ("no hay conversión a string")</td></tr>
+      value have no conversion, and it is a compile error ("there is no conversion to string")</td></tr>
 </table>
 <p>
   Precedence (lowest to highest):
@@ -1345,8 +1357,9 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       <tr><td>STM32 (Nucleo-U575, Discovery U5G9J; ARM Cortex-M33)</td>
           <td>AOT-accelerated — same Thumb-2 code as the RP2350
               (≈45× measured on an LZSS kernel on-board).</td></tr>
-      <tr><td>ESP32-P4 (RISC-V with FPU)</td>
-          <td>AOT-accelerated (target <code>riscv</code> —<code>riscv32-esp-p4</code>—, since V4).</td></tr>
+      <tr><td>ESP32-P4 / ESP32-S31 (RISC-V with FPU)</td>
+          <td>AOT-accelerated (target <code>riscv</code> —<code>riscv32-esp-p4</code>—; the P4 since V4, the S31
+              since V9).</td></tr>
       <tr><td>ESP32-C5 / ESP32-C3 / ESP32-C6 (RISC-V without FPU)</td>
           <td>AOT-accelerated (target <code>riscv-imc</code>, <code>ilp32</code> ABI, since
               V7; tested on the board on the C5, the C3 and the C6). Without an FPU, every
@@ -1410,7 +1423,7 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       <code>float</code>, which is emulated there too, almost 6 (200 against 1141). The
       floor is set by the emulation, not by the interpreter. If you want speed on the micro,
       use <code>float</code>: the boards with a single-precision FPU (Cortex-M33,
-      ESP32-P4) do it with one instruction.</li>
+      ESP32-P4, ESP32-S31) do it with one instruction.</li>
   <li><strong>Debugging</strong>: on the PC a native runs interpreted and is
       debugged like any other function; on the board, the debugger <strong>does not stop
       inside it</strong> (it runs as machine code), and the IDE says so when you set a
@@ -1425,16 +1438,19 @@ suma(c::valor, <span class="num">5</span>)              <span class="comment">//
       <strong>performance warning</strong>. If that function blocks, the native
       is suspended along with it.</li>
   <li><strong>How the native code is generated</strong>: the IDE does it
-      <strong>automatically</strong> on <em>Run on Device</em>, according to the
-      connected board: for RP2350/STM32 it detects the <strong>ARM bare-metal
+      <strong>automatically</strong> on <em>Run → Run on Device</em>, according to the
+      connected board, and so does <code>bp run --placa</code> (V9, <code>#923</code>):
+      for RP2350/STM32 it detects the <strong>ARM bare-metal
       toolchain</strong> (<code>arm-none-eabi-gcc</code> — a standard install of
       the <em>Arm GNU Toolchain</em> or on the <code>PATH</code>; set manually
-      in <em>Project → AOT (toolchain)…</em>; installation:
-      <a href="guia-ide.html#aot">IDE Guide §5.1</a>); for the RISC-V ESP32s (the P4, the
-      C3, the C5 and the C6), the <code>riscv32-esp-elf-gcc</code> of the ESP-IDF install. It
+      in <em>Project → AOT (toolchain)...</em>; installation:
+      <a href="guia-ide.html#aot">IDE Guide §5.1</a>); for the RISC-V ESP32s (the P4, the S31,
+      the C3, the C5 and the C6), the <code>riscv32-esp-elf-gcc</code> of the ESP-IDF install. It
       emits C, compiles PIC code and <strong>merges it into the <code>.mod</code></strong>
       (into its <code>native</code> section) before uploading. If there is no
-      toolchain, it <strong>warns and the program runs interpreted</strong>. The
+      toolchain, it <strong>warns and the program runs interpreted</strong>. A project that is
+      output as a pack carries its native code inside the pack (that is how the IDE,
+      <code>bp build</code> and <code>bp run</code> put it together). The
       step can also be done by hand (<code>AotMain</code> emits C → the target's
       gcc → <code>MdnPack</code> packages it; the
       <code>bpgenvm-c/pico/build_mdn.sh</code> script chains the three for ARM).</li>
@@ -1509,7 +1525,7 @@ with <code>(Perro, Perro)</code> is ambiguous too, as in Java and C#.</p>
 <span class="kw">function</span> <span class="fn">f</span>(a: Object, b: Perro) ...
 
 f(p, p)</code></pre>
-<pre><code>error semántico: llamada ambigua a 'f' con (Perro, Perro): encajan f(Perro, Object) y f(Object, Perro), y ninguna es más específica que las otras; para elegir una, pasa el argumento en una variable del tipo de su parámetro</code></pre>
+<pre><code>semantic error: ambiguous call to 'f' with (Perro, Perro): f(Perro, Object) and f(Object, Perro) fit, and none is more specific than the others; to choose one, pass the argument in a variable of the type of its parameter</code></pre>
 
 <h4>What tells one overload from another</h4>
 <p>Only <strong>the parameter list</strong> (count and types). <strong>The return type
@@ -1517,7 +1533,7 @@ does NOT count</strong>: two functions differing only in what they return are th
 one to the compiler.</p>
 <pre><code><span class="kw">function</span> <span class="fn">g</span>(a: <span class="type">integer</span>): <span class="type">integer</span> ...
 <span class="kw">function</span> <span class="fn">g</span>(a: <span class="type">integer</span>): <span class="type">string</span>  ...   <span class="comment">// ERROR</span></code></pre>
-<pre><code>error semántico: sobrecarga duplicada: 'g' con la misma firma de parámetros ya declarada</code></pre>
+<pre><code>semantic error: duplicate overload: 'g' with the same parameter signature already declared</code></pre>
 <p>The reason is that at the call site there is not always an expected type to decide
 with: <code>print g(1)</code> does not say which of the two you want.</p>
 
@@ -2191,7 +2207,7 @@ e.etiqueta := <span class="str">"cuadrado de 2"</span>              <span class=
   they are compiled once and every module references them. The order of their fields and methods
   is a contract with both VMs (<code>Thread.run()</code> in slot 0, the tid in field 0…) and it is
   noted in the file itself. That is why redeclaring one of the four in another module is a compile
-  error: "'Thread' es una clase del lenguaje (Core): no se puede redeclarar".
+  error: "'Thread' is a class of the language (Core): it cannot be redeclared".
 </p>
 <p>
   An intrinsic is a normal function, and it <strong>is overloaded</strong> like any other:
@@ -2249,7 +2265,7 @@ e.etiqueta := <span class="str">"cuadrado de 2"</span>              <span class=
   <li><strong>The limit:</strong> the argument fits in <strong>127 bytes</strong> of UTF-8 (127 letters with no
       accent; an «ñ» or an «é» take two). A longer one is an error, it is not cut: the default value is
       rejected by the compiler, on its line, and the one passed at run time, by the VM or the board, without
-      running anything (<code>el argumento no cabe: 130 bytes (el tope es 127)</code>).</li>
+      running anything (<code>the argument does not fit: 130 bytes (the limit is 127)</code>).</li>
   <li>Legacy form: <code>function Main()</code> with no parameters (still
       accepted).</li>
 </ul>
@@ -2283,32 +2299,32 @@ e.etiqueta := <span class="str">"cuadrado de 2"</span>              <span class=
       writing it. Writing it changes nothing.</li>
   <li><strong>Imports are not transitive</strong> (<code>Core</code> aside, which is always
       there). Importing <code>A</code> does not bring in the modules <code>A</code> imports: to
-      name a type of <code>B</code> you have to import <code>B</code> ("tipo cualificado 'B.Y'
-      no encontrado"), and also if what you use from <code>A</code> depends on <code>B</code>. The
+      name a type of <code>B</code> you have to import <code>B</code> ("qualified type 'B.Y'
+      not found"), and also if what you use from <code>A</code> depends on <code>B</code>. The
       compiler says so depending on the case:
       <ul>
         <li>a signature of <code>A</code> (of a function or of a method) uses an enum of
-            <code>B</code>: it is an error, even if you do not use that signature — "la firma de
-            'A.f' usa el enum 'B.E' y este módulo no importa 'B' (un enum no puede cruzar sin
-            resolver): añade `import B`";</li>
+            <code>B</code>: it is an error, even if you do not use that signature — "the signature of
+            'A.f' uses the enum 'B.E' and this module does not import 'B' (an enum cannot cross
+            unresolved): add `import B`";</li>
         <li>a class of <code>A</code> extends one of <code>B</code>: it is a <em>warning</em>
-            —"base cross-module 'B.Y' de la clase importada 'A.X' no resuelta (¿falta el import
-            de su módulo?) — sin sus miembros heredados"— and the class is used without what it
-            inherits from <code>B</code>: calling an inherited member is an error ("'X' no tiene
-            miembro de instancia 'm'");</li>
+            —"cross-module base 'B.Y' of the imported class 'A.X' not resolved (is the import of
+            its module missing?) — without its inherited members"— and the class is used without what it
+            inherits from <code>B</code>: calling an inherited member is an error ("'X' has no
+            instance member 'm'");</li>
         <li>a class of yours extends one of <code>B</code> without importing it: it is an error —
-            "la clase 'Z' extiende 'B.Y' y este modulo no importa 'B': anade `import B` (los
-            imports no son transitivos)".</li>
+            "the class 'Z' extends 'B.Y' and this module does not import 'B': add `import B`
+            (imports are not transitive)".</li>
       </ul></li>
   <li><strong>A library can grow without recompiling its users</strong> (since V7, <em>late
       binding</em>): a <code>.mod</code> carries its references to other modules' classes by name and
       signature, and the loader resolves them against the version it finds. An added method,
       field or property —or a reordering— breaks nobody, as in Java; what would break —removing a
       member, changing its signature or its type— is rejected <em>at load time</em>, naming the
-      symbol: "'Usa' necesita 'Lib.Sensor.nombre()s' y 'Lib' (gen 0) no lo tiene (tiene
-      'nombre()i'): recompila 'Usa'". And a dependency older than the version the module was
-      compiled against does not load either: "'Lib' (gen 2) es mas antiguo que el que 'Usa'
-      necesita (gen 3): actualiza /lib o recompila" (a library's version, its <em>gen</em>, is
+      symbol: "'Usa' needs 'Lib.Sensor.nombre()s' and 'Lib' (gen 0) does not have it (it has
+      'nombre()i'): recompile 'Usa'". And a dependency older than the version the module was
+      compiled against does not load either: "'Lib' (gen 2) is older than the one 'Usa'
+      needs (gen 3): update /lib or recompile" (a library's version, its <em>gen</em>, is
       the <code>version</code> key of its <code>.bpbuild</code>).</li>
   <li><strong>What crosses the module boundary</strong> (since V7): everything a
       descendant or a client can name — functions, classes with their public and
@@ -2333,8 +2349,8 @@ does not exist yet. It will be revisited then. One part is already here: since V
 can <em>grow</em> —add methods, fields or properties— without recompiling its users
 (<a href="#imports">§10.3</a>).</p>
 <p>To compose functionality today: plain <code>import</code> (§10.3), <strong>class
-inheritance</strong> (§9), which does exist and is used —the standard library has 38
-cases, from <code>SyncList extends Core.List</code> to
+inheritance</strong> (§9), which does exist and is used —in the standard library, from
+<code>SyncList extends Core.List</code> to
 <code>RuntimeError extends Exception</code>—, and class interfaces (§9.8).</p>
 
 <h3 id="encapsulacion">10.5 Class ↔ module encapsulation</h3>
@@ -2404,8 +2420,9 @@ versa.</p>
   <span class="kw">public property</span> duenyo: TA.Nodo     <span class="comment">// ...and TB on TA -> circle closed</span>
 <span class="kw">end</span> Hoja</code></pre>
 <p>The compiler <strong>does not abort</strong>: it warns and <strong>leaves out of the
-interface</strong> the member it cannot resolve.</p>
-<pre><code>-- omitidas en interfaz (1): class Hoja.property duenyo: tipo no exportable</code></pre>
+interface</strong> the member it cannot resolve (the reason still comes out in Spanish:
+<em>tipo no exportable</em>, type not exportable).</p>
+<pre><code>-- left out of the interface (1): class Hoja.property duenyo: tipo no exportable</code></pre>
 <p class="warn"><strong>Mind this warning.</strong> The module compiles, but that
 property <em>does not exist</em> for whoever imports it: the real error will show up
 later, in the module that tries to use it. If you see a &ldquo;does not expose X&rdquo;
@@ -2461,13 +2478,14 @@ goes away with it.</p>
       out: its class may belong to the program about to be unloaded. <code>arg</code> is the
       argument of its <code>Main</code>, and <code>""</code>, its default value. The program
       has to close its threads before it ends: if its <code>Main</code> ends and leaves one
-      alive, that is an error too (<em>el programa ha acabado con hilos vivos</em>), and it
+      alive, that is an error too (<em>el programa ha acabado con hilos vivos</em>: the program
+      has ended with live threads), and it
       cannot be unloaded until that thread ends. An error in a thread of the loaded program
       does not reach <code>tryExe</code>.</li>
   <li><code>unload()</code> runs the destructors of what the program left and gives the
       memory back. If something of it is still alive, like an object of one of its classes
-      kept in a module that stays, <code>RuntimeError</code> with its name (<em>sigue vivo un
-      objeto de Demo.Cosa</em>): the program stays in memory, closed, and it can be tried
+      kept in a module that stays, <code>RuntimeError</code> with its name (<em>an object of
+      Demo.Cosa is still alive</em>): the program stays in memory, closed, and it can be tried
       again once that is released. It does not unload with other live threads either.</li>
 </ul>
 <p>Inside a loaded program, a string literal is a heap string: what it leaves in a module
@@ -2556,9 +2574,9 @@ in <code>samples/overlay</code>.</p>
       those of the GUI: 30013, the first <code>Gui.Screen()</code> on a board missing something of its display, with
       its reason in the text —the list, in <a href="gui.html#ej-sin-pack">§23.4</a>—); not yet those the stdlib
       raises with its own <code>throw</code> (<code>IO.File</code>, <code>Json</code>, a <code>scan</code> with the
-      Bluetooth off…): 0, until they get theirs, except those of the software buses and the PIO ones
-      (<code>modSoftI2C</code>, <code>modSoftSpi</code>, <code>modPio</code>), which check the same as the
-      peripheral and carry its code. An exception of yours carries 0, or the
+      Bluetooth off…): 0, until they get theirs, except the buses' ones —<code>I2c</code>, <code>Spi</code> and
+      <code>Uart</code>, and the software and PIO ones (<code>modSoftI2C</code>, <code>modSoftSpi</code>,
+      <code>modPio</code>)— that check the same as the peripheral: those carry its code. An exception of yours carries 0, or the
       one you give it when creating it
       (<code>RuntimeError("out of paper", 42)</code>; in a class of yours, <code>super(m, c)</code>): from 1 to
       9 999, or with a group nobody uses (from 100 on).
@@ -2587,20 +2605,20 @@ in <code>samples/overlay</code>.</p>
       <strong>exit code 1</strong> (the same on both VMs and on the board); on another thread it
       ends <em>that</em> thread, the others carry on, and at the end the program exits with 1 all
       the same (<a href="#conc-modelo">§14.1</a>). The report is diagnostic, not program output,
-      and the IDE picks it up in its console (<code>help error</code> lists the codes); but the
+      and the IDE picks it up in its console (<code>help error</code> lists the exit codes); but the
       two VMs do not give it the same way. The C VM —the boards' one— names the exception's
       class and its message, whether the program or the VM itself threw it
-      (<code>excepcion no atrapada: Core.ArithmeticError: División por cero</code>,
+      (<code>exception not caught: Core.ArithmeticError: Division by zero</code>,
       <code>… MiMod.MiError: …</code>). The Java VM, with a <code>throw</code> of the
-      program, names the class too (<code>Excepción no atrapada: MiMod.MiError: …</code>) and adds
+      program, names the class too (<code>Exception not caught: MiMod.MiError: …</code>) and adds
       a stack trace with the symbolic name and the line of each frame; but with an error of the VM
       itself —division by zero, index out of range…— it only gives the message
-      (<code>"División por cero"</code>), with neither the class nor the stack trace. Both also
+      (<code>"Division by zero"</code>), with neither the class nor the stack trace. Both also
       say <strong>where</strong>, in any of these cases: the call chain, up to 8 frames, as positions
       (<code>=== traza: Prueba+50 Prueba+72 ===</code> on stderr on the PC; in the <code>EXITED</code>
       with a board), and with the <code>.dbg</code> it is translated to the file, the line and the
-      function: under the trace, <code>en Prueba.bp:5 (calcula)</code>,
-      <code>llamado desde Prueba.bp:9 (Main)</code>. The Java VM does it, so does <code>bp run</code>
+      function: under the trace, <code>in Prueba.bp:5 (calcula)</code>,
+      <code>called from Prueba.bp:9 (Main)</code>. The Java VM does it, so does <code>bp run</code>
       (also with <code>--c</code>: the C VM, like a board, has no <code>.dbg</code>), and so does the
       IDE, with the board and with the local VM. The chain is the one where the error was born, as
       in Java: if a <code>finally</code>, the end of a function with <code>owner</code> variables or
@@ -2609,10 +2627,11 @@ in <code>samples/overlay</code>.</p>
       it is thrown. The Java VM's stack trace is the same. A frame without its <code>.dbg</code> stays as a
       position (<code>Collections+1815</code>: the standard library in the ZIP does not carry its
       own): the line that matters is the one in your code, which does come out. If the error starts
-      inside a <code>native</code> function, the line is that of its caller. A frame in the end of a
+      inside a <code>native</code> function that runs compiled (on the board, <a href="#funciones-native">§8.3</a>),
+      the line is that of its caller; interpreted, as on the PC, its own. A frame in the end of a
       function —what the compiler puts there: releasing its <code>owner</code> variables and
       returning— has no line: it comes out with its function, without one
-      (<code>en Prueba.bp (calcula)</code>).</li>
+      (<code>in Prueba.bp (calcula)</code>).</li>
 </ul>
 
 <!-- =========================================================== -->
@@ -2665,8 +2684,8 @@ in <code>samples/overlay</code>.</p>
   queued threads. On the PC the default is <code>N=1</code>, and SMP is <em>opt-in</em>:
   <code>--workers=N</code> on the Java VM (see
   <a href="referencia.html#cli-vm">§16.2</a>) and <code>--smp=N</code> on the PC C VM. On the
-  board, since V7, the <strong>dual-core</strong> ones —the Pico&nbsp;2, the Metro, the ESP32-S3
-  and the ESP32-P4— run two threads of the program truly at the same time, one per core (each
+  board, since V7, the <strong>dual-core</strong> ones —the Pico&nbsp;2, the Metro, the ESP32-S3 and
+  the ESP32-P4, and since V9 the ESP32-S31— run two threads of the program truly at the same time, one per core (each
   on a <em>run</em>, a system task); the others —the C3, the C5, the C6 and the STM32s—, one at
   a time. On the dual-core ones, the ENV keys <code>vm.runs</code> and <code>vm.cores</code>
   change it without reflashing (<a href="guia-ide.html#entorno">IDE Guide §9.3</a>); what it
@@ -2688,20 +2707,20 @@ in <code>samples/overlay</code>.</p>
   <li><strong>The stack has a limit, and it is watched.</strong> On entry,
       every function checks that its frame fits in its thread's stack; if it
       does not —an endless recursion, or a stack too small for the job— it
-      throws a <code>RuntimeError</code> «desbordamiento de pila (el hilo tiene
-      N B)» (stack overflow), which <code>try</code> catches like any other, the
+      throws a <code>RuntimeError</code> "stack overflow (the thread has N B)",
+      which <code>try</code> catches like any other, the
       same in both VMs. The other threads are not affected.</li>
   <li>An exception that nobody catches ends <em>its</em> thread: the others
       carry on, and at the end the program exits with an error (code 1), so
       that the IDE or a script does not take it as a success. If it is main,
       the program ends. And it says so right then, on the program output (the
       PC console, the IDE's with a board):
-      <code>=== excepcion no atrapada en un hilo (el hilo termina): &lt;message&gt; ===</code>.</li>
+      <code>=== exception not caught in a thread (the thread ends): &lt;message&gt; ===</code>.</li>
   <li><strong>There is no limit on live threads</strong> (since V7): memory sets it, because
       each one takes the stack it asks for. A finished thread frees its place for another, so
       over its lifetime a program can create as many as it wants. <code>start()</code> throws a
-      <code>RuntimeError</code> if there is no memory left for the stack it asks for ("no hay
-      memoria para la pila del hilo").</li>
+      <code>RuntimeError</code> if there is no memory left for the stack it asks for ("there is no
+      memory for the thread's stack").</li>
   <li>Each BP thread has its own context (<code>ThreadContext</code>): PC, SP,
       BP, CS, stack region, exception-handler stack. The heap (including objects
       owned by threads) is <strong>shared</strong>.</li>
@@ -2717,7 +2736,7 @@ in <code>samples/overlay</code>.</p>
 <p>
   The quantum is counted in <strong>opcodes</strong>, the same in both VMs: 1024
   by default, adjustable with <code>quantum=N</code> in the board's ENV
-  (<code>--quantum=N</code> on the PC). When it runs out, the worker re-queues the
+  (<code>--quantum=N</code> on the PC C VM; the Java VM always uses 1024). When it runs out, the worker re-queues the
   thread and picks up the next RUNNABLE; so the switch between threads falls on
   the same instructions in the Java VM and in the C VM (the Java VM used to use a
   10&nbsp;ms timer, and the order of the output changed from run to run). The C VM
@@ -2877,8 +2896,8 @@ sb.appendStr(<span class="str">"Humidity: "</span> + h)
 </p>
 <p>
   What you gain depends on the program and on the board: two threads computing at the same time
-  go faster, up to twice as fast (measured: ×2 on the P4, ×1.55–1.68 on the Pico&nbsp;2, ×1.13 on
-  the Metro); with
+  go faster, up to twice as fast (measured: ×2 on the P4, ×1.98 on the S31, ×1.55–1.68 on the Pico&nbsp;2,
+  ×1.13 on the Metro); with
   strings, little or nothing (×1.33 on the P4; on the Pico&nbsp;2, ×0.83: it loses); and a
   single-threaded program gains nothing (<a href="#pendientes">§17</a>).
   A program being debugged, or one that uses SQLite, runs with one run even if there are two.
@@ -2892,7 +2911,7 @@ sb.appendStr(<span class="str">"Humidity: "</span> + h)
   memory exhausted, an internal check that fails—. On the Pico&nbsp;2 and the Metro, with two
   cores, the board leaves the report in the log —in RAM that survives the reboot—, reboots by
   itself in half a second and, when it starts, says so (<code>Machine.resetCause()</code> and
-  the IDE's INFO give "fallo fatal") and <strong>does not launch the autorun</strong>: a program
+  the IDE's INFO give "fallo fatal", fatal failure) and <strong>does not launch the autorun</strong>: a program
   that failed right at startup would be a reboot loop; from the IDE it is started by hand. The
   ESP32 boards do the same with the autorun: after a panic (a processor exception) or the
   interrupt watchdog, the board reboots and the next boot <strong>does not launch it</strong> and
@@ -2902,7 +2921,7 @@ sb.appendStr(<span class="str">"Humidity: "</span> + h)
   STM32 boards, since V8, the same: a HardFault leaves the report in the log, the IWDG reboots the
   board after two seconds and the next boot does not launch the autorun (<code>#839</code>;
   before, they stayed stopped). Keeping the failure of one run from bringing the whole board down
-  is for V9.
+  is for V10 (<code>#997</code>).
 </p>
 
 <h2 id="eventos">15. Events</h2>
@@ -3012,14 +3031,14 @@ that receives it.</p>
 <!-- =========================================================== -->
 
 <h2 id="pendientes">17. Pending / not supported</h2>
-<p style="color:var(--fg-muted)">Status at the close of V7 (October 2026). What
+<p style="color:var(--fg-muted)">Status in V9 (December 2026). What
 was here and is now done: up to V6, classes/properties in the interface
 (cross-module), qualified types <code>Mod.Class</code>,
 <code>Collections.Map</code>, the project file, the GC's stop-the-world
 safepoint, automatic AOT from the IDE, the GUI
 (<a href="gui.html">separate volume</a>), <code>catch e</code> as
 <code>Exception</code> (<a href="#excepciones">§11</a>) and the native code inside
-the <code>.mod</code> (<a href="#funciones-native">§8.3</a>); and in V7, the root module with an implicit
+the <code>.mod</code> (<a href="#funciones-native">§8.3</a>); in V7, the root module with an implicit
 <code>import Core</code> (<a href="#raiz">§10.0</a>), the destructor and <code>try var</code>
 (<a href="#destructor">§9.4b</a>) —owners are destroyed also when an exception goes out—,
 the cast from any ancestor (<a href="#any">§4.5</a>), the signed <code>step</code>
@@ -3028,7 +3047,7 @@ the cast from any ancestor (<a href="#any">§4.5</a>), the signed <code>step</co
 modules (<a href="#imports">§10.3</a>), <code>listDir</code> on both VMs,
 <code>try/catch/finally</code> inside a native (<a href="#funciones-native">§8.3</a>), threads
 with no limit (<a href="#conc-modelo">§14.1</a>) and the two cores on the board
-(<a href="#conc-nucleos">§14.6</a>).</p>
+(<a href="#conc-nucleos">§14.6</a>); and in V8, networking and Bluetooth on the boards (below, on which).</p>
 <ul>
   <li><code>try var</code> (the <code>owner</code> resource the block releases) INSIDE a
       <code>native function</code>: declare it before with <code>var</code> and release it in a
@@ -3046,11 +3065,11 @@ with no limit (<a href="#conc-modelo">§14.1</a>) and the two cores on the board
       DevKit: <code>fib(28)</code> takes the same time either way.</em> No date,
       outside the version plan.
       <br><strong>The ESP32-P4 DOES accelerate</strong> (RISC-V, since V4), like the
-      RP2350 and the STM32; and since V7 so do <strong>the C5, the C3 and the C6</strong>
+      RP2350 and the STM32; since V7 so do <strong>the C5, the C3 and the C6</strong>
       (RISC-V without FPU, target <code>riscv-imc</code>, <code>ilp32</code> ABI:
-      <a href="#funciones-native">§8.3</a>).</li>
+      <a href="#funciones-native">§8.3</a>); and since V9, <strong>the S31</strong>, like the P4.</li>
   <li><code>input()</code> only exists on the PC Java VM; on the C VM (PC and boards) it
-      throws <code>RuntimeError</code> ("builtin 37 no soportado en esta VM") — the same
+      throws <code>RuntimeError</code> ("builtin 37 not supported in this VM") — the same
       <code>.mod</code> does not give the same output on both VMs. (<code>listDir()</code>, which
       was here, works on both since V7.)</li>
   <li>Performance improvement (not functionality): a <code>native</code>'s call
@@ -3062,7 +3081,7 @@ with no limit (<a href="#conc-modelo">§14.1</a>) and the two cores on the board
   <li>Networking and Bluetooth on the micros: since V8, WiFi (<code>Air.Wifi</code> and
       <code>Net</code>, <a href="referencia.html#stdlib-net">§14.15</a> and
       <a href="referencia.html#stdlib-air">§14.19</a>) and Bluetooth, with keyboards and mice,
-      work on the P4, the S3 and the C5. The C3 and the C6 do not carry them (with no PSRAM,
+      work on the P4, the S3 and the C5, and since V9 on the S31. The C3 and the C6 do not carry them (with no PSRAM,
       they would take the RAM programs need), and on the Pico&nbsp;2&nbsp;W, later on; there
       they throw a catchable RuntimeError.</li>
   <li><code>owner</code> / <code>final</code> do not apply to module properties.</li>
@@ -3079,10 +3098,11 @@ with no limit (<a href="#conc-modelo">§14.1</a>) and the two cores on the board
       15 Nov: computation, 3.5&nbsp;% on the Metro and 7.7&nbsp;% on the Pico&nbsp;2), and on the
       Pico&nbsp;2 one that prints a lot, quite a bit more (<code>PrintBench</code>, 1&nbsp;321&nbsp;ms
       against 745). With two threads, the dual-core image wins on both (<a href="#conc-nucleos">§14.6</a>).
-      Why printing is so slow on the Pico&nbsp;2 is being investigated in V9 (<code>#665</code>).</li>
+      Why printing is so slow on the Pico&nbsp;2 will be investigated in V10 (<code>#665</code>).</li>
   <li>Keeping the fatal failure of one run from bringing the whole board down
-      (<a href="#conc-nucleos">§14.6</a>): in V9.</li>
-  <li>Generics / type parameters in user classes.</li>
+      (<a href="#conc-nucleos">§14.6</a>): in V10 (<code>#997</code>).</li>
+  <li>Real generics in user classes: a variable <code>T</code>, or more than one type. Today a class becomes
+      generic with <code>@element{type}</code>, with a single base type (<a href="#genericos">§4.6</a>).</li>
   <li>Explicit versioning of library contracts (covered in practice by each library's
       generation and late binding: <a href="#imports">§10.3</a>).</li>
 </ul>
@@ -3091,7 +3111,7 @@ with no limit (<a href="#conc-modelo">§14.1</a>) and the two cores on the board
 <p style="color:var(--fg-muted); font-size:0.85em">
   BasicPlus reference manual — generated alongside development.
   Frontend: <code>lexer-java</code> · VMs: <code>miVM</code> (Java) and
-  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / ESP32-C3 / ESP32-C5 / ESP32-C6 / ESP32-P4 / STM32U5) ·
+  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / ESP32-C3 / ESP32-C5 / ESP32-C6 / ESP32-P4 / ESP32-S31 / STM32U5) ·
   Format <code>.mod</code> v9 (late binding; interface and native code embedded).<br>
   BasicPlus rests on other people’s work —
   <a href="creditos.html">credits and acknowledgements</a>.
