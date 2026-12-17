@@ -2759,10 +2759,12 @@ mantiene sola.»*
 - **`opcodes.html`**, visto: sus 104 opcodes, con el nombre y el número de `OPCODES.md`; la portada lo da por
   «parcial: los opcodes de V1» y la página avisa de que su C es el boceto del AOT de V3, no el de hoy (los dos, desde
   el 12-sep). Sólo exageraba su descripción para el buscador («qué hace cada instrucción»): ya no.
-- **Queda, de Eduardo:** las capturas del IDE de `docs/img/` (de junio, del IDE de V2, las mismas en las dos guías):
-  rehacerlas o dejarlas; y la copia `manual.html` que lleva el jar del IDE, que nadie lee desde `#363` (la Ayuda abre
-  los `docs/` de la instalación): quitarla. Y para las pruebas finales: la tabla de los guiones dice «los dos kits» de
-  la P4X sin haberlo probado en una P4X.
+- **Decidido** (Eduardo, 17-dic): las capturas del IDE de `docs/img/` (de junio, del IDE de antes del H7, las mismas
+  en las dos guías), *«Rehacerlas, por idioma»*: cada guía, con el IDE en su idioma; y la copia `manual.html` que
+  llevaba el jar del IDE, que nadie leía desde `#363` (la Ayuda abre los `docs/` de la instalación), *«Quitarla»*:
+  hecho, toolchain `a7745a7`. Y para las pruebas finales: la tabla de los guiones dice «los dos kits» de la P4X sin
+  haberlo probado en una P4X.
+- **Queda:** las capturas.
 
 #### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
 
