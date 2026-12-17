@@ -2771,6 +2771,15 @@ mantiene sola.»*
   anterior a V7» (47 GPIO y 7 canales ADC: el GP47, el CS de la PSRAM, es del sistema, `#689`). Y dos restos, arreglados
   al verlos: el mensaje inglés del `=` que no asigna ponía `@BD{ clave = valor }` (toolchain `b37a6b8`), y el
   comentario del proyecto de ejemplo decía que se compila con `lexer-java --project` (hoy, `bp build`).
+- **La herramienta** (17-dic, por la noche; Eduardo: *«ok»*), `ef81a0c4`: el arnés de las capturas, que estaba en el
+  scratchpad, de comando: `scripts/capturas_ide/capturas.py --placa COM4` rehace las catorce. Arranca el IDE de verdad,
+  en cada idioma con una carpeta de usuario nueva, y le da sus propias órdenes (`Escenas.java`); las capturas, desde
+  fuera (`ventanas.ps1`). Los recortes, con la geometría que da el propio IDE; espera a cada ventana y a cada
+  respuesta; la que se captura, delante y activa de verdad, la de Windows (Java daba por activa una ventana que salía
+  con el título en gris); y si algo no sale, para y lo dice. Probada de punta a punta: las catorce, como las de
+  `682c4ec6`, salvo dos que entonces salieron con la ventana equivocada activa (GuiColorDemo en español, con el menú en
+  gris, y el INFO en inglés, con el título en gris), cambiadas por las suyas. En `PUBLICAR.md` §1, su paso. Lo que
+  vio al probarla, `#1014`.
 
 #### 🔵 `#1013` — los guiones del kit de la P4 en una P4X: `INSTALAR_FIRMWARE` dice «los dos kits» y en la P4X no se han corrido (abierta el 17-dic, de `#1005`; para las pruebas finales)
 
@@ -2778,6 +2787,16 @@ mantiene sola.»*
   gráfica) dan `gui-esp32p4-kit` y `gui-bd-esp32p4-kit` para «los dos kits», el EV y el de la P4X (`31ba0c14`); en la
   P4X no se han corrido.
 - **Hecho cuando:** los dos, corridos en la P4X de principio a fin; o, si no valen allí, la tabla corregida.
+
+#### 🔵 `#1014` — el árbol del proyecto no enseña lo que acaba de compilar «Ejecutar»: «Salida» se queda como estaba (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** con un proyecto abierto, *Compilar*, *Ejecutar* y *Ejecutar en la placa* lo construyen en `out/`
+  (`FrmMain.java:3935` y `:4128`), pero no refrescan el árbol; *Construir*, sí (`:1294`, desde H3: que el `.pack`
+  salga en «Salida»). Con el proyecto recién abierto y sin `out/`, después de ejecutarlo en el micro simulado,
+  «Salida» sigue vacía, y `out/App.mod` y `out/Util.mod` están en el disco. Lo vio la herramienta de las capturas de
+  `#1005`: sin *Construir* antes, la del proyecto salía con «Salida» vacía.
+- **Hecho cuando:** después de compilar o ejecutar un proyecto, «Salida» enseña lo que hay en `out/`, como después de
+  *Construir*.
 
 #### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
 
