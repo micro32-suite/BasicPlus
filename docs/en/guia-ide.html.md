@@ -36,7 +36,7 @@ Next to the `.jar` travel the folders the IDE finds by itself, **with nothing to
 <a id="ventana"></a>
 ## 2. The window
 
-![BpIde freshly opened, no project](../img/ide-vacio.png)
+![BpIde freshly opened, no project](../img/en/ide-vacio.png)
 
 Four areas:
 
@@ -50,7 +50,7 @@ Above them, the toolbar. On the left, files and project; in the middle, executio
 <a id="proyectos"></a>
 ## 3. Projects
 
-![Open project with a connected board](../img/ide-proyecto.png)
+![Open project, with the simulated micro connected](../img/en/ide-proyecto.png)
 
 **Project → New Project** creates the standard layout; **File → New** adds loose files. A project is described by its `.bpbuild`/`.bpproject` (JSON, see the [reference §16](referencia.html.md#artefactos)) and organized as:
 
@@ -62,11 +62,11 @@ Above them, the toolbar. On the left, files and project; in the middle, executio
 <a id="compilar"></a>
 ## 4. Editing and compiling
 
-**Run → Compile** compiles the file or the project; diagnostics show up in the **Errors** tab with their file, line, column, kind (lexical / syntactic / semantic) and message, separating errors from warnings. Each error, with the file it is in: one in an imported module, with its own. Double-clicking a row opens its file (if it is not the tab's) and jumps to that position.
+**Run → Compile** compiles the file or the project; diagnostics show up in the **Errors** tab with their file, line, column, type (error or warning), category (lexical, syntax or semantic) and message. Each error, with the file it is in: one in an imported module, with its own. Double-clicking a row opens its file (if it is not the tab's) and jumps to that position.
 
-![Errors tab with several diagnostics](../img/ide-errores.png)
+![Errors tab with several diagnostics](../img/en/ide-errores.png)
 
-The compiler **does not stop at the first error** and does not drown in cascades: it recovers at statement/function level and keeps going, so a single pass surfaces the real errors of the whole module. In the screenshot, a lexical+syntactic error (a `=` where a `:=` belongs — the language assigns with `:=`) coexists with an undeclared identifier in another function further down: the first failure does not hide the second. Spurious cascades are pruned (an already-faulty operand produces no derived errors) and, if there are many, the first ten come out and an «… and more» (V8.5). In JC, the same.
+The compiler **does not stop at the first error** and does not drown in cascades: it recovers at statement/function level and keeps going, so a single pass surfaces the real errors of the whole module. In the screenshot, two syntax errors on the same line — the `if` is missing its `then`, and there is a `=` where a `:=` belongs (the language assigns with `:=`) — coexist with an undeclared identifier in another function further down: the failures of the first do not hide the second. Spurious cascades are pruned (an already-faulty operand produces no derived errors) and, if there are many, the first ten come out and an «… and more» (V8.5). In JC, the same.
 
 <a id="jc"></a>
 ### 4.1 JC: `.jc` files and translation
@@ -121,7 +121,7 @@ If it ends with an **uncaught error**, the Console also says **where**, on the b
 
 If the program asks the user for data with `IO.prompt`, the IDE pops a form and execution pauses until you fill it in: text fields, numeric fields, checkboxes and drop-downs as declared by the program. If the AI (§13) or a script (§14) launched it, whoever launched it gives the data, with `responder`; the form does not come up for you (V8.5).
 
-![IO.prompt form shown during a run](../img/ide-prompt.png)
+![IO.prompt form shown during a run](../img/en/ide-prompt.png)
 
 > `IO.prompt` is a development utility of the Java VM (PC): the form is drawn by the IDE. It is not available on the micros — there `IO.prompt` throws a catchable `RuntimeError`, so wrap it in `try/catch` if your program must also run on the board.
 
@@ -179,9 +179,9 @@ The *Simulated micro (VM-C)* backend is **a make-believe board running on your P
 
 It is useful for what you would expect — trying things without the board in front of you, or while it is busy — but above all for **what the plain PC VM cannot do**: the simulated micro has a *screen*. A program with a graphical interface shows up in its window, painted by the same LVGL that paints on the board.
 
-![The IDE with GuiColorDemo open and, on the right, the simulated micro's window showing the colour palette](../img/BpIde_VM_GuiColorDemo.png)
+![The IDE with GuiColorDemo open and, on the right, the simulated micro's window showing the colour palette](../img/en/BpIde_VM_GuiColorDemo.png)
 
-In the screenshot, `GuiColorDemo` running on a simulated micro with a **480×800 screen** — the size lives in its configuration, not in the program. Bottom left, the *Backend* selector with the three options of the time (today there is one more, *Board (network)*) and the simulator «running :5099»; and in the console, two lines telling where each module came from: `Gui`, from the filesystem, eclipsing the one in the pack (§10.2), and `Core`, loaded *XIP* from the pack — the code runs where it sits, without being copied.
+In the screenshot, `GuiColorDemo` running on a simulated micro with a **480×320 screen** — the size lives in its configuration, not in the program. Bottom left, the *Backend* selector and the simulator «running :5099»; and in the console, where each module came from: the IDE does not upload `Gui` or the other standard-library modules, because the board already has them, identical, in a pack (§5), and the VM loads them *XIP* from the pack — the code runs where it sits, without being copied (§10.2). Below, the widget tree the program itself prints.
 
 **Starting and stopping it** is done from the panel itself: *Start* starts it and *Stop* stops it; the gear button opens its configuration. And that is where it gets interesting — the **"silicon" is configurable**:
 
@@ -266,15 +266,14 @@ Two of them deserve a highlight: `kill` (or `stop`) aborts the running program, 
 <a id="info"></a>
 ## 8. Device INFO
 
-![Device INFO dialog of a Metro RP2350](../img/ide-info.png)
+![Device INFO dialog of a Metro RP2350](../img/en/ide-info.png)
 
-The **Info** button interrogates the firmware. In the screenshot, an Adafruit Metro RP2350: the micro and its variant (RP2350B, which the firmware detects at runtime from the chip itself — 48 GPIO, 24 PWM outputs, 8 ADC channels), the unique serial, frequency and temperature, the real flash measured via JEDEC (16 MB), the SRAM, the PSRAM enabled by the ENV (`psram=1`, §9.3) and self-tested (8 MB, used as the VM heap), FS usage and uptime.
+The **Info** button interrogates the firmware. In the screenshot, an Adafruit Metro RP2350, one item per line: the micro and its variant (RP2350B, which the firmware detects at runtime from the chip itself), the unique serial, the image version, frequency and temperature; what the micro offers to programs — 47 GPIO, 3 PIO, the PWM counted in *slices* (12 on the RP2350, two outputs each), 7 ADC channels and 2 UARTs —; the real flash measured via JEDEC (16 MB), the SRAM and the PSRAM, enabled by the ENV (`psram=1`, §9.3) and self-tested (8 MB, from which come the VM heap and the packs' block); and, at the end, FS usage and uptime. The chip has 48 GPIO and 8 ADC channels, but GP47 is the PSRAM's CS: with the PSRAM on, the pin belongs to the system — a program cannot open it — and is not counted. The dialog also says:
 
-The screenshot predates V7. Today each item has its own line —the PWM, counted in *slices*: 12 on the RP2350, two outputs each— and the dialog also says:
-
-- **Packs RAM** — the RAM block for the packs' native engines (§9.3): its size, its address and the ENV key that asked for it (`packRam=512`). If there is none, it says so with the remedy: «there is none: a native pack could not load. Add packRam=\<KB> (or SQLite=2 for the DB) to the board's environment and restart».
+- **Packs RAM** — the RAM block for the packs' native engines (§9.3): its size, its address and the ENV key that asked for it (in the screenshot, `SQLite=2`: 2 MB, in the PSRAM). If there is none, it says so with the remedy: «there is none: a native pack could not load. Add packRam=\<KB> (or SQLite=2 for the DB) to the board's environment and restart».
 - **Packs zone** — the size of the packs area and the address the CPU sees it at.
-- **AOT recipe** and **Native ABI** — what the IDE compiles this board's `native` functions for (§5.1). «Native ABI: 9 (the same this IDE generates)» means the image and the IDE match; if they do not, the line marks it with ⚠ and no native code is compiled for it: reflash the board with this version's image, or bring the IDE up to date if the image is newer. (On the S3, which has no AOT: «no recipe».)
+- **Float**, **AOT recipe** and **Native ABI** — what the IDE compiles this board's `native` functions for (§5.1): the floating-point convention (on the ARM boards, *softfp*; the architecture alone does not tell it, and native code compiled with the other one would give wrong numbers without a warning) and the recipe. «Native ABI: 9 (the same this IDE generates)» means the image and the IDE match; if they do not, the line marks it with ⚠ and no native code is compiled for it: reflash the board with this version's image, or bring the IDE up to date if the image is newer. (On the S3, which has no AOT: «no recipe».)
+- **RTOS free** and **VM stack** — two watermarks, for diagnosis: the least that was ever left free in the RTOS heap, and the stack that has never been used. They say something after running a program under load. (BP threads do not take from the RTOS heap: their stacks belong to the VM.)
 - **Reset** — the cause of the last reboot; after a fatal failure (§12), «fallo fatal» (fatal failure) on the Pico 2, the Metro and the STM32, and on the ESP32 the chip's own: «panic/exception» or «int-watchdog».
 
 <a id="gestion"></a>
@@ -439,7 +438,7 @@ The debugger works the same against the local VM and *inside the micro* (*Debug 
 - **F5** *Continue* · **F10** *Step Over* · **F11** *Step Into* · **Shift+F11** *Step Out* · **Ctrl+F5** *Stop*.
 - While paused: *Variables* (locals by name), *Globals* (the variables and properties of the program's modules, and the static ones of their classes; on a board, those of the module being debugged), *Call Stack* and the *Breakpoints* list.
 
-![Debugger paused at a breakpoint, Variables tab open](../img/ide-debug.png)
+![Debugger paused at a breakpoint, Variables tab open](../img/en/ide-debug.png)
 
 In the screenshot, execution is paused: the breakpoint line is marked, the current line highlighted, and the *Variables* tab shows the locals by name with their type and value at that instant (here `led` and `i` inside the loop). The workflow is identical whether you debug on the local VM or on the micro itself, with four differences on the board:
 
@@ -545,4 +544,4 @@ The values are those of the [installation guide](INSTALAR_FIRMWARE.md#packs). Fo
 
 ---
 
-BasicPlus IDE guide — screenshots by Eduardo on a Metro RP2350; written at the V2 close-out and brought up to date with every version (V9, December 2026).
+BasicPlus IDE guide — written at the V2 close-out and brought up to date with every version; the screenshots, of the V9 IDE (December 2026), with the simulated micro and a Metro RP2350.

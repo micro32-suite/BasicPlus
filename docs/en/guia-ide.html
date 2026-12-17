@@ -14,7 +14,7 @@
 <meta property="og:title" content="BasicPlus — IDE guide">
 <meta property="og:description" content="BasicPlus IDE guide: compiling and running on the PC or on the board — by cable or over WiFi —, the board explorer, the console, the debugger and the simulated micro.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/en/guia-ide.html">
-<meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/BpIde_VM_GuiColorDemo.png">
+<meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/en/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /seo -->
@@ -262,7 +262,7 @@
 </p>
 
 <h2 id="ventana">2. The window</h2>
-<p><img src="../img/ide-vacio.png" alt="BpIde freshly opened, no project"></p>
+<p><img src="../img/en/ide-vacio.png" alt="BpIde freshly opened, no project"></p>
 <p>Four areas:</p>
 <ul>
   <li><strong>Project tree</strong> (top-left): sources, resources,
@@ -293,7 +293,7 @@
 </p>
 
 <h2 id="proyectos">3. Projects</h2>
-<p><img src="../img/ide-proyecto.png" alt="Open project with a connected board"></p>
+<p><img src="../img/en/ide-proyecto.png" alt="Open project, with the simulated micro connected"></p>
 <p>
   <strong>Project → New Project</strong> creates the standard layout;
   <strong>File → New</strong> adds loose files. A project is described by
@@ -317,20 +317,21 @@
 <p>
   <strong>Run → Compile</strong> compiles the file or the project;
   diagnostics show up in the <strong>Errors</strong> tab with their file,
-  line, column, kind (lexical / syntactic / semantic) and message,
-  separating errors from warnings. Each error, with the file it is in: one
+  line, column, type (error or warning), category (lexical, syntax or
+  semantic) and message. Each error, with the file it is in: one
   in an imported module, with its own. Double-clicking a row opens its file
   (if it is not the tab's) and jumps to that position.
 </p>
-<p><img src="../img/ide-errores.png" alt="Errors tab with several diagnostics"></p>
+<p><img src="../img/en/ide-errores.png" alt="Errors tab with several diagnostics"></p>
 <p>
   The compiler <strong>does not stop at the first error</strong> and does
   not drown in cascades: it recovers at statement/function level and keeps
   going, so a single pass surfaces the real errors of the whole module. In
-  the screenshot, a lexical+syntactic error (a <code>=</code> where a
-  <code>:=</code> belongs — the language assigns with <code>:=</code>)
-  coexists with an undeclared identifier in another function further down:
-  the first failure does not hide the second. Spurious cascades are pruned
+  the screenshot, two syntax errors on the same line — the <code>if</code> is
+  missing its <code>then</code>, and there is a <code>=</code> where a
+  <code>:=</code> belongs (the language assigns with <code>:=</code>) —
+  coexist with an undeclared identifier in another function further down:
+  the failures of the first do not hide the second. Spurious cascades are pruned
   (an already-faulty operand produces no derived errors) and, if there are
   many, the first ten come out and an «… and more» (V8.5). In JC, the same.
 </p>
@@ -488,7 +489,7 @@
   the AI (§13) or a script (§14) launched it, whoever launched it gives the
   data, with <code>responder</code>; the form does not come up for you (V8.5).
 </p>
-<p><img src="../img/ide-prompt.png" alt="IO.prompt form shown during a run"></p>
+<p><img src="../img/en/ide-prompt.png" alt="IO.prompt form shown during a run"></p>
 <p class="note">
   <code>IO.prompt</code> is a development utility of the Java VM (PC): the
   form is drawn by the IDE. It is not available on the micros — there
@@ -693,18 +694,18 @@
   same LVGL that paints on the board.
 </p>
 
-<p><img src="../img/BpIde_VM_GuiColorDemo.png"
+<p><img src="../img/en/BpIde_VM_GuiColorDemo.png"
         alt="The IDE with GuiColorDemo open and, on the right, the simulated micro's window showing the colour palette"></p>
 <p>
   In the screenshot, <code>GuiColorDemo</code> running on a simulated micro
-  with a <strong>480×800 screen</strong> — the size lives in its configuration,
-  not in the program. Bottom left, the <em>Backend</em> selector with the three
-  options of the time (today there is one more, <em>Board (network)</em>) and the
-  simulator «running :5099»; and in the console, two lines
-  telling where each module came from: <code>Gui</code>, from the filesystem,
-  eclipsing the one in the pack (§10.2), and <code>Core</code>, loaded
-  <em>XIP</em> from the pack — the code runs where it sits, without being
-  copied.
+  with a <strong>480×320 screen</strong> — the size lives in its configuration,
+  not in the program. Bottom left, the <em>Backend</em> selector and the
+  simulator «running :5099»; and in the console, where each module came from:
+  the IDE does not upload <code>Gui</code> or the other standard-library
+  modules, because the board already has them, identical, in a pack (§5), and
+  the VM loads them <em>XIP</em> from the pack — the code runs where it sits,
+  without being copied (§10.2). Below, the widget tree the program itself
+  prints.
 </p>
 <p>
   <strong>Starting and stopping it</strong> is done from the panel itself:
@@ -858,35 +859,41 @@ hola, Eduardo
 </p>
 
 <h2 id="info">8. Device INFO</h2>
-<p><img src="../img/ide-info.png" alt="Device INFO dialog of a Metro RP2350"></p>
+<p><img src="../img/en/ide-info.png" alt="Device INFO dialog of a Metro RP2350"></p>
 <p>
-  The <strong>Info</strong> button interrogates the firmware. In the
-  screenshot, an Adafruit Metro RP2350: the micro and its variant (RP2350B,
-  which the firmware detects at runtime from the chip itself — 48 GPIO, 24
-  PWM outputs, 8 ADC channels), the unique serial, frequency and
-  temperature, the real flash measured via JEDEC (16 MB), the SRAM, the
-  PSRAM enabled by the ENV (<code>psram=1</code>, §9.3) and self-tested
-  (8 MB, used as the VM heap), FS usage and uptime.
-</p>
-<p>
-  The screenshot predates V7. Today each item has its own line —the PWM, counted
-  in <em>slices</em>: 12 on the RP2350, two outputs each— and the dialog also
-  says:
+  The <strong>Info</strong> button interrogates the firmware. In the screenshot, an
+  Adafruit Metro RP2350, one item per line: the micro and its variant (RP2350B, which
+  the firmware detects at runtime from the chip itself), the unique serial, the image
+  version, frequency and temperature; what the micro offers to programs — 47 GPIO, 3
+  PIO, the PWM counted in <em>slices</em> (12 on the RP2350, two outputs each), 7 ADC
+  channels and 2 UARTs —; the real flash measured via JEDEC (16 MB), the SRAM and the
+  PSRAM, enabled by the ENV (<code>psram=1</code>, §9.3) and self-tested (8 MB, from
+  which come the VM heap and the packs' block); and, at the end, FS usage and uptime.
+  The chip has 48 GPIO and 8 ADC channels, but GP47 is the PSRAM's CS: with the PSRAM
+  on, the pin belongs to the system — a program cannot open it — and is not counted.
+  The dialog also says:
 </p>
 <ul>
   <li><strong>Packs RAM</strong> — the RAM block for the packs' native engines
-      (§9.3): its size, its address and the ENV key that asked for it
-      (<code>packRam=512</code>). If there is none, it says so with the remedy:
+      (§9.3): its size, its address and the ENV key that asked for it (in the
+      screenshot, <code>SQLite=2</code>: 2 MB, in the PSRAM). If there is none, it says so with the remedy:
       «there is none: a native pack could not load. Add packRam=&lt;KB&gt; (or
       SQLite=2 for the DB) to the board's environment and restart».</li>
   <li><strong>Packs zone</strong> — the size of the packs area and the address
       the CPU sees it at.</li>
-  <li><strong>AOT recipe</strong> and <strong>Native ABI</strong> — what the IDE
-      compiles this board's <code>native</code> functions for (§5.1). «Native ABI:
+  <li><strong>Float</strong>, <strong>AOT recipe</strong> and <strong>Native ABI</strong> —
+      what the IDE compiles this board's <code>native</code> functions for (§5.1): the
+      floating-point convention (on the ARM boards, <em>softfp</em>; the architecture alone
+      does not tell it, and native code compiled with the other one would give wrong
+      numbers without a warning) and the recipe. «Native ABI:
       9 (the same this IDE generates)» means the image and the IDE match; if they
       do not, the line marks it with ⚠ and no native code is compiled for it: reflash
       the board with this version's image, or bring the IDE up to date if the image
       is newer. (On the S3, which has no AOT: «no recipe».)</li>
+  <li><strong>RTOS free</strong> and <strong>VM stack</strong> — two watermarks, for
+      diagnosis: the least that was ever left free in the RTOS heap, and the stack that
+      has never been used. They say something after running a program under load. (BP
+      threads do not take from the RTOS heap: their stacks belong to the VM.)</li>
   <li><strong>Reset</strong> — the cause of the last reboot; after a fatal failure
       (§12), «fallo fatal» (fatal failure) on the Pico&nbsp;2, the Metro and the STM32,
       and on the ESP32 the chip's own: «panic/exception» or «int-watchdog».</li>
@@ -1309,7 +1316,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       ones of their classes; on a board, those of the module being debugged),
       <em>Call Stack</em> and the <em>Breakpoints</em> list.</li>
 </ul>
-<p><img src="../img/ide-debug.png" alt="Debugger paused at a breakpoint, Variables tab open"></p>
+<p><img src="../img/en/ide-debug.png" alt="Debugger paused at a breakpoint, Variables tab open"></p>
 <p>
   In the screenshot, execution is paused: the breakpoint line is marked,
   the current line highlighted, and the <em>Variables</em> tab shows the
@@ -1544,8 +1551,9 @@ pack_grabar pack=SQLite</code></pre>
 
 <hr>
 <p style="color:var(--fg-muted); font-size:0.85em">
-  BasicPlus IDE guide — screenshots by Eduardo on a Metro RP2350; written at the
-  V2 close-out and brought up to date with every version (V9, December 2026).
+  BasicPlus IDE guide — written at the V2 close-out and brought up to date with every
+  version; the screenshots, of the V9 IDE (December 2026), with the simulated micro and a
+  Metro RP2350.
 </p>
 
 </main>

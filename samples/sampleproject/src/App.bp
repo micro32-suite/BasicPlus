@@ -1,5 +1,5 @@
 // App.bp — main del proyecto sample.
-// Se compila con:  lexer-java --project ../App.bpbuild
+// Se compila con:  bp build samples/sampleproject/App.bpbuild (o, en el IDE, Construir)
 module App
   import Util
 

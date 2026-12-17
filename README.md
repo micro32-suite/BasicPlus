@@ -14,7 +14,7 @@ Pi Pico 2, an ESP32 or an STM32 — no recompiling, no `#ifdef`.
 **[🚀 Quick start](docs/en/QUICKSTART.md)** ·
 🇪🇸 **[Versión en español](README.es.md)**
 
-![The IDE with the GuiColorDemo sample open and, on the right, the simulated micro running it](docs/img/BpIde_VM_GuiColorDemo.png)
+![The IDE with the GuiColorDemo sample open and, on the right, the simulated micro running it](docs/img/en/BpIde_VM_GuiColorDemo.png)
 
 *The IDE with the `GuiColorDemo` sample and, on the right, the simulated micro
 running it: the same bytecode paints the screen of a board.*

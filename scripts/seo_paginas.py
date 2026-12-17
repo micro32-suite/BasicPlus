@@ -27,6 +27,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 DOCS = os.path.join(RAIZ, "docs")
 WEB = "https://micro32-suite.github.io/BasicPlus/"
 IMAGEN = WEB + "img/BpIde_VM_GuiColorDemo.png"
+IMAGEN_EN = WEB + "img/en/BpIde_VM_GuiColorDemo.png"   # la misma captura, con el IDE en inglés (#1005)
 SITIO = "BasicPlus · Micro32 Suite"
 MARCA_INI = "<!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->"
 MARCA_FIN = "<!-- /seo -->"
@@ -144,7 +145,7 @@ def bloque(ruta, texto, nl):
                '<meta property="og:title" content="%s">' % a(titulo),
                '<meta property="og:description" content="%s">' % a(d["desc"]),
                '<meta property="og:url" content="%s">' % url_de(ruta),
-               '<meta property="og:image" content="%s">' % IMAGEN,
+               '<meta property="og:image" content="%s">' % (IMAGEN_EN if lang == "en" else IMAGEN),
                '<meta property="og:locale" content="%s">' % ("en_US" if lang == "en" else "es_ES"),
                '<meta name="twitter:card" content="summary_large_image">',
                MARCA_FIN]

@@ -292,7 +292,7 @@
 </p>
 
 <h2 id="proyectos">3. Proyectos</h2>
-<p><img src="img/ide-proyecto.png" alt="Proyecto abierto y placa conectada"></p>
+<p><img src="img/ide-proyecto.png" alt="Proyecto abierto, con el micro simulado conectado"></p>
 <p>
   <strong>Proyecto → Nuevo proyecto</strong> crea la estructura estándar;
   <strong>Archivo → Nuevo</strong> añade ficheros sueltos. Un proyecto se
@@ -317,8 +317,8 @@
 <p>
   <strong>Ejecutar → Compilar</strong> compila el fichero o el proyecto;
   los diagnósticos aparecen en la pestaña <strong>Errores</strong>
-  con su fichero, línea, columna, tipo (léxico / sintáctico /
-  semántico) y mensaje, separando errores de avisos. Cada error, con el
+  con su fichero, línea, columna, tipo (error o aviso), categoría
+  (léxico, sintáctico o semántico) y mensaje. Cada error, con el
   fichero en que está: el de un módulo importado, con el suyo. Doble clic
   en una fila abre su fichero (si no es el de la pestaña) y salta a esa
   posición.
@@ -328,10 +328,11 @@
   El compilador <strong>no se detiene en el primer error</strong> ni se
   ahoga en cascadas: se recupera a nivel de sentencia/función y sigue,
   de modo que una sola pasada saca a la luz errores reales de todo el
-  módulo. En la captura conviven un error léxico+sintáctico (un
-  <code>=</code> donde iba <code>:=</code> — el lenguaje usa
-  <code>:=</code> para asignar) y, en otra función más abajo, un
-  identificador no declarado: el fallo de la primera no oculta el de la
+  módulo. En la captura conviven dos errores sintácticos en la misma
+  línea —al <code>if</code> le falta su <code>then</code>, y hay un
+  <code>=</code> donde iba <code>:=</code> (el lenguaje usa
+  <code>:=</code> para asignar)— y, en otra función más abajo, un
+  identificador no declarado: los fallos de la primera no ocultan el de la
   segunda. Las cascadas espurias se podan (un operando ya erróneo no
   genera errores derivados) y, si hay muchos, salen los diez primeros y
   un «… y más» (V8.5). En JC, igual.
@@ -697,13 +698,13 @@
         alt="El IDE con GuiColorDemo abierto y, a la derecha, la ventana del micro simulado mostrando la paleta de colores"></p>
 <p>
   En la captura, <code>GuiColorDemo</code> corriendo en un micro simulado con
-  <strong>pantalla de 480×800</strong> —el tamaño está en su configuración, no
-  en el programa—. Abajo a la izquierda, el selector de dispositivo con
-  las tres opciones de entonces (hoy hay una más, <em>Placa (red)</em>) y el
-  simulador «en marcha :5099»; y en la consola, dos
-  líneas que cuentan de dónde salió cada módulo: <code>Gui</code>, del sistema
-  de ficheros, eclipsando al del pack (§10.2), y <code>Core</code>, cargado
-  <em>XIP</em> desde el pack —el código se ejecuta donde está, sin copiarse.
+  <strong>pantalla de 480×320</strong> —el tamaño está en su configuración, no
+  en el programa—. Abajo a la izquierda, el selector de dispositivo y el
+  simulador «en marcha :5099»; y en la consola, de dónde salió cada módulo: el
+  IDE no sube <code>Gui</code> ni los demás de la biblioteca estándar, porque la
+  placa ya los tiene, idénticos, en un pack (§5), y la VM los carga <em>XIP</em>
+  desde el pack —el código se ejecuta donde está, sin copiarse (§10.2)—. Debajo,
+  el árbol de widgets que imprime el propio programa.
 </p>
 <p>
   <strong>Arrancarlo y pararlo</strong> se hace desde el propio panel:
@@ -858,35 +859,41 @@ hola, Eduardo
 </p>
 
 <h2 id="info">8. INFO del dispositivo</h2>
-<p><img src="img/ide-info.png" alt="Diálogo Device INFO de una Metro RP2350"></p>
+<p><img src="img/ide-info.png" alt="Diálogo INFO del dispositivo de una Metro RP2350"></p>
 <p>
-  El botón <strong>Info</strong> interroga al firmware. En la captura,
-  una Adafruit Metro RP2350: el micro y su variante (RP2350B, que el
-  firmware detecta en runtime por el propio chip — 48 GPIO, 24 salidas
-  PWM, 8 canales ADC), el serial único, la frecuencia y temperatura, la
-  flash real medida por JEDEC (16 MB), la SRAM, la PSRAM activada por el
-  ENV (<code>psram=1</code>, §9.3) y autoprobada (8 MB, usada como heap de
-  la VM), la ocupación del FS y el uptime.
-</p>
-<p>
-  La captura es anterior a V7. Hoy cada dato va en su línea —el PWM, contado en
-  <em>slices</em>: 12 en la RP2350, de dos salidas cada uno— y el diálogo dice
+  El botón <strong>Info</strong> interroga al firmware. En la captura, una Adafruit
+  Metro RP2350, un dato en cada línea: el micro y su variante (RP2350B, que el firmware
+  detecta en runtime por el propio chip), el serial único, la versión de la imagen, la
+  frecuencia y la temperatura; lo que el micro ofrece a los programas —47 GPIO, 3 PIO,
+  el PWM contado en <em>slices</em> (12 en la RP2350, de dos salidas cada uno), 7 canales
+  ADC y 2 UART—; la flash real medida por JEDEC (16 MB), la SRAM y la PSRAM, activada por
+  el ENV (<code>psram=1</code>, §9.3) y autoprobada (8 MB, de los que salen el heap de la
+  VM y el bloque de los packs); y, al final, la ocupación del FS y el uptime. El chip
+  tiene 48 GPIO y 8 canales ADC, pero el GP47 es el CS de la PSRAM: con ella encendida, el
+  pin es del sistema —un programa no puede abrirlo— y no se cuenta. Y el diálogo dice
   además:
 </p>
 <ul>
   <li><strong>RAM packs</strong> — el bloque de RAM de los motores nativos de los
-      packs (§9.3): su tamaño, su dirección y la clave del ENV que lo pidió
-      (<code>packRam=512</code>). Si no lo hay, lo dice con el remedio: «no hay: un
+      packs (§9.3): su tamaño, su dirección y la clave del ENV que lo pidió (en la
+      captura, <code>SQLite=2</code>: 2 MB, en la PSRAM). Si no lo hay, lo dice con el remedio: «no hay: un
       pack nativo no podría cargar. Añade packRam=&lt;KB&gt; (o SQLite=2 para la BD)
       al entorno de la placa y reinicia».</li>
   <li><strong>Zona packs</strong> — el tamaño de la zona de packs y la dirección con
       que la ve la CPU.</li>
-  <li><strong>Receta AOT</strong> y <strong>ABI nativo</strong> — para qué compila el
-      IDE las funciones <code>native</code> de esta placa (§5.1). «ABI nativo: 9 (la
+  <li><strong>Coma flot.</strong>, <strong>Receta AOT</strong> y <strong>ABI nativo</strong> —
+      para qué compila el IDE las funciones <code>native</code> de esta placa (§5.1): la
+      convención de coma flotante (en las ARM, <em>softfp</em>; la arquitectura sola no la
+      distingue, y un nativo compilado con la otra daría números mal sin avisar) y la
+      receta. «ABI nativo: 9 (la
       misma que genera este IDE)» quiere decir que la imagen y el IDE casan; si no,
       la línea lo marca con ⚠ y el nativo no se compila para ella: hay que regrabar
       la placa con la imagen de esta versión, o poner el IDE al día si la imagen es
       más nueva. (En la S3, que no tiene AOT: «sin receta».)</li>
+  <li><strong>RTOS libre</strong> y <strong>Pila VM</strong> — dos marcas de agua, para
+      diagnóstico: lo menos que llegó a quedar libre del heap del RTOS, y la pila que nunca
+      se ha llegado a usar. Dicen algo después de haber corrido un programa con carga. (Los
+      hilos de BP no gastan del heap del RTOS: sus pilas son de la VM.)</li>
   <li><strong>Reset</strong> — la causa del último reinicio; tras un fallo fatal (§12),
       «fallo fatal» en la Pico&nbsp;2, la Metro y las STM32, y en las ESP32 la del chip:
       «panic/exception» o «int-watchdog».</li>
@@ -1530,8 +1537,8 @@ pack_grabar pack=SQLite</code></pre>
 
 <hr>
 <p style="color:var(--fg-muted); font-size:0.85em">
-  Guía del IDE BasicPlus — capturas de Eduardo sobre una Metro RP2350;
-  escrita al cierre de V2 y puesta al día en cada versión (V9, diciembre de 2026).
+  Guía del IDE BasicPlus — escrita al cierre de V2 y puesta al día en cada versión;
+  las capturas, del IDE de V9 (diciembre de 2026), con el micro simulado y una Metro RP2350.
 </p>
 
 </main>
