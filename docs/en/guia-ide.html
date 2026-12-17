@@ -183,7 +183,7 @@
     <li><a href="#compilar">4. Editing and compiling</a></li>
     <li style="padding-left:0.9rem;font-size:0.9em"><a href="#jc">4.1 JC: .jc files and translation</a></li>
     <li><a href="#ejecutar">5. Running (and stopping)</a></li>
-    <li style="padding-left:0.9rem;font-size:0.9em"><a href="#aot">5.1 native (AOT): the toolchain</a></li>
+    <li style="padding-left:0.9rem;font-size:0.9em"><a href="#aot">5.1 native (AOT): the C compiler</a></li>
     <li><a href="#placa">6. Connecting to the board</a></li>
     <li style="padding-left:0.9rem;font-size:0.9em"><a href="#simulado">6.1 The simulated micro</a></li>
     <li><a href="#consola">7. The micro console</a></li>
@@ -194,7 +194,7 @@
     <li><a href="#autorun">12. Standalone device</a></li>
     <li><a href="#ia">13. An AI drives the IDE</a></li>
     <li style="padding-left:0.9rem;font-size:0.9em"><a href="#ia-ejemplo">13.1 An example: a weather station</a></li>
-    <li><a href="#guiones">14. Scripts (guiones)</a></li>
+    <li><a href="#guiones">14. Scripts</a></li>
   </ul>
   <h2>Volumes</h2>
   <ul>
@@ -248,9 +248,17 @@
   <strong>with nothing to configure</strong>: the pack library
   (<code>packs/</code>, §10), the simulated micro (<code>bin/</code>, §6.1), the
   documentation (<code>docs/</code>, what <strong>Help →
-  Documentación</strong> opens with F1) and the boards' firmware images
+  Documentation</strong> opens with F1) and the boards' firmware images
   (<code>firmware/</code>). Move the bare jar somewhere else and it stops
   finding them — what you move is the whole folder.
+</p>
+<p>
+  <strong>The language.</strong> The IDE speaks English or Spanish: the system's (Spanish if the
+  system is in Spanish; otherwise, English) or the one chosen in <strong>Help → Language</strong>, which
+  applies from the next time it is opened. Its menus, its buttons and its messages come out in it, and
+  <strong>Help → Documentation</strong> opens the documentation in that language. This guide names each
+  thing as the IDE shows it in English. <code>bp</code> speaks the system's, or the one given to it
+  before the command: <code>bp --idioma=en run X.bp</code>.
 </p>
 
 <h2 id="ventana">2. The window</h2>
@@ -262,14 +270,14 @@
   <li><strong>Editor</strong> (top-right): tabs with BP syntax
       highlighting, or JC in a <code>.jc</code> (§4.1); the current line is
       marked and the position shows in the status bar.</li>
-  <li><strong>Board explorer</strong> (bottom-left): the backend selector
-      (<em>Placa (serial v1)</em>, <em>Placa (red)</em>, <em>VM Java (TCP v1)</em>
-      or <em>Micro simulado (VM-C)</em>: the board by cable or over the network,
+  <li><strong>Board explorer</strong> (bottom-left): the <em>Backend</em> selector
+      (<em>Board (serial v1)</em>, <em>Board (network)</em>, <em>Java VM (TCP v1)</em>
+      or <em>Simulated micro (VM-C)</em>: the board by cable or over the network,
       the Java VM over TCP, or the simulated micro), the port or the address, the
-      Connect button and — once connected — the micro's file tree with its
+      <em>Connect</em> button and — once connected — the micro's file tree with its
       button bar.</li>
   <li><strong>Console and debugging</strong> (bottom-right): the
-      <em>Consola</em>, <em>Errores</em>, <em>Variables</em>,
+      <em>Console</em>, <em>Errors</em>, <em>Variables</em>,
       <em>Globals</em>, <em>Call Stack</em> and
       <em>Breakpoints</em> tabs. Below, the <code>/ &gt;</code> prompt of
       the micro command console (§7).</li>
@@ -278,8 +286,8 @@
   Above them, the toolbar. On the left, files and project; in the middle,
   execution: <em>Compile</em>, <em>Build Proj</em>, <em>Run</em>,
   <em>Run Window</em> (runs on the PC on the VM-C, with its window — for
-  programs with a graphical interface), <em>Run on Device</em>, <em>Placa</em>
-  (board, §9), <em>Entorno</em> (environment, §9.3), <em>DAO build</em> (the
+  programs with a graphical interface), <em>Run on Device</em>, <em>Board</em>
+  (§9), <em>Environment</em> (§9.3), <em>DAO build</em> (the
   project's DAOs from its <code>@BD</code>), <em>Debug</em> and <em>Stop</em>;
   on the right, indent and comment the selection.
 </p>
@@ -295,8 +303,8 @@
 <ul>
   <li><strong>Sources</strong> — the project's sources, <code>.bp</code> and
       <code>.jc</code> (§4.1) (in the screenshot: <code>App.bp</code> and <code>Util.bp</code>).</li>
-  <li><strong>Resources</strong> — data files that Run copies to the
-      micro as-is (configuration, tables…).</li>
+  <li><strong>Resources</strong> — data files that are uploaded to the
+      micro as-is with the program (configuration, tables…).</li>
   <li><strong>Output</strong> — what the compiler produces: the
       <code>.mod</code> files (bytecode in format MOD9, with their interface
       inside — and, if the project uses <code>native</code>, the machine code
@@ -308,7 +316,7 @@
 <h2 id="compilar">4. Editing and compiling</h2>
 <p>
   <strong>Run → Compile</strong> compiles the file or the project;
-  diagnostics show up in the <strong>Errores</strong> tab with their file,
+  diagnostics show up in the <strong>Errors</strong> tab with their file,
   line, column, kind (lexical / syntactic / semantic) and message,
   separating errors from warnings. Each error, with the file it is in: one
   in an imported module, with its own. Double-clicking a row opens its file
@@ -324,7 +332,7 @@
   coexists with an undeclared identifier in another function further down:
   the first failure does not hide the second. Spurious cascades are pruned
   (an already-faulty operand produces no derived errors) and, if there are
-  many, the first ten come out and an «… y más» («and more», V8.5). In JC, the same.
+  many, the first ten come out and an «… and more» (V8.5). In JC, the same.
 </p>
 
 <h3 id="jc">4.1 JC: <code>.jc</code> files and translation</h3>
@@ -344,21 +352,21 @@
       <code>&lt;main&gt;.jc</code> instead of <code>&lt;main&gt;.bp</code>: compiling, running (also in the window and
       on the board) and debugging find it by themselves. <em>New Project</em> creates it in BP; to move it to JC,
       translate it (below), save it as <code>.jc</code> and remove the <code>.bp</code>. If both are there, the IDE
-      does not guess: it says so before compiling anything («El main está dos veces, App.bp y App.jc: el proyecto no
-      sabe cuál compilar. Quita uno de los dos.», the main is there twice: remove one of them). The modules the main
+      does not guess: it says so before compiling anything («The main is there twice, App.bp and App.jc: the project
+      does not know which one to compile. Remove one of the two.»). The modules the main
       imports go, for now, in <code>.bp</code>: that is the source the compiler looks for.</li>
-  <li><strong>Errors and the debugger</strong>, as with a <code>.bp</code>: the <em>Errores</em> tab gives each one
+  <li><strong>Errors and the debugger</strong>, as with a <code>.bp</code>: the <em>Errors</em> tab gives each one
       with its line in the <code>.jc</code>, and breakpoints go by file and line (§11).</li>
 </ul>
 <p>
-  <strong>Edit → Traducir a JC</strong> and <strong>Edit → Traducir a BP</strong> (translate to JC, to BP) translate
+  <strong>Edit → Translate to JC</strong> and <strong>Edit → Translate to BP</strong> translate
   the file in the active tab: they save it (if it is new, they ask where) and open the translation in a <strong>new,
-  unsaved tab</strong> —«(Saludo.jc, sin guardar)»—, highlighted in its language; when you save it, the extension it
+  unsaved tab</strong> —«(Saludo.jc, unsaved)»—, highlighted in its language; when you save it, the extension it
   gets by default is its own. The original does not change. <strong>Comments do not travel</strong>: the compiler
   drops them when it reads the source, and the translation comes out without them. What cannot be translated —a
   source with errors (to JC it must also compile: it is translated from the already analysed program) or something
-  the other language does not have— the Console says, with the reason («no se traduce: …», not translated), and
-  nothing is opened. The <code>Saludo</code> of §7, with a comment, and what <em>Traducir a JC</em> gives:
+  the other language does not have— the Console says, with the reason («it is not translated: …»), and
+  nothing is opened. The <code>Saludo</code> of §7, with a comment, and what <em>Translate to JC</em> gives:
 </p>
 <pre><code><span class="kw">module</span> Saludo
   <span class="comment">// greets whoever is named when it is run</span>
@@ -374,7 +382,7 @@
    }
 }</code></pre>
 <p>
-  And <em>Traducir a BP</em> on that JC gives back the first one, without the comment. Outside the IDE, the compiler
+  And <em>Translate to BP</em> on that JC gives back the first one, without the comment. Outside the IDE, the compiler
   options <code>--escribir-jc</code> and <code>--escribir-bp</code> do the same (in the
   <a href="jc.html">JC volume</a>).
 </p>
@@ -394,18 +402,18 @@
       responding, also when the program is inside a long
       <code>native</code> function. The program ends with exit code 130.
       The <code>kill</code> (or <code>stop</code>) of the explorer's command
-      line does the same. Stop waits for the answer and the Console says what
-      happened: that the board (or the local VM) stops the program —«Stop: la
-      placa para el programa»—, that none was running, or that it does not
+      line does the same. <em>Stop</em> waits for the answer and the Console says what
+      happened: that the board (or the local VM) stops the program —«[Explorer] Stop:
+      the board stops the program»—, that none was running, or that it does not
       answer.</li>
 </ul>
 <p>
   <strong>One program at a time.</strong> While one is running, <em>Run</em>,
   <em>Run Window</em>, <em>Debug</em>, <em>Run on Device</em> and the command line's
   <code>run</code> do not launch another: they say so, and you have to stop it first with
-  Stop. Compiling is allowed. And when the IDE is closed, whatever it has running on the PC
-  stops. A Run the board does not accept says so at once («la placa rechaza el RUN: …», the
-  board rejects the RUN), instead of waiting for a program that has not started.
+  <em>Stop</em>. Compiling is allowed. And when the IDE is closed, whatever it has running on the PC
+  stops. A run the board does not accept says so at once («the board rejects the RUN: …»),
+  instead of waiting for a program that has not started.
 </p>
 <p>
   <strong>Where it runs on the PC.</strong> The Java VM has its flash, like a
@@ -415,21 +423,21 @@
   (<code>"/data/Termostato/lecturas.csv"</code>) goes inside it. The program
   runs in <code>app\&lt;project&gt;</code> of that flash, with the name the board
   would give it (<code>/app/&lt;project&gt;</code>), or in <code>app</code> if there
-  is no project (the Console names it when it starts: «la carpeta del programa: …»,
-  the program's folder), and the folder stays when it ends: what the program saves
-  with a relative path (<code>"lecturas.csv"</code>) is still there on the next Run,
+  is no project (the Console names it when it starts: «the program's folder: …»),
+  and the folder stays when it ends: what the program saves
+  with a relative path (<code>"lecturas.csv"</code>) is still there on the next run,
   and you can look at it. On the board, that same path goes to the same place, the
   program's folder (<code>/app/Termostato/lecturas.csv</code>; <em>V9</em>: before,
   to the root of the flash). For its data not to depend on the program's folder, a
   <code>/data</code> path (<code>"/data/Termostato/lecturas.csv"</code>;
   <a href="referencia.html#stdlib-io">reference §13.11</a>). With a project, the IDE
   deletes from that folder the <code>.mod</code>, <code>.bpi</code> and
-  <code>.dbg</code> files it no longer uploads («sobraba X.mod: borrado», left over:
-  deleted); what the program writes, never. The project's <code>resources</code> are
+  <code>.dbg</code> files it no longer uploads («[ide] X.mod was left over:
+  deleted»); what the program writes, never. The project's <code>resources</code> are
   not copied: if the program needs them on the PC, make it an application pack (§10).
 </p>
 <p>
-  When a program ends —fine, with an error or with Stop— its objects are
+  When a program ends —fine, with an error or with <em>Stop</em>— its objects are
   destroyed and each one releases what it holds: a PWM stops, the pins and the
   buses are free again (<a href="manual.html#destructor">manual §9.4b</a>).
   Whatever no object releases, the board releases at the end of the RUN, and
@@ -457,7 +465,7 @@
 </p>
 <p>
   On completion, the Console closes with the exit code, the reason and
-  <strong>the execution time</strong> — <code>exit 0 (OK) en 94 ms</code>
+  <strong>the execution time</strong> — <code>exit 0 (OK), 94 ms</code>
   (in seconds from 10 s up). The time is that of the execution, with the
   module already loaded, and the Java VM and the boards measure it alike.
   What each code means: <code>help error</code> (§7).
@@ -465,8 +473,8 @@
 <p>
   If it ends with an <strong>uncaught error</strong>, the Console also says
   <strong>where</strong>, on the board and on the PC: the line of the error and the
-  calls that led to it, up to 8, each with its file —<code>en Prueba.bp:23</code>,
-  <code>llamado desde Prueba.bp:9</code> (at…, called from…)—. The board does not have
+  calls that led to it, up to 8, each with its file and its function —<code>in Prueba.bp:23 (calcula)</code>,
+  <code>called from Prueba.bp:9 (Main)</code>—. The board does not have
   the <code>.dbg</code>: it gives positions, and the IDE translates them with the one in
   the output folder. The frames inside the standard library stay as positions
   (<code>Collections+1815</code>); and on the board, if the error starts inside a
@@ -480,7 +488,7 @@
   the AI (§13) or a script (§14) launched it, whoever launched it gives the
   data, with <code>responder</code>; the form does not come up for you (V8.5).
 </p>
-<p><img src="../img/ide-prompt.png" alt="IO.prompt form shown during a Run"></p>
+<p><img src="../img/ide-prompt.png" alt="IO.prompt form shown during a run"></p>
 <p class="note">
   <code>IO.prompt</code> is a development utility of the Java VM (PC): the
   form is drawn by the IDE. It is not available on the micros — there
@@ -491,7 +499,8 @@
 
 <h3 id="aot">5.1 <code>native</code> (AOT): the C compiler</h3>
 <p>
-  If the program uses <code>function native</code>, on <em>Run on Device</em> the
+  If the program uses <code>function native</code>, on <em>Run on Device</em> —and on
+  <code>bp run --placa</code>, since V9— the
   IDE compiles those functions to machine code and fuses it <strong>inside the
   <code>.mod</code> itself</strong>: a single file is uploaded and
   there are no two files that can drift apart. That step needs a <strong>cross C
@@ -508,7 +517,7 @@
         you already have it</td>
   </tr>
   <tr>
-    <td>ESP32-P4</td>
+    <td>ESP32-P4 and ESP32-S31</td>
     <td><code>riscv32-esp-elf-gcc</code></td>
     <td>ships <strong>inside ESP-IDF</strong>
         (<a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32p4/get-started/">Espressif's
@@ -529,7 +538,7 @@
 </table>
 <p class="warn">
   <strong>About ESP-IDF, to be clear.</strong> Programming in BasicPlus does
-  <em>not</em> require ESP-IDF — you can own a P4, a C3, a C5 or a C6 and write,
+  <em>not</em> require ESP-IDF — you can own a P4, an S31, a C3, a C5 or a C6 and write,
   upload and run without ever seeing a line of C. ESP-IDF is needed
   <strong>only</strong> if you want <code>function native</code> on those boards,
   and then you install it separately following Espressif's guide. And make it <strong>version 6 or
@@ -552,7 +561,7 @@
   install location, or the <code>PATH</code>). If it cannot find it, set it
   manually in <strong>Project → AOT (toolchain)…</strong>: the path to
   <code>arm-none-eabi-gcc</code> and the <code>bpgenvm-c</code> root (it
-  provides the runtime headers), each with its own <em>Detectar</em>
+  provides the runtime headers), each with its own <em>Detect</em>
   button. That setting is per machine; which projects use AOT (and for
   which board) lives in the project's <code>.bpbuild</code> (the
   <code>"aot"</code> section). The RISC-V one is looked for among the ESP-IDF
@@ -568,7 +577,7 @@
 <p>
   <strong>The board's image and the IDE, of the same version.</strong> The
   machine code the IDE generates talks to the image through an interface that
-  changes between versions: the board states its own (the <em>ABI nativo</em>
+  changes between versions: the board states its own (the <em>Native ABI</em>
   line of the Info, §8) and, if it is not the one this IDE generates, the IDE
   does not compile the native code —the board's loader would reject it—: it says
   so in the Console with the remedy (reflash the board with this version's image
@@ -578,13 +587,13 @@
 
 <h2 id="placa">6. Connecting to the board</h2>
 <p>
-  In the Explorer: pick the <em>serial board (v1)</em> backend, the micro's
-  COM port and press <strong>Connect</strong>. The panel's bar says who answers
-  and the version of its image (V8.5: «bpvm-esp32p4, imagen 8.5», image 8.5). If it
+  In the Explorer: pick <em>Board (serial v1)</em> in <em>Backend</em>, the micro's
+  serial port and press <strong>Connect</strong>. The panel's bar says who answers
+  and the version of its image (V8.5: «bpvm-esp32p4, image 8.5»). If it
   is not this installation's, the Console warns and says what to do: with an older
   one, new things may not link or not work (flash the installation's on the board).
   An image older than 8.5 does not say its version, and that is what you read
-  («imagen anterior a la 8.5»). The tree shows the device's internal filesystem:
+  («image earlier than 8.5»). The tree shows the device's internal filesystem:
 </p>
 <ul>
   <li><code>/app</code> — your programs (uploaded <code>.mod</code>).</li>
@@ -595,7 +604,7 @@
       IDE uploaded with a program that needs it— is left alone (except on the
       STM32, which empty <code>/lib</code> on every boot and restore it from
       the image: what the IDE uploaded does not survive a restart, and the
-      next Run uploads it again). And with the
+      next run uploads it again). And with the
       <code>Stdlib.pack</code> burnt, whatever the pack serves with the same
       bytes <strong>leaves <code>/lib</code></strong>: it is loaded from the
       pack, from flash, without spending RAM (§10.3). Whatever is in
@@ -606,7 +615,7 @@
   <li><code>/data</code> — your programs' data, each one in its own folder
       (<code>/data/&lt;project&gt;</code>), like Windows' <code>ProgramData</code>.
       The IDE never touches it. In <code>/app/&lt;project&gt;</code>, on the other
-      hand, the IDE deletes on Run what it no longer uploads: what a program
+      hand, the IDE deletes on each run what it no longer uploads: what a program
       wants to keep is better here.</li>
 </ul>
 <p class="warn">
@@ -614,13 +623,13 @@
   When loading, <code>/app</code> wins over <code>/lib</code>: an old
   <code>Gui.mod</code> forgotten in <code>/app</code> shadows the firmware's,
   and the symptom points somewhere else. Since V7, if <code>/lib</code> holds a
-  different one, the Console warns in the program's output (<code>aviso: 'Gui'
-  cargado desde /app, tapa al de /lib</code>). If you update the firmware, clean
+  different one, the Console warns in the program's output (<code>warning: 'Gui'
+  loaded from /app, it hides the one in /lib</code>). If you update the firmware, clean
   <code>/app</code> of any module that is not yours.
 </p>
 <p>
   The button bar operates on the selected file: <em>Refresh</em>,
-  <em>Upload</em>, <em>Run</em>, <em>Download</em>, <em>Edit</em> (opens an
+  <em>Upload…</em>, <em>Run</em>, <em>Download…</em>, <em>Edit</em> (opens an
   editor over the micro's file — also via double click), <em>Delete</em>,
   <em>Save</em> (persists the FS to flash), <em>Log</em>/<em>Clr Log</em>
   (the firmware's persistent log), <em>Reset</em> and <em>Info</em> (§8).
@@ -629,31 +638,31 @@
 <p>
   The tree paints in <strong>red</strong> the <code>.mod</code>, <code>.mdn</code>
   and <code>.pack</code> files the VM could not load —damaged, or in a format it
-  does not understand—, and the reason shows when you hover over it («La placa no
-  lo cargaría: …», the board would not load it). Files go up and down in chunks,
+  does not understand—, and the reason shows when you hover over it («The board
+  would not load it: …»). Files go up and down in chunks,
   of the size the board states; and an upload that is cut —the cable goes, another
   upload arrives, a RUN— <strong>is deleted</strong> on the board: the previous
   version does not stay there passing itself off as the new one.
 </p>
 <p>
   <strong>Over WiFi.</strong> A board with WiFi —the P4 (with <code>radio=c6</code> in its
-  environment), the S3 and the C5— works the same without a cable: backend <em>Placa (red)</em>
-  (board, network), its IP and <strong>Connect</strong>. If you do not know it, <strong>Buscar en la
-  red</strong> (search the network) asks the whole network which boards are there and puts in the IP
+  environment), the S31, the S3 and the C5— works the same without a cable: <em>Board (network)</em>,
+  its IP and <strong>Connect</strong>. If you do not know it, <strong>Search the
+  Network</strong> asks the whole network which boards are there and puts in the IP
   of the one that answers (if several answer, you pick from the list). The IDE remembers the last
   one, and if you connect by cable it learns its IP. The board listens on both at once and talks to
   whoever sent it something last, so you can come in over the network with a program running and
   stop it. If the board disappears, because the network drops or it is switched off, the IDE says
-  so within about 15 s («se ha perdido la conexión con la placa», the connection to the board is
-  lost) and goes back to disconnected; a program that was running may still be running on the
+  so within about 15 s («the connection with the board has been lost») and goes back to
+  disconnected; a program that was running may still be running on the
   board.
 </p>
 <p>
   The board's WiFi is <strong>off</strong> unless told otherwise, and to come in over the network it
   has to be on. You set it up with the explorer's <strong>WiFi</strong> button (the first time, by
   cable), which writes <code>/sys/wifi.json</code>: the network and its password, the country,
-  <em>Encenderla al arrancar la placa</em> (switch it on when the board boots) and <em>Apagarla sin
-  actividad</em> (switch it off with no activity), the seconds after which it switches itself off
+  <em>Turn it on when the board starts</em> and <em>Turn it off when idle</em>, the seconds after
+  which it switches itself off
   (600 unless changed; 0, never). An open connection, the IDE's too, counts as activity; but if it
   switches off with the IDE disconnected, there is no coming back in over the network until the
   board is reset: to work with the IDE over the network, 0. What is saved takes effect when the
@@ -670,7 +679,7 @@
 
 <h3 id="simulado">6.1 The simulated micro: a board that does not exist</h3>
 <p>
-  The <em>Micro simulado (VM-C)</em> backend is <strong>a make-believe
+  The <em>Simulated micro (VM-C)</em> backend is <strong>a make-believe
   board running on your PC</strong>. It is not a silicon emulator: it is the
   same VM-C that runs on the micros, compiled for the computer and served over
   TCP — the IDE treats it <em>exactly</em> like a real board. Same file tree,
@@ -689,9 +698,9 @@
 <p>
   In the screenshot, <code>GuiColorDemo</code> running on a simulated micro
   with a <strong>480×800 screen</strong> — the size lives in its configuration,
-  not in the program. Bottom left, the <em>backend</em> selector with the three
-  options of the time (today there is one more, <em>Placa (red)</em>) and the
-  simulator «en marcha :5099»; and in the console, two lines
+  not in the program. Bottom left, the <em>Backend</em> selector with the three
+  options of the time (today there is one more, <em>Board (network)</em>) and the
+  simulator «running :5099»; and in the console, two lines
   telling where each module came from: <code>Gui</code>, from the filesystem,
   eclipsing the one in the pack (§10.2), and <code>Core</code>, loaded
   <em>XIP</em> from the pack — the code runs where it sits, without being
@@ -699,7 +708,7 @@
 </p>
 <p>
   <strong>Starting and stopping it</strong> is done from the panel itself:
-  <em>Arrancar</em> starts it and <em>Parar</em> stops it; the gear button opens
+  <em>Start</em> starts it and <em>Stop</em> stops it; the gear button opens
   its configuration. And that is where it gets
   interesting — the <strong>&quot;silicon&quot; is configurable</strong>:
 </p>
@@ -727,8 +736,8 @@
 <p>
   What persists can shadow what is new: an old library in <code>/app</code>, or
   another installation's in its packs zone, and the program fails with
-  <code>… no exporta …</code>. To start over, with the simulated micro
-  stopped, use <em>Vaciarlo (como la primera vez)…</em> in the gear dialog: it
+  <code>… does not export …</code>. To start over, with the simulated micro
+  stopped, use <em>Empty It (as the first time)…</em> in the gear dialog: it
   deletes all its files and its packs zone, and on the next start the IDE burns this
   installation's pack library into it. Its configuration — the partitions — stays.
 </p>
@@ -784,16 +793,16 @@ sd · sd mount   — SD card diagnostics (see below)</code></pre>
 <span class="kw">end</span> Saludo</code></pre>
 <pre><code>/ &gt; run Saludo
 hola, mundo
-  (exit 0 (OK) en 2 ms)
+  (exit 0 (OK), 2 ms)
 / &gt; run Saludo Eduardo
 hola, Eduardo
-  (exit 0 (OK) en 2 ms)</code></pre>
+  (exit 0 (OK), 2 ms)</code></pre>
 <p>
   Autorun (§12) deliberately passes no argument: the default declared in the
   source <em>is</em> the deployment configuration. From the PC command line it
   goes after the program: <code>bp run --c Saludo.mod Eduardo</code>. The
-  argument fits in 127 bytes; a longer one is not cut: it is an error («el
-  argumento no cabe: 128 bytes (el tope es 127)», the argument does not fit), and
+  argument fits in 127 bytes; a longer one is not cut: it is an error («the
+  argument does not fit: 128 bytes (the limit is 127)»), and
   with the source's default, already when compiling.
 </p>
 
@@ -806,11 +815,11 @@ hola, Eduardo
 <table>
   <tr><th>exit</th><th>means</th></tr>
   <tr><td><code>0</code></td><td>finished fine</td></tr>
-  <tr><td><code>1</code></td><td>uncaught BP exception — the program died on its own. Also a stack overflow («desbordamiento de pila (el hilo tiene N B)») and a full heap («No space in heap», 20050), which are catchable <code>RuntimeError</code>s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (<code>=== ERROR DE LINK: … ===</code>: a dependency that does not export what the program uses), which exits with 1 and not with 2</td></tr>
+  <tr><td><code>1</code></td><td>uncaught BP exception — the program died on its own. Also a stack overflow («stack overflow (the thread has N B)») and a full heap («No space in heap», 20050), which are catchable <code>RuntimeError</code>s. If the exception belongs to a thread that is not the main one, only that thread ends: the others go on and, at the end, the program exits with 1. And a link error (<code>=== LINK ERROR: … ===</code>: a dependency that does not export what the program uses), which exits with 1 and not with 2</td></tr>
   <tr><td><code>2</code></td><td>the module could not be loaded: not there, not a <code>.mod</code>, its ABI is old, or a dependency is older than the one it needs</td></tr>
   <tr><td><code>3</code></td><td>internal VM failure (bad opcode or pc, or an internal error of the Java VM) — not the program's fault, report it</td></tr>
   <tr><td><code>4</code></td><td>out of memory to load or start the program (one that fills the heap while running gets a <code>RuntimeError</code>: that is the 1)</td></tr>
-  <tr><td><code>130</code></td><td>stopped with Stop / <code>kill</code></td></tr>
+  <tr><td><code>130</code></td><td>stopped with <em>Stop</em> / <code>kill</code></td></tr>
   <tr><td><code>131</code></td><td>stopped by the debugger</td></tr>
 </table>
 
@@ -818,7 +827,8 @@ hola, Eduardo
   <p>
     <strong><code>sd</code> and <code>sd mount</code> are not how you use a card: they are for
     when it does NOT show up.</strong> If the board has its reader configured, the firmware
-    <strong>mounts it at boot</strong> and says so in the log (<em>«sd: montada en /sd»</em>);
+    <strong>mounts it at boot</strong> and says so in the log (<em>«sd: montada en /sd»</em>, mounted at
+    /sd);
     nothing has to be mounted by hand.
   </p>
   <p>
@@ -838,10 +848,10 @@ hola, Eduardo
   <code>autorun</code> manages the standalone startup (§12). While a program runs the board serves the
   connection greeting, <code>kill</code> and <code>reset</code> and, since V7,
   also <strong>reads</strong>: the explorer tree refreshes, and <code>get</code>,
-  <code>type</code>, <code>edit</code> and <em>Download</em> fetch files —in
+  <code>type</code>, <code>edit</code> and <em>Download…</em> fetch files —in
   chunks, between the program's output—. Everything else (uploading, deleting,
   <code>dir</code>, <code>mem</code>, <code>log</code>…) answers busy until it
-  ends, and the explorer says so: «placa ocupada» (board busy) —
+  ends, and the explorer says so: «board busy» —
   <code>kill</code> takes back control. <code>reset</code> does get through with
   the program running: no need to kill it first, and if the program does not stop
   (a thread stuck inside a C function), after 2 s the board resets anyway.
@@ -864,21 +874,19 @@ hola, Eduardo
   says:
 </p>
 <ul>
-  <li><strong>RAM packs</strong> — the RAM block for the packs' native engines
+  <li><strong>Packs RAM</strong> — the RAM block for the packs' native engines
       (§9.3): its size, its address and the ENV key that asked for it
       (<code>packRam=512</code>). If there is none, it says so with the remedy:
-      «no hay: un pack nativo no podría cargar. Añade packRam=&lt;KB&gt; (o
-      SQLite=2 para la BD) al entorno de la placa y reinicia» (none: a native pack
-      could not load; add packRam=&lt;KB&gt; to the board's environment and
-      reboot).</li>
-  <li><strong>Zona packs</strong> — the size of the packs area and the address
+      «there is none: a native pack could not load. Add packRam=&lt;KB&gt; (or
+      SQLite=2 for the DB) to the board's environment and restart».</li>
+  <li><strong>Packs zone</strong> — the size of the packs area and the address
       the CPU sees it at.</li>
-  <li><strong>Receta AOT</strong> and <strong>ABI nativo</strong> — what the IDE
-      compiles this board's <code>native</code> functions for (§5.1). «ABI nativo:
-      9 (la misma que genera este IDE)» means the image and the IDE match; if they
+  <li><strong>AOT recipe</strong> and <strong>Native ABI</strong> — what the IDE
+      compiles this board's <code>native</code> functions for (§5.1). «Native ABI:
+      9 (the same this IDE generates)» means the image and the IDE match; if they
       do not, the line marks it with ⚠ and no native code is compiled for it: reflash
       the board with this version's image, or bring the IDE up to date if the image
-      is newer. (On the S3, which has no AOT: «sin receta», no recipe.)</li>
+      is newer. (On the S3, which has no AOT: «no recipe».)</li>
   <li><strong>Reset</strong> — the cause of the last reboot; after a fatal failure
       (§12), «fallo fatal» (fatal failure) on the Pico&nbsp;2, the Metro and the STM32,
       and on the ESP32 the chip's own: «panic/exception» or «int-watchdog».</li>
@@ -886,13 +894,13 @@ hola, Eduardo
 
 <h2 id="gestion">9. Board management: boot and partitions</h2>
 <p>
-  <strong>Placa</strong> (board) in the toolbar (or <strong>Gestión de
-  placa…</strong>, board management, in the menu) opens a separate window that
+  <strong>Board</strong> in the toolbar (or <strong>Board Management…</strong> in the
+  menu) opens a separate window that
   works over the connection you already have. On the left, at the top, the
-  <em>boot state</em> and the <em>Variables de entorno…</em> button (§9.3; also
-  <strong>Entorno</strong> on the toolbar); below, a <em>folder of the PC</em> —at
-  first, the installation's packs folder, to burn them with <em>Añadir a la
-  placa</em> (add to the board, §10.3)— and the <em>partitions</em>; on the right,
+  <em>boot state</em> and the <em>Environment Variables…</em> button (§9.3; also
+  <strong>Environment</strong> on the toolbar); below, a <em>folder of the PC</em> —at
+  first, the installation's packs folder, to burn them with <em>Add to the
+  Board</em> (§10.3)— and the <em>partitions</em>; on the right,
   the <em>packs</em> (§10).
 </p>
 <p>
@@ -933,9 +941,9 @@ hola, Eduardo
 </ul>
 <p>
   The table on top is <strong>informational</strong> (offset, size); sizes are
-  written <strong>below, in KB</strong>. <em>Proponer defaults</em> (propose
-  defaults) fills the fields with a sensible split for that flash — adjust and
-  press <em>Aplicar tamaños</em> (apply sizes).
+  written <strong>below, in KB</strong>. <em>Propose Defaults</em> fills the
+  fields with a sensible split for that flash — adjust and
+  press <em>Apply Sizes</em>.
 </p>
 <p class="note">
   <strong>Only the File System is set.</strong> The last partition — Packs — is
@@ -969,7 +977,7 @@ hola, Eduardo
   Settings that live on the board, outside the filesystem, read by the firmware:
   which display panel this particular board carries, for instance, or whether it
   has PSRAM (that one has a checkbox of its own, being so common). They open with
-  <strong>Entorno</strong> on the toolbar (or <em>Variables de entorno…</em> in the
+  <strong>Environment</strong> on the toolbar (or <em>Environment Variables…</em> in the
   board window) and are added, edited and removed from the table. Partition sizes
   also live there, but are <strong>not</strong> listed here: the partitions section
   manages them, so they cannot be changed through two different doors. The AI (§13)
@@ -1022,7 +1030,7 @@ packRam=136</code></pre>
 
 <p>
   A typo does not leave the display silently black: the program gets the reason
-  («GUI: pantalla: ENV lcd: falta 'dc'»). The C5's lines, with its touch, are in the
+  («GUI: screen: ENV lcd: falta 'dc'», 'dc' is missing). The C5's lines, with its touch, are in the
   <a href="INSTALAR_FIRMWARE.md#panel-spi">installation guide</a>.
 </p>
 
@@ -1099,7 +1107,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 </p>
 
 <p class="warn">
-  <strong>Known limitation (<code>#665</code>, for V9).</strong> On the RP2350 —the
+  <strong>Known limitation (<code>#665</code>, for V10).</strong> On the RP2350 —the
   Pico&nbsp;2 and the Metro— it is the dual-core image itself, the default one, that
   makes a single-threaded program slower, with one run or with two. Measured with the V8
   image: on the Pico&nbsp;2, computing is 7.7&nbsp;% slower (<code>fib(26)</code>,
@@ -1182,8 +1190,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   the pack's eclipses it — handy for testing a fix without re-burning anything; if it
   is identical (size and CRC), the pack's is loaded, in place and without spending
   RAM. And a stdlib module left in <code>/app</code> shadows the one in
-  <code>/lib</code>: since V7 the console warns about it (<code>aviso: 'Str' cargado
-  desde /app, tapa al de /lib</code>).
+  <code>/lib</code>: since V7 the console warns about it (<code>warning: 'Str' loaded
+  from /app, it hides the one in /lib</code>).
 </p>
 <p><strong>As an application.</strong> A pack with a <code>main</code> runs
   directly, and while it runs <strong>its resources are read by themselves</strong>:
@@ -1211,16 +1219,16 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   date</strong> — which is what lets you see at a glance whether the one on the
   board is older than the one you just compiled —, whether it is active or deleted,
   and its CRC: one whose header or content is damaged shows in <strong>red</strong>
-  (CRC «MAL», bad). Selecting one shows the files it carries. Below, a bar with the
+  (CRC «BAD»). Selecting one shows the files it carries. Below, a bar with the
   area's usage.
 </p>
 <ul>
-  <li><strong>Copiar pack a la placa…</strong> (copy pack to the board) — burns a
-      <code>.pack</code> from the PC at the end of the chain. <em>Añadir a la
-      placa</em> (add to the board), on the left of the window, does the same with
+  <li><strong>Copy Pack to the Board…</strong> — burns a
+      <code>.pack</code> from the PC at the end of the chain. <em>Add to the
+      Board</em>, on the left of the window, does the same with
       the <code>.pack</code> you pick in the folder it shows: at first, the
       installation's <code>packs/</code>.</li>
-  <li><strong>Borrar</strong> (delete) — marks it as retired. It stops being used
+  <li><strong>Delete</strong> — marks it as retired. It stops being used
       <em>immediately</em>, but <strong>still takes up space</strong> until
       compaction: on NOR flash you can cross something out without erasing, and
       crossing out is safe. That is why the table also shows the retired ones —
@@ -1228,9 +1236,9 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       always, and in the room left the most recently retired; if the chain is
       longer, the summary says how many older retired ones are not listed (the
       usage bar counts them all).</li>
-  <li><strong>Formatear zona…</strong> (format area) — leaves it blank. It is also
+  <li><strong>Format Zone…</strong> — leaves it blank. It is also
       the way out when the area carries leftovers from a previous use of that flash:
-      the summary then says «zona sin formatear» (area not formatted).</li>
+      the summary then says «zone not formatted».</li>
 </ul>
 <p>
   The AI (§13) lists, burns and retires them with the same commands as these buttons:
@@ -1246,8 +1254,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <code>packRam</code>); if the engine does not fit in the block, it says so before
   sending anything. And it warns, though it burns anyway, if that pack is going to
   lack something on the board: another pack it declares it needs, or standard
-  library modules it does not carry and the board does not have («graba tambien el
-  Stdlib.pack», burn the Stdlib.pack too).
+  library modules it does not carry and the board does not have («burn the
+  Stdlib.pack too»).
 </p>
 <p>
   If the board already had the <strong>engines</strong> of its packs loaded —the
@@ -1279,7 +1287,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 <h2 id="debug">11. Debugging</h2>
 <p>
   The debugger works the same against the local VM and <em>inside the
-  micro</em> (Debug on Device), with a <code>.bp</code> or with a
+  micro</em> (<em>Debug on Device</em>), with a <code>.bp</code> or with a
   <code>.jc</code> (§4.1):
 </p>
 <ul>
@@ -1293,9 +1301,9 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on Device</strong> —
       start in debug mode: up to the first breakpoint; with none, it stops at the
       first line it runs.</li>
-  <li><strong>F5</strong> continue · <strong>F10</strong> step over ·
-      <strong>F11</strong> step into · <strong>Shift+F11</strong> step out ·
-      <strong>Ctrl+F5</strong> stop.</li>
+  <li><strong>F5</strong> <em>Continue</em> · <strong>F10</strong> <em>Step Over</em> ·
+      <strong>F11</strong> <em>Step Into</em> · <strong>Shift+F11</strong> <em>Step Out</em> ·
+      <strong>Ctrl+F5</strong> <em>Stop</em>.</li>
   <li>While paused: <em>Variables</em> (locals by name), <em>Globals</em>
       (the variables and properties of the program's modules, and the static
       ones of their classes; on a board, those of the module being debugged),
@@ -1346,8 +1354,9 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   console and also reboots the board. And that boot <strong>does not launch the
   autorun</strong>: a program that failed on start would keep the board rebooting
   forever. The log says so, also when it is off («autorun: … NO arranca: el arranque
-  anterior acabo en un fallo fatal»; on the ESP32, the console too), the <em>Info</em>
-  gives the cause of the reboot —«fallo fatal» on the RP2350 and the STM32;
+  anterior acabo en un fallo fatal», it does not start: the previous boot ended in a fatal
+  failure; on the ESP32, the console too), the <em>Info</em>
+  gives the cause of the reboot —«fallo fatal» (fatal failure) on the RP2350 and the STM32;
   «panic/exception» or «int-watchdog» on the ESP32—, which every board's log also
   records at boot («boot: causa del reset = …», cause of the reset), and the program is
   started by hand from the IDE. The watchdog of the <code>Wdt</code> module is not a
@@ -1356,11 +1365,11 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 
 <h2 id="ia">13. An AI drives the IDE</h2>
 <p>
-  An AI assistant (Claude Code, for instance) can drive the IDE: open a source, compile it
-  and run it on the PC, on the simulated micro or on a board, with its output and its exit
+  An AI assistant (Claude Code, for instance) can drive the IDE: open a source, compile it,
+  run it and debug it on the PC, on the simulated micro or on a board, with its output and its exit
   code. It does so through a server in the IDE itself (MCP), which listens <strong>only on
   this PC</strong> (<code>127.0.0.1</code>, port 7340) and is <strong>off</strong> until you
-  turn it on: <strong>IA → Servidor para la IA (MCP)</strong>.
+  turn it on: <strong>AI → AI Server (MCP)</strong>.
 </p>
 <ul>
   <li>When you turn it on, you choose <strong>the AI's folder</strong>: only inside it can the
@@ -1372,7 +1381,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
       board's environment variables (§9.3) and its packs (§10.3) included. What it does shows
       up in the console, with <code>[ia]</code>. Formatting the packs area, which cannot be
       undone, is asked of you first, every time.</li>
-  <li><strong>IA → Cómo conectar…</strong> tells where it listens and the command to connect
+  <li><strong>AI → How to Connect…</strong> tells where it listens and the command to connect
       Claude Code, once:
       <code>claude mcp add --transport http basicplus http://127.0.0.1:7340/mcp</code>.</li>
   <li><strong>The order</strong> (V8.5): first the server, with its folder, and then the AI, opened in that folder. The AI
@@ -1389,7 +1398,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   is too broad —the root of a disk, your user folder, Documents or the Desktop—, it warns you).
   With your yes, the server is turned on as from the menu; with a no, the IDE stays open
   without it. With no folder (a bare <code>--ia</code>), you choose it. And it tells the AI how
-  it went in a line of its output (<code>[ia] servidor para la IA en …</code>, or why not).
+  it went in a line of its output, always in English (<code>[ia] AI server at …, its folder: …</code>,
+  or why not).
 </p>
 
 <h3 id="ia-ejemplo">13.1 An example: a weather station</h3>
@@ -1446,14 +1456,14 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   yourself.
 </p>
 
-<h2 id="guiones">14. Scripts (guiones)</h2>
+<h2 id="guiones">14. Scripts</h2>
 <p>
-  A <strong>guion</strong> (script) is a text file with the IDE's commands, one per line: what its
+  A <strong>script</strong> (a <code>.guion</code> file) is a text file with the IDE's commands, one per line: what its
   menus and buttons do, the same things the AI can ask for (§13), written down to be repeated.
   You launch it, or the AI does. The one that installs the database on the Metro, for instance,
   in essence:
 </p>
-<pre><code>// The database (SQLite), on the Adafruit Metro RP2350 with PSRAM
+<pre><code>// La base de datos (SQLite), en la Adafruit Metro RP2350 con PSRAM
 placa_comprobar micro=rp2350b
 packs_formatear
 entorno_poner rw clave=psram valor=1
@@ -1473,8 +1483,12 @@ pack_grabar pack=SQLite</code></pre>
   <li>one that takes several is repeated: <code>ficheros=a.txt ficheros=b.txt</code>;</li>
   <li>paths are relative to the script's folder;</li>
   <li>a line that starts with <code>//</code> is a comment, and the first one is the script's
-      description.</li>
+      description, which the IDE shows as it is.</li>
 </ul>
+<p>
+  The installation's scripts describe themselves in Spanish, also in the English IDE: the one above,
+  «the database (SQLite), on the Adafruit Metro RP2350 with PSRAM».
+</p>
 <p>
   No variables, conditions or loops: what needs them is a program. The IDE <strong>checks it all
   before starting</strong> —a command that does not exist or a parameter that is not valid is an
@@ -1482,12 +1496,11 @@ pack_grabar pack=SQLite</code></pre>
   in the Console, and <strong>stops at the first one that fails</strong>. One at a time.
 </p>
 <p>
-  <strong>Launching it.</strong> <strong>Guiones → Ejecutar un guion…</strong> (run a script): you
+  <strong>Launching it.</strong> <strong>Scripts → Run a Script…</strong>: you
   pick the file (at first, in the folder of the installation's ones) and, if you want, two options
-  that come unticked: <em>Mostrarlo antes de empezar</em> (show it before starting: it shows what
-  it is going to do, and you say whether it goes on) and <em>Sobrescribir sin preguntar lo que ya
-  esté (rw)</em> (overwrite without asking what is already there). <strong>Guiones → Parar el
-  guion</strong> (stop the script) finishes the step it is on and goes no further. Or in the
+  that come unticked: <em>Show it before starting</em> —it shows what it is going to do, and you
+  say whether it goes on— and <em>Overwrite without asking what is already there (rw)</em>.
+  <strong>Scripts → Stop the Script</strong> finishes the step it is on and goes no further. Or in the
   console (§7): <code>guion nombre=bd-metro</code>, one of the installation's; or
   <code>guion fichero=…</code>, with <code>rw</code> and <code>mostrar</code> after it. The AI,
   with its tools <code>guion</code>, <code>guiones_listar</code> and <code>guion_parar</code>.
@@ -1532,7 +1545,7 @@ pack_grabar pack=SQLite</code></pre>
 <hr>
 <p style="color:var(--fg-muted); font-size:0.85em">
   BasicPlus IDE guide — screenshots by Eduardo on a Metro RP2350; written at the
-  V2 close-out and brought up to date with every version (V8, November 2026).
+  V2 close-out and brought up to date with every version (V9, December 2026).
 </p>
 
 </main>

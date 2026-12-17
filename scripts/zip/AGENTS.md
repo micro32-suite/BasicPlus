@@ -22,7 +22,7 @@ the IDE's language.
    packs included (`SQLite` and `Orm` come without source). Look there before inventing a method.
 3. `@INSTALACION@bpstdlib/*.bp`: the sources of the standard library, with their comments (in Spanish): what a
    function does, and how.
-4. `@INSTALACION@samples/*.bp`: about 380 programs that compile. Look for a real use before guessing.
+4. `@INSTALACION@samples/*.bp`: more than 400 programs that compile. Look for a real use before guessing.
 5. The manual, `@INSTALACION@docs/en/manual.html.md`; the reference, `docs/en/referencia.html.md`; the GUI,
    `docs/en/gui.html.md`; databases (SQL, the ORM and the DAOs the compiler writes), `docs/en/basedatos.html.md`; JC
    (below), `docs/en/jc.html.md`; the IDE, `docs/en/guia-ide.html.md`. In Markdown, made from each `.html` beside it: there
@@ -95,6 +95,8 @@ bp placa COM22 pack Stdlib     # burn one: this installation's, by its name, or 
 
 - Output and exit code as on the PC: on stdout only what the program prints; on stderr what was uploaded, and the
   trace of an uncaught exception with its lines. The argument, after the program, as on the PC.
+- A `native function` is compiled for the board, as the IDE does, when its cross gcc is installed (ARM's, or the
+  ESP-IDF's RISC-V); if not, `bp` says so and it runs interpreted.
 - One client at a time: if the IDE is connected to that board or to the simulated micro, `bp` cannot use it, and says
   so. Then use the IDE's tools (below), or ask the user to disconnect it.
 - The board's paths start with `/` (`/app/X.mod`). From Git Bash write them with two (`//app/X.mod`): bash turns
@@ -105,14 +107,17 @@ bp placa COM22 pack Stdlib     # burn one: this installation's, by its name, or 
 The IDE has a server for AI assistants (MCP, at `http://127.0.0.1:7340/mcp`; Claude Code connects to it, once, with
 `claude mcp add --transport http basicplus http://127.0.0.1:7340/mcp`). Its tools do the same as the IDE's menus: open
 a source, compile, run on the PC, on the simulated micro or on a board (connect first), with the output and the exit
-code. Files on the PC: only inside the folder the user allowed.
+code; and debug, on the PC or on a board: `punto_parada`, `depurar`/`depurar_placa`, `continuar`,
+`paso_sobre`/`paso_dentro`/`paso_fuera`, `parar_depuracion` (each stop brings the line, the locals and the globals).
+Files on the PC: only inside the folder the user allowed.
 
 - **The server is off until the user allows it.** If it does not answer: with the IDE open, the user turns it on (menu
-  IA); with the IDE closed, open it yourself, in the background (it is a window):
+  AI → AI Server (MCP); in Spanish, IA → Servidor para la IA (MCP)); with the IDE closed, open it yourself, in the
+  background (it is a window):
   `@INSTALACION@bpide.bat --ia=<the absolute path of your working folder>` (from bash, if both paths have spaces, cmd
   cannot start it: use PowerShell; on Linux, `@INSTALACION@bpide --ia=<…>`). The IDE first asks the user, and writes
-  how it went in one line of its output, in its language: `[ia] AI server at …` (`[ia] servidor para la IA en …`) if
-  allowed, another `[ia] …` line if not. Then connect (or reconnect).
+  how it went in one line of its output, always in English: `[ia] AI server at …, its folder: …` if allowed, another
+  `[ia] …` line if not. Then connect (or reconnect).
 - **Connecting says the version of the board's firmware** (`image 8.5`) and warns if it is not this installation's; one
   that does not say it is older than 8.5 (`image earlier than 8.5`). With an older one, new things may not link or not
   work: the user has to flash this installation's (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
@@ -230,10 +235,13 @@ the same, with the same names and the same traps as above.
 
 ## Hardware
 
-Each peripheral is a class (`Gpio.Pin`, `I2c.HardI2C`, `Spi.Bus`, `Uart.Port`…). An I2C bus is an `I2c.I2C` (what a
+Each peripheral is a class (`Gpio.Pin`, `I2c.HardI2C`, `Spi.HardSPI`, `Uart.HardUART`…). An I2C bus is an `I2c.I2C` (what a
 device library asks for): the micro's (`I2c.HardI2C`) or, when there are none left or its pins do not match, a software
-one on any two pins (`modSoftI2C.SoftI2C(sda, scl)`); only the constructor changes. On the PC, the hardware calls are written
-to the console. **Do not invent pin numbers**: ask which board it is and look at `@INSTALACION@docs/en/PLACAS.md` —each
+one on any two pins (`modSoftI2C.SoftI2C(sda, scl)`); only the constructor changes. An SPI bus, the same: `Spi.SPI`, the
+micro's (`Spi.HardSPI`, or `Spi.Bus`, its old name) or a software one on any pins
+(`modSoftSpi.SoftSPI(sck, mosi, miso, baudrate, mode)`; `miso` -1, write only); the device, from the bus:
+`bus.openDevice(cs, baudrate, mode)`.
+On the PC, the hardware calls are written to the console. **Do not invent pin numbers**: ask which board it is and look at `@INSTALACION@docs/en/PLACAS.md` —each
 board's pins (the program's, each bus's and the system's) and the links to its manufacturer's documentation, which has what
 is soldered on it (LED, button, display, connectors)—; or ask the board itself, running
 `@INSTALACION@samples/PinesPlaca.bp` on it, which prints those pins. The libraries of some devices (`Bmp280`,

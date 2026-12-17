@@ -183,7 +183,7 @@
     <li><a href="#compilar">4. Editar y compilar</a></li>
     <li style="padding-left:0.9rem;font-size:0.9em"><a href="#jc">4.1 JC: los .jc y la traducción</a></li>
     <li><a href="#ejecutar">5. Ejecutar (y parar)</a></li>
-    <li style="padding-left:0.9rem;font-size:0.9em"><a href="#aot">5.1 native (AOT): el toolchain</a></li>
+    <li style="padding-left:0.9rem;font-size:0.9em"><a href="#aot">5.1 native (AOT): el compilador de C</a></li>
     <li><a href="#placa">6. Conectarse a la placa</a></li>
     <li style="padding-left:0.9rem;font-size:0.9em"><a href="#simulado">6.1 El micro simulado</a></li>
     <li><a href="#consola">7. La consola del micro</a></li>
@@ -247,10 +247,18 @@
   Junto al <code>.jar</code> viajan las carpetas de las que el IDE tira solo,
   <strong>sin configurar nada</strong>: la biblioteca de packs
   (<code>packs/</code>, §10), el micro simulado (<code>bin/</code>, §6.1), la
-  documentación (<code>docs/</code>, la que abre <strong>Help →
+  documentación (<code>docs/</code>, la que abre <strong>Ayuda →
   Documentación</strong> con F1) y las imágenes de firmware de las placas
   (<code>firmware/</code>). Si mueves el jar suelto a otro sitio, deja de
   encontrarlas — lo que se mueve es la carpeta entera.
+</p>
+<p>
+  <strong>El idioma.</strong> El IDE habla español o inglés: el del sistema (el español si el
+  sistema está en español; si no, el inglés) o el que se elija en <strong>Ayuda → Idioma</strong>, que
+  vale desde la próxima vez que se abre. En él salen sus menús, sus botones y sus mensajes, y
+  <strong>Ayuda → Documentación</strong> abre la documentación en ese idioma. Esta guía nombra cada
+  cosa como la enseña el IDE en español. <code>bp</code> habla el del sistema, o el que se le diga
+  delante de la orden: <code>bp --idioma=en run X.bp</code>.
 </p>
 
 <h2 id="ventana">2. La ventana</h2>
@@ -263,51 +271,51 @@
       sintaxis BP, o de JC en un <code>.jc</code> (§4.1); la línea actual queda
       marcada y la posición se ve en la barra de estado.</li>
   <li><strong>Explorador de la placa</strong> (abajo-izquierda): el
-      selector de backend (<em>Placa (serial v1)</em>, <em>Placa (red)</em>,
+      selector <em>Dispositivo</em> (<em>Placa (serial v1)</em>, <em>Placa (red)</em>,
       <em>VM Java (TCP v1)</em> o <em>Micro simulado (VM-C)</em>), el puerto o la
-      dirección, el botón Connect y — una vez conectado — el árbol de ficheros
+      dirección, el botón <em>Conectar</em> y — una vez conectado — el árbol de ficheros
       del micro con su botonera.</li>
   <li><strong>Consola y depuración</strong> (abajo-derecha): pestañas
       <em>Consola</em>, <em>Errores</em>, <em>Variables</em>,
-      <em>Globales</em>, <em>Call Stack</em> y
-      <em>Breakpoints</em>. Abajo, el prompt <code>/ &gt;</code> de la
+      <em>Globales</em>, <em>Pila de llamadas</em> y
+      <em>Puntos de parada</em>. Abajo, el prompt <code>/ &gt;</code> de la
       consola de comandos del micro (§7).</li>
 </ul>
 <p>
   Encima, la barra de botones. A la izquierda, ficheros y proyecto; en el
-  centro, la ejecución: <em>Compile</em>, <em>Build Proj</em>, <em>Run</em>,
-  <em>Run Window</em> (ejecuta en el PC sobre la VM-C, con su ventana — para
-  programas con interfaz gráfica), <em>Run on Device</em>, <em>Placa</em>
-  (§9), <em>Entorno</em> (§9.3), <em>DAO build</em> (los DAO del proyecto a
-  partir de sus <code>@BD</code>), <em>Debug</em> y <em>Stop</em>; a la
+  centro, la ejecución: <em>Compilar</em>, <em>Construir</em>, <em>Ejecutar</em>,
+  <em>Con ventana</em> (ejecuta en el PC sobre la VM-C, con su ventana — para
+  programas con interfaz gráfica), <em>En la placa</em>, <em>Placa</em>
+  (§9), <em>Entorno</em> (§9.3), <em>Generar DAO</em> (los DAO del proyecto a
+  partir de sus <code>@BD</code>), <em>Depurar</em> y <em>Parar</em>; a la
   derecha, indentar y comentar la selección.
 </p>
 
 <h2 id="proyectos">3. Proyectos</h2>
 <p><img src="img/ide-proyecto.png" alt="Proyecto abierto y placa conectada"></p>
 <p>
-  <strong>Project → New Project</strong> crea la estructura estándar;
-  <strong>File → New</strong> añade ficheros sueltos. Un proyecto se
+  <strong>Proyecto → Nuevo proyecto</strong> crea la estructura estándar;
+  <strong>Archivo → Nuevo</strong> añade ficheros sueltos. Un proyecto se
   describe en su <code>.bpbuild</code>/<code>.bpproject</code> (JSON,
   ver la <a href="referencia.html#artefactos">referencia §16</a>) y se
   organiza en:
 </p>
 <ul>
-  <li><strong>Sources</strong> — los fuentes del proyecto, <code>.bp</code> y
+  <li><strong>Fuentes</strong> — los fuentes del proyecto, <code>.bp</code> y
       <code>.jc</code> (§4.1) (en la captura: <code>App.bp</code> y <code>Util.bp</code>).</li>
-  <li><strong>Resources</strong> — ficheros de datos que el Run copia
-      al micro tal cual (configuraciones, tablas…).</li>
-  <li><strong>Output</strong> — lo que produce el compilador: los
+  <li><strong>Recursos</strong> — ficheros de datos que se suben al micro tal cual
+      con el programa (configuraciones, tablas…).</li>
+  <li><strong>Salida</strong> — lo que produce el compilador: los
       <code>.mod</code> (bytecode en formato MOD9, con su interfaz dentro — y,
       si el proyecto usa <code>native</code>, también el código máquina: va
       dentro, no en un <code>.mdn</code> suelto), y el
       <code>.pack</code> si el proyecto empaqueta (§10).</li>
-  <li><strong>Dependencies</strong> — módulos importados resueltos.</li>
+  <li><strong>Dependencias</strong> — módulos importados resueltos.</li>
 </ul>
 
 <h2 id="compilar">4. Editar y compilar</h2>
 <p>
-  <strong>Run → Compile</strong> compila el fichero o el proyecto;
+  <strong>Ejecutar → Compilar</strong> compila el fichero o el proyecto;
   los diagnósticos aparecen en la pestaña <strong>Errores</strong>
   con su fichero, línea, columna, tipo (léxico / sintáctico /
   semántico) y mensaje, separando errores de avisos. Cada error, con el
@@ -337,14 +345,14 @@
   <a href="jc.html">JC, BasicPlus con llaves</a>; aquí, lo que hace el IDE con él.
 </p>
 <ul>
-  <li><strong>Abrir y guardar.</strong> <em>File → Load</em> abre los <code>.bp</code> y los <code>.jc</code>
-      («BasicPlus (*.bp, *.jc)»), y el árbol del proyecto enseña los dos en <em>Sources</em>. El editor colorea cada
-      fichero según su extensión, y un <code>.jc</code> se pliega por llaves. Un fichero nuevo (<em>File → New</em>) se
+  <li><strong>Abrir y guardar.</strong> <em>Archivo → Abrir</em> abre los <code>.bp</code> y los <code>.jc</code>
+      («BasicPlus (*.bp, *.jc)»), y el árbol del proyecto enseña los dos en <em>Fuentes</em>. El editor colorea cada
+      fichero según su extensión, y un <code>.jc</code> se pliega por llaves. Un fichero nuevo (<em>Archivo → Nuevo</em>) se
       colorea como BP hasta que lo guardas: con <code>.jc</code>, pasa a JC; y si al guardarlo no le pones extensión,
       el IDE le pone la del lenguaje de su pestaña.</li>
   <li><strong>Un proyecto con el main en JC.</strong> Basta con que el fuente del main sea
       <code>&lt;main&gt;.jc</code> en vez de <code>&lt;main&gt;.bp</code>: compilar, ejecutar (también en la ventana y
-      en la placa) y depurar lo encuentran solos. <em>New Project</em> lo crea en BP; para pasarlo a JC, se traduce
+      en la placa) y depurar lo encuentran solos. <em>Nuevo proyecto</em> lo crea en BP; para pasarlo a JC, se traduce
       (abajo), se guarda como <code>.jc</code> y se quita el <code>.bp</code>. Si están los dos, el IDE no adivina:
       lo dice antes de compilar nada («El main está dos veces, App.bp y App.jc: el proyecto no sabe cuál compilar.
       Quita uno de los dos.»). Los módulos que el main importa van, de momento, en <code>.bp</code>: es el fuente que
@@ -353,7 +361,7 @@
       uno con su línea del <code>.jc</code>, y los puntos de parada van por fichero y línea (§11).</li>
 </ul>
 <p>
-  <strong>Edit → Traducir a JC</strong> y <strong>Edit → Traducir a BP</strong> traducen el fichero de la pestaña
+  <strong>Editar → Traducir a JC</strong> y <strong>Editar → Traducir a BP</strong> traducen el fichero de la pestaña
   activa: lo guardan (si es nuevo, preguntan dónde) y abren la traducción en una <strong>pestaña nueva, sin
   guardar</strong> —«(Saludo.jc, sin guardar)»—, coloreada en su lenguaje; al guardarla, la extensión que se pone sola
   es la suya. El original no cambia. <strong>Los comentarios no viajan</strong>: el compilador los tira al leer el
@@ -383,28 +391,28 @@
 
 <h2 id="ejecutar">5. Ejecutar (y parar)</h2>
 <ul>
-  <li><strong>Run → Run</strong>: ejecuta en el PC, sobre la VM Java
+  <li><strong>Ejecutar → Ejecutar</strong>: ejecuta en el PC, sobre la VM Java
       (daemon local). La salida del programa llega a la Consola.</li>
-  <li><strong>Run → Run on Device</strong>: sube el <code>.mod</code> a
+  <li><strong>Ejecutar → Ejecutar en la placa</strong>: sube el <code>.mod</code> a
       la placa conectada (con las dependencias que falten y los
-      resources del proyecto) y lo ejecuta allí; la salida vuelve en
+      recursos del proyecto) y lo ejecuta allí; la salida vuelve en
       vivo a la Consola.</li>
-  <li><strong>Run → Stop</strong> (Ctrl+F2): aborta el programa en
-      marcha — local, en la ventana de <em>Run Window</em> o en placa — sin
+  <li><strong>Ejecutar → Parar</strong> (Ctrl+F2): aborta el programa en
+      marcha — local, en la ventana de <em>Con ventana</em> o en placa — sin
       reiniciar nada. En la placa es un
       KILL cooperativo: la VM muere limpia y el micro sigue
       respondiendo, también si el programa está dentro de una función
       <code>native</code> larga. El programa termina con código 130.
       El <code>kill</code> (o <code>stop</code>) de la línea de comandos del
-      explorador hace lo mismo. Stop espera la respuesta y la Consola dice lo
-      que pasó: que la placa (o la VM local) para el programa —«Stop: la placa
+      explorador hace lo mismo. <em>Parar</em> espera la respuesta y la Consola dice lo
+      que pasó: que la placa (o la VM local) para el programa —«[Explorer] Parar: la placa
       para el programa»—, que no había ninguno en marcha, o que no contesta.</li>
 </ul>
 <p>
-  <strong>Un programa a la vez.</strong> Mientras hay uno en marcha, <em>Run</em>,
-  <em>Run Window</em>, <em>Debug</em>, <em>Run on Device</em> y el <code>run</code> de la
-  línea de comandos no lanzan otro: lo dicen, y hay que pararlo antes con Stop. Compilar
-  sí se puede. Y al cerrar el IDE, lo que tenga en marcha en el PC se para. Un Run que la
+  <strong>Un programa a la vez.</strong> Mientras hay uno en marcha, <em>Ejecutar</em>,
+  <em>Con ventana</em>, <em>Depurar</em>, <em>En la placa</em> y el <code>run</code> de la
+  línea de comandos no lanzan otro: lo dicen, y hay que pararlo antes con <em>Parar</em>. Compilar
+  sí se puede. Y al cerrar el IDE, lo que tenga en marcha en el PC se para. Una ejecución que la
   placa no acepta lo dice en el acto («la placa rechaza el RUN: …»), en vez de quedarse
   esperando a un programa que no ha empezado.
 </p>
@@ -419,19 +427,19 @@
   <code>app</code> si no hay proyecto (la Consola la dice al empezar: «la carpeta
   del programa: …»), y la carpeta se queda al acabar: lo que
   el programa guarda con una ruta relativa (<code>"lecturas.csv"</code>) sigue
-  ahí en el siguiente Run, y lo puedes mirar. En la placa, esa misma ruta va al
+  ahí en la siguiente ejecución, y lo puedes mirar. En la placa, esa misma ruta va al
   mismo sitio, la carpeta del programa (<code>/app/Termostato/lecturas.csv</code>;
   <em>V9</em>: antes, a la raíz de la flash). Para que sus datos no dependan de
   la carpeta del programa, una ruta de <code>/data</code>
   (<code>"/data/Termostato/lecturas.csv"</code>;
   <a href="referencia.html#stdlib-io">referencia §13.11</a>). Con proyecto, el IDE borra de esa
   carpeta los <code>.mod</code>, <code>.bpi</code> y <code>.dbg</code> que ya
-  no sube («sobraba X.mod: borrado»); lo que escribe el programa, nunca. Los <code>resources</code> del
+  no sube («[ide] sobraba X.mod: borrado»); lo que escribe el programa, nunca. Los <code>resources</code> del
   proyecto no se copian: si el programa los necesita en el PC, hazlo un pack
   de aplicación (§10).
 </p>
 <p>
-  Al acabar un programa —bien, con un error o con Stop—, sus objetos se
+  Al acabar un programa —bien, con un error o con <em>Parar</em>—, sus objetos se
   destruyen y cada uno suelta lo suyo: un PWM se para, los pines y los buses
   quedan libres (<a href="manual.html#destructor">manual §9.4b</a>). Lo que no
   suelte ningún objeto lo suelta la placa al final del RUN, y las salidas
@@ -458,7 +466,7 @@
 </p>
 <p>
   Al terminar, la Consola cierra con el código de salida, el motivo y
-  <strong>el tiempo de ejecución</strong> — <code>exit 0 (OK) en 94 ms</code>
+  <strong>el tiempo de ejecución</strong> — <code>exit 0 (OK), 94 ms</code>
   (en segundos a partir de los 10 s). El tiempo es el de la ejecución,
   con el módulo ya cargado, y lo miden igual la VM Java y las placas. Qué
   significa cada código, en <code>help error</code> (§7).
@@ -466,8 +474,8 @@
 <p>
   Si acaba con un <strong>error sin atrapar</strong>, la Consola dice además
   <strong>dónde</strong>, en la placa y en el PC: la línea del error y las llamadas
-  que llevaron a ella, hasta 8, cada una con su fichero —<code>en Prueba.bp:23</code>,
-  <code>llamado desde Prueba.bp:9</code>—. La placa no tiene el <code>.dbg</code>: da
+  que llevaron a ella, hasta 8, cada una con su fichero y su función —<code>en Prueba.bp:23 (calcula)</code>,
+  <code>llamado desde Prueba.bp:9 (Main)</code>—. La placa no tiene el <code>.dbg</code>: da
   posiciones, y el IDE las traduce con el de la carpeta de salida. Los marcos de
   dentro de la biblioteca estándar se quedan en posiciones
   (<code>Collections+1815</code>); y en la placa, si el error nace dentro de una
@@ -482,7 +490,7 @@
   los datos los da quien lo lanzó, con <code>responder</code>; a ti no
   te sale el formulario (V8.5).
 </p>
-<p><img src="img/ide-prompt.png" alt="Formulario de IO.prompt desplegado durante un Run"></p>
+<p><img src="img/ide-prompt.png" alt="Formulario de IO.prompt desplegado durante una ejecución"></p>
 <p class="note">
   <code>IO.prompt</code> es una utilidad de desarrollo de la VM Java
   (PC): el formulario lo dibuja el IDE. En los micros no está disponible
@@ -493,7 +501,8 @@
 
 <h3 id="aot">5.1 <code>native</code> (AOT): el compilador de C</h3>
 <p>
-  Si el programa usa <code>function native</code>, en <em>Run on Device</em> el
+  Si el programa usa <code>function native</code>, en <em>En la placa</em> —y en
+  <code>bp run --placa</code>, desde V9— el
   IDE compila esas funciones a código máquina y lo funde <strong>dentro del
   propio <code>.mod</code></strong>: se sube un solo fichero y no
   hay dos que puedan desparejarse. Para ese paso hace falta un
@@ -510,7 +519,7 @@
         GNU Toolchain</a> — y si ya usas STM32CubeIDE o el pico-sdk, ya lo tienes</td>
   </tr>
   <tr>
-    <td>ESP32-P4</td>
+    <td>ESP32-P4 y ESP32-S31</td>
     <td><code>riscv32-esp-elf-gcc</code></td>
     <td>viene <strong>dentro del ESP-IDF</strong>
         (<a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32p4/get-started/">guía
@@ -531,8 +540,8 @@
 </table>
 <p class="warn">
   <strong>Lo del ESP-IDF hay que decirlo claro.</strong> Programar en BasicPlus
-  <em>no</em> exige tener el ESP-IDF instalado — se puede tener una P4, una C3, una
-  C5 o una C6, escribir, subir y ejecutar sin haber visto nunca una línea de C. El
+  <em>no</em> exige tener el ESP-IDF instalado — se puede tener una P4, una S31, una C3,
+  una C5 o una C6, escribir, subir y ejecutar sin haber visto nunca una línea de C. El
   ESP-IDF hace falta <strong>sólo</strong> si quieres usar <code>function native</code>
   en esas placas, y entonces se instala aparte por la guía de Espressif. Y que sea
   <strong>la versión 6 o posterior</strong>: el P4 necesita un compilador RISC-V
@@ -553,7 +562,7 @@
 <p>
   El IDE lo <strong>autodetecta</strong> (la instalación estándar del Arm GNU
   Toolchain, o el <code>PATH</code>). Si no lo encuentra, se fija a mano en
-  <strong>Project → AOT (toolchain)…</strong>: la ruta de
+  <strong>Proyecto → AOT (toolchain)…</strong>: la ruta de
   <code>arm-none-eabi-gcc</code> y la raíz de <code>bpgenvm-c</code> (aporta
   las cabeceras del runtime), cada una con su botón <em>Detectar</em>. Ese
   ajuste es por máquina; qué proyectos usan AOT (y para qué placa) va en el
@@ -580,8 +589,8 @@
 
 <h2 id="placa">6. Conectarse a la placa</h2>
 <p>
-  En el Explorador: elige backend <em>Placa (serial v1)</em>, el puerto
-  COM del micro y pulsa <strong>Connect</strong>. La barra del panel dice quién
+  En el Explorador: elige <em>Placa (serial v1)</em> en <em>Dispositivo</em>, el puerto
+  serie del micro y pulsa <strong>Conectar</strong>. La barra del panel dice quién
   contesta y la versión de su imagen (V8.5: «bpvm-esp32p4, imagen 8.5»). Si no es la
   de esta instalación, la Consola lo avisa y dice qué hacer: con una más vieja, lo
   nuevo puede no enlazar o no ir (graba en la placa la de la instalación). Una
@@ -597,7 +606,7 @@
       subió el IDE con un programa que lo necesita— se deja (salvo en las
       STM32, que vacían <code>/lib</code> en cada arranque y la reponen de
       la imagen: lo que subió el IDE no sobrevive a un reinicio, y lo vuelve
-      a subir el Run siguiente). Y con el
+      a subir la ejecución siguiente). Y con el
       <code>Stdlib.pack</code> grabado, lo que el pack sirve con los mismos
       bytes <strong>sale de <code>/lib</code></strong>: se carga del pack,
       desde la flash, sin gastar RAM (§10.3). Lo que hay en <code>/app</code>
@@ -608,7 +617,7 @@
   <li><code>/data</code> — los datos de tus programas, cada uno en su
       carpeta (<code>/data/&lt;proyecto&gt;</code>), como el
       <code>ProgramData</code> de Windows. El IDE no la toca nunca. En
-      <code>/app/&lt;proyecto&gt;</code>, en cambio, al darle a Run el IDE
+      <code>/app/&lt;proyecto&gt;</code>, en cambio, al ejecutar, el IDE
       borra lo que ya no sube: lo que un programa quiera guardar, mejor
       aquí.</li>
 </ul>
@@ -623,11 +632,11 @@
 </p>
 <p>
   La botonera opera sobre el fichero seleccionado:
-  <em>Refresh</em>, <em>Upload</em>, <em>Run</em>, <em>Download</em>,
-  <em>Edit</em> (abre un editor sobre el fichero del micro — también con
-  doble clic), <em>Delete</em>, <em>Save</em> (persiste el FS a flash),
-  <em>Log</em>/<em>Clr Log</em> (el log persistente del firmware),
-  <em>Reset</em> e <em>Info</em> (§8). La barra inferior del panel
+  <em>Refrescar</em>, <em>Subir…</em>, <em>Ejecutar</em>, <em>Bajar…</em>,
+  <em>Editar</em> (abre un editor sobre el fichero del micro — también con
+  doble clic), <em>Borrar</em>, <em>Guardar</em> (persiste el FS a flash),
+  <em>Log</em>/<em>Borrar log</em> (el log persistente del firmware),
+  <em>Reiniciar</em> e <em>Info</em> (§8). La barra inferior del panel
   resume el FS: ficheros, bytes usados y libres.
 </p>
 <p>
@@ -641,8 +650,8 @@
 </p>
 <p>
   <strong>Por la WiFi.</strong> Una placa con WiFi —la P4 (con <code>radio=c6</code> en su
-  Entorno), la S3 y la C5— se usa igual sin cable: backend <em>Placa (red)</em>, su IP y
-  <strong>Connect</strong>. Si no la sabes, <strong>Buscar en la red</strong> pregunta a toda la
+  Entorno), la S31, la S3 y la C5— se usa igual sin cable: <em>Placa (red)</em>, su IP y
+  <strong>Conectar</strong>. Si no la sabes, <strong>Buscar en la red</strong> pregunta a toda la
   red qué placas hay y pone la IP de la que contesta (si contestan varias, se elige de la lista). El
   IDE recuerda la última, y si te conectas por el cable aprende su IP. La placa escucha por los dos
   sitios a la vez y habla con el último que le ha mandado algo, así que puedes entrar por la red con
@@ -670,7 +679,7 @@
 
 <h3 id="simulado">6.1 El micro simulado: una placa que no existe</h3>
 <p>
-  El backend <em>Micro simulado (VM-C)</em> es <strong>una placa de
+  El dispositivo <em>Micro simulado (VM-C)</em> es <strong>una placa de
   mentira que corre en tu PC</strong>. No es un emulador de silicio: es la
   misma VM-C que va en los micros, compilada para el ordenador y servida por
   TCP — el IDE la trata <em>exactamente</em> igual que a una placa de verdad.
@@ -689,7 +698,7 @@
 <p>
   En la captura, <code>GuiColorDemo</code> corriendo en un micro simulado con
   <strong>pantalla de 480×800</strong> —el tamaño está en su configuración, no
-  en el programa—. Abajo a la izquierda, el selector de <em>backend</em> con
+  en el programa—. Abajo a la izquierda, el selector de dispositivo con
   las tres opciones de entonces (hoy hay una más, <em>Placa (red)</em>) y el
   simulador «en marcha :5099»; y en la consola, dos
   líneas que cuentan de dónde salió cada módulo: <code>Gui</code>, del sistema
@@ -740,7 +749,7 @@
   <code>Air.Wifi</code> enciende en el acto (la red es la del PC), y el Bluetooth
   encuentra dos aparatos de prueba, «Teclado simulado» y «Ratón simulado». Con
   ellos conectados, el teclado y el ratón del PC llegan al programa por su ventana
-  —y por la de <em>Run Window</em>—; sin el teclado conectado, la ventana no teclea, y
+  —y por la de <em>Con ventana</em>—; sin el teclado conectado, la ventana no teclea, y
   sin el ratón, el del PC hace de táctil (<a href="gui.html#ev-teclado">GUI §22.6</a>).
 </p>
 
@@ -783,10 +792,10 @@ sd · sd mount   — diagnóstico de la tarjeta (ver abajo)</code></pre>
 <span class="kw">end</span> Saludo</code></pre>
 <pre><code>/ &gt; run Saludo
 hola, mundo
-  (exit 0 (OK) en 2 ms)
+  (exit 0 (OK), 2 ms)
 / &gt; run Saludo Eduardo
 hola, Eduardo
-  (exit 0 (OK) en 2 ms)</code></pre>
+  (exit 0 (OK), 2 ms)</code></pre>
 <p>
   El autorun (§12) no pasa argumento a propósito: el defecto que declara el
   fuente <em>es</em> la configuración de despliegue. Desde la línea de comandos
@@ -809,7 +818,7 @@ hola, Eduardo
   <tr><td><code>2</code></td><td>no se pudo cargar el módulo: no está, no es un <code>.mod</code>, su ABI es vieja, o una dependencia es más antigua que la que necesita</td></tr>
   <tr><td><code>3</code></td><td>fallo interno de la VM (opcode o pc inválidos, o un error interno de la VM Java) — no es culpa del programa, repórtalo</td></tr>
   <tr><td><code>4</code></td><td>sin memoria para cargar o arrancar el programa (el que llena el heap mientras corre recibe un <code>RuntimeError</code>: es el 1)</td></tr>
-  <tr><td><code>130</code></td><td>parado con Stop / <code>kill</code></td></tr>
+  <tr><td><code>130</code></td><td>parado con <em>Parar</em> / <code>kill</code></td></tr>
   <tr><td><code>131</code></td><td>parado por el depurador</td></tr>
 </table>
 
@@ -835,11 +844,11 @@ hola, Eduardo
 </div>
 <p>
   Dos de ellos merecen subrayado: <code>kill</code> (o <code>stop</code>) aborta el
-  programa en ejecución, en el PC o en la placa (equivale a Run → Stop), y <code>autorun</code> gestiona
+  programa en ejecución, en el PC o en la placa (equivale a Ejecutar → Parar), y <code>autorun</code> gestiona
   el arranque autónomo (§12). Con un programa en marcha la placa atiende el
   saludo de conexión, <code>kill</code> y <code>reset</code> y, desde V7, también
   <strong>las lecturas</strong>: el árbol del explorador se refresca, y
-  <code>get</code>, <code>type</code>, <code>edit</code> y <em>Download</em> bajan
+  <code>get</code>, <code>type</code>, <code>edit</code> y <em>Bajar…</em> bajan
   ficheros —a trozos, entre la salida del programa—. Todo lo demás (subir, borrar,
   <code>dir</code>, <code>mem</code>, <code>log</code>…) contesta ocupado hasta que
   termine, y el explorador lo dice: «placa ocupada» — <code>kill</code> recupera
@@ -927,19 +936,19 @@ hola, Eduardo
   reparto:
 </p>
 <ul>
-  <li><strong>File System</strong> — el volumen donde viven
+  <li><strong>Sistema de ficheros</strong> — el volumen donde viven
       <code>/app</code>, <code>/lib</code> y <code>/sys</code> (§6).</li>
   <li><strong>Packs</strong> — la zona de packs, contigua y mapeada en flash
       (§10).</li>
 </ul>
 <p>
   La tabla de arriba es <strong>informativa</strong> (offset, tamaño); los
-  tamaños se escriben <strong>abajo, en KB</strong>. <em>Proponer defaults</em>
+  tamaños se escriben <strong>abajo, en KB</strong>. <em>Proponer por defecto</em>
   rellena los campos con un reparto razonable para esa flash — se ajusta y se
   pulsa <em>Aplicar tamaños</em>.
 </p>
 <p class="note">
-  <strong>Sólo se fija el File System.</strong> La última partición —Packs— es
+  <strong>Sólo se fija el sistema de ficheros.</strong> La última partición —Packs— es
   <strong>derivada</strong>: se lleva <em>todo lo que quede</em>. Por eso la suma
   siempre cuadra exactamente con la flash usable y no hay huecos perdidos entre
   medias. Si escribes un tamaño para Packs, se ignora.
@@ -953,7 +962,7 @@ hola, Eduardo
 </p>
 <p>
   En las placas de <strong>32 MB de flash</strong> —la C5 y la P4 de Waveshare— no
-  hay reparto que hacer: el <em>File System</em> es la flash que el chip tiene por
+  hay reparto que hacer: el <em>Sistema de ficheros</em> es la flash que el chip tiene por
   encima de la zona de datos (los 16 MB de arriba) y los packs se quedan la zona
   entera. Si se le pide un reparto, la placa lo dice.
 </p>
@@ -1095,7 +1104,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 </p>
 
 <p class="warn">
-  <strong>Limitación conocida (<code>#665</code>, para V9).</strong> En la RP2350 —la
+  <strong>Limitación conocida (<code>#665</code>, para V10).</strong> En la RP2350 —la
   Pico&nbsp;2 y la Metro— es la propia imagen de dos núcleos, la de por defecto, la que hace
   más lento un programa de un solo hilo, con uno o con dos runs. Medido con la imagen de V8:
   en la Pico&nbsp;2, el cálculo va un 7,7&nbsp;% más lento (<code>fib(26)</code>,
@@ -1242,7 +1251,7 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   motor no cabe en el bloque, lo dice antes de mandar nada. Y avisa, aunque graba
   igual, si a ese pack le va a faltar algo en la placa: otro pack que declara
   necesitar, o módulos de la biblioteca estándar que no lleva y la placa no tiene
-  («graba tambien el Stdlib.pack»).
+  («graba también el Stdlib.pack»).
 </p>
 <p>
   Si la placa ya tenía cargados los <strong>motores</strong> de sus packs —los carga el
@@ -1273,31 +1282,31 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 <h2 id="debug">11. Depurar</h2>
 <p>
   El depurador funciona igual contra la VM local y <em>dentro del
-  micro</em> (Debug on Device), con un <code>.bp</code> o con un
+  micro</em> (<em>Depurar en la placa</em>), con un <code>.bp</code> o con un
   <code>.jc</code> (§4.1):
 </p>
 <ul>
-  <li><strong>F9</strong> — poner/quitar breakpoint en la línea. Sólo en una línea con
+  <li><strong>F9</strong> — poner o quitar el punto de parada de la línea. Sólo en una línea con
       código: en una sin él (en blanco, un comentario, el <code>do</code> de un bucle, un
       <code>case</code>, una declaración sin valor…), no se pone, y el IDE dice por qué.
       Si el fichero no se ha compilado desde su último cambio, aún no lo sabe: lo pone, y
       al depurar, que compila antes, quita los que estén en líneas sin código y lo dice
       en la Consola. Hasta 32 en total, los que guarda la placa: con 32 puestos, para
       poner otro hay que quitar alguno, y el IDE lo dice.</li>
-  <li><strong>Debug → Debug</strong> (Shift+F5) / <strong>Debug on
-      Device</strong> — arranca en modo depuración: hasta el primer
-      breakpoint; sin ninguno, para en la primera línea que ejecuta.</li>
-  <li><strong>F5</strong> continue · <strong>F10</strong> step over ·
-      <strong>F11</strong> step into · <strong>Shift+F11</strong> step out ·
-      <strong>Ctrl+F5</strong> stop.</li>
+  <li><strong>Depurar → Depurar</strong> (Shift+F5) / <strong>Depurar en la
+      placa</strong> — arranca en modo depuración: hasta el primer
+      punto de parada; sin ninguno, para en la primera línea que ejecuta.</li>
+  <li><strong>F5</strong> <em>Continuar</em> · <strong>F10</strong> <em>Paso por encima</em> ·
+      <strong>F11</strong> <em>Entrar en la función</em> · <strong>Shift+F11</strong> <em>Salir de la función</em> ·
+      <strong>Ctrl+F5</strong> <em>Parar</em>.</li>
   <li>En pausa: <em>Variables</em> (locales por nombre),
       <em>Globales</em> (las variables y las property de los módulos del
       programa, y las estáticas de sus clases; en la placa, las del módulo que
-      se depura), <em>Call Stack</em> y la lista de <em>Breakpoints</em>.</li>
+      se depura), <em>Pila de llamadas</em> y la lista de <em>Puntos de parada</em>.</li>
 </ul>
-<p><img src="img/ide-debug.png" alt="Depurador pausado en un breakpoint, con la pestaña Variables"></p>
+<p><img src="img/ide-debug.png" alt="Depurador pausado en un punto de parada, con la pestaña Variables"></p>
 <p>
-  En la captura, la ejecución está detenida: la línea con breakpoint
+  En la captura, la ejecución está detenida: la línea con punto de parada
   aparece marcada, la línea actual resaltada, y la pestaña
   <em>Variables</em> muestra los locales por nombre con su tipo y valor
   en ese instante (aquí <code>led</code> y <code>i</code> dentro del
@@ -1307,16 +1316,16 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 <ul>
   <li>Una función <code>native</code> compilada corre como código máquina, y el
       depurador <strong>no para dentro</strong> (en el PC sí: allí corre
-      interpretada). Al poner un breakpoint en una, el IDE lo avisa en la Consola;
+      interpretada). Al poner un punto de parada en una, el IDE lo avisa en la Consola;
       para seguirla paso a paso, quítale <code>native</code>.</li>
   <li>Un programa que se depura va con un solo run, aunque la placa tenga dos
       (§9.3).</li>
-  <li>La placa recibe los breakpoints parada: uno que se pone o se quita con el
+  <li>La placa recibe los puntos de parada cuando está parada: uno que se pone o se quita con el
       programa en marcha le llega en la próxima parada (el IDE lo avisa en la
       Consola). Con el programa parado, al momento, como en el PC.</li>
   <li>La placa guarda 32 direcciones, y una línea puede ocupar más de una: la de un
       <code>for</code>, dos (al empezar y en cada vuelta); la de un <code>finally</code>
-      de una línea, una por cada copia. Si con muchos breakpoints no caben, el IDE dice
+      de una línea, una por cada copia. Si con muchos puntos de parada no caben, el IDE dice
       en la Consola en cuál no parará.</li>
 </ul>
 
@@ -1349,8 +1358,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
 
 <h2 id="ia">13. La IA maneja el IDE</h2>
 <p>
-  Una IA (Claude Code, por ejemplo) puede manejar el IDE: abrir un fuente, compilarlo y
-  ejecutarlo en el PC, en el micro simulado o en una placa, con su salida y su código de
+  Una IA (Claude Code, por ejemplo) puede manejar el IDE: abrir un fuente, compilarlo,
+  ejecutarlo y depurarlo en el PC, en el micro simulado o en una placa, con su salida y su código de
   salida. Lo hace por un servidor del propio IDE (MCP), que escucha <strong>sólo en este
   PC</strong> (<code>127.0.0.1</code>, puerto 7340) y está <strong>apagado</strong> hasta
   que lo enciendes tú: <strong>IA → Servidor para la IA (MCP)</strong>.
@@ -1382,7 +1391,8 @@ sd=clk:43,cmd:44,d0:39,pwr:45,pwralto:0               <span class="comment">// E
   demasiado amplia —la raíz de un disco, tu carpeta de usuario, Documentos o el Escritorio—, lo
   avisa). Con tu sí, el servidor se enciende como desde el menú; con un no, el IDE se queda
   abierto sin él. Sin carpeta (<code>--ia</code> a secas), la eliges tú. Y cómo acabó se lo dice
-  a la IA en una línea de su salida (<code>[ia] servidor para la IA en …</code>, o por qué no).
+  a la IA en una línea de su salida, siempre en inglés (<code>[ia] AI server at …, its folder: …</code>, o
+  por qué no).
 </p>
 
 <h3 id="ia-ejemplo">13.1 Un ejemplo: una estación meteorológica</h3>
@@ -1521,7 +1531,7 @@ pack_grabar pack=SQLite</code></pre>
 <hr>
 <p style="color:var(--fg-muted); font-size:0.85em">
   Guía del IDE BasicPlus — capturas de Eduardo sobre una Metro RP2350;
-  escrita al cierre de V2 y puesta al día en cada versión (V8, noviembre de 2026).
+  escrita al cierre de V2 y puesta al día en cada versión (V9, diciembre de 2026).
 </p>
 
 </main>
