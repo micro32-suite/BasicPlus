@@ -294,6 +294,12 @@ vez**.
       `--comprobar`: los saca otra vez de su HTML (las páginas en inglés y la chuleta, `X.html.md`
       junto a cada una, y `docs/llms.txt`, con las descripciones de `seo_paginas.py`: después de
       él). No se editan a mano. `montar-zip.sh` lo comprueba y no monta el ZIP si no lo están.
+- [ ] **Las capturas del IDE, con el de la versión** (desde V9, `#1005`): con el jar del IDE recién hecho, la Metro
+      enchufada y el micro simulado con LVGL (`make -C bpgenvm-c LVGL=1 SQLITE=1 sim`),
+      `python -I -X utf8 scripts/capturas_ide/capturas.py --placa COM4` → «hechas: 14». Rehace las siete de la guía
+      del IDE en los dos idiomas (`docs/img/` y `docs/img/en/`), cada una con el IDE en su idioma; a la placa no le
+      graba nada. Se miran una a una antes de commitearlas: si una enseña algo que ha cambiado, el texto de la guía
+      que la describe cambia con ella. Después, el micro simulado otra vez sin LVGL, para la red.
 - [ ] **`pruebas.html` con los números de ESTE pre-flight** (desde V8; idea de Eduardo,
       15-nov: *«que los usuarios vean que se está probando a fondo todo el sistema»*): las
       suites de Maven, la red (sus casos y sus pruebas de C), el barrido de samples, los
