@@ -192,6 +192,7 @@
     <li class="group"><a href="#conexiones">12. More than one connection</a></li>
     <li class="group"><a href="#trampas">13. Known traps</a></li>
     <li class="group"><a href="#seguir">Where to go next</a></li>
+    <li><a href="../basedatos.html">🇪🇸 Español</a></li>
   </ul>
 </nav>
 
@@ -214,8 +215,8 @@
   <strong>Which boards can.</strong> Two things are needed: native code of the engine for that
   architecture —the pack brings it for ARM (RP2350 and STM32) and for the RISC-V of the ESP32-P4 and
   the S31— and RAM for its arena (<a href="#pack">§1</a>). The <strong>Metro RP2350</strong> with PSRAM
-  (<code>psram=1</code> in the environment; the Pico 2 has none), both <strong>ESP32-P4</strong>
-  boards (kit and Waveshare), since V9 the <strong>ESP32-S31</strong> and, since V7, the
+  (<code>psram=1</code> in the environment; the Pico 2 has none), the <strong>ESP32-P4</strong>
+  boards (the kit, the P4X and the Waveshare), since V9 the <strong>ESP32-S31</strong> and, since V7, the
   <strong>Discovery</strong> (STM32) meet them; the
   Discovery runs <code>SqlDemo</code> with the database in flash, but with no external RAM its arena
   is hundreds of KB, not megabytes: for small databases. The <strong>Nucleo</strong> does not: it
@@ -250,8 +251,8 @@
 
 <p>
   <strong>Burn it onto the board</strong>: in the IDE, <em>Packs</em> panel →
-  <strong>«Copy pack to board…»</strong> and pick <code>packs/SQLite.pack</code>.
-  <em>Refresh</em>, <em>Delete</em> and <em>Format region…</em> are right there too. Since V7
+  <strong>«Copy Pack to the Board…»</strong> and pick <code>packs/SQLite.pack</code>.
+  <em>Refresh</em>, <em>Delete</em> and <em>Format Zone…</em> are right there too. Since V7
   the pack <strong>carries no copy of the standard library</strong>: the board takes
   <code>Core</code> and <code>Str</code> from the <code>Stdlib.pack</code>, from flash and without
   spending RAM, or from <code>/lib</code>, in RAM. Burn <code>packs/Stdlib.pack</code> too if the
@@ -276,15 +277,16 @@
   <code>packRam=512</code>. The block belongs to <strong>all</strong> the engines on the board:
   if it also loads the graphical interface's, SQLite gets whatever LVGL leaves. With no block
   —neither key, <code>SQLite=</code> below 2 or a value that does not fit— the pack will not
-  start; boot says so on its <code>packs:</code> line, and the IDE's INFO under «RAM packs»,
+  start; boot says so on its <code>packs:</code> line, and the IDE's INFO under «Packs RAM»,
   with the remedy.
 </p>
 
 <p>
   <strong>All at once, with a script</strong> (V8.5; <a href="guia-ide.html#guiones-instalacion">IDE guide
-  §14.1</a>): in the IDE, <strong>Guiones → Ejecutar un guion…</strong> (run a script) and
+  §14.1</a>): in the IDE, <strong>Scripts → Run a Script…</strong> and
   <code>bd-metro</code>, <code>bd-stm32-dk2</code> or, with the graphical interface,
-  <code>gui-bd-esp32p4-kit</code> or <code>gui-bd-esp32p4-waveshare</code>. It formats the packs area
+  <code>gui-bd-esp32p4-kit</code>, <code>gui-bd-esp32p4-waveshare</code> or <code>gui-bd-esp32s31</code>. It formats
+  the packs area
   (it asks first), sets the memory, reboots the board and burns the packs.
 </p>
 
@@ -293,11 +295,11 @@
   the engine <strong>linked in</strong> since V6, and when the IDE makes it, it burns into it the pack
   without the boards' engines (<code>SQLite.mod</code> and <code>Orm.mod</code>): the
   examples on this page run without a board. One made before V8.5 does not have it, because the whole pack did
-  not fit (<em>«falta el modulo 'SQLite'»</em>): burn it once, with the packs manager or with
+  not fit (<em>«the module 'SQLite' is missing»</em>): burn it once, with the packs manager or with
   <code>bp placa sim pack SQLite</code>. If you build the simulator yourself, that is
   <code>make sim LVGL=1 SQLITE=1</code>. The PC's two VMs do not
   have it —<code>bp run</code> and <code>bp run --c</code>; <em>Run</em> and <em>Run Window</em>, in the IDE—: there, a
-  program with SQLite ends with <em>«falta el modulo 'SQLite'»</em>. Without a board, it runs on the simulated micro:
+  program with SQLite ends with <em>«the module 'SQLite' is missing»</em>. Without a board, it runs on the simulated micro:
   <code>bp run --sim</code>.
 </p>
 
@@ -316,7 +318,8 @@
 <p>
   <code>connect</code> <strong>returns <code>false</code></strong>, it does not throw: a missing
   card or a wrong path is something that <em>happens</em>, and your program decides what to do.
-  There is also <code>connectRead(path)</code> for read-only.
+  There is also <code>connectRead(path)</code> for read-only, and <code>isOpen()</code>, which says whether the
+  connection is open.
 </p>
 
 <h3 id="exec">2.1 Fire and forget</h3>
@@ -338,7 +341,8 @@ db.<span class="fn">exec</span>(<span class="str">"INSERT INTO readings(sensor, 
 <span class="kw">print</span> db.<span class="fn">execStr</span>(<span class="str">"SELECT sensor FROM readings ORDER BY id LIMIT 1"</span>)</code></pre>
 
 <p>
-  There is one per answer type because BP is statically typed: the return type has to be decided
+  There is one per answer type —<code>execInt</code>, <code>execLong</code>, <code>execDouble</code> and
+  <code>execStr</code>— because BP is statically typed: the return type has to be decided
   at compile time. The second parameter is <strong>what to answer when there is no row at
   all</strong>, which is not the same as «it is zero»:
 </p>
@@ -356,8 +360,12 @@ q.<span class="fn">release</span>()</code></pre>
 <p>
   Columns go <strong>by index, starting at 0</strong>, like BP arrays. There are also
   <code>columnCount()</code>, <code>columnName(i)</code> and <code>columnType(i)</code> for
-  walking a table you do not know in advance. And <code>getInt</code>, <code>getLong</code>,
-  <code>getDouble</code> and <code>getStr</code> to read.
+  walking a table you do not know in advance. <code>columnType</code> returns <code>SQLite.TYPE_INTEGER</code>,
+  <code>TYPE_FLOAT</code>, <code>TYPE_TEXT</code>, <code>TYPE_BLOB</code> or <code>TYPE_NULL</code>, and it is asked on
+  each row: SQLite is dynamically typed, and a <code>TEXT</code> column can bring an integer. And <code>getInt</code>,
+  <code>getLong</code>, <code>getDouble</code> and <code>getStr</code> to read. A text that is not UTF-8 —a database
+  made by another program in Latin-1— makes <code>getStr(i)</code> throw <code>EncodingError</code>;
+  <code>getStr(i, true)</code> replaces each bad piece with «�».
 </p>
 
 <div class="note">
@@ -429,7 +437,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <code>gt</code>, <code>ge</code>, <code>like</code>, <code>isNull</code>,
   <code>isNotNull</code> and <code>raw</code> for anything else; they chain with AND, and
   <code>orNext()</code> switches the link to OR. <code>sql()</code> shows you what it is about
-  to send.
+  to send, and <code>isEmpty()</code> says whether it has no condition yet.
 </p>
 
 <p class="warn">
@@ -457,7 +465,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
 <p>
   It reads the project's <code>@BD</code> annotations and writes a module with one DAO per
   entity. The file opens by warning that it is <strong>not to be edited</strong>, and carries a
-  <code>@generado</code> fingerprint: if nothing changed, the generator says <code>ya al dia</code>
+  <code>@generado</code> fingerprint: if nothing changed, the generator says <code>already up to date</code>
   and leaves it alone. The entities may be written in BP or in JC (V8.5); the DAO is written in BP.
 </p>
 
@@ -508,6 +516,16 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
 <span class="kw">end</span> ReadingDaoPlus</code></pre>
 
 <p>That way you can regenerate whenever you like, which is exactly what it is designed for.</p>
+
+<p>
+  <strong>A DAO written by hand</strong> inherits from <code>Orm.Dao</code> and answers three: <code>tabla()</code>,
+  <code>columnas()</code> —the order they come in— and <code>read(q)</code>, which turns the row into the entity,
+  reading in that order. The rest it inherits: <code>list</code>, <code>listAll</code>, <code>uno</code>,
+  <code>selectDonde</code>, <code>deleteById</code>, <code>close</code> and the <code>db</code> property, the
+  connection. What knows the entity, it writes: <code>insert</code> and <code>update</code>, which read its fields,
+  and the typed <code>loadById</code>, <code>load</code> or <code>delete</code>. A whole one is in
+  <code>samples/Medidas.bp</code>, used by <code>samples/DaoDemo.bp</code>.
+</p>
 
 <h2 id="verificar">8. Verifying your entities against the real database</h2>
 
@@ -665,6 +683,15 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
+  <strong>A name without a leading <code>/</code> belongs to the program's folder</strong>
+  (<a href="referencia.html#stdlib-io">reference §13.11</a>): <code>readings.db</code> is
+  <code>/app/&lt;project&gt;/readings.db</code>, or <code>/app/readings.db</code> if the program runs on its own, with
+  its journal beside it. <em>Changed in V9</em>: before, it went to the root. A database made that way with an earlier
+  image is still in <code>/readings.db</code>: open it by its absolute path or move it, or the program will open a
+  new, empty one.
+</p>
+
+<p>
   <strong>The path comes as an argument.</strong> Since V6 <code>Main</code> receives the run
   argument, and the default is declared on the parameter itself — which is where deployment is
   configured:
@@ -698,8 +725,8 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </table>
 
 <p>
-  The examples on this page are <strong>executed</strong>, not assumed: they come from those three
-  programs, which run end to end and return their memory.
+  The examples on this page are <strong>executed</strong>, not assumed: they come from <code>SqlDemo</code>,
+  <code>DaoDemo</code> and <code>GenDemo</code>, which run end to end and return their memory.
 </p>
 
 </main>

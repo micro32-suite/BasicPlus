@@ -7,7 +7,7 @@ BasicPlus talks to **SQLite**. The same engine, the same `.db` file and the same
 - **with SQL**, writing the statements yourself — direct and no surprises;
 - **with the ORM**, which writes them for you from your classes.
 
-**Which boards can.** Two things are needed: native code of the engine for that architecture —the pack brings it for ARM (RP2350 and STM32) and for the RISC-V of the ESP32-P4 and the S31— and RAM for its arena ([§1](#pack)). The **Metro RP2350** with PSRAM (`psram=1` in the environment; the Pico 2 has none), both **ESP32-P4** boards (kit and Waveshare), since V9 the **ESP32-S31** and, since V7, the **Discovery** (STM32) meet them; the Discovery runs `SqlDemo` with the database in flash, but with no external RAM its arena is hundreds of KB, not megabytes: for small databases. The **Nucleo** does not: it does not have enough memory for a database, and in V7 its pack area carries only the `Stdlib.pack`. The **ESP32-S3** has a pack area but there is no Xtensa binary, and there is none either for the FPU-less RISC-V of the **C3**, the **C5** and the **C6**.
+**Which boards can.** Two things are needed: native code of the engine for that architecture —the pack brings it for ARM (RP2350 and STM32) and for the RISC-V of the ESP32-P4 and the S31— and RAM for its arena ([§1](#pack)). The **Metro RP2350** with PSRAM (`psram=1` in the environment; the Pico 2 has none), the **ESP32-P4** boards (the kit, the P4X and the Waveshare), since V9 the **ESP32-S31** and, since V7, the **Discovery** (STM32) meet them; the Discovery runs `SqlDemo` with the database in flash, but with no external RAM its arena is hundreds of KB, not megabytes: for small databases. The **Nucleo** does not: it does not have enough memory for a database, and in V7 its pack area carries only the `Stdlib.pack`. The **ESP32-S3** has a pack area but there is no Xtensa binary, and there is none either for the FPU-less RISC-V of the **C3**, the **C5** and the **C6**.
 
 <a id="pack"></a>
 ## 1. The pack: install it first
@@ -23,7 +23,7 @@ java -jar toolchain/lexer-java/target/basicplus-frontend.jar \
 
 (First copy what is in `bpstdlib/sqlite/nativo/` into `bpstdlib/sqlite/out/` —the engines, already compiled: the compiler does not generate them, it picks them up. The details are in `bpstdlib/sqlite/LEEME.md`.)
 
-**Burn it onto the board**: in the IDE, *Packs* panel → **«Copy pack to board…»** and pick `packs/SQLite.pack`. *Refresh*, *Delete* and *Format region…* are right there too. Since V7 the pack **carries no copy of the standard library**: the board takes `Core` and `Str` from the `Stdlib.pack`, from flash and without spending RAM, or from `/lib`, in RAM. Burn `packs/Stdlib.pack` too if the board does not have it —above all on boards without PSRAM—; if something is missing when you burn, the panel says so.
+**Burn it onto the board**: in the IDE, *Packs* panel → **«Copy Pack to the Board…»** and pick `packs/SQLite.pack`. *Refresh*, *Delete* and *Format Zone…* are right there too. Since V7 the pack **carries no copy of the standard library**: the board takes `Core` and `Str` from the `Stdlib.pack`, from flash and without spending RAM, or from `/lib`, in RAM. Burn `packs/Stdlib.pack` too if the board does not have it —above all on boards without PSRAM—; if something is missing when you burn, the panel says so.
 
 **Give it memory.** SQLite works on an **arena** of its own, separate from the VM heap. It comes out of the **RAM block for native engines**, which the board reserves at boot with the size its environment says (after changing it, a reset):
 
@@ -31,11 +31,11 @@ java -jar toolchain/lexer-java/target/basicplus-frontend.jar \
 SQLite=4
 ```
 
-In megabytes: four is what the P4 uses; **the minimum is 2** and the maximum 4095. Since V7 there is also a generic key, `packRam=<KB>`, in kilobytes and without that minimum, which **takes precedence over `SQLite=`** when both are there; with it the Discovery, which has no PSRAM, runs `SqlDemo` with `packRam=512`. The block belongs to **all** the engines on the board: if it also loads the graphical interface's, SQLite gets whatever LVGL leaves. With no block —neither key, `SQLite=` below 2 or a value that does not fit— the pack will not start; boot says so on its `packs:` line, and the IDE's INFO under «RAM packs», with the remedy.
+In megabytes: four is what the P4 uses; **the minimum is 2** and the maximum 4095. Since V7 there is also a generic key, `packRam=<KB>`, in kilobytes and without that minimum, which **takes precedence over `SQLite=`** when both are there; with it the Discovery, which has no PSRAM, runs `SqlDemo` with `packRam=512`. The block belongs to **all** the engines on the board: if it also loads the graphical interface's, SQLite gets whatever LVGL leaves. With no block —neither key, `SQLite=` below 2 or a value that does not fit— the pack will not start; boot says so on its `packs:` line, and the IDE's INFO under «Packs RAM», with the remedy.
 
-**All at once, with a script** (V8.5; [IDE guide §14.1](guia-ide.html.md#guiones-instalacion)): in the IDE, **Guiones → Ejecutar un guion…** (run a script) and `bd-metro`, `bd-stm32-dk2` or, with the graphical interface, `gui-bd-esp32p4-kit` or `gui-bd-esp32p4-waveshare`. It formats the packs area (it asks first), sets the memory, reboots the board and burns the packs.
+**All at once, with a script** (V8.5; [IDE guide §14.1](guia-ide.html.md#guiones-instalacion)): in the IDE, **Scripts → Run a Script…** and `bd-metro`, `bd-stm32-dk2` or, with the graphical interface, `gui-bd-esp32p4-kit`, `gui-bd-esp32p4-waveshare` or `gui-bd-esp32s31`. It formats the packs area (it asks first), sets the memory, reboots the board and burns the packs.
 
-> **On the PC: the simulated micro.** The simulator shipped with the IDE carries the engine **linked in** since V6, and when the IDE makes it, it burns into it the pack without the boards' engines (`SQLite.mod` and `Orm.mod`): the examples on this page run without a board. One made before V8.5 does not have it, because the whole pack did not fit (*«falta el modulo 'SQLite'»*): burn it once, with the packs manager or with `bp placa sim pack SQLite`. If you build the simulator yourself, that is `make sim LVGL=1 SQLITE=1`. The PC's two VMs do not have it —`bp run` and `bp run --c`; *Run* and *Run Window*, in the IDE—: there, a program with SQLite ends with *«falta el modulo 'SQLite'»*. Without a board, it runs on the simulated micro: `bp run --sim`.
+> **On the PC: the simulated micro.** The simulator shipped with the IDE carries the engine **linked in** since V6, and when the IDE makes it, it burns into it the pack without the boards' engines (`SQLite.mod` and `Orm.mod`): the examples on this page run without a board. One made before V8.5 does not have it, because the whole pack did not fit (*«the module 'SQLite' is missing»*): burn it once, with the packs manager or with `bp placa sim pack SQLite`. If you build the simulator yourself, that is `make sim LVGL=1 SQLITE=1`. The PC's two VMs do not have it —`bp run` and `bp run --c`; *Run* and *Run Window*, in the IDE—: there, a program with SQLite ends with *«the module 'SQLite' is missing»*. Without a board, it runs on the simulated micro: `bp run --sim`.
 
 <a id="sinorm"></a>
 ## 2. Without the ORM: plain SQL
@@ -52,7 +52,7 @@ if not db.connect("/sd/readings.db") then
 endif
 ```
 
-`connect` **returns `false`**, it does not throw: a missing card or a wrong path is something that *happens*, and your program decides what to do. There is also `connectRead(path)` for read-only.
+`connect` **returns `false`**, it does not throw: a missing card or a wrong path is something that *happens*, and your program decides what to do. There is also `connectRead(path)` for read-only, and `isOpen()`, which says whether the connection is open.
 
 <a id="exec"></a>
 ### 2.1 Fire and forget
@@ -75,7 +75,7 @@ print db.execDouble("SELECT avg(value) FROM readings WHERE sensor = 'temp'")
 print db.execStr("SELECT sensor FROM readings ORDER BY id LIMIT 1")
 ```
 
-There is one per answer type because BP is statically typed: the return type has to be decided at compile time. The second parameter is **what to answer when there is no row at all**, which is not the same as «it is zero»:
+There is one per answer type —`execInt`, `execLong`, `execDouble` and `execStr`— because BP is statically typed: the return type has to be decided at compile time. The second parameter is **what to answer when there is no row at all**, which is not the same as «it is zero»:
 
 ```
 db.execInt("SELECT value FROM readings WHERE sensor = 'wind'", -1)   // -1
@@ -92,7 +92,7 @@ endwh
 q.release()
 ```
 
-Columns go **by index, starting at 0**, like BP arrays. There are also `columnCount()`, `columnName(i)` and `columnType(i)` for walking a table you do not know in advance. And `getInt`, `getLong`, `getDouble` and `getStr` to read.
+Columns go **by index, starting at 0**, like BP arrays. There are also `columnCount()`, `columnName(i)` and `columnType(i)` for walking a table you do not know in advance. `columnType` returns `SQLite.TYPE_INTEGER`, `TYPE_FLOAT`, `TYPE_TEXT`, `TYPE_BLOB` or `TYPE_NULL`, and it is asked on each row: SQLite is dynamically typed, and a `TEXT` column can bring an integer. And `getInt`, `getLong`, `getDouble` and `getStr` to read. A text that is not UTF-8 —a database made by another program in Latin-1— makes `getStr(i)` throw `EncodingError`; `getStr(i, true)` replaces each bad piece with «�».
 
 > **The rule that makes it hard to get wrong: only what `query` returns has to be released.** Everything else ends by itself. And `close()` belongs to the **database**, goes once at the end, and has nothing to do with the `release()` of queries.
 
@@ -140,7 +140,7 @@ w.eq("sensor_id", 1L).lt("value", 22.2d)
 var cold: List := rdao.list(w)
 ```
 
-`Where` has `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `like`, `isNull`, `isNotNull` and `raw` for anything else; they chain with AND, and `orNext()` switches the link to OR. `sql()` shows you what it is about to send.
+`Where` has `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `like`, `isNull`, `isNotNull` and `raw` for anything else; they chain with AND, and `orNext()` switches the link to OR. `sql()` shows you what it is about to send, and `isEmpty()` says whether it has no condition yet.
 
 > **`Where` is not sugar: it is safety.** It writes values **escaped**. A name like `O'Brien` concatenated by hand breaks the statement; through `Where` it goes in whole and nothing happens.
 
@@ -162,7 +162,7 @@ In the IDE: the **«DAO build»** button (or menu). From the command line:
 bp frontend --project my/project.bpbuild --dao
 ```
 
-It reads the project's `@BD` annotations and writes a module with one DAO per entity. The file opens by warning that it is **not to be edited**, and carries a `@generado` fingerprint: if nothing changed, the generator says `ya al dia` and leaves it alone. The entities may be written in BP or in JC (V8.5); the DAO is written in BP.
+It reads the project's `@BD` annotations and writes a module with one DAO per entity. The file opens by warning that it is **not to be edited**, and carries a `@generado` fingerprint: if nothing changed, the generator says `already up to date` and leaves it alone. The entities may be written in BP or in JC (V8.5); the DAO is written in BP.
 
 If the project lists its `sources`, the DAO goes there like the rest, even if it does not exist yet (`"sources": ["Garden.bp", "GardenDao.bp", "Watering.bp"]`): the project opens all the same, and until you generate it the build says that it is missing and how to generate it (V8.5).
 
@@ -210,6 +210,8 @@ end ReadingDaoPlus
 ```
 
 That way you can regenerate whenever you like, which is exactly what it is designed for.
+
+**A DAO written by hand** inherits from `Orm.Dao` and answers three: `tabla()`, `columnas()` —the order they come in— and `read(q)`, which turns the row into the entity, reading in that order. The rest it inherits: `list`, `listAll`, `uno`, `selectDonde`, `deleteById`, `close` and the `db` property, the connection. What knows the entity, it writes: `insert` and `update`, which read its fields, and the typed `loadById`, `load` or `delete`. A whole one is in `samples/Medidas.bp`, used by `samples/DaoDemo.bp`.
 
 <a id="verificar"></a>
 ## 8. Verifying your entities against the real database
@@ -319,6 +321,8 @@ The rule: **if two DAOs work on the same database, they share a connection.** Pa
 
 **Where the database lives.** On the SD card: `/sd/readings.db`. The micro's flash, `readings.db`, is fine for trying things out —and it is what the IDE's simulated micro has, with no card—, but not for a database in real use: every commit rewrites it whole, so it is much slower and, with use, the flash would end up worn out. **Do not put it in `resources/`** — that folder is copied to the micro on every run and would overwrite your database with the project's.
 
+**A name without a leading `/` belongs to the program's folder** ([reference §13.11](referencia.html.md#stdlib-io)): `readings.db` is `/app/<project>/readings.db`, or `/app/readings.db` if the program runs on its own, with its journal beside it. *Changed in V9*: before, it went to the root. A database made that way with an earlier image is still in `/readings.db`: open it by its absolute path or move it, or the program will open a new, empty one.
+
 **The path comes as an argument.** Since V6 `Main` receives the run argument, and the default is declared on the parameter itself — which is where deployment is configured:
 
 ```
@@ -341,4 +345,4 @@ In the IDE's micro console, `run SqlDemo` uses the default and `run SqlDemo /sd/
 | the ORM with generated DAOs | `samples/GenDemo.bp` |
 | the same database on the card | `samples/SqlDemoSd.bp` and [the SD card](referencia.html.md#stdlib-sd) |
 
-The examples on this page are **executed**, not assumed: they come from those three programs, which run end to end and return their memory.
+The examples on this page are **executed**, not assumed: they come from `SqlDemo`, `DaoDemo` and `GenDemo`, which run end to end and return their memory.

@@ -2739,11 +2739,11 @@ mantiene sola.»*
 - **Decidido** (Eduardo, 17-dic, a lo propuesto): primero la lectura y después los arreglos, documento a documento y en
   los dos idiomas a la vez; la API de antes, también; lo de `bp api` (unos 150 ayudantes internos a la vista), a
   `V10_IDEAS.md`. Y, vista la lista: los fallos de código que salieron, cada uno con su ficha y arreglados antes de
-  publicar (`#1006`–`#1011`); en los docs, el IDE con los nombres de su idioma, sin glosa; macOS, fuera (nunca se ha
-  probado: Windows y Linux); y el protocolo del cable, completo ahora, sacado del código. La WiFi de la S31, probada
-  (Eduardo: *«primero la wifi y después el bluetooth»*). Las citas de la stdlib se quedan en español: V9 no la
-  traduce (`#927`, para V10). Lo de publicar (las notas, el nombre del ZIP, la insignia de las placas probadas, «Qué
-  trae v8.0» en la portada), al publicar.
+  publicar (`#1006`–`#1011`, y `#1012`, visto al arreglar); en los docs, el IDE con los nombres de su idioma, sin glosa;
+  macOS, fuera (nunca se ha probado: Windows y Linux); y el protocolo del cable, completo ahora, sacado del código. La
+  WiFi de la S31, probada (Eduardo: *«primero la wifi y después el bluetooth»*). Las citas de la stdlib se quedan en
+  español: V9 no la traduce (`#927`, para V10). Lo de publicar (las notas, el nombre del ZIP, la insignia de las placas
+  probadas, «Qué trae v8.0» en la portada), al publicar.
 - **Hecho cuando:** cada documento, al día en los dos idiomas; las herramientas de los docs, bien; y `CLAUDE.md`, al
   día.
 
@@ -2756,6 +2756,16 @@ mantiene sola.»*
   la stdlib. Y, del mismo generador, su cabecera dice «lo genera `DAO build`», el nombre de antes del H7 (en el IDE
   español, *Generar DAO*).
 - **Hecho cuando:** un `boolean` va y vuelve de su columna (0/1) en un DAO generado, con su prueba.
+
+#### 🔵 `#1012` — el `delete(e)` de un DAO generado borra por la columna `id`, aunque la clave de la entidad tenga otra (abierta el 17-dic, de `#1005`: lo vio el que arreglaba `basedatos.html`; va con `#1006`, el mismo generador)
+
+- **Hoy:** el `delete(e)` generado llama a `this.deleteById(e.<clave>)` (`DaoGen.java:555`), y `Orm.Dao.deleteById`
+  borra `WHERE id = …` siempre (`Orm.bp:396`); `loadById` y `update` sí usan la columna de la clave. Con
+  `@BD{ pk, columna = "codigo" }`, el borrado no borra (o, si la tabla tiene otra columna `id`, borra la que no es).
+  Visto en el código y en el DAO generado; sin correrlo: el micro simulado no trae el motor de SQLite («falta el
+  codigo nativo del pack 'SQLI'»), y las VMs del PC no cargan el pack.
+- **Hecho cuando:** el `delete(e)` generado borra por la columna de su clave (y con una clave `string`), con su
+  prueba en una placa con SQLite.
 
 #### 🔵 `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005`)
 

@@ -192,6 +192,7 @@
     <li class="group"><a href="#conexiones">12. Más de una conexión</a></li>
     <li class="group"><a href="#trampas">13. Trampas conocidas</a></li>
     <li class="group"><a href="#seguir">Por dónde seguir</a></li>
+    <li><a href="en/basedatos.html">🇬🇧 English</a></li>
   </ul>
 </nav>
 
@@ -214,8 +215,8 @@
   <strong>Qué placas pueden.</strong> Hacen falta dos cosas: código nativo del motor para esa
   arquitectura —el pack lo trae para ARM (RP2350 y STM32) y para el RISC-V del ESP32-P4 y de la S31— y RAM
   para su arena (<a href="#pack">§1</a>). Las cumplen la <strong>Metro RP2350</strong> con PSRAM
-  (<code>psram=1</code> en el entorno; la Pico 2 no la tiene), los dos <strong>ESP32-P4</strong>
-  (kit y Waveshare), desde V9 la <strong>ESP32-S31</strong> y, desde V7, la <strong>Discovery</strong>
+  (<code>psram=1</code> en el entorno; la Pico 2 no la tiene), los <strong>ESP32-P4</strong>
+  (el kit, la P4X y la Waveshare), desde V9 la <strong>ESP32-S31</strong> y, desde V7, la <strong>Discovery</strong>
   (STM32), que corre <code>SqlDemo</code> con la base en la flash; sin RAM externa, su arena es de cientos de KB y no
   de megas: para bases pequeñas. La <strong>Nucleo</strong>, no: no tiene memoria suficiente para
   una base de datos, y en V7 su zona de packs lleva sólo el <code>Stdlib.pack</code>. El <strong>ESP32-S3</strong> tiene zona de packs pero no
@@ -249,7 +250,7 @@
 <p>
   <strong>Grabarlo en la placa</strong>: en el IDE, panel de <em>Packs</em> →
   <strong>«Copiar pack a la placa…»</strong> y elige <code>packs/SQLite.pack</code>. Ahí
-  mismo están <em>Refrescar</em>, <em>Borrar</em> y <em>Formatear zona</em>. Desde V7 el pack
+  mismo están <em>Refrescar</em>, <em>Borrar</em> y <em>Formatear zona…</em>. Desde V7 el pack
   <strong>no lleva copia de la biblioteca estándar</strong>: <code>Core</code> y <code>Str</code>
   los toma la placa del <code>Stdlib.pack</code>, desde la flash y sin gastar RAM, o de
   <code>/lib</code>, en RAM. Graba también <code>packs/Stdlib.pack</code> si la placa no lo
@@ -281,7 +282,8 @@
   <strong>De una vez, con un guion</strong> (V8.5; <a href="guia-ide.html#guiones-instalacion">guía del
   IDE §14.1</a>): en el IDE, <strong>Guiones → Ejecutar un guion…</strong> y
   <code>bd-metro</code>, <code>bd-stm32-dk2</code> o, con la interfaz gráfica,
-  <code>gui-bd-esp32p4-kit</code> o <code>gui-bd-esp32p4-waveshare</code>. Formatea la zona de packs
+  <code>gui-bd-esp32p4-kit</code>, <code>gui-bd-esp32p4-waveshare</code> o <code>gui-bd-esp32s31</code>. Formatea la
+  zona de packs
   (lo pregunta antes), pone la memoria, reinicia la placa y graba los packs.
 </p>
 
@@ -293,7 +295,7 @@
   cabía (<em>«falta el modulo 'SQLite'»</em>): grábaselo una vez, con el gestor de packs o con
   <code>bp placa sim pack SQLite</code>. Si construyes tú el simulador, es
   <code>make sim LVGL=1 SQLITE=1</code>. Las dos VMs del PC no
-  lo llevan —<code>bp run</code> y <code>bp run --c</code>; <em>Run</em> y <em>Run Window</em>, en el IDE—: un programa con
+  lo llevan —<code>bp run</code> y <code>bp run --c</code>; <em>Ejecutar</em> y <em>Con ventana</em>, en el IDE—: un programa con
   SQLite acaba ahí con <em>«falta el modulo 'SQLite'»</em>. Sin placa, se ejecuta en el micro simulado:
   <code>bp run --sim</code>.
 </p>
@@ -313,7 +315,8 @@
 <p>
   <code>connect</code> <strong>devuelve <code>false</code></strong>, no lanza: que no haya
   tarjeta o que la ruta esté mal es algo que <em>pasa</em>, y tu programa decide qué hacer.
-  Hay también <code>connectRead(ruta)</code> para abrir en sólo lectura.
+  Hay también <code>connectRead(ruta)</code> para abrir en sólo lectura, e <code>isOpen()</code>, que dice si la
+  conexión está abierta.
 </p>
 
 <h3 id="exec">2.1 Mandar y ya</h3>
@@ -336,7 +339,8 @@ db.<span class="fn">exec</span>(<span class="str">"INSERT INTO medidas(sensor, v
 <span class="kw">print</span> db.<span class="fn">execStr</span>(<span class="str">"SELECT sensor FROM medidas ORDER BY id LIMIT 1"</span>)</code></pre>
 
 <p>
-  Hay uno por tipo de respuesta porque BP es de tipado estático: el tipo de retorno tiene
+  Hay uno por tipo de respuesta —<code>execInt</code>, <code>execLong</code>, <code>execDouble</code> y
+  <code>execStr</code>— porque BP es de tipado estático: el tipo de retorno tiene
   que estar decidido al compilar. El segundo parámetro es <strong>qué contestar cuando no
   hay ninguna fila</strong>, que no es lo mismo que «vale cero»:
 </p>
@@ -354,9 +358,12 @@ q.<span class="fn">release</span>()</code></pre>
 <p>
   Las columnas van <strong>por índice, empezando en 0</strong>, como los arrays de BP.
   Están además <code>columnCount()</code>, <code>columnName(i)</code> y
-  <code>columnType(i)</code> para recorrer una tabla que no conoces de antemano. Y
-  <code>getInt</code>, <code>getLong</code>, <code>getDouble</code> y <code>getStr</code>
-  para leer.
+  <code>columnType(i)</code> para recorrer una tabla que no conoces de antemano. <code>columnType</code> devuelve
+  <code>SQLite.TYPE_INTEGER</code>, <code>TYPE_FLOAT</code>, <code>TYPE_TEXT</code>, <code>TYPE_BLOB</code> o
+  <code>TYPE_NULL</code>, y se pregunta en cada fila: SQLite es de tipado dinámico, y una columna <code>TEXT</code>
+  puede traer un entero. Y <code>getInt</code>, <code>getLong</code>, <code>getDouble</code> y <code>getStr</code>
+  para leer. Un texto que no es UTF-8 —una base hecha por otro programa en Latin-1— hace que <code>getStr(i)</code>
+  lance <code>EncodingError</code>; <code>getStr(i, true)</code> cambia cada trozo malo por «�».
 </p>
 
 <div class="note">
@@ -430,7 +437,8 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <code>le</code>, <code>gt</code>, <code>ge</code>, <code>like</code>,
   <code>isNull</code>, <code>isNotNull</code> y <code>raw</code> para lo que no cubra; se
   encadenan con AND, y <code>orNext()</code> cambia el enlace a OR. <code>sql()</code> te
-  enseña lo que va a mandar, que es cómodo para depurar.
+  enseña lo que va a mandar, que es cómodo para depurar, e <code>isEmpty()</code> dice si aún no lleva ninguna
+  condición.
 </p>
 
 <p class="warn">
@@ -452,7 +460,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
 
 <h2 id="generar">5. Generar los DAO automáticamente</h2>
 
-<p>En el IDE: botón (o menú) <strong>«DAO build»</strong>. Por línea de comandos:</p>
+<p>En el IDE: botón (o menú) <strong>«Generar DAO»</strong>. Por línea de comandos:</p>
 
 <pre><code>bp frontend --project mi/proyecto.bpbuild --dao</code></pre>
 
@@ -510,6 +518,16 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
 <span class="kw">end</span> MedidaDaoPlus</code></pre>
 
 <p>Así puedes regenerar cuando quieras, que es justo para lo que está pensado.</p>
+
+<p>
+  <strong>Un DAO a mano</strong> hereda de <code>Orm.Dao</code> y contesta a tres: <code>tabla()</code>,
+  <code>columnas()</code> —el orden en que vienen— y <code>read(q)</code>, que pasa la fila a la entidad leyendo en ese
+  orden. Lo demás lo hereda: <code>list</code>, <code>listAll</code>, <code>uno</code>, <code>selectDonde</code>,
+  <code>deleteById</code>, <code>close</code> y la property <code>db</code>, la conexión. Lo que conoce la entidad lo
+  escribe él: <code>insert</code> y <code>update</code>, que leen sus campos, y los <code>loadById</code>,
+  <code>load</code> o <code>delete</code> con su tipo. Uno entero, en <code>samples/Medidas.bp</code>, que usa
+  <code>samples/DaoDemo.bp</code>.
+</p>
 
 <h2 id="verificar">8. Verificar tus entidades contra la base de verdad</h2>
 
@@ -670,6 +688,14 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 </p>
 
 <p>
+  <strong>Un nombre sin <code>/</code> delante es de la carpeta del programa</strong>
+  (<a href="referencia.html#stdlib-io">referencia §13.11</a>): <code>medidas.db</code> es
+  <code>/app/&lt;proyecto&gt;/medidas.db</code>, o <code>/app/medidas.db</code> si el programa va suelto, con su journal
+  al lado. <em>Cambió en V9</em>: antes iba a la raíz. Una base hecha así con una imagen anterior sigue en
+  <code>/medidas.db</code>: ábrela por su ruta absoluta o muévela, o el programa abrirá una nueva, vacía.
+</p>
+
+<p>
   <strong>El camino viene por argumento.</strong> Desde V6 <code>Main</code> recibe el
   argumento de ejecución, y el valor por defecto se declara en el propio parámetro — que es
   donde se configura el despliegue:
@@ -704,7 +730,8 @@ b.<span class="fn">connect</span>(<span class="str">"/sd/config.db"</span>)</cod
 
 <p>
   Los ejemplos de esta página están <strong>ejecutados</strong>, no supuestos: salen de
-  esos tres programas, que corren enteros y devuelven la memoria a su sitio.
+  <code>SqlDemo</code>, <code>DaoDemo</code> y <code>GenDemo</code>, que corren enteros y devuelven la memoria a su
+  sitio.
 </p>
 
 </main>

@@ -270,8 +270,8 @@ What the comparison shows:
 
 - **Reserved words are case-sensitive**: `if`, not `If`. In BP it is the other way round: `IF` and `if` are the same word. Names are case-sensitive in both: `total` and `Total` are two names.
 - **Every statement and every declaration ends in `;`**, and line breaks do not count: a statement can span several lines.
-- **Blocks go between braces.** A loose brace, without the `if`, the loop or the function it belongs to, is an error: «un bloque suelto» (a loose block). With a single statement, the braces of an `if`, a `while`, a `do`, a `for` or a `foreach` can be left out (§8.1).
-- **Comments**: `//` to the end of the line, as in BP, and also `/* … */`, which can span several lines.
+- **Blocks go between braces.** A loose brace, without the `if`, the loop or the function it belongs to, is an error: «a loose block». With a single statement, the braces of an `if`, a `while`, a `do`, a `for` or a `foreach` can be left out (§8.1).
+- **Comments**, as in BP: `//` to the end of the line, and `/* … */`, which can span several lines.
 - **Names**, as in BP: a letter or `_`, and then letters, digits or `_`, up to 63 characters. Those that start with `__` belong to the system.
 
 ```jc
@@ -340,7 +340,7 @@ A module variable cannot be `public` (it is an error): what is shared with other
 <a id="main"></a>
 ### 5.2 `main` and the startup function
 
-The program starts at `function void main()` of the root module, or at `main(string arg)` if it takes an argument (`Main` also works). And a `void` function without parameters named like the module is its **startup function**: it runs when the module is loaded, after those of the modules it imports and before `main`.
+The program starts at `function void main()` of the root module, or at `main(string arg)` if it takes an argument (`Main` also works). And a `void` function without parameters named like the module is its **startup function**: it runs when the module is loaded, after those of the modules it imports and before `main` (in a module called `Main`, its `Main()` is the program, and it runs once).
 
 ```jc
 module Arranque
@@ -434,7 +434,7 @@ jajaja
 42
 ```
 
-Without compiling `Utiles.jc` first, the compiler says so: «no se localizó .bp ni .bpi para import 'Utiles'» (no .bp or .bpi was found for the import), and then that `Utiles` is unknown. A default value is a literal, as in BP: `int n = VECES` is not valid, even though `VECES` is a constant.
+Without compiling `Utiles.jc` first, the compiler says so: «neither .bp nor .bpi found for import 'Utiles'», and then that `Utiles` is unknown. A default value is a literal, as in BP: `int n = VECES` is not valid, even though `VECES` is a constant.
 
 <a id="tipos"></a>
 ## 6. Types, variables and literals
@@ -525,7 +525,7 @@ C#'s. What changes with respect to BP are the reals and the characters:
 | `"hola"` | a `string` | the same |
 | `true` · `false` · `null` |  | the same |
 
-- **A real without a letter is a `double`**, as in C#, and it is not stored in a `float`: `float x = 1.5;` is an error («valor de tipo 'double' no asignable a variable de tipo 'float'», a value of type double cannot be assigned to a float variable). It is written `1.5f`. On the boards `float` is the better choice: almost all of them have a single-precision floating-point unit, or none at all.
+- **A real without a letter is a `double`**, as in C#, and it is not stored in a `float`: `float x = 1.5;` is an error («value of type 'double' not assignable to a variable of type 'float'»). It is written `1.5f`. On the boards `float` is the better choice: almost all of them have a single-precision floating-point unit, or none at all.
 - **The escape sequences**, C#'s: `\n` `\t` `\r` `\0` `\\` `\"` `\'`, and also `\a` `\b` `\f` `\v`, `\u00e9` (four hexadecimal digits), `\U0001F600` (eight) and `\x41`. BP only has the first six.
 - **A character is one character**: `'ab'` is an error. Its value is the code point, the same that `charCodeAt` gives.
 - **What JC does not have**: the `u` and `m` suffixes, and C#'s `@"…"` and `$"…"` strings. Each one gives an error that says so.
@@ -644,7 +644,7 @@ uno+dos
 - concatenating it and writing it out is like with `""`: `"x" + s + "y"` gives `"xy"`;
 - `==` and `!=`: `null` is only equal to `null` (`s == ""` is `false`);
 - a `switch` on it goes to its `case null` or, if there is none, to the `default`;
-- whatever needs a string —`len`, `upper`, `<`, files, a key of a `Map`…— throws a `RuntimeError`: «referencia nula: `upper` de un string null» (null reference: upper of a null string).
+- whatever needs a string —`len`, `upper`, `<`, files, a key of a `Map`…— throws a `RuntimeError`: «null reference: `upper` of a null string».
 
 A `string` field, property or module variable without a value starts out as `""`, not `null`; a local without a value cannot be read (§6.2). And a `const string` cannot be `null`: it is a value, not a variable.
 
@@ -679,7 +679,7 @@ module Nulos
 ```text
 [] [xy]
 true false 0
-referencia nula: upper de un string null
+null reference: upper of a null string
 ```
 
 <a id="tuplas"></a>
@@ -949,7 +949,7 @@ guau
 300 no cabe en un byte
 ```
 
-Writing one thing for another is an error that says how it goes in JC: `Perro("Rex")` without `new` gives «'Perro(…)' crea un objeto: en JC se escribe 'new Perro(…)'» (it creates an object: in JC, write new Perro(…)), and `int(d)`, «en JC, una conversión se escribe (int) x» (in JC, a conversion is written (int) x).
+Writing one thing for another is an error that says how it goes in JC: `Perro("Rex")` without `new` gives «'Perro(…)' creates an object: in JC it is written 'new Perro(…)'», and `int(d)`, «in JC, a conversion is written (int) x».
 
 <a id="ternario"></a>
 ### 7.5 The ternary
@@ -1190,7 +1190,7 @@ fuera
 | `function (int, string) par() { … }` | `function par(): (integer, string) … end par` |
 
 - **You write `function`**, as in BP, also in the methods of a class. C#'s form, `int suma(…)` without `function`, does not exist: it would be read as a variable.
-- **The return type, always**, and `void` if it returns nothing. Without a type, and with a name that is not the class's, it is an error: «falta el tipo de la función; si no devuelve nada, void» (the function's type is missing; if it returns nothing, void).
+- **The return type, always**, and `void` if it returns nothing. Without a type, and with a name that is not the class's, it is an error: «the function's type is missing; if it returns nothing, void».
 - **Default values** are literals and go at the end. The compiler puts them in at each call, so they also work across modules.
 - **Overloading**, by the parameters, as in BP: the return type does not count, and if several fit, the most specific one wins ([manual §8.4](manual.html.md#sobrecarga)).
 - **There are no** named arguments, `params` or `ref`/`out`; the closest thing to `ref` is the `var` parameter (§9.2).
@@ -1472,6 +1472,7 @@ end Zoo
 |---|---|
 | `public int lecturas { get; set; }` | `public property lecturas: integer` |
 | `public string unidad { get; set; } = "C";` | `public property unidad: string := "C"` |
+| `public string modelo { get; } = "BME280";` | `public property const modelo: string := "BME280"` |
 | `double celsius { get { … } set { … } }`, with `value` | `property celsius: double`, `get … endget`, `set(value) … endset`, `endprop` |
 | `set(v) { … }` | `set(v) … endset` |
 | `field` | `field` |
@@ -1547,7 +1548,7 @@ module Termometros
 bajo el cero absoluto
 ```
 
-- **The automatic one is `{ get; set; }`**, whole: there is no `{ get; private set; }` or `init`. With the initial value after it, `= "C";`.
+- **The automatic one is `{ get; set; }`**, or `{ get; }` if it is read-only (since V9; in BP, `property const`): only its class assigns that one, and assigning it from outside is a compile error. There is no `{ get; private set; }` or `init`. With the initial value after it, `= "C";`.
 - **With only `get`**, it is read and not written (`fahrenheit`).
 - **The `set` without a name** calls what it receives `value`, as in C#; `set(v)` gives it another name, as in BP.
 - **`field`** is, inside the `get` and the `set`, the field where the property keeps its value, with its type.
@@ -1765,7 +1766,7 @@ cuadrado 4
 cuadrado de 2
 ```
 
-- **What an interface carries**: methods, only their signature and with their `function` (`function double area();`), and automatic properties (`string etiqueta { get; set; }`). Everything is public, without writing it. It carries no fields, constants, events, constructors or anything `static`.
+- **What an interface carries**: methods, only their signature and with their `function` (`function double area();`), and automatic properties (`string etiqueta { get; set; }`, or `{ get; }` if it only asks to read it). Everything is public, without writing it. It carries no fields, constants, events, constructors or anything `static`.
 - **`class Cuadrado : Figura, Poligono, Etiquetado`**: as in C#, the base class and the interfaces go in the same list, the base first. The first name can also be an interface; the compiler decides. In BP: `class Cuadrado extends Figura implements Poligono, Etiquetado`.
 - **`@implement{ I }` is mandatory** on what the class declares to fulfil an interface: it names one of its interfaces that has that member, also an inherited one (`area` belongs to `Forma`, and `Poligono`, which inherits it, is valid). What the parent provides is not marked.
 - **`@override{}` is optional** on what redefines a method or a property of the parent: it changes nothing, it just makes it explicit; if it redefines nothing, it is an error. A declaration can carry several annotations, like `nombre()`.
@@ -2028,7 +2029,7 @@ lee 4: 25
   hecho
 sensor: pin no válido (-1)
   hecho
-cuenta: División por cero
+cuenta: Division by zero
   hecho
 ```
 
@@ -2041,7 +2042,7 @@ cuenta: División por cero
 | `try (Recurso f = new Recurso("x")) { … }` | `try var f: Recurso := Recurso("x") … endtry` |
 | `class SensorError : RuntimeError` | `class SensorError extends RuntimeError` |
 
-- **The `catch`es are tried in order**: the most specific one, first. Every exception descends from `Exception`, with its `msg`.
+- **The `catch`es are tried in order**: the most specific one, first. Every exception descends from `Exception`, with its `msg` and, since V9, its `code`: a number that says which error it is, the same in both languages (`e.code == 20001`, an integer division by zero; 0, no code). To tell one error from another, look at the code, not the text, which comes out in the VM's language. Your own, when you create it: `new RuntimeError("…", 7)`, or `: base(msg, 7)` in a class of yours ([manual §11](manual.html.md#excepciones)).
 - **The VM's errors carry their type**, all of them children of `RuntimeError`: `ArithmeticError` (an integer division by zero, a number that does not fit in its type), `NullReferenceError`, `IndexError`, `CastError` and `IOError` (and its child `EncodingError`). The rest is `RuntimeError` ([manual §11](manual.html.md#excepciones)).
 - **The `finally` always runs**, also when a `return`, a `break` or a `continue` leaves the `try`; and it cannot leave with any of the three itself. The `catch` is optional: `try { … } finally { … }` is valid.
 - **What JC does not have**: the `throw;` that rethrows (it is written `throw e;`), the `when` filters and C#'s `using` (it is Java's `try (…)`).
@@ -2162,7 +2163,7 @@ module Entidades
 <a id="no-tiene"></a>
 ### 17.1 What JC does not have
 
-JC is BP: what BP does not have, JC does not have. The most common of what is missing from Java and C#, or is written another way, the compiler recognizes and says how it is («JC no tiene el ?? de C#…», JC does not have C#'s ??; «en JC es 'is', como en C#», in JC it is is); the rest gives a syntax error.
+JC is BP: what BP does not have, JC does not have. The most common of what is missing from Java and C#, or is written another way, the compiler recognizes and says how it is («JC does not have C#'s ??…»; «in JC it is 'is', as in C#»); the rest gives a syntax error.
 
 | From Java or C# | In JC |
 |---|---|
@@ -2206,7 +2207,7 @@ What compiles the same as in Java or C#, but does something else, or is written 
 What you need to know when translating from one language to the other (§18.3):
 
 - **A BP name that is a reserved word in JC** —`base`, `int`, `bool`, `new`, `is`, `static`, `void`, `foreach`, `protected`, `println`…— is not translated: the translator says so, with its line, and renames nothing.
-- **The other way round, a JC name that is a reserved word in BP** —`step`, `next`, `end`, `then`, `loop`, `to`, `mod`, `and`…, in upper or lower case, because BP's reserved words are not case-sensitive—, is not translated either: the translator says so, with its line («el nombre «step», que en BP es una palabra reservada», the name step, which is a reserved word in BP), and renames nothing. If you plan to translate, avoid them.
+- **The other way round, a JC name that is a reserved word in BP** —`step`, `next`, `end`, `then`, `loop`, `to`, `mod`, `and`…, in upper or lower case, because BP's reserved words are not case-sensitive—, is not translated either: the translator says so, with its line («the name «step», which in BP is a reserved word»), and renames nothing. If you plan to translate, avoid them.
 - **What BP has that JC cannot write**: a `for` with the step in a variable, a `do … loop` without a condition and an `inline` among other statements. The translator says so.
 - **What JC has that BP cannot write**: `(Caja) x` when the constructor of `Caja` accepts `x`, because in BP `Caja(x)` would construct. The translator says so.
 - **The written form of a literal does not travel**: `'a'` reaches BP as `97`, and `0xFF`, as `255`.
@@ -2231,7 +2232,7 @@ bp build Programa.jc
 <a id="proyecto"></a>
 ### 18.2 A project
 
-A `.bpbuild` ([reference §16.2](referencia.html.md#cli-bpbuild)) with `"main": "Programa"` looks for `src/Programa.bp` and, if it is not there, `src/Programa.jc`. With both at once, it does not guess: it says so («el main está dos veces, Programa.bp y Programa.jc: el proyecto no sabe cuál compilar», the main is there twice: the project does not know which one to compile) and does not compile. The `sources` list accepts `.jc` files, and its files are compiled in order, so a JC module that imports another JC module goes after it:
+A `.bpbuild` ([reference §16.2](referencia.html.md#cli-bpbuild)) with `"main": "Programa"` looks for `src/Programa.bp` and, if it is not there, `src/Programa.jc`. With both at once, it does not guess: it says so («the main is there twice, Programa.bp and Programa.jc: the project does not know which one to compile») and does not compile. The `sources` list accepts `.jc` files, and its files are compiled in order, so a JC module that imports another JC module goes after it:
 
 ```
 {
@@ -2308,7 +2309,7 @@ hola 2
 ```
 
 - **Comments do not travel**, nor do blank lines: the translation has the translator's format (three spaces of indentation in JC; two in BP).
-- **What has no form in the other language** (§17.3) is not translated: «no soportado» (not supported) comes out, with the reason and the line in the original, and the exit code is 2. If the original does not compile, 3. On success, 0.
+- **What has no form in the other language** (§17.3) is not translated: «not supported» comes out, with the reason and the line in the original, and the exit code is 2. If the original does not compile, 3. On success, 0.
 - **With a folder**, `--escribir-jc` and `--comprobar-jc` go through all its `.bp` files and give the counts: those that translate, those that do not, and why.
 - **The translated program is the same**: compiled, it gives the same `.mod`, except where BP's `print` uses the comma, which in JC is a `" "` piece and writes the same with different code.
 
@@ -2319,15 +2320,15 @@ Just the essentials; the details are in the [IDE guide](guia-ide.html.md).
 
 - **`.jc` files are opened, edited and saved** like `.bp` files, and they appear in the project tree. Highlighting and folding, by braces, follow the file's extension; when you save a new file without an extension, the IDE adds the one of the editor's language.
 - **Compiling, running and debugging** work the same, on the PC and on the board, with breakpoints on the lines of the `.jc`. In a project, the main can be `<main>.jc`; with both, the IDE says so before touching anything.
-- **Edit → «Traducir a JC» and «Traducir a BP»** (translate to JC, to BP) save the active file and open its translation in a new tab, unsaved. What does not translate, the console reports, with its reason.
-- **Project → New Project creates the main in BP.** To have it in JC: «Traducir a JC», save the tab as `src/<main>.jc` and delete the `.bp`.
+- **Edit → «Translate to JC» and «Translate to BP»** save the active file and open its translation in a new tab, unsaved. What does not translate, the console reports, with its reason.
+- **Project → New Project… creates the main in BP.** To have it in JC: «Translate to JC», save the tab as `src/<main>.jc` and delete the `.bp`.
 
 <a id="errores"></a>
 ### 18.5 The error messages
 
-- **Syntax errors** are JC's: `File.jc:line:column: error sintáctico: …` (or `error léxico`). The first ten come out at once (V8.5), as in BP; with `--max-errores=0`, all of them.
-- **Many say how it is written in JC**: «en JC es 'base', como en C#» (in JC it is base, as in C#); «en JC, ++ y -- van detrás: v++;» (in JC, ++ and -- go after); «JC no tiene el ?? de C#, de momento (el ternario, c ? a : b, sí)» (JC does not have C#'s ?? for now; the ternary, yes); «'Perro(…)' crea un objeto: en JC se escribe 'new Perro(…)'» (it creates an object: in JC, write new); and what is brought from Java: «en JC la clase base y las interfaces van tras ':', como en C#: class Perro : Animal» (the base class and the interfaces go after ':'), «un método lleva 'function' delante del tipo: function int getX(…)» (a method takes function before its type), «en JC lo que se recorre va con foreach: foreach (var x in lista)» (what is traversed goes with foreach), «tipo 'String' no encontrado: en JC es 'string'».
-- **The other errors** —types, names, visibility— come from the analysis, which is BP's, and some of them speak BP: `i += 1.5` gives «'+=': 'integer' + 'double' da 'double', que no se guarda solo en 'integer' (como en C#: escribe la conversión, x := integer(x + …))» (the result is a double, which is not stored in an integer by itself: write the conversion), which in JC is `i = (int) (i + 1.5);`. The tables in this volume give the equivalence.
+- **Syntax errors** are JC's: `File.jc:line:column: syntax error: …` (or `lexical error`). The first ten come out at once (V8.5), as in BP; with `--max-errores=0`, all of them.
+- **Many say how it is written in JC**: «in JC it is 'base', as in C#»; «in JC, ++ and -- go after: v++;»; «JC does not have C#'s ??, for now (the ternary, c ? a : b, it does)»; «'Perro(…)' creates an object: in JC it is written 'new Perro(…)'»; and what is brought from Java: «in JC the base class and the interfaces go after ':', as in C#: class Perro : Animal», «a method has 'function' before the type: function int getX(…)», «in JC what is walked through goes with foreach: foreach (var x in lista)», «type 'String' not found: in JC it is 'string'».
+- **The other errors** —types, names, visibility— come from the analysis, which is BP's, and some of them speak BP: `i += 1.5` gives «'+=': 'integer' + 'double' gives 'double', which is not stored by itself in 'integer' (as in C#: write the conversion, x := integer(x + …))», which in JC is `i = (int) (i + 1.5);`. The tables in this volume give the equivalence.
 
 <a id="librerias"></a>
 ## 19. The libraries
@@ -2356,4 +2357,4 @@ Their examples are in BP. They read in JC like this:
 | `try var f: IO.TextFile := IO.TextFile("datos.txt", "r")` … `endtry` | `try (IO.TextFile f = new IO.TextFile("datos.txt", "r")) { … }` |
 | `while not f.eof() do` … `endwh` | `while (!f.eof()) { … }` |
 
-Or, for a whole example, copy it into a `.bp` and translate it: `--escribir-jc`, or «Traducir a JC» in the IDE. A real JC program, with the `Json` library, is in the repository: `samplesJC/JsonDemo.jc`, also tested on a board.
+Or, for a whole example, copy it into a `.bp` and translate it: `--escribir-jc`, or «Translate to JC» in the IDE. A real JC program, with the `Json` library, is in the repository: `samplesJC/JsonDemo.jc`, also tested on a board.

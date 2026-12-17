@@ -571,10 +571,10 @@ cuenta: 25 pi: 3.5</code></pre>
   <li><strong>Every statement and every declaration ends in <code>;</code></strong>, and line breaks do not
       count: a statement can span several lines.</li>
   <li><strong>Blocks go between braces.</strong> A loose brace, without the <code>if</code>, the loop or the
-      function it belongs to, is an error: «un bloque suelto» (a loose block). With a single statement, the braces of
+      function it belongs to, is an error: «a loose block». With a single statement, the braces of
       an <code>if</code>, a <code>while</code>, a <code>do</code>, a <code>for</code> or a <code>foreach</code> can be
       left out (§8.1).</li>
-  <li><strong>Comments</strong>: <code>//</code> to the end of the line, as in BP, and also
+  <li><strong>Comments</strong>, as in BP: <code>//</code> to the end of the line, and
       <code>/* … */</code>, which can span several lines.</li>
   <li><strong>Names</strong>, as in BP: a letter or <code>_</code>, and then letters, digits or
       <code>_</code>, up to 63 characters. Those that start with <code>__</code> belong to the system.</li>
@@ -660,7 +660,8 @@ total = total
   The program starts at <code>function void main()</code> of the root module, or at
   <code>main(string arg)</code> if it takes an argument (<code>Main</code> also works). And a <code>void</code>
   function without parameters named like the module is its <strong>startup function</strong>: it runs when the module
-  is loaded, after those of the modules it imports and before <code>main</code>.
+  is loaded, after those of the modules it imports and before <code>main</code> (in a module called
+  <code>Main</code>, its <code>Main()</code> is the program, and it runs once).
 </p>
 <pre data-bp="jc"><code><span class="kw">module</span> Arranque
 {
@@ -747,8 +748,8 @@ bp run out/Programa.mod</code></pre>
 <pre class="salida" data-bp="skip"><code>jajaja
 42</code></pre>
 <p>
-  Without compiling <code>Utiles.jc</code> first, the compiler says so: «no se localizó .bp ni .bpi para import
-  'Utiles'» (no .bp or .bpi was found for the import), and then that <code>Utiles</code> is unknown. A default value is
+  Without compiling <code>Utiles.jc</code> first, the compiler says so: «neither .bp nor .bpi found for import
+  'Utiles'», and then that <code>Utiles</code> is unknown. A default value is
   a literal, as in BP: <code>int n = VECES</code> is not valid, even though <code>VECES</code> is a constant.
 </p>
 
@@ -843,8 +844,8 @@ false Ana 3</code></pre>
 </table>
 <ul>
   <li><strong>A real without a letter is a <code>double</code></strong>, as in C#, and it is not stored in a
-      <code>float</code>: <code>float x = 1.5;</code> is an error («valor de tipo 'double' no asignable a variable de
-      tipo 'float'», a value of type double cannot be assigned to a float variable). It is written <code>1.5f</code>.
+      <code>float</code>: <code>float x = 1.5;</code> is an error («value of type 'double' not assignable to a variable
+      of type 'float'»). It is written <code>1.5f</code>.
       On the boards <code>float</code> is the better choice: almost all of them have a single-precision floating-point
       unit, or none at all.</li>
   <li><strong>The escape sequences</strong>, C#'s: <code>\n</code> <code>\t</code> <code>\r</code>
@@ -971,8 +972,7 @@ uno+dos</code></pre>
       <code>false</code>);</li>
   <li>a <code>switch</code> on it goes to its <code>case null</code> or, if there is none, to the <code>default</code>;</li>
   <li>whatever needs a string —<code>len</code>, <code>upper</code>, <code>&lt;</code>, files, a key of a
-      <code>Map</code>…— throws a <code>RuntimeError</code>: «referencia nula: <code>upper</code> de un string null»
-      (null reference: upper of a null string).</li>
+      <code>Map</code>…— throws a <code>RuntimeError</code>: «null reference: <code>upper</code> of a null string».</li>
 </ul>
 <p>
   A <code>string</code> field, property or module variable without a value starts out as <code>""</code>, not
@@ -1006,7 +1006,7 @@ uno+dos</code></pre>
 }</code></pre>
 <pre class="salida" data-bp="skip"><code>[] [xy]
 true false 0
-referencia nula: upper de un string null</code></pre>
+null reference: upper of a null string</code></pre>
 
 <h3 id="tuplas">6.6 Tuples</h3>
 <p>A function can return several values, as in C#:</p>
@@ -1267,9 +1267,8 @@ guau
 300 no cabe en un byte</code></pre>
 <p>
   Writing one thing for another is an error that says how it goes in JC: <code>Perro("Rex")</code> without
-  <code>new</code> gives «'Perro(…)' crea un objeto: en JC se escribe 'new Perro(…)'» (it creates an object: in JC,
-  write new Perro(…)), and <code>int(d)</code>, «en JC, una conversión se escribe (int) x» (in JC, a conversion is
-  written (int) x).
+  <code>new</code> gives «'Perro(…)' creates an object: in JC it is written 'new Perro(…)'», and <code>int(d)</code>,
+  «in JC, a conversion is written (int) x».
 </p>
 
 <h3 id="ternario">7.5 The ternary</h3>
@@ -1504,8 +1503,8 @@ fuera</code></pre>
   <li><strong>You write <code>function</code></strong>, as in BP, also in the methods of a class. C#'s form,
       <code>int suma(…)</code> without <code>function</code>, does not exist: it would be read as a variable.</li>
   <li><strong>The return type, always</strong>, and <code>void</code> if it returns nothing. Without a type, and with a
-      name that is not the class's, it is an error: «falta el tipo de la función; si no devuelve nada, void» (the
-      function's type is missing; if it returns nothing, void).</li>
+      name that is not the class's, it is an error: «the function's type is missing; if it returns nothing,
+      void».</li>
   <li><strong>Default values</strong> are literals and go at the end. The compiler puts them in at each call, so they
       also work across modules.</li>
   <li><strong>Overloading</strong>, by the parameters, as in BP: the return type does not count, and if several fit, the
@@ -1783,6 +1782,7 @@ Lua dice guau (2 años)
   <tr><th>JC</th><th>BP</th></tr>
   <tr><td><code>public int lecturas { get; set; }</code></td><td><code>public property lecturas: integer</code></td></tr>
   <tr><td><code>public string unidad { get; set; } = "C";</code></td><td><code>public property unidad: string := "C"</code></td></tr>
+  <tr><td><code>public string modelo { get; } = "BME280";</code></td><td><code>public property const modelo: string := "BME280"</code></td></tr>
   <tr><td><code>double celsius { get { … } set { … } }</code>, with <code>value</code></td><td><code>property celsius: double</code>, <code>get … endget</code>, <code>set(value) … endset</code>, <code>endprop</code></td></tr>
   <tr><td><code>set(v) { … }</code></td><td><code>set(v) … endset</code></td></tr>
   <tr><td><code>field</code></td><td><code>field</code></td></tr>
@@ -1853,8 +1853,10 @@ Lua dice guau (2 años)
 2 lecturas, nivel 14
 bajo el cero absoluto</code></pre>
 <ul>
-  <li><strong>The automatic one is <code>{ get; set; }</code></strong>, whole: there is no <code>{ get; private set; }</code>
-      or <code>init</code>. With the initial value after it, <code>= "C";</code>.</li>
+  <li><strong>The automatic one is <code>{ get; set; }</code></strong>, or <code>{ get; }</code> if it is read-only
+      (since V9; in BP, <code>property const</code>): only its class assigns that one, and assigning it from outside is a
+      compile error. There is no <code>{ get; private set; }</code> or <code>init</code>. With the initial value after
+      it, <code>= "C";</code>.</li>
   <li><strong>With only <code>get</code></strong>, it is read and not written (<code>fahrenheit</code>).</li>
   <li><strong>The <code>set</code> without a name</strong> calls what it receives <code>value</code>, as in C#;
       <code>set(v)</code> gives it another name, as in BP.</li>
@@ -2075,7 +2077,8 @@ cierra caja</code></pre>
 cuadrado de 2</code></pre>
 <ul>
   <li><strong>What an interface carries</strong>: methods, only their signature and with their <code>function</code>
-      (<code>function double area();</code>), and automatic properties (<code>string etiqueta { get; set; }</code>).
+      (<code>function double area();</code>), and automatic properties (<code>string etiqueta { get; set; }</code>, or
+      <code>{ get; }</code> if it only asks to read it).
       Everything is public, without writing it. It carries no fields, constants, events, constructors or anything
       <code>static</code>.</li>
   <li><strong><code>class Cuadrado : Figura, Poligono, Etiquetado</code></strong>: as in C#, the base class and the
@@ -2356,7 +2359,7 @@ fin</code></pre>
   hecho
 sensor: pin no válido (-1)
   hecho
-cuenta: División por cero
+cuenta: Division by zero
   hecho</code></pre>
 <table>
   <tr><th>JC</th><th>BP</th></tr>
@@ -2369,7 +2372,11 @@ cuenta: División por cero
 </table>
 <ul>
   <li><strong>The <code>catch</code>es are tried in order</strong>: the most specific one, first. Every exception
-      descends from <code>Exception</code>, with its <code>msg</code>.</li>
+      descends from <code>Exception</code>, with its <code>msg</code> and, since V9, its <code>code</code>: a number that
+      says which error it is, the same in both languages (<code>e.code == 20001</code>, an integer division by zero; 0, no
+      code). To tell one error from another, look at the code, not the text, which comes out in the VM's language. Your
+      own, when you create it: <code>new RuntimeError("…", 7)</code>, or <code>: base(msg, 7)</code> in a class of yours
+      (<a href="manual.html#excepciones">manual §11</a>).</li>
   <li><strong>The VM's errors carry their type</strong>, all of them children of <code>RuntimeError</code>:
       <code>ArithmeticError</code> (an integer division by zero, a number that does not fit in its type),
       <code>NullReferenceError</code>, <code>IndexError</code>, <code>CastError</code> and <code>IOError</code> (and its
@@ -2504,8 +2511,8 @@ suma hasta 10 = 55</code></pre>
 <h3 id="no-tiene">17.1 What JC does not have</h3>
 <p>
   JC is BP: what BP does not have, JC does not have. The most common of what is missing from Java and C#, or is written
-  another way, the compiler recognizes and says how it is («JC no tiene el ?? de C#…», JC does not have C#'s ??; «en JC
-  es 'is', como en C#», in JC it is is); the rest gives a syntax error.
+  another way, the compiler recognizes and says how it is («JC does not have C#'s ??…»; «in JC it is 'is', as in
+  C#»); the rest gives a syntax error.
 </p>
 <table>
   <tr><th>From Java or C#</th><th>In JC</th></tr>
@@ -2560,8 +2567,8 @@ suma hasta 10 = 55</code></pre>
   <li><strong>The other way round, a JC name that is a reserved word in BP</strong> —<code>step</code>,
       <code>next</code>, <code>end</code>, <code>then</code>, <code>loop</code>, <code>to</code>, <code>mod</code>,
       <code>and</code>…, in upper or lower case, because BP's reserved words are not case-sensitive—, is not translated
-      either: the translator says so, with its line («el nombre «step», que en BP es una palabra reservada», the name
-      step, which is a reserved word in BP), and renames nothing. If you plan to translate, avoid them.</li>
+      either: the translator says so, with its line («the name «step», which in BP is a reserved word»), and renames
+      nothing. If you plan to translate, avoid them.</li>
   <li><strong>What BP has that JC cannot write</strong>: a <code>for</code> with the step in a variable, a
       <code>do … loop</code> without a condition and an <code>inline</code> among other statements. The translator
       says so.</li>
@@ -2596,8 +2603,8 @@ suma hasta 10 = 55</code></pre>
 <p>
   A <code>.bpbuild</code> (<a href="referencia.html#cli-bpbuild">reference §16.2</a>) with <code>"main": "Programa"</code>
   looks for <code>src/Programa.bp</code> and, if it is not there, <code>src/Programa.jc</code>. With both at once, it
-  does not guess: it says so («el main está dos veces, Programa.bp y Programa.jc: el proyecto no sabe cuál compilar»,
-  the main is there twice: the project does not know which one to compile) and does not compile. The
+  does not guess: it says so («the main is there twice, Programa.bp and Programa.jc: the project does not know which
+  one to compile») and does not compile. The
   <code>sources</code> list accepts <code>.jc</code> files, and its files are compiled in order, so a JC module that imports
   another JC module goes after it:
 </p>
@@ -2661,8 +2668,8 @@ hola 2</code></pre>
 <ul>
   <li><strong>Comments do not travel</strong>, nor do blank lines: the translation has the translator's format
       (three spaces of indentation in JC; two in BP).</li>
-  <li><strong>What has no form in the other language</strong> (§17.3) is not translated: «no soportado» (not
-      supported) comes out, with the reason and the line in the original, and the exit code is 2. If the original does
+  <li><strong>What has no form in the other language</strong> (§17.3) is not translated: «not supported» comes out,
+      with the reason and the line in the original, and the exit code is 2. If the original does
       not compile, 3. On success, 0.</li>
   <li><strong>With a folder</strong>, <code>--escribir-jc</code> and <code>--comprobar-jc</code> go through all its
       <code>.bp</code> files and give the counts: those that translate, those that do not, and why.</li>
@@ -2680,29 +2687,27 @@ hola 2</code></pre>
   <li><strong>Compiling, running and debugging</strong> work the same, on the PC and on the board, with breakpoints on
       the lines of the <code>.jc</code>. In a project, the main can be <code>&lt;main&gt;.jc</code>; with both, the IDE
       says so before touching anything.</li>
-  <li><strong>Edit → «Traducir a JC» and «Traducir a BP»</strong> (translate to JC, to BP) save the active file and
+  <li><strong>Edit → «Translate to JC» and «Translate to BP»</strong> save the active file and
       open its translation in a new tab, unsaved. What does not translate, the console reports, with its reason.</li>
-  <li><strong>Project → New Project creates the main in BP.</strong> To have it in JC: «Traducir a JC», save the tab as
+  <li><strong>Project → New Project… creates the main in BP.</strong> To have it in JC: «Translate to JC», save the tab as
       <code>src/&lt;main&gt;.jc</code> and delete the <code>.bp</code>.</li>
 </ul>
 
 <h3 id="errores">18.5 The error messages</h3>
 <ul>
-  <li><strong>Syntax errors</strong> are JC's: <code>File.jc:line:column: error sintáctico: …</code> (or
-      <code>error léxico</code>). The first ten come out at once (V8.5), as in BP; with <code>--max-errores=0</code>,
+  <li><strong>Syntax errors</strong> are JC's: <code>File.jc:line:column: syntax error: …</code> (or
+      <code>lexical error</code>). The first ten come out at once (V8.5), as in BP; with <code>--max-errores=0</code>,
       all of them.</li>
-  <li><strong>Many say how it is written in JC</strong>: «en JC es 'base', como en C#» (in JC it is base, as in C#);
-      «en JC, ++ y -- van detrás: v++;» (in JC, ++ and -- go after); «JC no tiene el ?? de C#, de momento (el ternario,
-      c ? a : b, sí)» (JC does not have C#'s ?? for now; the ternary, yes); «'Perro(…)' crea un objeto: en JC se
-      escribe 'new Perro(…)'» (it creates an object: in JC, write new); and what is brought from Java: «en JC la clase
-      base y las interfaces van tras ':', como en C#: class Perro : Animal» (the base class and the interfaces go after
-      ':'), «un método lleva 'function' delante del tipo: function int getX(…)» (a method takes function before its
-      type), «en JC lo que se recorre va con foreach: foreach (var x in lista)» (what is traversed goes with foreach),
-      «tipo 'String' no encontrado: en JC es 'string'».</li>
+  <li><strong>Many say how it is written in JC</strong>: «in JC it is 'base', as in C#»; «in JC, ++ and -- go after:
+      v++;»; «JC does not have C#'s ??, for now (the ternary, c ? a : b, it does)»; «'Perro(…)' creates an object: in
+      JC it is written 'new Perro(…)'»; and what is brought from Java: «in JC the base class and the interfaces go after
+      ':', as in C#: class Perro : Animal», «a method has 'function' before the type: function int getX(…)», «in JC
+      what is walked through goes with foreach: foreach (var x in lista)», «type 'String' not found: in JC it is
+      'string'».</li>
   <li><strong>The other errors</strong> —types, names, visibility— come from the analysis, which is BP's, and some of
-      them speak BP: <code>i += 1.5</code> gives «'+=': 'integer' + 'double' da 'double', que no se guarda solo en
-      'integer' (como en C#: escribe la conversión, x := integer(x + …))» (the result is a double, which is not stored
-      in an integer by itself: write the conversion), which in JC is <code>i = (int) (i + 1.5);</code>. The tables in
+      them speak BP: <code>i += 1.5</code> gives «'+=': 'integer' + 'double' gives 'double', which is not stored by
+      itself in 'integer' (as in C#: write the conversion, x := integer(x + …))», which in JC is
+      <code>i = (int) (i + 1.5);</code>. The tables in
       this volume give the equivalence.</li>
 </ul>
 
@@ -2735,7 +2740,7 @@ hola 2</code></pre>
 </table>
 <p>
   Or, for a whole example, copy it into a <code>.bp</code> and translate it: <code>--escribir-jc</code>, or
-  «Traducir a JC» in the IDE. A real JC program, with the <code>Json</code> library, is in the repository:
+  «Translate to JC» in the IDE. A real JC program, with the <code>Json</code> library, is in the repository:
   <code>samplesJC/JsonDemo.jc</code>, also tested on a board.
 </p>
 

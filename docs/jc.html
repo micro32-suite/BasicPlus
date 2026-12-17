@@ -575,7 +575,7 @@ cuenta: 25 pi: 3.5</code></pre>
       función a la que pertenece, es un error: «un bloque suelto». Con una sola sentencia, las llaves de un
       <code>if</code>, un <code>while</code>, un <code>do</code>, un <code>for</code> o un <code>foreach</code> se
       pueden omitir (§8.1).</li>
-  <li><strong>Los comentarios</strong>: <code>//</code> hasta el final de la línea, como en BP, y además
+  <li><strong>Los comentarios</strong>, como en BP: <code>//</code> hasta el final de la línea, y
       <code>/* … */</code>, que puede ocupar varias líneas.</li>
   <li><strong>Los nombres</strong>, como en BP: una letra o <code>_</code>, y después letras, dígitos o
       <code>_</code>, hasta 63 caracteres. Los que empiezan por <code>__</code> son del sistema.</li>
@@ -661,7 +661,8 @@ total = total
   El programa empieza en <code>function void main()</code> del módulo raíz, o en
   <code>main(string arg)</code> si recibe un argumento (<code>Main</code> también vale). Y una función
   <code>void</code> sin parámetros que se llama como el módulo es su <strong>función de arranque</strong>: corre al
-  cargarlo, tras las de los módulos que importa y antes de <code>main</code>.
+  cargarlo, tras las de los módulos que importa y antes de <code>main</code> (en un módulo que se llama
+  <code>Main</code>, su <code>Main()</code> es el programa, y corre una vez).
 </p>
 <pre data-bp="jc"><code><span class="kw">module</span> Arranque
 {
@@ -1778,6 +1779,7 @@ Lua dice guau (2 años)
   <tr><th>JC</th><th>BP</th></tr>
   <tr><td><code>public int lecturas { get; set; }</code></td><td><code>public property lecturas: integer</code></td></tr>
   <tr><td><code>public string unidad { get; set; } = "C";</code></td><td><code>public property unidad: string := "C"</code></td></tr>
+  <tr><td><code>public string modelo { get; } = "BME280";</code></td><td><code>public property const modelo: string := "BME280"</code></td></tr>
   <tr><td><code>double celsius { get { … } set { … } }</code>, con <code>value</code></td><td><code>property celsius: double</code>, <code>get … endget</code>, <code>set(value) … endset</code>, <code>endprop</code></td></tr>
   <tr><td><code>set(v) { … }</code></td><td><code>set(v) … endset</code></td></tr>
   <tr><td><code>field</code></td><td><code>field</code></td></tr>
@@ -1848,8 +1850,10 @@ Lua dice guau (2 años)
 2 lecturas, nivel 14
 bajo el cero absoluto</code></pre>
 <ul>
-  <li><strong>La automática es <code>{ get; set; }</code></strong>, entera: no hay <code>{ get; private set; }</code> ni
-      <code>init</code>. Con el valor inicial detrás, <code>= "C";</code>.</li>
+  <li><strong>La automática es <code>{ get; set; }</code></strong>, o <code>{ get; }</code> si es de sólo lectura
+      (desde V9; en BP, <code>property const</code>): ésa la asigna sólo su clase, y asignarla desde fuera es un error
+      de compilación. No hay <code>{ get; private set; }</code> ni <code>init</code>. Con el valor inicial detrás,
+      <code>= "C";</code>.</li>
   <li><strong>Sólo con <code>get</code></strong>, se lee y no se escribe (<code>fahrenheit</code>).</li>
   <li><strong>El <code>set</code> sin nombre</strong> llama <code>value</code> a lo que recibe, como en C#;
       <code>set(v)</code> le da otro nombre, como en BP.</li>
@@ -2070,7 +2074,8 @@ cierra caja</code></pre>
 cuadrado de 2</code></pre>
 <ul>
   <li><strong>Lo que lleva una interfaz</strong>: métodos, sólo su firma y con su <code>function</code>
-      (<code>function double area();</code>), y properties automáticas (<code>string etiqueta { get; set; }</code>).
+      (<code>function double area();</code>), y properties automáticas (<code>string etiqueta { get; set; }</code>, o
+      <code>{ get; }</code> si sólo la pide para leerla).
       Todo es público, sin escribirlo. No lleva campos, constantes, eventos, constructores ni nada
       <code>static</code>.</li>
   <li><strong><code>class Cuadrado : Figura, Poligono, Etiquetado</code></strong>: como en C#, la clase base y las
@@ -2362,7 +2367,11 @@ cuenta: División por cero
 </table>
 <ul>
   <li><strong>Los <code>catch</code> se prueban en orden</strong>: el más concreto, primero. Toda excepción desciende de
-      <code>Exception</code>, con su <code>msg</code>.</li>
+      <code>Exception</code>, con su <code>msg</code> y, desde V9, su <code>code</code>: un número que dice qué error
+      es, el mismo en los dos idiomas (<code>e.code == 20001</code>, una división entera por cero; 0, sin código). Para
+      distinguir un error se mira el código, no el texto, que sale en el idioma de la VM. Uno propio, al crearla:
+      <code>new RuntimeError("…", 7)</code>, o <code>: base(msg, 7)</code> en una clase tuya
+      (<a href="manual.html#excepciones">manual §11</a>).</li>
   <li><strong>Los errores de la VM llevan su tipo</strong>, todos hijos de <code>RuntimeError</code>:
       <code>ArithmeticError</code> (una división entera por cero, un número que no cabe en su tipo),
       <code>NullReferenceError</code>, <code>IndexError</code>, <code>CastError</code> e <code>IOError</code> (y su hija
@@ -2667,9 +2676,9 @@ hola 2</code></pre>
   <li><strong>Compilar, ejecutar y depurar</strong> funcionan igual, en el PC y en la placa, con los puntos de parada en
       las líneas del <code>.jc</code>. En un proyecto, el main puede ser <code>&lt;main&gt;.jc</code>; con los dos, el IDE
       lo dice antes de tocar nada.</li>
-  <li><strong>Edit → «Traducir a JC» y «Traducir a BP»</strong> guardan el fichero activo y abren su traducción en una
+  <li><strong>Editar → «Traducir a JC» y «Traducir a BP»</strong> guardan el fichero activo y abren su traducción en una
       pestaña nueva, sin guardar. Lo que no se traduce lo dice la consola, con su motivo.</li>
-  <li><strong>Project → New Project crea el main en BP.</strong> Para tenerlo en JC: «Traducir a JC», guardar la pestaña como
+  <li><strong>Proyecto → Nuevo proyecto… crea el main en BP.</strong> Para tenerlo en JC: «Traducir a JC», guardar la pestaña como
       <code>src/&lt;main&gt;.jc</code> y borrar el <code>.bp</code>.</li>
 </ul>
 
