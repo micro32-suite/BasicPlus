@@ -2762,10 +2762,11 @@ mantiene sola.»*
 - **Hoy:** el `delete(e)` generado llama a `this.deleteById(e.<clave>)` (`DaoGen.java:555`), y `Orm.Dao.deleteById`
   borra `WHERE id = …` siempre (`Orm.bp:396`); `loadById` y `update` sí usan la columna de la clave. Con
   `@BD{ pk, columna = "codigo" }`, el borrado no borra (o, si la tabla tiene otra columna `id`, borra la que no es).
-  Visto en el código y en el DAO generado; sin correrlo: el micro simulado no trae el motor de SQLite («falta el
-  codigo nativo del pack 'SQLI'»), y las VMs del PC no cargan el pack.
+  Visto en el código y en el DAO generado; sin correrlo todavía: las VMs del PC no cargan el pack, y el micro
+  simulado de `bpgenvm-c/build/` está compilado sin el motor («falta el codigo nativo del pack 'SQLI'»). El del
+  ZIP sí lo lleva (`make LVGL=1 SQLITE=1 sim`, comprobado el 17-dic en el de la 8.5): ahí se prueba.
 - **Hecho cuando:** el `delete(e)` generado borra por la columna de su clave (y con una clave `string`), con su
-  prueba en una placa con SQLite.
+  prueba en el micro simulado con SQLite (`bp run --sim`).
 
 #### 🔵 `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005`)
 

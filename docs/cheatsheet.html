@@ -65,7 +65,7 @@
 <header>
   <h1>BasicPlus <span>— one page</span></h1>
   <p class="sub">A small, statically typed language for microcontrollers. One bytecode
-     runs on a PC and on RP2350, ESP32 (S3, C3, C5, C6, P4) and STM32 boards.</p>
+     runs on a PC and on RP2350, ESP32 (S3, C3, C5, C6, P4, S31) and STM32 boards.</p>
 </header>
 
 <main>
@@ -248,7 +248,7 @@ m.lock()
 <span class="c">// critical section</span>
 m.unlock()</pre>
   <p class="note">The VM's own threads, scheduled by the VM itself — same model on the
-     PC and on the board. On dual-core boards (Pico&nbsp;2, Metro, ESP32-S3, ESP32-P4)
+     PC and on the board. On dual-core boards (Pico&nbsp;2, Metro, ESP32-S3, ESP32-P4, ESP32-S31)
      two of them run at once, one per core: whatever threads share, guard it with a
      <code>Mutex</code>. Also <code>SyncList</code> with a blocking
      <code>popBlocking()</code> for producer/consumer.</p>
@@ -280,7 +280,7 @@ l[<span class="t">0</span>] <span class="k">:=</span> Sensor(<span class="t">5</
      machine code <b>inside the <code>.mod</code></b>. Measured on an ESP32-C3 (V7) with
      an integer loop: <b>943 ms interpreted → 9 ms native</b>, about 100× (with
      <code>double</code> — no board has a double-precision FPU — 5×). Accelerated on RP2350,
-     STM32, ESP32-P4 and, since V7, ESP32-C3, C5 and C6; on the ESP32-S3 (no AOT
+     STM32, ESP32-P4, ESP32-S31 and, since V7, ESP32-C3, C5 and C6; on the ESP32-S3 (no AOT
      target) the bytecode runs instead — same result, no speed-up. Bytecode is always
      the safety net.</p>
 </section>
@@ -302,12 +302,12 @@ l[<span class="t">0</span>] <span class="k">:=</span> Sensor(<span class="t">5</
 <span class="k">end</span> Main</pre>
   <p class="note">Every peripheral is a class: <code>Gpio.Pin</code>,
      <code>I2c.HardI2C</code> (or <code>modSoftI2C.SoftI2C</code>, I²C on any two
-     pins), <code>Spi.Bus</code>, <code>Spi.Device</code>,
-     <code>Uart.Port</code>, <code>Pwm.Slice</code>, <code>Adc.Channel</code>,
+     pins), <code>Spi.HardSPI</code>, <code>Spi.Device</code>,
+     <code>Uart.HardUART</code>, <code>Pwm.Slice</code>, <code>Adc.Channel</code>,
      <code>Rtc.Clock</code>, <code>Wdt.Timer</code>, <code>Timer.Alarm</code>. One that
      takes something — its pins, its channel — gives it back with its
      <code>release()</code> or when it is destroyed (a bus, <code>I2c.HardI2C</code> or
-     <code>Spi.Bus</code>, only with <code>release()</code>: it has no destructor, on
+     <code>Spi.HardSPI</code>, only with <code>release()</code>: it has no destructor, on
      purpose), and in any case when the program ends. <b>The same program runs on
      every family</b> — only the pin numbers change, as long as the board has what it
      uses: there is no <code>Wdt</code> on the STM32 boards, for instance (it throws a

@@ -2,7 +2,7 @@
 
 # BasicPlus — one page
 
-A small, statically typed language for microcontrollers. One bytecode runs on a PC and on RP2350, ESP32 (S3, C3, C5, C6, P4) and STM32 boards.
+A small, statically typed language for microcontrollers. One bytecode runs on a PC and on RP2350, ESP32 (S3, C3, C5, C6, P4, S31) and STM32 boards.
 
 ## Module & entry point
 
@@ -177,7 +177,7 @@ m.lock()
 m.unlock()
 ```
 
-> The VM's own threads, scheduled by the VM itself — same model on the PC and on the board. On dual-core boards (Pico 2, Metro, ESP32-S3, ESP32-P4) two of them run at once, one per core: whatever threads share, guard it with a `Mutex`. Also `SyncList` with a blocking `popBlocking()` for producer/consumer.
+> The VM's own threads, scheduled by the VM itself — same model on the PC and on the board. On dual-core boards (Pico 2, Metro, ESP32-S3, ESP32-P4, ESP32-S31) two of them run at once, one per core: whatever threads share, guard it with a `Mutex`. Also `SyncList` with a blocking `popBlocking()` for producer/consumer.
 
 ## Typed lists
 
@@ -200,7 +200,7 @@ native function fib(n: integer): integer
 end fib
 ```
 
-> The compiler also emits C for that function, builds it and stores the machine code **inside the `.mod`**. Measured on an ESP32-C3 (V7) with an integer loop: **943 ms interpreted → 9 ms native**, about 100× (with `double` — no board has a double-precision FPU — 5×). Accelerated on RP2350, STM32, ESP32-P4 and, since V7, ESP32-C3, C5 and C6; on the ESP32-S3 (no AOT target) the bytecode runs instead — same result, no speed-up. Bytecode is always the safety net.
+> The compiler also emits C for that function, builds it and stores the machine code **inside the `.mod`**. Measured on an ESP32-C3 (V7) with an integer loop: **943 ms interpreted → 9 ms native**, about 100× (with `double` — no board has a double-precision FPU — 5×). Accelerated on RP2350, STM32, ESP32-P4, ESP32-S31 and, since V7, ESP32-C3, C5 and C6; on the ESP32-S3 (no AOT target) the bytecode runs instead — same result, no speed-up. Bytecode is always the safety net.
 
 ## Talking to hardware
 
@@ -220,7 +220,7 @@ function Main()
 end Main
 ```
 
-> Every peripheral is a class: `Gpio.Pin`, `I2c.HardI2C` (or `modSoftI2C.SoftI2C`, I²C on any two pins), `Spi.Bus`, `Spi.Device`, `Uart.Port`, `Pwm.Slice`, `Adc.Channel`, `Rtc.Clock`, `Wdt.Timer`, `Timer.Alarm`. One that takes something — its pins, its channel — gives it back with its `release()` or when it is destroyed (a bus, `I2c.HardI2C` or `Spi.Bus`, only with `release()`: it has no destructor, on purpose), and in any case when the program ends. **The same program runs on every family** — only the pin numbers change, as long as the board has what it uses: there is no `Wdt` on the STM32 boards, for instance (it throws a catchable `RuntimeError`), and the GUI needs a screen and its packs.
+> Every peripheral is a class: `Gpio.Pin`, `I2c.HardI2C` (or `modSoftI2C.SoftI2C`, I²C on any two pins), `Spi.HardSPI`, `Spi.Device`, `Uart.HardUART`, `Pwm.Slice`, `Adc.Channel`, `Rtc.Clock`, `Wdt.Timer`, `Timer.Alarm`. One that takes something — its pins, its channel — gives it back with its `release()` or when it is destroyed (a bus, `I2c.HardI2C` or `Spi.HardSPI`, only with `release()`: it has no destructor, on purpose), and in any case when the program ends. **The same program runs on every family** — only the pin numbers change, as long as the board has what it uses: there is no `Wdt` on the STM32 boards, for instance (it throws a catchable `RuntimeError`), and the GUI needs a screen and its packs.
 
 ## Build & run
 

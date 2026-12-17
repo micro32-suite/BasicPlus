@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>BasicPlus — Créditos y agradecimientos</title>
 <!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->
-<meta name="description" content="Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas gráficas, un sistema operativo en tiempo real, los SDK y las herramientas—.">
+<meta name="description" content="Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas gráficas, una base de datos, un sistema operativo en tiempo real, los SDK y las herramientas—.">
 <link rel="canonical" href="https://micro32-suite.github.io/BasicPlus/creditos.html">
 <link rel="alternate" hreflang="es" href="https://micro32-suite.github.io/BasicPlus/creditos.html">
 <link rel="alternate" hreflang="en" href="https://micro32-suite.github.io/BasicPlus/en/creditos.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BasicPlus · Micro32 Suite">
 <meta property="og:title" content="BasicPlus — Créditos y agradecimientos">
-<meta property="og:description" content="Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas gráficas, un sistema operativo en tiempo real, los SDK y las herramientas—.">
+<meta property="og:description" content="Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas gráficas, una base de datos, un sistema operativo en tiempo real, los SDK y las herramientas—.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/creditos.html">
 <meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="es_ES">
@@ -61,6 +61,7 @@
   <a href="referencia.html">Referencia</a>
   <a href="gui.html">Interfaz gráfica</a>
   <a href="guia-ide.html">Guía del IDE</a>
+  <a href="en/creditos.html">🇬🇧 English</a>
 </p>
 
 <h1>Créditos y agradecimientos</h1>
@@ -69,7 +70,7 @@
   BasicPlus es un stack propio de arriba abajo —compilador, dos máquinas
   virtuales, entorno de desarrollo—, pero <strong>no está hecho en el
   vacío</strong>. Se apoya en trabajo de otros: sistemas de ficheros,
-  bibliotecas gráficas, un sistema operativo en tiempo real, los SDK de cada
+  bibliotecas gráficas, una base de datos, un sistema operativo en tiempo real, los SDK de cada
   fabricante y las herramientas con las que se construye todo.
 </p>
 <p class="lead">
@@ -90,6 +91,15 @@
         <em>vendorizado</em> en el repositorio (<code>third_party/littlefs</code>)
         para que la compilación sea reproducible sin descargar nada.</td>
     <td class="lic">BSD-3-Clause</td>
+  </tr>
+  <tr>
+    <td><a href="http://elm-chan.org/fsw/ff/">FatFs</a> (ChaN)<br>
+        <span style="color:var(--fg-muted);font-size:0.9em">R0.16</span></td>
+    <td>El <strong>sistema de ficheros de la tarjeta SD</strong>: FAT, el formato
+        que entiende el PC, que es justo para lo que sirve una SD —sacarla y
+        leerla en él—. Va <em>vendorizado</em>, como littlefs
+        (<code>third_party/fatfs</code>).</td>
+    <td class="lic">BSD-1-Clause</td>
   </tr>
   <tr>
     <td><a href="https://sourceware.org/newlib/">newlib</a><br>
@@ -134,21 +144,61 @@
   <tr>
     <td><a href="https://www.libsdl.org/">SDL2</a><br>
         <span style="color:var(--fg-muted);font-size:0.9em">2.30.9</span></td>
-    <td>La <strong>ventana del micro simulado</strong>: cuando ejecutas un
-        programa con GUI en el PC, lo que ves es LVGL pintando sobre SDL2. Es lo
-        que permite desarrollar interfaces sin tener la placa delante.</td>
+    <td>La <strong>ventana de la GUI en el PC</strong> —la de la VM-C y la del
+        micro simulado, en Windows y en Linux—: cuando ejecutas un programa con
+        GUI en el PC, lo que ves es LVGL pintando sobre SDL2. Es lo que permite
+        desarrollar interfaces sin tener la placa delante.</td>
     <td class="lic">zlib</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/lz4/lz4">LZ4</a> (Yann Collet)<br>
+        <span style="color:var(--fg-muted);font-size:0.9em">1.9.5</span></td>
+    <td>El <strong>compresor de las capturas</strong> de pantalla
+        (<code>Gui.shot</code>): comprime la imagen por franjas antes de
+        escribirla. Viene dentro de LVGL.</td>
+    <td class="lic">BSD-2-Clause</td>
   </tr>
   <tr>
     <td><a href="https://fonts.google.com/specimen/Montserrat">Montserrat</a><br>
         <span style="color:var(--fg-muted);font-size:0.9em">tipografía</span></td>
     <td>La <strong>letra que ves en pantalla</strong>. LVGL la trae compilada en
-        varios tamaños y es la que usa <code>fontSize</code>, así que va dentro de
-        cada imagen de firmware. Además publicamos una versión en negrita como
+        varios tamaños y es la que usa <code>fontSize</code>, así que va dentro del
+        pack de la GUI (en el <code>GuiMini</code>, hasta 24&nbsp;px) y, en el PC,
+        de la VM-C y del micro simulado. Además publicamos una versión en negrita como
         fichero suelto (<code>samples/montserrat_26_bold.bin</code>) para que el
         ejemplo <code>FontLoadDemo</code> pueda enseñar la carga de fuentes en
         tiempo de ejecución.</td>
     <td class="lic">SIL OFL 1.1</td>
+  </tr>
+</table>
+
+<h2>La base de datos</h2>
+<table>
+  <tr><th>Proyecto</th><th>Qué hace en BasicPlus</th><th>Licencia</th></tr>
+  <tr>
+    <td><a href="https://sqlite.org/">SQLite</a><br>
+        <span style="color:var(--fg-muted);font-size:0.9em">3.53.4</span></td>
+    <td>El <strong>motor de la base de datos</strong> (el módulo
+        <code>SQLite</code> y su ORM): en las placas va en el
+        <code>SQLite.pack</code>, y en el PC, dentro del micro simulado. Es el
+        mismo motor en todas partes, así que el fichero <code>.db</code> de la
+        placa se abre igual en el PC.</td>
+    <td class="lic">Dominio público</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/xerial/sqlite-jdbc">sqlite-jdbc</a> (Xerial)<br>
+        <span style="color:var(--fg-muted);font-size:0.9em">3.46.0.0</span></td>
+    <td>El <strong>driver JDBC</strong> de SQLite, en el compilador: con él
+        abre, en sólo lectura, la base que declara un proyecto y contrasta las
+        entidades <code>@BD</code> con su esquema real.</td>
+    <td class="lic">Apache-2.0</td>
+  </tr>
+  <tr>
+    <td><a href="https://www.slf4j.org/">SLF4J</a><br>
+        <span style="color:var(--fg-muted);font-size:0.9em">1.7.36</span></td>
+    <td>La interfaz de registro (<em>logging</em>) que pide sqlite-jdbc: viaja
+        con él en el compilador y en el IDE.</td>
+    <td class="lic">MIT</td>
   </tr>
 </table>
 
@@ -168,10 +218,13 @@
     <td class="lic">BSD-3-Clause</td>
   </tr>
   <tr>
-    <td><a href="https://github.com/espressif/esp-idf">ESP-IDF</a> (Espressif)</td>
-    <td>La base del firmware de las <strong>ESP32</strong> (S3, C3, C5, C6 y P4):
-        sistema de particiones, PSRAM, MIPI-DSI y el resto de la plataforma; y,
-        desde V8, la WiFi con su pila TCP/IP (lwIP) y el Bluetooth (NimBLE).</td>
+    <td><a href="https://github.com/espressif/esp-idf">ESP-IDF</a> (Espressif)<br>
+        <span style="color:var(--fg-muted);font-size:0.9em">6.1.1</span></td>
+    <td>La base del firmware de las <strong>ESP32</strong> (S3, C3, C5, C6, P4 y
+        S31), todas con la misma versión: sistema de particiones, PSRAM, las
+        pantallas (la MIPI-DSI de la P4 y la RGB de la S31) y el resto de la
+        plataforma; y, desde V8, la WiFi con su pila TCP/IP (lwIP) y el
+        Bluetooth (NimBLE).</td>
     <td class="lic">Apache-2.0</td>
   </tr>
   <tr>
@@ -206,8 +259,17 @@
         <span style="color:var(--fg-muted);font-size:0.9em">1.0.5</span></td>
     <td>El <strong>puerto serie</strong> del IDE — por ahí viaja todo lo que se
         habla con la placa: subir programas, ejecutarlos, depurarlos y leer la
-        consola.</td>
+        consola. Y, desde V9, el de la VM Java: los puertos serie del PC que
+        abre un programa con <code>modPcUart.PcUART</code>.</td>
     <td class="lic">BSD</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/java-native-access/jna">JNA</a><br>
+        <span style="color:var(--fg-muted);font-size:0.9em">5.11.0</span></td>
+    <td>El <strong>puente de Java al sistema</strong>: con él, PureJavaComm
+        llama a las funciones de Windows o de Linux que abren y manejan el
+        puerto serie.</td>
+    <td class="lic">Apache-2.0 o LGPL-2.1, a elegir</td>
   </tr>
   <tr>
     <td><a href="https://asm.ow2.io/">ASM</a> (OW2)<br>
@@ -228,8 +290,9 @@
 <h2>Las herramientas con las que se construye</h2>
 <p>
   Sin nombrarlas una por una en una tabla, porque son el suelo sobre el que se
-  pisa: <strong>GCC</strong> y el <strong>Arm GNU Toolchain</strong>
-  (arm-none-eabi) para el código nativo y para el AOT; <strong>CMake</strong> y
+  pisa: <strong>GCC</strong>, el <strong>Arm GNU Toolchain</strong>
+  (arm-none-eabi) y el GCC de RISC-V de Espressif (riscv32-esp-elf) para el
+  código nativo y para el AOT; <strong>CMake</strong> y
   <strong>Make</strong> para construir los firmwares y la VM en C;
   <strong>Maven</strong> y el <strong>JDK</strong> para el compilador, la VM en
   Java y el IDE; y <strong>Git</strong>, que ha guardado cada paso de esto.
@@ -238,7 +301,7 @@
 <div class="note">
   <p>
     <strong>Sobre las licencias.</strong> Todas las de arriba son licencias
-    permisivas y se respetan sus condiciones. Los textos de licencia de lo que
+    permisivas (SQLite, de dominio público) y se respetan sus condiciones. Los textos de licencia de lo que
     viaja <em>dentro</em> del repositorio acompañan a su código —por ejemplo
     <code>bpgenvm-c/third_party/littlefs/LICENSE.md</code>—, y el detalle
     técnico de qué versión se usa y cómo se actualiza está en

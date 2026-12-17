@@ -86,10 +86,10 @@ PAGINAS = {
                 "all eleven boards; and a 48-hour run without a single error or restart."},
     "creditos.html": {
         "desc": "Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas "
-                "gráficas, un sistema operativo en tiempo real, los SDK y las herramientas—."},
+                "gráficas, una base de datos, un sistema operativo en tiempo real, los SDK y las herramientas—."},
     "en/creditos.html": {
         "desc": "BasicPlus credits and acknowledgements: the work of others it rests on — filesystems, graphics "
-                "libraries, a real-time operating system, the manufacturers' SDKs and the tools."},
+                "libraries, a database, a real-time operating system, the manufacturers' SDKs and the tools."},
     "bp-desde-dentro.html": {
         "desc": "Cómo está hecho BasicPlus por dentro: el compilador, el bytecode, las dos máquinas virtuales "
                 "(Java y C), el GC, el código nativo (AOT) y el firmware de las placas."},

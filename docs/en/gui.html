@@ -283,7 +283,7 @@
   <tr><th>VM</th><th>Render</th><th>Where</th></tr>
   <tr><td>miVM (Java)</td><td>Swing</td><td>PC — quick preview from the IDE</td></tr>
   <tr><td>VM-C (host)</td><td>LVGL + SDL window</td><td>PC — identical to the board render</td></tr>
-  <tr><td>VM-C (device)</td><td>LVGL (from the GUI pack) + display</td><td>Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare), ESP32-S31 (Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4)</td></tr>
+  <tr><td>VM-C (device)</td><td>LVGL (from the GUI pack) + display</td><td>Microcontroller with a display: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit and Waveshare), ESP32-P4X (kit), ESP32-S31 (Waveshare) and STM32U5G9J-DK2, with its display packs burnt (§23.4)</td></tr>
 </table>
 <p>
   All three execute the <strong>same bytecode</strong> and build the <strong>same widget model</strong>;
@@ -327,7 +327,7 @@
       large.</li>
   <li><strong>A good option is a display that includes the micro</strong> — like the boards with an
       integrated ESP32-P4; and, for small things, an SPI display like the one on the ESP32-C5-Touch-LCD-2.8
-      (240×320, touch) or the one on the ESP32-C6-LCD-1.3 (240×240, no touch). The five supported displays,
+      (240×320, touch) or the one on the ESP32-C6-LCD-1.3 (240×240, no touch). The supported displays,
       and what each one needs, are in §23.4.</li>
 </ul>
 <div class="note">
@@ -366,7 +366,7 @@
 <table>
   <tr><th></th><th><code>Gui.run()</code></th><th><code>Gui.start()</code></th></tr>
   <tr><td>What it does</td><td>Starts the loop <strong>and waits for it</strong>: it is <code>start()</code> + <code>join()</code>.</td><td>Starts the loop <strong>and returns</strong>.</td></tr>
-  <tr><td>When it returns</td><td>When the GUI ends. On the PC, when the window is closed; <strong>on a board there is no window to close</strong>: it only returns if a handler calls <code>Gui.stop()</code> or the IDE kills the program. In practice, whatever follows <code>run()</code> runs "when the application ends". <strong>Without a screen</strong> —in tests: the C VM with <code>--no-screen</code> or without LVGL, or miVM without a window (<code>-Djava.awt.headless=true</code>); and on Linux, both, without <code>DISPLAY</code>—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself.</td><td>Right away. The program stays alive while the loop runs, even if <code>Main</code> ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (<code>Gui.click</code>, §24.4) goes before <code>Gui.run()</code>, which handles it and returns; afterwards, it raises an error that says so.</td></tr>
+  <tr><td>When it returns</td><td>When the GUI ends. On the PC, when the window is closed; <strong>on a board there is no window to close</strong>: it only returns if a handler calls <code>Gui.stop()</code> or the IDE kills the program. In practice, whatever follows <code>run()</code> runs "when the application ends". <strong>Without a screen</strong> —in tests: the C VM with <code>--no-screen</code> or without LVGL, or the Java VM with <code>--no-screen</code> (what <code>bp run --no-screen</code> and <code>bp test</code> use); and on Linux, both, without <code>DISPLAY</code>—, as soon as there is nothing left to handle: it handles whatever is queued and returns, so a GUI program ends by itself.</td><td>Right away. The program stays alive while the loop runs, even if <code>Main</code> ends. Without a screen, the loop ends as soon as it has no work left, and nothing injected afterwards gets handled: a test click (<code>Gui.click</code>, §24.4) goes before <code>Gui.run()</code>, which handles it and returns; afterwards, it raises an error that says so.</td></tr>
   <tr><td>The main thread</td><td>Stays <strong>parked</strong> in the <code>join()</code>: it does nothing else until the GUI ends.</td><td><strong>Keeps running alongside</strong> the GUI: it can read sensors, wait, write into widgets…</td></tr>
   <tr><td>Where handlers run</td><td colspan="2">In both cases, <strong>on the GUI thread</strong> (a BP thread of its own, 8&nbsp;KB stack), never on the main one. Between iterations the loop sleeps for as long as LVGL asks, with a BP <code>sleep</code>, so it does not starve the other threads.</td></tr>
   <tr><td>To finish</td><td>From a handler, <code>Gui.stop()</code>.</td><td><code>Gui.stop()</code> asks the loop to end (does not wait; another thread or a handler may call it) and <code>Gui.join()</code> waits for it. A second <code>start()</code> does not start another loop.</td></tr>
@@ -439,8 +439,8 @@
 <p>
   <strong>The screen is the size of the panel.</strong> The <code>480x320</code> above is the <em>host</em>
   default; on the board <code>scr.width</code>/<code>scr.height</code> and the dump report the real panel
-  size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2 and on the S31, 1024×600 on the P4 (480×800 on
-  the Waveshare). The same
+  size: 240×320 on the C5, 240×240 on the C6, 800×480 on the DK2 and on the S31, 1024×600 on the P4 and on the
+  P4X (480×800 on the Waveshare). The same
   program gives a different dump on each display. To make the PC mimic a given board, the host C VM accepts
   <code>--screen=WxH</code> (§23.2).
 </p>
@@ -504,7 +504,7 @@ t.<span class="fn">align</span>(Gui.Align.TOP_MID, <span class="num">0</span>, <
   to group widgets; it supports optional scrolling via <code>scrollDir</code>
   (<code>Gui.ScrollDir.VER</code>, <code>HOR</code>, <code>BOTH</code> or <code>NONE</code>). <strong>Nothing scrolls unless
   the program asks for it</strong>: the screen, a panel and the page of a tab are born with <code>NONE</code> (V8.5; until then, on
-  the board they scrolled even though it said so). The list, the text field and the table do scroll: it is part of what they are.
+  the board they scrolled even with <code>scrollDir</code> at <code>NONE</code>). The list, the text field and the table do scroll: it is part of what they are.
 </p>
 <pre><code><span class="kw">var</span> p: Gui.<span class="type">Panel</span> := Gui.<span class="fn">Panel</span>(scr)
 p.x := <span class="num">10</span>
@@ -652,7 +652,7 @@ tv.active := <span class="num">1</span></code></pre>
 </p>
 <figure><img src="../img/gui/image.png" alt="Image"><figcaption>GuiImageDemo — two views of the same PNG asset.</figcaption></figure>
 <pre><code><span class="kw">var</span> img: Gui.<span class="type">Image</span> := Gui.<span class="fn">Image</span>()
-<span class="kw">var</span> ok: <span class="type">boolean</span> := img.<span class="fn">loadFile</span>(<span class="str">"testimg.png"</span>)   <span class="comment">// from the project (cwd or /app)</span>
+<span class="kw">var</span> ok: <span class="type">boolean</span> := img.<span class="fn">loadFile</span>(<span class="str">"testimg.png"</span>)   <span class="comment">// from the program's folder (if not there, from the packs)</span>
 
 <span class="kw">var</span> v: Gui.<span class="type">ImageView</span> := Gui.<span class="fn">ImageView</span>(scr)
 v.<span class="fn">setImage</span>(img)</code></pre>
@@ -844,9 +844,9 @@ l.<span class="fn">setFont</span>(fid)</code></pre>
 <p>
   The handler returns, the GUI stays alive, and the task can <strong>update widgets
   directly</strong>: each GUI operation (<code>setText</code>…) is done whole, with no other thread cutting in.
-  On the PC and on almost every display board, BP threads take turns by quanta on a single processor; on the P4,
-  which since V7 runs two at once, one per core (<code>vm.runs</code>,
-  <a href="guia-ide.html#entorno">IDE guide §9.3</a>), the VM hands every GUI call to the first of the two
+  On the PC and on the single-core display boards (the C5, the C6 and the DK2), BP threads take turns by quanta
+  on a single processor; on the dual-core ones —the P4, the P4X and the S31— the VM runs two at once, one per core (<code>vm.runs</code>,
+  <a href="guia-ide.html#entorno">IDE guide §9.3</a>), and hands every GUI call to the first of the two
   —the display's—, with nothing for the program to do.
   Full demo: <code>samples/GuiAsyncDemo.bp</code>.
 </p>
@@ -865,8 +865,9 @@ l.<span class="fn">setFont</span>(fid)</code></pre>
   board as is. With <code>"name": "boton1"</code> and no <code>"clic"</code>, the handler is
   <em>derived</em>: <code>boton1_onClick</code> / <code>boton1_onChange</code> (and the widget is assigned to
   the window's <code>boton1</code> property, if it declares one). An explicit <code>"clic"</code> wins over the
-  derived name. An explicit name that does not exist shows up on press
-  (<code>[bpvm] evento: slot -1 no resoluble … — descartado</code>); a derived name that does not exist is
+  derived name. An explicit name that does not exist shows up on press:
+  <code>[bpvm] evento: slot -1 no resoluble … — descartado</code> (event: slot -1 cannot be resolved …
+  — discarded); a derived name that does not exist is
   silently ignored, which is the normal case (a button rarely has an <code>onChange</code>).
 </p>
 <div class="note">
@@ -954,7 +955,7 @@ scr.onKey := screen::key
 <span class="kw">end</span> key</code></pre>
 <p>
   <strong>On the PC</strong>, the keyboard and the mouse are those of the window, and only with the simulated ones of
-  <code>Air.Bluetooth</code> connected («Teclado simulado» and «Ratón simulado»), as on a board: with no keyboard connected
+  <code>Air.Bluetooth</code> connected —«Teclado simulado» (simulated keyboard) and «Ratón simulado» (simulated mouse)—, as on a board: with no keyboard connected
   the window does not type, not even the Swing one. With «Ratón simulado», the PC mouse stops acting as a touch screen and
   acts as a mouse, with the GUI's arrow in the window of the VM-C and the simulated micro (doing both, every click would
   count twice); without it, it acts as a touch screen, as always. <strong>On the boards with Bluetooth and a
@@ -1058,7 +1059,7 @@ scr.onKey := screen::key
 </div>
 <p>
   To make the application start <strong>when the board powers up</strong>, with no PC, use autorun from
-  the explorer console:
+  the device explorer's console:
 </p>
 <pre><code>/&gt; autorun MyApp      (and to remove it:  autorun off)</code></pre>
 <p>
@@ -1069,7 +1070,7 @@ scr.onKey := screen::key
 
 <h3 id="ej-pantalla">23.4 The displays, their packs and rotation</h3>
 <p>
-  Six boards with a display. On all of them the screen is the size of the panel (§19.1):
+  These are the boards with a display. On all of them the screen is the size of the panel (§19.1):
 </p>
 <table>
   <tr><th>Board</th><th>Panel</th><th>Size</th><th>Touch</th></tr>
@@ -1077,6 +1078,7 @@ scr.onKey := screen::key
   <tr><td>Waveshare ESP32-C6-LCD-1.3</td><td>ST7789, SPI, 1.3"</td><td>240×240</td><td>no</td></tr>
   <tr><td>ESP32-P4-Function-EV</td><td>EK79007, MIPI-DSI, 7"</td><td>1024×600</td><td>yes</td></tr>
   <tr><td>Waveshare ESP32-P4 Touch-LCD-4.3</td><td>ST7701, MIPI-DSI, 4.3"</td><td>480×800 (portrait)</td><td>yes</td></tr>
+  <tr><td>ESP32-P4X-Function-EV</td><td>EK79007, MIPI-DSI, 7"</td><td>1024×600</td><td>yes</td></tr>
   <tr><td>Waveshare ESP32-S31-Touch-LCD-4.3C</td><td>16-bit RGB, 4.3"</td><td>800×480</td><td>yes</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td>LTDC, 5"</td><td>800×480</td><td>yes</td></tr>
 </table>
@@ -1096,12 +1098,12 @@ scr.onKey := screen::key
       <code>GuiMini.pack</code> —the same LVGL with room for 256 widgets (§25), fonts up to 24&nbsp;px (§21.2) and
       screenshots of up to 40&nbsp;KB (§23.5)—. One or the other, not both.</li>
   <li><strong>the driver of its display</strong>, which publishes itself under the <code>'PANT'</code> mark: on the
-      P4, the S31 and the DK2 the image carries it (their MIPI-DSI, RGB and LTDC); on the C5 and the C6 it is another
+      P4 and the P4X, the S31 and the DK2 the image carries it (their MIPI-DSI, RGB and LTDC); on the C5 and the C6 it is another
       pack, <code>DriverSpi.pack</code>, the generic driver for SPI displays, which reads the board from a few ENV lines
       (below).</li>
   <li><strong>a RAM block for the native engines</strong>: <code>packRam=&lt;KB&gt;</code> in the ENV (or
       <code>SQLite=&lt;MB&gt;</code>, the database one, which works the same). Without it no engine loads —neither
-      the GUI nor SQLite—, and the IDE's INFO says so on its «RAM packs» line. The block is shared by every engine:
+      the GUI nor SQLite—, and the IDE's INFO says so on its «Packs RAM» line. The block is shared by every engine:
       the GUI's asks for about 380&nbsp;KB (<code>GuiMini</code> and <code>DriverSpi</code> together, about 130), and
       if you also use SQLite, add its share.</li>
 </ul>
@@ -1109,22 +1111,22 @@ scr.onKey := screen::key
   <tr><th>Board</th><th>Packs</th><th>In the ENV</th></tr>
   <tr><td>ESP32-C5 (Waveshare 2.8")</td><td><code>Gui.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=512</code> and the lines of its display (below)</td></tr>
   <tr><td>ESP32-C6 (Waveshare 1.3")</td><td><code>Stdlib.pack</code> + <code>GuiMini.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=136</code> and the lines of its display (below)</td></tr>
-  <tr><td>ESP32-P4 (the kit and the Waveshare)</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (or <code>packRam=&lt;KB&gt;</code>); on the Waveshare, also <code>display=st7701</code></td></tr>
+  <tr><td>ESP32-P4 (the kit and the Waveshare) and ESP32-P4X (the kit)</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (or <code>packRam=&lt;KB&gt;</code>); on the Waveshare, also <code>display=st7701</code></td></tr>
   <tr><td>ESP32-S31 (Waveshare 4.3")</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (or <code>packRam=&lt;KB&gt;</code>)</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td><code>Stdlib.pack</code> (recommended) + <code>Gui.pack</code></td><td><code>packRam=768</code></td></tr>
 </table>
 <p>
   The packs come in the <code>packs/</code> folder of the BasicPlus package, and the same <code>Gui.pack</code>
-  serves the four boards that use it: when burning it, the IDE keeps the engine of the board in front of it.
+  serves every board that uses it: when burning it, the IDE keeps the engine of the board in front of it.
   Neither the LVGL pack nor the driver pack carries the standard library (V7): the board takes <code>Gui.mod</code>
   and its companions from the <code>Stdlib.pack</code>, if it is burnt —from the flash, without spending RAM—, or
   from <code>/lib</code>, into RAM. On the C6 the <code>Stdlib.pack</code> is a must: without it the GUI does not
   fit.
 </p>
 <p>
-  They are burnt from the IDE —the <em>Placa</em> button, «Copiar pack a la placa…»
+  They are burnt from the IDE —the <em>Board</em> button, «Copy Pack to the Board…»
   (<a href="guia-ide.html#packs-panel">IDE guide §10.3</a>)— <strong>after</strong> setting the ENV (the
-  <em>Entorno</em> button, <a href="guia-ide.html#entorno">§9.3</a>) and resetting the board: the ENV is read at
+  <em>Environment</em> button, <a href="guia-ide.html#entorno">§9.3</a>) and resetting the board: the ENV is read at
   boot, and each engine is sealed for the RAM block the board has when it is burnt (if you change
   <code>packRam=</code> later, burn it again). Step by step, and when to burn again, in
   «<a href="INSTALAR_FIRMWARE.md#packs">The board's packs</a>» (INSTALAR_FIRMWARE).
@@ -1175,7 +1177,7 @@ packRam=136</code></pre>
 <p>
   What every driver provides —<code>init</code>, <code>size</code>, <code>flush</code> and, if it can,
   <code>rotate</code> and <code>touch</code>— is the <code>'PANT'</code> contract, the same for
-  <code>DriverSpi</code> as for the image drivers of the P4, the S31 and the DK2: that is why the same LVGL pack serves
+  <code>DriverSpi</code> as for the image drivers of the P4, the P4X, the S31 and the DK2: that is why the same LVGL pack serves
   them all.
 </p>
 
@@ -1190,19 +1192,23 @@ packRam=136</code></pre>
   <tr><td>the LVGL pack is not there</td><td><code>GUI: this board has no 'LVGL' pack burned (the GUI comes with the pack)</code></td><td>30013</td></tr>
   <tr><td>the LVGL pack is there, but its engine did not load: no <code>packRam=</code> in the ENV, or the block changed since it was burnt</td><td><code>GUI: the GUI pack is there, but its engine did not load: packRam= is missing from the ENV</code> —or, after the colon, the engine's warning (<code>relocated for ANOTHER address — burn it again from the IDE</code>) or <code>look at the board's log</code></td><td>30013</td></tr>
   <tr><td>the display driver is not there (on the C5 and the C6, <code>DriverSpi.pack</code>)</td><td><code>GUI: no screen driver ('PANT'): burn this board's driver pack</code></td><td>30013</td></tr>
-  <tr><td>an ENV line of the display is wrong</td><td>the reason, by name, as the driver writes it (in Spanish): <code>GUI: screen: ENV lcd: falta 'dc'</code></td><td>30013</td></tr>
+  <tr><td>an ENV line of the display is wrong</td><td>the reason, by name, as the driver writes it (in Spanish): <code>GUI: screen: ENV lcd: falta 'dc'</code> (ENV lcd: 'dc' is missing)</td><td>30013</td></tr>
   <tr><td>the display does not start</td><td><code>GUI: the screen did not start: its driver failed to initialize (the reason, in the log)</code></td><td>30011</td></tr>
   <tr><td>on a Linux PC, the screen does not answer: <code>DISPLAY</code> points to an X server that is not there (an <code>ssh -X</code> with no X server at the other end; without <code>DISPLAY</code> it is not an error: it goes on without a window, §23.2)</td><td><code>GUI: the screen does not answer (DISPLAY=:99): to run without a window, --no-screen</code></td><td>30014</td></tr>
 </table>
 <p>
+  The texts come out in the board's language (<code>language=</code> in its ENV; without the key, in English)
+  and, on the PC, in the system's —the reason <code>DriverSpi</code> gives for a wrong line, in Spanish—; the
+  code is the same, and it is what a test looks at (<code>e.code</code>).
   The rest is in the board's log: which engines it loaded and, if one did not, why.
 </p>
 
 <h4 id="ej-rotacion">The P4 panel, the C6 and rotation</h4>
 <p>
-  The ESP32-P4 firmware is a <strong>single image</strong> with a panel catalog: it picks one when the GUI
+  The ESP32-P4 firmware is a <strong>single image</strong> for the kit and the Waveshare (the P4X has its own,
+  from the same code), with a panel catalog: it picks one when the GUI
   starts by reading the <code>display</code> key of the <strong>board environment</strong> (the IDE's
-  <em>Entorno</em> button, <a href="guia-ide.html#entorno">IDE guide §9.3</a>). With no key, or an unknown
+  <em>Environment</em> button, <a href="guia-ide.html#entorno">IDE guide §9.3</a>). With no key, or an unknown
   value, it uses the default panel, the kit's (<code>ek79007</code>). The C6 has no touch: its GUI is output only
   (indicators, charts, status); and it has no PSRAM, so it carries the small pack and the standard library in
   flash, and with <code>packRam=136</code> its VM is left with about 127&nbsp;KB (63 of heap).
@@ -1214,7 +1220,7 @@ packRam=136</code></pre>
 <p>
   The rotation swaps the logical dimensions and the touch panel is transformed automatically —
   <code>align</code> keeps working with no changes. The natural place to call it is at the start, before
-  creating widgets. It rotates on all five boards —the DK2, since V7—, on the LVGL host and in the Swing
+  creating widgets. It rotates on every board with a display —the DK2, since V7—, on the LVGL host and in the Swing
   preview; and the rotation lasts as long as the program: the next one starts at 0°.
 </p>
 <p>
@@ -1228,13 +1234,14 @@ packRam=136</code></pre>
 <p>
   <code>Gui.shot(path): integer</code> writes the screen <strong>as LVGL drew it</strong> to a
   <code>.shot</code> file (RGB565 in strips, compressed; format in <code>docs/SHOT_FORMAT.md</code>) and
-  returns the bytes written. It goes through the same path on the host (with a window or
-  <code>--no-screen</code>), on miVM and on the five displays; the one that counts is LVGL's (the PC's C VM, the
+  returns the bytes written. It goes through the same path on the host and on miVM (with a window or with
+  <code>--no-screen</code>) and on every board with a display; the one that counts is LVGL's (the PC's C VM, the
   simulated micro or the board): the Java VM's is that of its preview, an approximation (it does not paint a
   <code>Chart</code> or a <code>Led</code>, and the fonts are the PC's). On failure it throws a catchable
-  <code>RuntimeError</code>: «sin pantalla» (C VM built without LVGL), «error de
-  escritura», «no cabe en el tope de captura» (256&nbsp;KB; 40 with <code>GuiMini</code>, the C6's pack) or «sin
-  memoria».
+  <code>RuntimeError</code>: «sin pantalla» (no screen: the C VM built without LVGL, or the Java VM started
+  with <code>-Djava.awt.headless=true</code>; without a window, use <code>--no-screen</code>, which does capture),
+  «error de escritura» (write error), «no cabe en el tope de captura» (it does not fit the capture limit:
+  256&nbsp;KB; 40 with <code>GuiMini</code>, the C6's pack) or «sin memoria» (out of memory).
 </p>
 <pre><code>Gui.<span class="fn">start</span>()
 <span class="fn">sleep</span>(<span class="num">300</span>)                          <span class="comment">// pump BEFORE capturing</span>
@@ -1255,8 +1262,8 @@ Gui.<span class="fn">join</span>()</code></pre>
   the board sends it in chunks, between its output— or, without the IDE, with <code>bp placa</code> (V8.5, §16 of the
   reference). On the PC, <code>bp png</code> turns it into a PNG:
 </p>
-<pre><code>bp placa COM22 get MyApp.shot   (downloads it from the board at COM22)
-bp png MyApp.shot               (leaves MyApp.png next to it)</code></pre>
+<pre><code>bp placa COM22 get /app/MyApp.shot   (downloads it from the board at COM22)
+bp png MyApp.shot                    (leaves MyApp.png next to it)</code></pre>
 <p>
   Measured sizes: C6 ~3&nbsp;KB, DK2 ~7&nbsp;KB, P4 ~9&nbsp;KB. The image is the proof for the eye; the
   automatic oracle is still the tree (<code>toJson()</code>, §24.2). Demo: <code>samples/GuiShot.bp</code>.
@@ -1422,8 +1429,9 @@ end PruebaGui</code></pre>
     label "Pulsa" [-1x-1 align=4 +0,0]</code></pre>
 <p>
   The whole project, with another test: <code>samples/pruebas</code>. The old names (<code>Gui.__guiClick</code>,
-  <code>Gui.__guiChange</code>, <code>Gui.__guiDumpTree</code>) still work; on a board with the library from before V8.5,
-  only those: the new ones come with its <code>Stdlib.pack</code>.
+  <code>Gui.__guiChange</code>, <code>Gui.__guiDumpTree</code>) still work. On a board with the library from before V8.5,
+  <code>Gui.click</code> and <code>Gui.change</code> are not there (<code>Gui.dumpTree()</code> is, because it goes
+  inside the program): they come with its <code>Stdlib.pack</code> or with a V8.5 or later image.
 </p>
 
 <!-- ============================================================ -->
@@ -1481,16 +1489,16 @@ end PruebaGui</code></pre>
   <code>.bin</code> with the Latin-1 range and load it with <code>loadFont</code>.
 </p>
 
-<h3>The touch panel's I2C bus is shared (P4, S31 and DK2)</h3>
+<h3>The touch panel's I2C bus is shared (P4, P4X, S31 and DK2)</h3>
 <p>
-  On the P4, the S31 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel
-  —I2C&nbsp;0 on the P4 (SDA 7, SCL 8) and on the S31 (SDA 0, SCL 1), I2C&nbsp;2 on the DK2 (PF0 and PF1, pins 80
+  On the P4, the P4X, the S31 and the DK2 the display driver lives in the image, and the I2C bus of its touch panel
+  —I2C&nbsp;0 on the P4 and the P4X (SDA 7, SCL 8) and on the S31 (SDA 0, SCL 1), I2C&nbsp;2 on the DK2 (PF0 and PF1, pins 80
   and 81)— <strong>belongs to the board and is shared</strong> (V7), at 100&nbsp;kHz: a program opens it with those
   pins (or with <code>-1</code>, "whatever it has") and talks to its own devices on it. With other pins or at
-  another speed it gets an error by name —«el I2C
-  0 es sda 7, scl 8 a 100 kHz (la imagen: el táctil de la pantalla): pides sda 20»—, and it cannot release it. The
-  display's other pins —on the P4, backlight and reset; on the DK2, the backlight and the LTDC ones, among
-  others— are not the program's: «el pin 26 de esp32p4 es de la pantalla: no se puede usar». How a bus is shared,
+  another speed it gets an error by name —«the I2C
+  0 is sda 7, scl 8 at 100 kHz (the image: the screen's touch panel): you ask for sda 20»—, and it cannot release it. The
+  display's other pins —on the P4 and the P4X, backlight and reset; on the DK2, the backlight and the LTDC ones, among
+  others— are not the program's: «the esp32p4 pin 26 belongs to the screen: it cannot be used». How a bus is shared,
   in the
   <a href="referencia.html#stdlib-i2c">reference, §14.3</a>.
 </p>
@@ -1500,7 +1508,7 @@ end PruebaGui</code></pre>
   On the board —and on the PC's C VM— the model has room for <strong>512</strong> live widgets at a time
   (<strong>256</strong> with <code>GuiMini</code>, the C6's pack), the screen included; what you remove with
   <code>delete()</code> frees its slot. Past that, the constructor throws a catchable <code>RuntimeError</code>
-  —«Gui: no caben mas widgets: esta GUI tiene sitio para 256»— instead of leaving the widget unpainted without a
+  —«Gui: no more widgets fit: this GUI has room for 256»— instead of leaving the widget unpainted without a
   word, as up to V6. miVM has no limit.
 </p>
 

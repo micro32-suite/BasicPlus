@@ -20,4 +20,4 @@ BasicPlus is a statically typed, object-oriented language with a modern BASIC sy
 ## Optional
 
 - [Home page](https://micro32-suite.github.io/BasicPlus/en/index.html.md): Language, graphical interface and database, together, for microcontrollers: debug on the PC and the same program runs on Raspberry Pi Pico 2, ESP32 and STM32.
-- [Credits](https://micro32-suite.github.io/BasicPlus/en/creditos.html.md): BasicPlus credits and acknowledgements: the work of others it rests on — filesystems, graphics libraries, a real-time operating system, the manufacturers' SDKs and the tools.
+- [Credits](https://micro32-suite.github.io/BasicPlus/en/creditos.html.md): BasicPlus credits and acknowledgements: the work of others it rests on — filesystems, graphics libraries, a database, a real-time operating system, the manufacturers' SDKs and the tools.

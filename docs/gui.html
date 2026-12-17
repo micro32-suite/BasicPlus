@@ -283,7 +283,7 @@
   <tr><th>VM</th><th>Render</th><th>Dónde</th></tr>
   <tr><td>miVM (Java)</td><td>Swing</td><td>PC — vista previa rápida desde el IDE</td></tr>
   <tr><td>VM-C (host)</td><td>LVGL + ventana SDL</td><td>PC — idéntica al render de la placa</td></tr>
-  <tr><td>VM-C (device)</td><td>LVGL (del pack de la GUI) + pantalla</td><td>Microcontrolador con pantalla: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit y Waveshare), ESP32-S31 (Waveshare) y STM32U5G9J-DK2, con los packs de su pantalla grabados (§23.4)</td></tr>
+  <tr><td>VM-C (device)</td><td>LVGL (del pack de la GUI) + pantalla</td><td>Microcontrolador con pantalla: ESP32-C5-Touch-LCD-2.8, ESP32-C6-LCD-1.3, ESP32-P4 (kit y Waveshare), ESP32-P4X (kit), ESP32-S31 (Waveshare) y STM32U5G9J-DK2, con los packs de su pantalla grabados (§23.4)</td></tr>
 </table>
 <p>
   Las tres ejecutan el <strong>mismo bytecode</strong> y construyen el <strong>mismo modelo</strong> de
@@ -302,7 +302,7 @@
 <ul>
   <li><strong>Vista previa en el PC</strong> — desde el IDE, o por línea de comandos con la VM-C compilada
       con render LVGL (<code>make&nbsp;LVGL=1</code>) y una ventana SDL.</li>
-  <li><strong>En la placa</strong> — botón <em>Run on Device</em> del IDE; sube el <code>.mod</code> y los
+  <li><strong>En la placa</strong> — botón <em>En la placa</em> del IDE; sube el <code>.mod</code> y los
       <code>resources/</code> del proyecto y lo ejecuta sobre la pantalla real. Ver la
       <a href="guia-ide.html">Guía del IDE</a>. Antes, una vez por placa, se graban los packs de su pantalla:
       desde V7, LVGL no va en la imagen del firmware (§23.4).</li>
@@ -327,7 +327,7 @@
       grande.</li>
   <li><strong>Una buena opción son las pantallas que incluyen un micro</strong> — como las placas con
       ESP32-P4 integrado; y, para lo pequeño, una pantalla SPI como la de la ESP32-C5-Touch-LCD-2.8 (240×320,
-      táctil) o la de la ESP32-C6-LCD-1.3 (240×240, sin táctil). Las cinco pantallas soportadas, y lo que
+      táctil) o la de la ESP32-C6-LCD-1.3 (240×240, sin táctil). Las pantallas soportadas, y lo que
       necesita cada una, en §23.4.</li>
 </ul>
 <div class="note">
@@ -365,7 +365,7 @@
 <table>
   <tr><th></th><th><code>Gui.run()</code></th><th><code>Gui.start()</code></th></tr>
   <tr><td>Qué hace</td><td>Arranca el lazo <strong>y lo espera</strong>: es <code>start()</code> + <code>join()</code>.</td><td>Arranca el lazo <strong>y vuelve</strong>.</td></tr>
-  <tr><td>Cuándo vuelve</td><td>Cuando la GUI termina. En el PC, al cerrar la ventana; <strong>en la placa no hay ventana que cerrar</strong>: sólo vuelve si un handler llama a <code>Gui.stop()</code> o si el IDE mata el programa. En la práctica, lo que va después de <code>run()</code> corre «al terminar la aplicación». <strong>Sin pantalla</strong> —en las pruebas: la VM-C con <code>--no-screen</code> o sin LVGL, o miVM sin ventana (<code>-Djava.awt.headless=true</code>); y en Linux, las dos, sin <code>DISPLAY</code>—, en cuanto no le queda nada que atender: atiende lo que haya en la cola y vuelve, y así un programa con GUI acaba solo.</td><td>En seguida. El programa sigue vivo mientras el lazo corra, aunque <code>Main</code> termine. Sin pantalla, el lazo acaba en cuanto no le queda trabajo, y lo que se inyecte después no lo atiende nadie: un clic de prueba (<code>Gui.click</code>, §24.4) va antes de<code>Gui.run()</code>, que lo atiende y vuelve; después, da un error que lo dice.</td></tr>
+  <tr><td>Cuándo vuelve</td><td>Cuando la GUI termina. En el PC, al cerrar la ventana; <strong>en la placa no hay ventana que cerrar</strong>: sólo vuelve si un handler llama a <code>Gui.stop()</code> o si el IDE mata el programa. En la práctica, lo que va después de <code>run()</code> corre «al terminar la aplicación». <strong>Sin pantalla</strong> —en las pruebas: la VM-C con <code>--no-screen</code> o sin LVGL, o la VM Java con <code>--no-screen</code> (lo que usan <code>bp run --no-screen</code> y <code>bp test</code>); y en Linux, las dos, sin <code>DISPLAY</code>—, en cuanto no le queda nada que atender: atiende lo que haya en la cola y vuelve, y así un programa con GUI acaba solo.</td><td>En seguida. El programa sigue vivo mientras el lazo corra, aunque <code>Main</code> termine. Sin pantalla, el lazo acaba en cuanto no le queda trabajo, y lo que se inyecte después no lo atiende nadie: un clic de prueba (<code>Gui.click</code>, §24.4) va antes de <code>Gui.run()</code>, que lo atiende y vuelve; después, da un error que lo dice.</td></tr>
   <tr><td>El hilo principal</td><td>Se queda <strong>parado</strong> en el <code>join()</code>: no hace nada más hasta que la GUI acaba.</td><td><strong>Sigue corriendo a la vez</strong> que la GUI: puede leer sensores, esperar, escribir en los widgets…</td></tr>
   <tr><td>Dónde corren los handlers</td><td colspan="2">En los dos casos, <strong>en el hilo del GUI</strong> (un hilo BP propio, con 8&nbsp;KB de pila), nunca en el principal. El lazo duerme entre vueltas lo que LVGL le pide, con un <code>sleep</code> de BP, así que no le quita tiempo a los demás hilos.</td></tr>
   <tr><td>Para terminar</td><td>Desde un handler, <code>Gui.stop()</code>.</td><td><code>Gui.stop()</code> pide al lazo que termine (no espera; puede llamarla otro hilo o un handler) y <code>Gui.join()</code> espera a que lo haga. Una segunda llamada a <code>start()</code> no arranca otro lazo.</td></tr>
@@ -438,8 +438,8 @@
 <p>
   <strong>El screen mide lo que mide el panel.</strong> El <code>480x320</code> de arriba es el tamaño por
   defecto del <em>host</em>; en la placa <code>scr.width</code>/<code>scr.height</code> y el volcado dicen el
-  tamaño real del panel: 240×320 en la C5, 240×240 en la C6, 800×480 en la DK2 y en la S31, 1024×600 en el P4
-  (480×800 en la Waveshare).
+  tamaño real del panel: 240×320 en la C5, 240×240 en la C6, 800×480 en la DK2 y en la S31, 1024×600 en la P4
+  y en la P4X (480×800 en la Waveshare).
   El mismo programa da un volcado distinto en cada pantalla. Para que el PC imite a una placa concreta, la
   VM-C de host acepta <code>--screen=WxH</code> (§23.2).
 </p>
@@ -501,7 +501,7 @@ t.<span class="fn">align</span>(Gui.Align.TOP_MID, <span class="num">0</span>, <
   <code>setBounds(x,&nbsp;y,&nbsp;w,&nbsp;h)</code>—. Un <code>Gui.Panel</code> es un contenedor simple para agrupar
   widgets; admite scroll opcional con <code>scrollDir</code> (<code>Gui.ScrollDir.VER</code>, <code>HOR</code>,
   <code>BOTH</code> o <code>NONE</code>). <strong>Nada se desplaza si el programa no lo pide</strong>: la pantalla, un panel y la
-  página de una pestaña nacen con <code>NONE</code> (V8.5; hasta entonces, en la placa se desplazaban aunque lo dijera). La lista,
+  página de una pestaña nacen con <code>NONE</code> (V8.5; hasta entonces, en la placa se desplazaban aunque su <code>scrollDir</code> dijera <code>NONE</code>). La lista,
   el campo de texto y la tabla sí se desplazan: es parte de lo que son.
 </p>
 <pre><code><span class="kw">var</span> p: Gui.<span class="type">Panel</span> := Gui.<span class="fn">Panel</span>(scr)
@@ -648,7 +648,7 @@ tv.active := <span class="num">1</span></code></pre>
 </p>
 <figure><img src="img/gui/image.png" alt="Imagen"><figcaption>GuiImageDemo — dos vistas del mismo asset PNG.</figcaption></figure>
 <pre><code><span class="kw">var</span> img: Gui.<span class="type">Image</span> := Gui.<span class="fn">Image</span>()
-<span class="kw">var</span> ok: <span class="type">boolean</span> := img.<span class="fn">loadFile</span>(<span class="str">"testimg.png"</span>)   <span class="comment">// del proyecto (cwd o /app)</span>
+<span class="kw">var</span> ok: <span class="type">boolean</span> := img.<span class="fn">loadFile</span>(<span class="str">"testimg.png"</span>)   <span class="comment">// de la carpeta del programa (si no está, de los packs)</span>
 
 <span class="kw">var</span> v: Gui.<span class="type">ImageView</span> := Gui.<span class="fn">ImageView</span>(scr)
 v.<span class="fn">setImage</span>(img)</code></pre>
@@ -837,9 +837,9 @@ l.<span class="fn">setFont</span>(fid)</code></pre>
 <p>
   El handler vuelve, la GUI sigue viva, y la tarea puede <strong>actualizar widgets
   directamente</strong>: cada operación de la GUI (<code>setText</code>…) se hace entera, sin que otro hilo la corte.
-  En el PC y en casi todas las placas con pantalla los threads de BP se turnan por cuantos en un solo procesador;
-  en la P4, que desde V7 ejecuta dos a la vez, uno por núcleo (<code>vm.runs</code>,
-  <a href="guia-ide.html#entorno">guía del IDE §9.3</a>), la VM pasa cada llamada a la GUI al primero de los dos
+  En el PC y en las placas con pantalla de un solo núcleo (la C5, la C6 y la DK2), los threads de BP se turnan
+  por cuantos en un solo procesador; en las de dos —la P4, la P4X y la S31—, la VM ejecuta dos a la vez, uno por núcleo (<code>vm.runs</code>,
+  <a href="guia-ide.html#entorno">guía del IDE §9.3</a>), y pasa cada llamada a la GUI al primero de los dos
   —el de la pantalla—, sin que el programa tenga que hacer nada.
   Demo completa: <code>samples/GuiAsyncDemo.bp</code>.
 </p>
@@ -864,9 +864,9 @@ l.<span class="fn">setFont</span>(fid)</code></pre>
 </p>
 <div class="note">
   <p>El <code>.win</code> y sus imágenes/fuentes van en la carpeta <code>resources/</code> del proyecto; el IDE los
-  sube al dispositivo junto con el programa (ver <a href="guia-ide.html">Guía del IDE</a>). En el PC, con <em>Run</em> y con
+  sube al dispositivo junto con el programa (ver <a href="guia-ide.html">Guía del IDE</a>). En el PC, con <em>Ejecutar</em> y con
   <code>bp run</code>, el programa los encuentra en su pack (<code>"out": "pack"</code> en el <code>.bpbuild</code>);
-  <em>Run Window</em> los copia él.</p>
+  <em>Con ventana</em> los copia él.</p>
 </div>
 
 <h3 id="ev-codigo">22.5 Suscribir desde código (sin <code>.win</code>)</h3>
@@ -997,7 +997,7 @@ scr.onKey := pant::tecla
 
 <h3 id="ej-preview">23.1 Vista previa en el PC (miVM / Swing)</h3>
 <p>
-  El botón <em>Run</em> del IDE ejecuta el programa en la VM Java y pinta los widgets con Swing. Es la vuelta
+  El botón <em>Ejecutar</em> del IDE ejecuta el programa en la VM Java y pinta los widgets con Swing. Es la vuelta
   más rápida para iterar el layout y la lógica. Al ser una <em>aproximación</em> (widgets Swing, no LVGL),
   tiene dos límites, detallados en §25: no renderiza fuentes <code>.bin</code> cargadas y no copia la carpeta
   <code>resources/</code>, así que los formularios <code>.win</code> se prueban con el programa en pack
@@ -1012,7 +1012,7 @@ scr.onKey := pant::tecla
   las opciones de abajo van delante del programa (<code>bp run --c --screen=240x240 MiApp.bp</code>), y las rutas
   relativas del programa (sus ficheros, imágenes, <code>.win</code>) son desde la carpeta en que se lanza, o la de
   <code>--basedir</code>. Desde el IDE es el
-  botón <em>Run Window</em>, que lo prepara y la lanza por ti:
+  botón <em>Con ventana</em>, que lo prepara y la lanza por ti:
 </p>
 <pre><code>bp run --c MiApp.bp</code></pre>
 <p>Opciones útiles:</p>
@@ -1036,10 +1036,10 @@ scr.onKey := pant::tecla
 
 <h3 id="ej-placa">23.3 En la placa</h3>
 <p>
-  El botón <em>Run on Device</em> del IDE lo hace todo: compila, sube al dispositivo el programa, las
+  El botón <em>En la placa</em> del IDE lo hace todo: compila, sube al dispositivo el programa, las
   dependencias de stdlib que falten y la carpeta <code>resources/</code> del proyecto (los <code>.win</code>
   van tal cual, §22.4), y lo ejecuta sobre la pantalla real. Los <code>print</code>
-  salen por la consola del IDE; <em>Stop</em> (Ctrl+F2) mata la ejecución.
+  salen por la consola del IDE; <em>Parar</em> (Ctrl+F2) mata la ejecución.
 </p>
 <div class="note">
   <p><strong>Lo que no sube es la pantalla.</strong> Desde V7 la GUI de la placa llega en packs —el motor, LVGL, y
@@ -1048,18 +1048,18 @@ scr.onKey := pant::tecla
 </div>
 <p>
   Para que la aplicación arranque <strong>al encender la placa</strong>, sin PC, se usa el autorun desde la
-  consola del explorer:
+  consola del explorador de dispositivo:
 </p>
 <pre><code>/&gt; autorun MiApp      (y para quitarlo:  autorun off)</code></pre>
 <p>
-  Al acabar un programa —bien, con un error o con <em>Stop</em>—, la placa le deja al siguiente la pantalla
+  Al acabar un programa —bien, con un error o con <em>Parar</em>—, la placa le deja al siguiente la pantalla
   limpia: una pantalla nueva, sin los widgets, los colores ni los eventos del anterior, y a 0°. Desde V7 ya no
   hace falta resetear la placa entre una ejecución y otra.
 </p>
 
 <h3 id="ej-pantalla">23.4 Las pantallas, sus packs y la rotación</h3>
 <p>
-  Seis placas con pantalla. En todas el screen mide lo que mide el panel (§19.1):
+  Éstas son las placas con pantalla. En todas el screen mide lo que mide el panel (§19.1):
 </p>
 <table>
   <tr><th>Placa</th><th>Panel</th><th>Tamaño</th><th>Táctil</th></tr>
@@ -1067,6 +1067,7 @@ scr.onKey := pant::tecla
   <tr><td>Waveshare ESP32-C6-LCD-1.3</td><td>ST7789, SPI, 1.3"</td><td>240×240</td><td>no</td></tr>
   <tr><td>ESP32-P4-Function-EV</td><td>EK79007, MIPI-DSI, 7"</td><td>1024×600</td><td>sí</td></tr>
   <tr><td>Waveshare ESP32-P4 Touch-LCD-4.3</td><td>ST7701, MIPI-DSI, 4.3"</td><td>480×800 (vertical)</td><td>sí</td></tr>
+  <tr><td>ESP32-P4X-Function-EV</td><td>EK79007, MIPI-DSI, 7"</td><td>1024×600</td><td>sí</td></tr>
   <tr><td>Waveshare ESP32-S31-Touch-LCD-4.3C</td><td>RGB de 16 bits, 4.3"</td><td>800×480</td><td>sí</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td>LTDC, 5"</td><td>800×480</td><td>sí</td></tr>
 </table>
@@ -1083,7 +1084,7 @@ scr.onKey := pant::tecla
   <li><strong>el pack de LVGL</strong>: <code>Gui.pack</code> o, en una pantalla pequeña sin PSRAM,
       <code>GuiMini.pack</code> —el mismo LVGL con sitio para 256 widgets (§25), fuentes hasta 24&nbsp;px (§21.2) y
       capturas de hasta 40&nbsp;KB (§23.5)—. Uno u otro, no los dos.</li>
-  <li><strong>el driver de su pantalla</strong>, que se publica con la marca <code>'PANT'</code>: en la P4, la S31 y
+  <li><strong>el driver de su pantalla</strong>, que se publica con la marca <code>'PANT'</code>: en la P4 y la P4X, la S31 y
       la DK2 lo lleva la imagen (su MIPI-DSI, su RGB y su LTDC); en la C5 y la C6 es otro pack,
       <code>DriverSpi.pack</code>, el driver genérico de pantallas SPI, que lee la placa de unas líneas del ENV
       (abajo).</li>
@@ -1097,13 +1098,13 @@ scr.onKey := pant::tecla
   <tr><th>Placa</th><th>Packs</th><th>En el ENV</th></tr>
   <tr><td>ESP32-C5 (Waveshare 2.8")</td><td><code>Gui.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=512</code> y las líneas de su pantalla (abajo)</td></tr>
   <tr><td>ESP32-C6 (Waveshare 1.3")</td><td><code>Stdlib.pack</code> + <code>GuiMini.pack</code> + <code>DriverSpi.pack</code></td><td><code>packRam=136</code> y las líneas de su pantalla (abajo)</td></tr>
-  <tr><td>ESP32-P4 (el kit y la Waveshare)</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (o <code>packRam=&lt;KB&gt;</code>); en la Waveshare, además, <code>display=st7701</code></td></tr>
+  <tr><td>ESP32-P4 (el kit y la Waveshare) y ESP32-P4X (el kit)</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (o <code>packRam=&lt;KB&gt;</code>); en la Waveshare, además, <code>display=st7701</code></td></tr>
   <tr><td>ESP32-S31 (Waveshare 4.3")</td><td><code>Gui.pack</code></td><td><code>SQLite=4</code> (o <code>packRam=&lt;KB&gt;</code>)</td></tr>
   <tr><td>STM32U5G9J-DK2</td><td><code>Stdlib.pack</code> (recomendado) + <code>Gui.pack</code></td><td><code>packRam=768</code></td></tr>
 </table>
 <p>
   Los packs vienen en la carpeta <code>packs/</code> del paquete de BasicPlus, y el mismo <code>Gui.pack</code>
-  vale para las cuatro placas que lo usan: al grabarlo, el IDE se queda con el motor de la que tiene delante. Ni el
+  vale para todas las placas que lo usan: al grabarlo, el IDE se queda con el motor de la que tiene delante. Ni el
   pack de LVGL ni el del driver llevan la biblioteca estándar (V7): <code>Gui.mod</code> y los suyos los toma la
   placa del <code>Stdlib.pack</code>, si está grabado —desde la flash, sin gastar RAM—, o de <code>/lib</code>, a la
   RAM. En la C6 el <code>Stdlib.pack</code> es imprescindible: sin él no cabe la GUI.
@@ -1162,7 +1163,7 @@ packRam=136</code></pre>
 <p>
   Lo que da cualquier driver —<code>init</code>, <code>size</code>, <code>flush</code> y, si saben,
   <code>rotate</code> y <code>touch</code>— es el contrato <code>'PANT'</code>, el mismo para <code>DriverSpi</code>
-  que para los de la imagen de la P4, la S31 y la DK2: por eso el mismo pack de LVGL vale para todas.
+  que para los de la imagen de la P4, la P4X, la S31 y la DK2: por eso el mismo pack de LVGL vale para todas.
 </p>
 
 <h4 id="ej-sin-pack">Si falta algo</h4>
@@ -1181,12 +1182,16 @@ packRam=136</code></pre>
   <tr><td>en el PC con Linux, la pantalla no contesta: <code>DISPLAY</code> apunta a un servidor X que no está (un <code>ssh -X</code> sin servidor X al otro lado; sin <code>DISPLAY</code> no es error: sigue sin ventana, §23.2)</td><td><code>GUI: la pantalla no contesta (DISPLAY=:99): para ejecutar sin ventana, --no-screen</code></td><td>30014</td></tr>
 </table>
 <p>
+  Los textos salen en el idioma de la placa (<code>language=</code> en su ENV; sin la clave, en inglés) y, en el
+  PC, en el del sistema —el motivo que da <code>DriverSpi</code> de una línea mal, en español—; el código es el
+  mismo, y es lo que mira una prueba (<code>e.code</code>).
   El resto lo cuenta el log de la placa: qué motores cargó y, si alguno no, por qué.
 </p>
 
 <h4 id="ej-rotacion">El panel del P4, la C6 y la rotación</h4>
 <p>
-  El firmware del ESP32-P4 es una <strong>imagen única</strong> con un catálogo de paneles: elige uno al
+  El firmware del ESP32-P4 es una <strong>imagen única</strong> para el kit y la Waveshare (la P4X tiene la
+  suya, del mismo código), con un catálogo de paneles: elige uno al
   arrancar la GUI leyendo la clave <code>display</code> del <strong>entorno de la placa</strong> (el botón
   <em>Entorno</em> del IDE, <a href="guia-ide.html#entorno">guía del IDE §9.3</a>). Sin clave, o con un valor
   desconocido, usa el panel por defecto, el del kit (<code>ek79007</code>). La C6 no tiene táctil: su GUI es de
@@ -1199,8 +1204,8 @@ packRam=136</code></pre>
 <pre><code>Gui.<span class="fn">setRotation</span>(<span class="num">90</span>)    <span class="comment">// 0, 90, 180 o 270 grados</span></code></pre>
 <p>
   El giro intercambia las dimensiones lógicas y el táctil se transforma solo — los <code>align</code> siguen
-  funcionando sin tocar nada. Lo natural es llamarlo al principio, antes de crear widgets. Gira en las cinco
-  placas —la DK2, desde V7—, en el host LVGL y en la vista previa Swing; y el giro dura lo que el programa: el
+  funcionando sin tocar nada. Lo natural es llamarlo al principio, antes de crear widgets. Gira en todas las
+  placas con pantalla —la DK2, desde V7—, en el host LVGL y en la vista previa Swing; y el giro dura lo que el programa: el
   siguiente empieza a 0°.
 </p>
 <p>
@@ -1214,11 +1219,12 @@ packRam=136</code></pre>
 <p>
   <code>Gui.shot(path): integer</code> escribe la pantalla <strong>tal como LVGL la dibujó</strong> en un fichero
   <code>.shot</code> (RGB565 por franjas, comprimido; formato en <code>docs/SHOT_FORMAT.md</code>) y devuelve los
-  bytes escritos. Funciona por el mismo camino en el host (con ventana o <code>--no-screen</code>), en miVM y en
-  las cinco pantallas; la que vale es la de LVGL (la VM-C del PC, el micro simulado o la placa): la de la VM Java es
+  bytes escritos. Funciona por el mismo camino en el host y en miVM (con ventana o con <code>--no-screen</code>) y
+  en todas las placas con pantalla; la que vale es la de LVGL (la VM-C del PC, el micro simulado o la placa): la de la VM Java es
   la de su vista previa, una aproximación (no pinta un <code>Chart</code> ni un <code>Led</code>, y las fuentes son
-  las del PC). Si falla, lanza <code>RuntimeError</code> atrapable: «sin pantalla» (VM-C compilada sin
-  LVGL), «error de escritura», «no cabe en el tope de captura» (256&nbsp;KB; 40 con
+  las del PC). Si falla, lanza <code>RuntimeError</code> atrapable: «sin pantalla» (la VM-C compilada sin
+  LVGL, o la VM Java lanzada con <code>-Djava.awt.headless=true</code>: sin ventana, lo suyo es
+  <code>--no-screen</code>, que sí captura), «error de escritura», «no cabe en el tope de captura» (256&nbsp;KB; 40 con
   <code>GuiMini</code>, el pack de la C6) o «sin memoria».
 </p>
 <pre><code>Gui.<span class="fn">start</span>()
@@ -1240,8 +1246,8 @@ Gui.<span class="fn">join</span>()</code></pre>
   trozos, entre su salida— o, sin el IDE, con <code>bp placa</code> (V8.5, §16 de la referencia). En el PC se pasa a
   PNG con <code>bp png</code>:
 </p>
-<pre><code>bp placa COM22 get MiApp.shot   (la baja de la placa del COM22)
-bp png MiApp.shot               (deja MiApp.png al lado)</code></pre>
+<pre><code>bp placa COM22 get /app/MiApp.shot   (la baja de la placa del COM22)
+bp png MiApp.shot                    (deja MiApp.png al lado)</code></pre>
 <p>
   Tamaños medidos: C6 ~3&nbsp;KB, DK2 ~7&nbsp;KB, P4 ~9&nbsp;KB. La imagen es la prueba para el ojo; el oráculo
   automático sigue siendo el árbol (<code>toJson()</code>, §24.2). Demo: <code>samples/GuiShot.bp</code>.
@@ -1406,8 +1412,10 @@ end PruebaGui</code></pre>
     label "Pulsa" [-1x-1 align=4 +0,0]</code></pre>
 <p>
   El proyecto entero, con otra prueba: <code>samples/pruebas</code>. Los nombres de siempre
-  (<code>Gui.__guiClick</code>, <code>Gui.__guiChange</code>, <code>Gui.__guiDumpTree</code>) siguen valiendo; en una
-  placa con la librería de antes de la V8.5, sólo ésos: los nuevos llegan con su <code>Stdlib.pack</code>.
+  (<code>Gui.__guiClick</code>, <code>Gui.__guiChange</code>, <code>Gui.__guiDumpTree</code>) siguen valiendo. En una
+  placa con la librería de antes de la V8.5 no están <code>Gui.click</code> ni <code>Gui.change</code>
+  (<code>Gui.dumpTree()</code> sí, porque va dentro del programa): llegan con su <code>Stdlib.pack</code> o con una
+  imagen de la V8.5 o posterior.
 </p>
 
 <!-- ============================================================ -->
@@ -1444,7 +1452,7 @@ end PruebaGui</code></pre>
 
 <h3>Vista previa Swing: aproximación</h3>
 <p>
-  El <em>Run</em> de host (miVM/Swing, §23.1) no renderiza fuentes <code>.bin</code> (usa la fuente por defecto,
+  <em>Ejecutar</em>, en el PC (miVM/Swing, §23.1), no renderiza fuentes <code>.bin</code> (usa la fuente por defecto,
   aunque el id es válido), no pinta un <code>Chart</code> (su recuadro, vacío) ni un <code>Led</code>, y no copia
   <code>resources/</code>, así que un formulario <code>.win</code> allí no
   encuentra su fichero (con el programa en pack, <code>"out": "pack"</code>, sí). Para ver el píxel exacto o probar forms en el PC: la VM-C con LVGL (§23.2), copiando el
@@ -1453,7 +1461,7 @@ end PruebaGui</code></pre>
 
 <h3>Estado de la pantalla entre ejecuciones (placa)</h3>
 <p>
-  Hasta V6, una GUI cortada a medias —<em>Stop</em> del IDE, o un error— podía dejar en la pantalla de la placa
+  Hasta V6, una GUI cortada a medias —<em>Parar</em> del IDE, o un error— podía dejar en la pantalla de la placa
   restos del programa anterior (por ejemplo, sus colores) y había que resetearla. Desde V7, al acabar cualquier
   programa la placa estrena una pantalla limpia para el siguiente: sin sus widgets, sus colores ni sus eventos, y a
   0° (§23.3).
@@ -1465,15 +1473,15 @@ end PruebaGui</code></pre>
   <code>.bin</code> con el rango Latin-1 y cárgalo con <code>loadFont</code>.
 </p>
 
-<h3>El bus I2C del táctil se comparte (P4, S31 y DK2)</h3>
+<h3>El bus I2C del táctil se comparte (P4, P4X, S31 y DK2)</h3>
 <p>
-  En la P4, la S31 y la DK2 el driver de la pantalla va en la imagen, y el bus I2C de su táctil —el I2C&nbsp;0 en
-  la P4 (SDA 7, SCL 8) y en la S31 (SDA 0, SCL 1), el I2C&nbsp;2 en la DK2 (PF0 y PF1, los pines 80 y 81)— es
+  En la P4, la P4X, la S31 y la DK2 el driver de la pantalla va en la imagen, y el bus I2C de su táctil —el I2C&nbsp;0 en
+  la P4 y la P4X (SDA 7, SCL 8) y en la S31 (SDA 0, SCL 1), el I2C&nbsp;2 en la DK2 (PF0 y PF1, los pines 80 y 81)— es
   <strong>de la placa y se comparte</strong> (V7), a 100&nbsp;kHz: un programa lo abre con esos pines (o con
   <code>-1</code>, «los que tenga») y habla en él con sus propios dispositivos. Con otros pines o a otra
   velocidad recibe un error con nombre
   —«el I2C 0 es sda 7, scl 8 a 100 kHz (la imagen: el táctil de la pantalla): pides sda 20»—, y no puede
-  soltarlo. Los demás pines de la pantalla —en la P4, la luz y el reset; en la DK2, la luz y los del LTDC, entre
+  soltarlo. Los demás pines de la pantalla —en la P4 y la P4X, la luz y el reset; en la DK2, la luz y los del LTDC, entre
   otros— no son del programa: «el pin 26 de esp32p4 es de la pantalla: no se puede usar». Cómo se comparte un
   bus, en la
   <a href="referencia.html#stdlib-i2c">referencia, §14.3</a>.
