@@ -1,5 +1,5 @@
-// Compress.bp — descompresión LZSS (H10). Solo DESCOMPRIME (el compresor es una
-// herramienta de host, no va en la stdlib).
+// Compress.bp — compresión y descompresión LZSS (H10): `decompress` y, después, `compress`, con el mismo
+// formato (los dos, también como `native`).
 //
 // Formato (nuestro framing LZSS, lineage LHA/ARC — pre-ZIP, bajo consumo):
 //   [0..3]  tamaño original (u32 big-endian)

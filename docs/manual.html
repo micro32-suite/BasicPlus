@@ -2486,6 +2486,9 @@ lo cargó, con sus globales, y lo que cambie se queda. Lo que entró con él se 
       módulo que se queda, <code>RuntimeError</code> con su nombre (<em>sigue vivo un objeto
       de Demo.Cosa</em>): el programa se queda en la memoria, cerrado, y se puede volver a
       intentar cuando se haya soltado. Tampoco se descarga con otros hilos vivos.</li>
+  <li><code>isLoaded()</code> dice si hay un programa cargado: <code>true</code> tras un <code>load</code>
+      que fue bien; <code>false</code> al principio y tras un <code>unload</code> que fue bien (si no
+      pudo descargarse, sigue cargado).</li>
 </ul>
 <p>Dentro de un programa cargado, un literal de cadena es un string del heap: lo que deje en
 un módulo que se queda sigue vivo cuando el programa se va. Cuesta una reserva cada vez que

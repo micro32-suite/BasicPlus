@@ -2489,6 +2489,9 @@ goes away with it.</p>
       kept in a module that stays, <code>RuntimeError</code> with its name (<em>an object of
       Demo.Cosa is still alive</em>): the program stays in memory, closed, and it can be tried
       again once that is released. It does not unload with other live threads either.</li>
+  <li><code>isLoaded()</code> says whether a program is loaded: <code>true</code> after a <code>load</code>
+      that went well; <code>false</code> at first and after an <code>unload</code> that went well (if it
+      could not be unloaded, it is still loaded).</li>
 </ul>
 <p>Inside a loaded program, a string literal is a heap string: what it leaves in a module
 that stays is still alive when the program goes. It costs an allocation each time a literal
