@@ -4936,7 +4936,9 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   dos VMs, el compilador, la cascada Java → C → placa y la red. Y, de paso, la clase de una referencia: un parámetro
   `List` sale con el tipo «ref».
 - **Y el protocolo:** `BPVM_WIRE_PROTOCOL.md` describe `INSPECT` y `EVAL` como si existieran; ninguna VM los tiene.
-  `EVAL`, decidido que no (Eduardo, 23-nov: *«No»*). Con esta ficha, el documento, con lo que haya.
+  `EVAL`, decidido que no (Eduardo, 23-nov: *«No»*). Con esta ficha, el documento, con lo que haya. *(17-dic, en el
+  repaso de los docs, `#1005`: el documento, ya como es: `EVAL` no existe, e `INSPECT` sí, mínimo, sólo en la VM Java.
+  Lo de los objetos por dentro sigue aquí.)*
 
 #### ✅ `#951` — en el depurador, `this` y una local declarada dentro de un bloque (un `while`) salen con el tipo «?» y su valor crudo (abierta el 7-dic, al cerrar el H2 · lo «menor» de la prueba del H2.4 · Eduardo, 7-dic: *«ponlo como pendiente, lo resolvemos mas adelante»*; una suelta · **hecha y CERRADA el mismo día**, `084cfa0` de `toolchain`)
 

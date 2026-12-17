@@ -22,13 +22,16 @@ El protocolo permite al IDE:
 - **Operar el filesystem remoto** (LIST, GET, PUT, DEL, MKDIR, ...).
 - **Ejecutar programas BP** y recibir su output en streaming.
 - **Recibir `IO.prompt()`** del programa y devolver la respuesta.
-- **Debuggear**: breakpoints, step, eval, inspect.
+- **Depurar**: puntos de parada, pasos, la pila, las variables y la memoria (§6.4).
 - **Consultar metadata** del dispositivo (versión, ID, freq, uptime).
+- **Gestionar la placa**: su arranque, su entorno, sus particiones y su zona de packs (§6.5 y §6.6).
 
 Servidor puede ser:
-- VM Java en modo daemon (`java -jar bpvm.jar --listen=7332`).
-- Firmware Pico sobre USB CDC.
+- VM Java en modo daemon (`java -jar bpgenvm-1.0.jar --listen=7332`).
+- El firmware de una placa, por su puerto serie: el USB CDC de la Pico 2 y la Metro; el puente USB-UART de la S3,
+  la P4 y la S31; el USB Serial/JTAG de la C3, la C5, la C6 y la P4X; y el ST-LINK (su VCP) de las STM32.
 - El firmware de una placa con WiFi, por TCP (V8/H3; §2.3).
+- El micro simulado (`tools/bpvm_sim.c`), por TCP (`127.0.0.1:5099`).
 
 Cliente: el IDE BpIde, vía la abstracción `BpvmClient` con `Transport`
 intercambiable.
@@ -188,7 +191,7 @@ responde con `HELLO_REPLY` antes de aceptar ningún otro mensaje.
  "serverName":"bpvm-pico",
  "serverBuild":"May 24 2026 12:23:07",
  "version":"8.5",
- "capabilities":["FILES","TERMINAL","DEBUG","META"]}
+ "capabilities":["META","FILES","TERMINAL","DEBUG","PACKS","BOOTSEL"]}
 ```
 
 `version` (V9 `#907`, 25-nov; opcional): la versión de BasicPlus con que se compiló la imagen (o el micro simulado), la de
@@ -224,17 +227,22 @@ adaptar la UI (esconder pestaña Debug si no hay capability `DEBUG`,
 por ejemplo).
 
 Categorías actuales: `FILES`, `TERMINAL`, `DEBUG`, `META`; y `PACKS` (la zona de packs: los `PACK_*`,
-comunes en `bpvm_bmgr_wire.c`) y `BOOTSEL` (§6.1, sólo la Pico).
+comunes en `bpvm_bmgr_wire.c`; §6.6), `BOARDMGR` (la gestión de la placa: `STATE`, `ENV_*` y `PART_*`; §6.5) y
+`BOOTSEL` (§6.1, sólo la Pico).
 
 Quién declara qué (30-sep; hasta entonces la Pico y la ESP32 callaban `PACKS`, y la ESP32 `DEBUG`, aunque los
 tenían):
 
-| servidor | `META` `FILES` `TERMINAL` | `DEBUG` | `PACKS` | `BOOTSEL` |
-|---|---|---|---|---|
-| miVM (`DebugServer`) | sí | sí | — (el PC no tiene zona de packs) | — |
-| Pico (RP2350) | sí | sí | sí | sí |
-| ESP32 (todas) | sí | sí | sí | — |
-| STM32 | sí | — (su wire no tiene el depurador) | sí | — |
+| servidor | `META` `FILES` `TERMINAL` | `DEBUG` | `PACKS` | `BOARDMGR` | `BOOTSEL` |
+|---|---|---|---|---|---|
+| miVM (`DebugServer`) | sí | sí | — (el PC no tiene zona de packs) | — | — |
+| Pico (RP2350) | sí | sí | sí | — (la tiene) | sí |
+| ESP32 (todas) | sí | sí | sí | — (la tiene) | — |
+| STM32 | sí | — (lo tiene desde V7/H10, 3-oct: el `RUN` común le trajo el depurador) | sí | — (la tiene) | — |
+| micro simulado (`tools/bpvm_sim.c`) | sí | — (lo tiene: el mismo `RUN` común) | sí | sí | — |
+
+Lo que se declara no es todo lo que hay. El IDE no mira esta lista: pide, y si le contestan con un `ERROR`, es que no
+lo hay (así hace con `STATE` al conectar, §6.5).
 
 Futuras: `BLE`, `PIO`, `AOT`, ...
 
@@ -366,6 +374,12 @@ Reply: `{"type":"BOOTSEL_REPLY","id":N}` + conexión cerrada.
 
 ### 6.2 Familia FILES
 
+**La puerta del arranque** (en una placa; V7/H10 `#473`, 3-oct, la misma en todas; el porqué, `#691`): sin el FS
+montado —el arranque se quedó por debajo del estado 2, §6.5—, `LIST`, `LIST_DIR`, `STAT`, `GET`, los `PUT`, `DEL`,
+`MKDIR`, `RMDIR`, `RENAME`, `FORMAT`, `SAVE` y `DF` contestan `NOT_READY`, con el estado en que se quedó y lo que falta.
+Lo mismo un `RUN` sin la VM (por debajo del estado 3), con el motivo del arranque. El log (`LOG_DUMP`, `LOG_CLEAR`) no
+pasa por ella: si el arranque se quedó a medias, es cuando hace falta leerlo.
+
 #### `LIST` (request)
 
 Lista el FS ENTERO, desde la raíz y a lo ancho: sólo los ficheros (las carpetas no salen, y una vacía no se ve), cada
@@ -406,6 +420,27 @@ S→C {"type":"LIST_PART","id":9,"entries":[{"name":"/app/Hello.mod","size":3519
 S→C {"type":"LIST_PART","id":9,"entries":[{"name":"/lib/Core.mod","size":20711,"crc":-1,"isDir":false,"mtime":0},…]}
 S→C {"type":"LIST_END","id":9,"omitted":0}
 ```
+
+#### `LIST_DIR` (request)
+
+Los hijos de UNA carpeta, ficheros y carpetas, con su nombre a secas: sin CRC y sin bajar a las subcarpetas (V5/H2, en
+la Pico; el núcleo, `src/bpvm_listdir.c`, común desde V5/H6, y la respuesta, desde V6/U3.22: con ella lo ganó la
+STM32). Lo usa `dir`, en la consola del panel de la placa del IDE (`PicoExplorer`): por él se ve también la tarjeta,
+`/sd`, que el `LIST` no enseña. La VM-Java no lo tiene (`UNSUPPORTED`).
+
+Request: `{"type":"LIST_DIR","id":N,"path":"/app"}` (sin `path`, la raíz)
+
+Reply:
+```json
+{"type":"LIST_DIR_REPLY","id":N,"entries":[
+  {"name":"Hello.mod","size":3519,"isDir":false},
+  {"name":"datos","size":0,"isDir":true}
+],"omitidas":0}
+```
+
+Salen 96 entradas como mucho: las demás las cuenta `omitidas` (y el log de la placa), nunca en silencio. Una carpeta
+que no se puede listar, `NOT_FOUND`; con la zona de rascar ocupada (de ella sale la foto de la carpeta), `BUSY`; y con
+un programa en marcha, `BUSY` (§6.3).
 
 #### `STAT` (request)
 
@@ -502,7 +537,7 @@ Request:
 <3519 bytes raw>
 ```
 
-Reply: `{"type":"PUT_REPLY","id":N}`
+Reply: `{"type":"PUT_REPLY","id":N,"size":3519}` (`size`, lo escrito)
 
 #### `PUT_BEGIN` / `PUT_DATA` / `PUT_END` (la subida por trozos, `#294`)
 
@@ -593,6 +628,51 @@ Request: `{"type":"DF","id":N}`
 
 Reply: `{"type":"DF_REPLY","id":N,"totalBytes":131072,"usedBytes":18432,"freeBytes":112640,"fileCount":12}`
 
+#### `SD_INFO` (request)
+
+El diagnóstico de la tarjeta SD de la placa: la arranca y dice qué es, sin montar nada (V5/H1, en la Metro; desde
+V7/H3, 24-sep, en el común, sobre el dispositivo que registra cada familia: `src/bpvm_sd_placa.c`). Lo usan `sd`, en
+la consola del panel de la placa del IDE, y `tools/wire_serie.py sd`. La VM-Java no lo tiene (`UNSUPPORTED`).
+
+Request: `{"type":"SD_INFO","id":N}`
+
+Reply, siempre con `ok` y `motivo`; sin SD registrada, nada más:
+```json
+{"type":"SD_INFO_REPLY","id":N,"ok":false,"motivo":"…"}
+```
+
+Con ella:
+- `medio` (`SPI`, `SDMMC`…); `peldano`, hasta dónde llegó el arranque de la tarjeta (si el medio no lo dice, 0 si
+  arrancó y -1 si no); y `ultimoCmd` y `traza`, los bytes que la tarjeta mandó de verdad mientras se esperaba su
+  respuesta, en hexadecimal (sólo si el medio los guarda; si no, 0 y `""`).
+- Si arrancó (`ok` `true`), su identidad —`version`, `altaCap`, `bloques`, `producto`, `oem`, `fabricante`, `serie`,
+  `anno` y `mes`— y su sector 0, que prueba que entrega datos y no sólo que contesta: `leeSector0` y, si se lee,
+  `firma` (sus dos últimos bytes: `55 AA`) y `clase`: `VBR` (el FS empieza ahí; `oemFs`, el nombre del formateador) o
+  `MBR` (una tabla de particiones: `particiones`, y de la primera, `parteTipo`, `parteLba`, `parteSectores` y el
+  `oemFs` de su sector de arranque). Si no se lee, `motivoSector0`.
+
+Los números de 32 bits —bloques, serie, LBA, sectores y, en `SD_MOUNT`, KB— van sin signo (`#550`).
+
+#### `SD_MOUNT` (request)
+
+Monta la tarjeta en `/sd` (V5/H2). El arranque ya la monta si está; esto es para después de meterla, o para volver a
+mirar. Es un verbo aparte de `SD_INFO` a propósito: el diagnóstico no cambia nada. Lo usan `sd mount`, en la consola
+del panel de la placa del IDE, y `tools/wire_serie.py sdmount`; la VM-Java no lo tiene (`UNSUPPORTED`).
+
+Request: `{"type":"SD_MOUNT","id":N}`
+
+Reply:
+```json
+{"type":"SD_MOUNT_REPLY","id":N,"ok":true,"motivo":"…","prefijo":"/sd","medio":"SPI","lba":8192,
+ "etiqueta":"NO NAME","kbTotal":15554048,"kbLibres":15550976,"entradasRaiz":3,"primera":"datos.csv"}
+```
+
+Con SD registrada, `ok`, `motivo`, `prefijo`, `medio` y `lba` (el bloque donde empieza la partición) van siempre,
+también al fallar: un fallo con `lba` 0 en una tarjeta con MBR es de la tabla, no del FAT. Montada, su resumen:
+`etiqueta`, `kbTotal`, `kbLibres`, `entradasRaiz` y `primera` (la primera entrada de la raíz); o `resumenFalla` `true`,
+si se monta pero no se deja recorrer. Sin SD registrada, `ok` `false` y `motivo`. A los dos verbos, si la respuesta no
+cabe en el búfer de la placa, `INTERNAL_ERROR`.
+
 #### `LOG_DUMP` (request)
 
 Volcado del log persistente del firmware (`log.c`).
@@ -600,6 +680,16 @@ Volcado del log persistente del firmware (`log.c`).
 Request: `{"type":"LOG_DUMP","id":N}`
 
 Reply: `{"type":"LOG_DUMP_REPLY","id":N,"text":"...multilínea..."}`
+
+#### `LOG_CLEAR` (request)
+
+Borra el log de la placa, el de la RAM y el de la flash, y empieza el nuevo con una línea que marca el corte. Lo usa
+el IDE: `logclr`, en la consola del panel de la placa, y su comando `placa_borrar_log`. La VM-Java, a éste y a
+`LOG_DUMP`, contesta `UNSUPPORTED`.
+
+Request: `{"type":"LOG_CLEAR","id":N}`
+
+Reply: `{"type":"LOG_CLEAR_REPLY","id":N}`
 
 ---
 
@@ -623,6 +713,8 @@ una cadena del heap**. Si no viene, manda el valor por defecto que declare el fu
 
 ```basic
 public function Main(arg: string := "mi valor por defecto")
+  print "arg = [", arg, "]"
+end Main
 ```
 
 📌 **Y el autorun (`/sys/auto.txt`) NO pasa ninguno, a propósito** (Eduardo, 6-sep): el argumento es
@@ -692,6 +784,10 @@ Event:
 {"type":"PROMPT_REQUEST","session":3,"promptId":1,
  "spec":"{title:'Nombre',fields:[{name:'x',type:'text'}]}"}
 ```
+
+Es de la VM-Java. La placa no lo manda nunca: allí `IO.prompt` lanza el mismo error que en miVM sin IDE (`#484`). A un
+`PROMPT_RESPONSE` suelto, la Pico y las ESP32 contestan su `PROMPT_RESPONSE_REPLY`, vacío; la STM32 y el micro
+simulado, `UNSUPPORTED`.
 
 #### `PROMPT_RESPONSE` (request)
 
@@ -779,28 +875,84 @@ terminan en «recompila 'X'». El IDE los muestra tal cual.
 
 ### 6.4 Familia DEBUG
 
-Todos los mensajes de debug operan sobre una sesión existente.
-**El cliente debe lanzar RUN primero**, después puede setar BPs y
-debuggear.
+El depurador habla dos dialectos, por la regla de oro de su hito (V2/H6, `docs/H6_TASKS.md`): el `.dbg` no va a la
+placa (`CLAUDE.md`, «Paridad del debugger (wire)»).
+
+- **La VM-Java** está fusionada —ejecuta el programa y tiene sus `.dbg`— y habla de ficheros y líneas: el punto de
+  parada, en `file:line`; la parada, con su `frame`; las variables, con su nombre.
+- **La placa** —la VM-C de las familias y del micro simulado— es un *device* puro: para en direcciones y da `pc`,
+  `sp`, `bp`, `cs` y memoria cruda. El `.dbg` lo tiene el IDE, que traduce la línea a dirección (`pc = relPc + cs`, con
+  el `cs` de la parada) y la dirección a línea y a nombres (`DeviceFrameResolver`).
+
+La paridad del depurador es de comportamiento, no de bytes: quien depura ve lo mismo, y lo que le falta a la placa lo
+pone el IDE. Lo agnóstico (la salida, el `EXITED`) sí es igual byte a byte. En los dos dialectos, un `session` en estos
+mensajes no se mira: hay un programa a la vez.
+
+| | VM-Java | placa |
+|---|---|---|
+| `SET_BP` | por `file` y `line` | por `pc`; 32 como mucho |
+| `CLR_BP` | sí | sí |
+| `LIST_BP` | sí | — |
+| `PAUSE` | cuando sea | sólo antes del `RUN` |
+| `CONTINUE`, `STEP` | con su `_REPLY` | sin respuesta: la parada siguiente, o el `EXITED` |
+| `STEP` | un paso de línea (`into`, `over`, `out`) | una instrucción |
+| `STOP` | — | sí |
+| `STACK` | `[pc, bp]`, y `tid` | `[pc, bp]` |
+| `LOCALS` | crudos y por nombre (`named`) | crudos |
+| `READ_INT`, `READ_STRING` | sí | sí |
+| `MODULE_PROPERTIES` | sí | — |
+| `INSPECT` | mínimo | — |
+| `EVAL` | `UNSUPPORTED` | — |
+| la parada | `BP_HIT` o `STEP_DONE`, con `frame` | `BP_HIT`, crudo |
+| `RESUMED` | sí | — |
+
+**En la VM-Java, la parada de entrada.** Con su servidor (`--listen`), la VM-Java para siempre en la primera línea del
+programa, si tiene su `.dbg`: un `BP_HIT` (con el `bpId` del punto de esa línea, o 0), se depure o no. Alguien tiene que
+contestar: el Run del IDE contesta `CONTINUE` a cada parada; al depurar, el IDE enseña ésa o, si tiene puntos de
+parada, sigue hasta el primero.
+
+**En la placa, cuándo se atiende.** El depurador sólo se arma si antes del `RUN` llegó un `PAUSE` o algún `SET_BP`; si
+no, el programa corre sin él. Antes del `RUN`, la placa atiende `PAUSE`, `SET_BP` y `CLR_BP`. Durante el `RUN`, lo del
+depurador va a su cola de control (llena, `BUSY`) y se atiende sólo con el programa parado, en el lazo de pausa
+(`src/bpvm_dbg_wire.c`): lo que llega con el programa en marcha espera a la próxima parada. Lo demás del cable, parado o
+no, como durante el resto del `RUN` (§6.3). Así depura el IDE en la placa: `PAUSE`, `RUN` y, en la parada de entrada
+(la primera instrucción), sus puntos de parada por dirección; después, `CONTINUE` (§7.4).
 
 #### `SET_BP` (request)
 
-Pone un breakpoint en `file:line`. Si el programa ya está corriendo,
-es efectivo desde el momento en que se procesa.
+Pone un punto de parada.
 
-Request: `{"type":"SET_BP","id":N,"session":3,"file":"Hello.bp","line":12}`
+**VM-Java**: en `file:line` (el nombre del fichero, sin carpeta), antes del `RUN` o con el programa en marcha, y vale
+desde ese momento. Otro en la misma línea devuelve el número del que hay. `enabled` es opcional (`true`): con `false`,
+el de esa línea deja de parar —así quita el IDE un punto con el programa en marcha—, y si no había ninguno, `bpId` 0.
 
-Reply: `{"type":"SET_BP_REPLY","id":N,"bpId":1}`
+Request: `{"type":"SET_BP","id":N,"file":"Hello.bp","line":12,"enabled":true}`
+
+**Placa**: en una dirección absoluta, `pc`: la de la línea, que el IDE saca del `.dbg` (`relPc + cs`). Caben 32
+(`BPVM_MAX_BREAKPOINTS`): con la tabla llena, o sin `pc`, `bpId` es -1 (el IDE no deja poner más de 32 y dice en qué
+línea no parará: V9 `#973`). Con el programa parado, uno en una dirección que ya tiene punto devuelve el número de ése.
+Los de antes del `RUN` se apuntan y se ponen al arrancar; el número que devuelven es provisional (al ponerlos, la VM
+los numera de nuevo). El IDE pone los suyos en la parada de entrada y, antes de cada «continuar» o paso, deja los de la
+placa como están en el editor (V9 `#946`).
+
+Request: `{"type":"SET_BP","id":N,"pc":4252}`
+
+Reply, en las dos: `{"type":"SET_BP_REPLY","id":N,"bpId":1}`
 
 #### `CLR_BP` (request)
 
-Request: `{"type":"CLR_BP","id":N,"session":3,"bpId":1}`
+Quita un punto, por el número que dio `SET_BP`; sin `bpId` (o con uno negativo), todos. Igual en las dos VMs, y
+contesta también si no había ninguno con ese número.
+
+Request: `{"type":"CLR_BP","id":N,"bpId":1}`
 
 Reply: `{"type":"CLR_BP_REPLY","id":N}`
 
-#### `LIST_BP` (request)
+#### `LIST_BP` (request, la VM-Java)
 
-Request: `{"type":"LIST_BP","id":N,"session":3}`
+Los puntos puestos. La placa no lo tiene: el IDE apunta los números que ella le da.
+
+Request: `{"type":"LIST_BP","id":N}`
 
 Reply:
 ```json
@@ -811,106 +963,380 @@ Reply:
 
 #### `PAUSE` (request)
 
-Pausa el programa donde esté. Trigger un `BP_HIT` con `bpId:0` (BP
-sintético).
+**VM-Java**: para el programa donde esté, en la próxima línea de cualquier hilo, con un `BP_HIT` de `bpId` 0 (una
+parada sin punto). Con el programa ya parado, contesta y nada más.
 
-Request: `{"type":"PAUSE","id":N,"session":3}`
+**Placa**: sólo antes del `RUN`, y el programa para en su primera instrucción: la parada de entrada, con su `BP_HIT`
+(de ella saca el IDE el `cs`). Con el programa en marcha no sirve: espera a la próxima parada, y allí contesta
+`UNSUPPORTED`.
+
+Request: `{"type":"PAUSE","id":N}`
 
 Reply: `{"type":"PAUSE_REPLY","id":N}`
 
 #### `CONTINUE` (request)
 
-Reanuda hasta el siguiente BP o final del programa.
+Sigue hasta el próximo punto de parada o el final del programa.
 
-Request: `{"type":"CONTINUE","id":N,"session":3}`
+Request: `{"type":"CONTINUE","id":N}`
 
-Reply: `{"type":"CONTINUE_REPLY","id":N}`
+**VM-Java**: `{"type":"CONTINUE_REPLY","id":N}` y, al reanudarse, un `RESUMED`. **Placa**: sin respuesta; lo siguiente
+es la próxima parada (`BP_HIT`) o el `EXITED`.
 
 #### `STEP` (request)
 
-Step into/over/out.
+**VM-Java**: un paso de línea; `mode` ∈ `into | over | out` (sin él, `into`; otro, `INVALID_PARAM`). Contesta
+`STEP_REPLY` y, al acabar el paso, llega un `STEP_DONE`. Sus reglas son las de los depuradores de siempre (V9 `#945`):
+volver a mitad de la línea que llamó no es entrar en ella, un punto de parada para también durante un paso, y el paso
+es del hilo que estaba parado.
 
-Request: `{"type":"STEP","id":N,"session":3,"mode":"into"}`
+Request: `{"type":"STEP","id":N,"mode":"into"}`
 
-`mode` ∈ `into | over | out`.
+Reply (VM-Java): `{"type":"STEP_REPLY","id":N}`
 
-Reply: `{"type":"STEP_REPLY","id":N}`
+**Placa**: UNA instrucción, sea cual sea `mode`, y sin respuesta: la parada siguiente es otro `BP_HIT`. Los pasos de
+línea los da el IDE (`PasoEnLaPlaca`, V9 `#944`), con las reglas de la VM-Java: instrucción a instrucción mientras no
+cambia la línea, y una llamada en la que no se entra, entera, con un punto de parada temporal en su vuelta.
 
-Después del STEP, llega un evento `STEP_DONE` cuando se completa.
+#### `STOP` (request, la placa)
 
-#### `EVAL` (request)
+Con el programa parado, lo acaba. Sin respuesta: el `EXITED` sale `RUNTIME_ERROR`, con `exitCode` 131 y el nombre de
+ese estado en `errorMessage` —o `KILLED`, si había un `KILL` pedido (`#634`)—. El IDE no lo usa: su Stop manda `KILL`,
+que vale con el programa parado y en marcha (§6.3). La VM-Java no lo tiene.
 
-Evalúa una expresión BP en el contexto del frame top.
-
-Request: `{"type":"EVAL","id":N,"session":3,"expr":"x + 1"}`
-
-Reply: `{"type":"EVAL_REPLY","id":N,"result":"42","type":"integer"}`
-
-Si la expresión falla: `ERROR id=N code="EVAL_ERROR" message="..."`.
+Request: `{"type":"STOP","id":N}`
 
 #### `STACK` (request)
 
-Lista de frames del thread principal del programa pausado.
+Los marcos del hilo parado, de dentro afuera: pares `[pc, bp]` —dónde está y la base de su marco—, siguiendo la cadena
+de los marcos (el `pc` guardado en `bp-12`, y el `bp` en `bp-8`). Igual en las dos VMs: los nombres los pone el IDE,
+con el `.dbg`.
 
-Request: `{"type":"STACK","id":N,"session":3}`
+Request: `{"type":"STACK","id":N}`
 
-Reply:
-```json
-{"type":"STACK_REPLY","id":N,"frames":[
-  {"frame":0,"function":"factorial","file":"Math.bp","line":12,
-   "locals":[{"name":"n","value":"5","type":"integer"}]},
-  {"frame":1,"function":"main","file":"Hello.bp","line":7,
-   "locals":[{"name":"x","value":"5","type":"integer"}]}
-]}
-```
+Reply: `{"type":"STACK_REPLY","id":N,"tid":1,"frames":[[4252,8236],[4190,8180]]}`
+
+`tid`, sólo la VM-Java. Las dos cortan la cadena tras 256 marcos; la placa, también cuando no cabe en su búfer. En la
+VM-Java, sin el programa parado, `INTERNAL_ERROR` (lo mismo `LOCALS`, `MODULE_PROPERTIES` e `INSPECT`).
 
 #### `LOCALS` (request)
 
-Variables de un frame concreto. Equivalente a `STACK_REPLY.frames[i].locals`
-pero individual.
+Las variables del marco parado: `locals`, los enteros de 32 bits que hay entre su `bp` y su `sp`, crudos, en las dos
+VMs. La VM-Java añade `tid` y `named`: cada variable con su nombre, su tipo y su valor ya escrito, si el `.dbg` del
+módulo trae las de la función (si no, vacío). La placa no: el IDE les pone nombre con el `.dbg` y lee lo que apuntan con
+`READ_INT` y `READ_STRING`.
 
-Request: `{"type":"LOCALS","id":N,"session":3,"frame":0}`
+Request: `{"type":"LOCALS","id":N}`
 
-Reply: `{"type":"LOCALS_REPLY","id":N,"locals":[...]}`
+Reply de la VM-Java:
+```json
+{"type":"LOCALS_REPLY","id":N,"tid":1,"locals":[5,0],"named":[
+  {"name":"n","offset":0,"size":4,"isArray":false,"type":"integer","value":5,"display":"5"}]}
+```
 
-#### `INSPECT` (request)
+Reply de la placa: `{"type":"LOCALS_REPLY","id":N,"locals":[5,0]}`
 
-Expand recursivo de un objeto/array referenciado por handle.
+#### `READ_INT` / `READ_STRING` (request)
 
-Request: `{"type":"INSPECT","id":N,"session":3,"ref":12345,"depth":2}`
+La memoria de la VM: lo que necesita el IDE para enseñar las variables de la placa, que sólo da direcciones y valores
+crudos. La placa los atiende con el programa parado; la VM-Java, también en marcha. El `READ_STRING` de la VM-Java es
+espejo del de la placa (V7 `#589`).
+
+- `READ_INT`: el entero de 32 bits en `addr`, una dirección absoluta de la memoria de la VM. Fuera de ella, la placa
+  contesta `BAD_ADDR` —una dirección mala no puede tumbarla: `#326`—, y la VM-Java, `value` 0.
+- `READ_STRING`: el texto de la cadena de `ref`, que es una REFERENCIA —un handle, o la de un literal—, no una
+  dirección; 0 es la cadena vacía. Una que no resuelve (el objeto ya no vive, o cae fuera de la memoria), `BAD_REF`.
+
+Request: `{"type":"READ_INT","id":N,"addr":8236}` · Reply: `{"type":"READ_INT_REPLY","id":N,"value":5}`
+
+Request: `{"type":"READ_STRING","id":N,"ref":1073741864}` · Reply: `{"type":"READ_STRING_REPLY","id":N,"value":"hola"}`
+
+#### `MODULE_PROPERTIES` (request, la VM-Java)
+
+Las variables de módulo de los módulos cargados que no son de la stdlib, con el programa parado: de cada una, `module`,
+`name`, `type`, `rawValue` (la palabra baja) y `display`, leídas como lee el IDE las de la placa (V9 H2.4). La placa no
+lo tiene: el IDE las lee de su memoria con el `.dbg` (`READ_INT` en el `cs` del módulo más su desplazamiento), y sólo
+las del módulo que se depura.
+
+Request: `{"type":"MODULE_PROPERTIES","id":N}`
 
 Reply:
 ```json
-{"type":"INSPECT_REPLY","id":N,
- "class":"Pulse.Counter",
- "fields":[
-   {"name":"pin","value":"13","type":"integer"},
-   {"name":"id","value":"6","type":"integer"}
- ]}
+{"type":"MODULE_PROPERTIES_REPLY","id":N,"props":[
+  {"module":"Hello","name":"cuenta","type":"integer","rawValue":3,"display":"3"}]}
 ```
+
+#### `INSPECT` (request, la VM-Java)
+
+Mínimo: si `ref` es una cadena, su texto; si no, el entero que hay en esa dirección. No recorre los campos de un objeto
+—un objeto por dentro, su clase y sus campos, para V10 (`#952`)—. El IDE no lo usa, y la placa no lo tiene.
+
+Request: `{"type":"INSPECT","id":N,"ref":1073741864,"depth":2}`
+
+Reply: `{"type":"INSPECT_REPLY","id":N,"class":"string","value":"hola"}`, o
+`{"type":"INSPECT_REPLY","id":N,"class":"?","ref":R,"rawInt":V,"depth":2}`
+
+#### `EVAL` (request)
+
+No existe: decidido que no (Eduardo, 23-nov). La VM-Java contesta `UNSUPPORTED`, y la placa no lo conoce.
 
 #### `BP_HIT` (event)
 
-El programa llegó a un breakpoint o fue pausado.
+El programa se ha parado.
+
+**VM-Java**, en un punto de parada, en la parada de entrada o por un `PAUSE`:
+```json
+{"type":"BP_HIT","session":3,"bpId":1,"frame":{"file":"Hello.bp","line":12,"function":"?"},
+ "tid":1,"absPc":4252,"bp":8236,"sp":8244,"cs":4096,"stackBase":8192}
+```
+
+`bpId` 0 es una parada sin punto (la de entrada, o un `PAUSE`). `function` va siempre `"?"`: la VM no la sabe. Lo de
+detrás de `frame` es lo crudo, como en la placa (el `pc`, aquí `absPc`).
+
+**Placa**, en cualquier parada —un punto, la de entrada, o la instrucción siguiente tras un `STEP`—, sin `bpId` ni
+`frame`:
+```json
+{"type":"BP_HIT","session":3,"tid":1,"pc":4252,"sp":8244,"bp":8236,"cs":4096}
+```
+
+La línea la pone el IDE: la del `.dbg` para `pc - cs`.
+
+#### `STEP_DONE` (event, la VM-Java)
+
+El paso pedido ha acabado. Como el `BP_HIT` de la VM-Java, sin `bpId`. En la placa, la parada tras un `STEP` es un
+`BP_HIT`.
 
 Event:
 ```json
-{"type":"BP_HIT","session":3,"bpId":1,
- "frame":{"function":"main","file":"Hello.bp","line":12}}
+{"type":"STEP_DONE","session":3,"frame":{"file":"Hello.bp","line":13,"function":"?"},
+ "tid":1,"absPc":4260,"bp":8236,"sp":8244,"cs":4096,"stackBase":8192}
 ```
 
-`bpId:0` significa "pausado manualmente" (sin BP real).
+#### `RESUMED` (event, la VM-Java)
 
-#### `STEP_DONE` (event)
+El programa sigue tras una parada: `{"type":"RESUMED","session":3,"tid":1}`. Al IDE le sirve para quitar la marca de
+la parada.
 
-El step solicitado se completó. Mismo formato que `BP_HIT` pero sin
-`bpId`.
+---
 
-Event:
+### 6.5 Familia de gestión de la placa (`STATE`, `ENV_*`, `PART_*`)
+
+El arranque por capas de la placa, su entorno (el ENV) y sus particiones (V4/H9). Los atiende un núcleo común,
+`src/bpvm_bmgr_wire.c`, con las mismas respuestas en las tres familias y en el micro simulado; desde V7/H10 (3-oct),
+también es común lo de alrededor (`bpvm_bmgr_handle`, en `src/bpvm_repl.c`), y de cada familia queda su cintura
+(`bpvm_bmgr_familia_t`): dónde está su ENV y cómo es su flash.
+
+- No pasan por la puerta del arranque (§6.2): son lo que arregla una placa que no arranca.
+- Durante un `RUN`, `BUSY` (§6.3).
+- La VM-Java no los tiene (`UNSUPPORTED`): el PC no tiene ENV ni particiones.
+- Errores de todos: sin gestor registrado, `UNSUPPORTED`; una placa cuya flash no cuadra, `INTERNAL_ERROR` con el
+  porqué; una respuesta que no cabe, o sin búfer para hacerla, `INTERNAL_ERROR`; un verbo de la familia que no existe,
+  `UNSUPPORTED`.
+- El ENV va en dos copias, A y B. Los que escriben (`ENV_SET`, `ENV_DEL`, `PART_APPLY`) contestan en `slot` cuál se
+  escribió (0, A; 1, B). Si la flash no escribe, `FLASH_ERROR`, y sigue el valor de antes: la otra copia no se toca
+  (`#636`).
+
+Quién los usa: el IDE, al conectar con una placa (`STATE`), en «Gestión de placa» (`STATE` y los `PART_*`) y en
+«Variables de entorno» y sus comandos `entorno_listar`, `entorno_poner` y `entorno_borrar` (V9 `#876`); y
+`tools/wire_serie.py`, con `env` y `part`.
+
+#### `STATE` (request)
+
+Hasta dónde llegó el arranque. Las capas: 0 `kernel` (sólo el cable), 1 `particiones`, 2 `fs` (el FS montado) y 3
+`app` (la VM, lista para un `RUN`).
+
+Request: `{"type":"STATE","id":N}`
+
+Reply:
 ```json
-{"type":"STEP_DONE","session":3,
- "frame":{"function":"main","file":"Hello.bp","line":13}}
+{"type":"STATE_REPLY","id":N,"state":3,"name":"app","degraded":false,"reason":"","casi":false}
 ```
+
+- `degraded`: un fallo cortó el arranque o, después, bajó la placa de capa; `reason` dice cuál. Quedarse por debajo a
+  propósito no es degradarse.
+- `casi` (V7/H7): la placa llega a la app, pero la zona de packs no deja grabar (sin formatear, o la cadena rota), o
+  un motor de un pack no cargó; entonces, `"casi":true` y `aviso` con el porqué.
+- El micro simulado no tiene arranque por capas: su `state` sale del ENV (sin ENV, 0; sin particiones, 1; con ellas,
+  3), nunca `degraded`.
+
+El IDE lo pregunta al conectar: si la placa no llegó a la app, va degradada o «casi», ofrece abrir «Gestión de
+placa». Si contesta con un `ERROR` (la VM-Java), no dice nada.
+
+#### `ENV_LS` (request)
+
+Todas las variables del ENV.
+
+Request: `{"type":"ENV_LS","id":N}`
+
+Reply: `{"type":"ENV_LS_REPLY","id":N,"entries":[{"key":"log","value":"1"},{"key":"language","value":"es"}]}`
+
+#### `ENV_GET` (request)
+
+Una. Sin `key`, `INVALID_PARAM`; si no está, `NOT_FOUND`. El IDE no lo usa (`tools/tanda.py`, sí: el idioma de la
+placa).
+
+Request: `{"type":"ENV_GET","id":N,"key":"language"}`
+
+Reply: `{"type":"ENV_GET_REPLY","id":N,"value":"es"}`
+
+#### `ENV_SET` / `ENV_DEL` (request)
+
+Pone una variable, o la quita. Sin `key` (o un `ENV_SET` sin `value`), `INVALID_PARAM`; si no cabe en el ENV,
+`NO_SPACE`.
+
+Request: `{"type":"ENV_SET","id":N,"key":"log","value":"1"}` · `{"type":"ENV_DEL","id":N,"key":"log"}`
+
+Reply: `{"type":"ENV_SET_REPLY","id":N,"slot":1}` · `{"type":"ENV_DEL_REPLY","id":N,"slot":0}`
+
+#### `PART_LS` (request)
+
+Las particiones: el FS (`fs`) y la zona de packs (`packs`), en bytes, con su `offset` en la flash.
+
+Request: `{"type":"PART_LS","id":N}`
+
+Reply:
+```json
+{"type":"PART_LS_REPLY","id":N,"base":1589248,"usableFlash":5242880,"missing":false,"parts":[
+  {"name":"fs","offset":1589248,"size":1032192},{"name":"packs","offset":2621440,"size":2621440}]}
+```
+
+`base`, dónde empiezan; `usableFlash`, la flash que se puede usar: hasta ahí llegan. Sin reparto en el ENV,
+`"missing":true` y `parts` vacío. Con el FS arriba (V7/H7, 30-sep: los 32 MB de la P4 y la C5), `fsArriba`, sus bytes:
+el FS es la flash que el chip tiene por encima, la zona entera es de los packs, y no hay reparto que pedir.
+
+#### `PART_DEFAULTS` (request)
+
+El reparto que propone la placa, de tamaños sólo.
+
+Request: `{"type":"PART_DEFAULTS","id":N}`
+
+Reply: `{"type":"PART_DEFAULTS_REPLY","id":N,"parts":[{"name":"fs","size":1032192},{"name":"packs","size":2621440}]}`
+
+Con el FS arriba, `UNSUPPORTED`, con el porqué.
+
+#### `PART_APPLY` (request)
+
+Pone el reparto en el ENV: un campo por partición, con su tamaño en bytes. El de `fs` es obligatorio; `packs` es lo que
+queda, y si llega, no se mira. Vale desde el próximo arranque: el IDE reinicia la placa y vuelve a conectar.
+
+Request: `{"type":"PART_APPLY","id":N,"fs":1032192}`
+
+Reply: `{"type":"PART_APPLY_REPLY","id":N,"slot":0}`
+
+Sin `fs`, o un reparto que no vale, `INVALID_PARAM` con el porqué; un tamaño que no es múltiplo del sector de borrado
+de la placa lo dice, con los dos múltiplos más cercanos (de una familia a otra cambia: 4 KB en la RP2350 y las ESP32,
+8 KB en las STM32U5). No toca el ENV si no vale. Con el FS arriba, `UNSUPPORTED`.
+
+---
+
+### 6.6 Familia PACKS
+
+La zona de packs (V4/H3): una partición de la flash con los packs grabados —la stdlib, las librerías, los motores
+nativos— en una cadena que sólo crece. Un pack nuevo va al final; uno borrado se queda en ella, marcado. Los atiende el
+mismo núcleo que la gestión de la placa (§6.5), en las tres familias (desde `#327`) y en el micro simulado.
+
+- No pasan por la puerta del arranque. Sin zona, `UNSUPPORTED`, con el porqué: sin el FS no se monta, y eso no es lo
+  mismo que una placa sin partición de packs.
+- Durante un `RUN`, `BUSY`. La VM-Java, `UNSUPPORTED`.
+- `offset` es el de un pack dentro de la zona: lo da `PACK_LS`, y lo piden `PACK_ENTRIES` y `PACK_DEL`.
+
+Quién los usa: el IDE, en «Gestión de placa»; desde V9 (`#875`), también sus comandos (`packs_listar`,
+`pack_ficheros`, `pack_grabar`, `pack_borrar` y `packs_formatear`) y `bp placa … packs` y `bp placa … pack <X>`; y
+`tools/wire_serie.py`, con `packs`, `pack`, `packdel` y `packfmt`.
+
+#### `PACK_LS` (request)
+
+Los packs de la zona.
+
+Request: `{"type":"PACK_LS","id":N}`
+
+Reply:
+```json
+{"type":"PACK_LS_REPLY","id":N,"regionSize":2621440,"free":2498560,"chainOk":true,"count":1,"omitted":0,
+ "activeOmitted":0,"packs":[{"name":"Stdlib","version":"9.0","date":1797379200,"size":122880,"files":41,
+ "offset":0,"active":true,"crcOk":true}]}
+```
+
+- La zona: `regionSize`, sus bytes; `free`, lo que queda al final de la cadena; `chainOk`, si la cadena se recorre
+  entera. Con la cadena rota, `free` 0: no se puede grabar hasta formatearla.
+- Cada pack: `name`, `version`, `date` (segundos de Unix, sólo informativo), `size` (lo que ocupa en la zona, un
+  múltiplo del bloque de borrado), `files`, `offset`, `active` (`false`, borrado) y `crcOk` (su cabecera y su contenido,
+  comprobados).
+- Caben 16: los vivos primero y, en el hueco, los borrados más recientes (`#539`). `count` es el total de la cadena;
+  `omitted`, cuántos no van en `packs`, y `activeOmitted`, cuántos de ésos están vivos.
+
+#### `PACK_ENTRIES` (request)
+
+Los ficheros de dentro de un pack. Sin `offset`, `INVALID_PARAM`; si ahí no hay un pack, `NOT_FOUND`.
+
+Request: `{"type":"PACK_ENTRIES","id":N,"offset":0}`
+
+Reply:
+```json
+{"type":"PACK_ENTRIES_REPLY","id":N,"offset":0,"count":41,"entries":[
+  {"tipo":"mft","nombre":"manifest","size":212},{"tipo":"mod","nombre":"Collections","size":20480}]}
+```
+
+`tipo`, la extensión, en minúsculas; `nombre`, sin ella. Van 32 como mucho; `count` es el total.
+
+#### `PACK_BURN_BEGIN` / `PACK_BURN_DATA` / `PACK_BURN_END` (request)
+
+Graba un pack, a trozos: la RAM que gasta la placa no depende del tamaño del pack.
+
+```
+C → S: PACK_BURN_BEGIN id=1 size=40960
+S → C: PACK_BURN_BEGIN_REPLY id=1 offset=122880 chunkMax=4096 flashAddr=… ramBase=… ramSize=…
+C → S: PACK_BURN_DATA id=2 bulk=4096
+       <4096 bytes>
+S → C: PACK_BURN_DATA_REPLY id=2 received=4096
+       … hasta mandar los 40960 …
+C → S: PACK_BURN_END id=12
+S → C: PACK_BURN_END_REPLY id=12 offset=122880
+```
+
+- `PACK_BURN_BEGIN`: `size`, el del pack entero, de 128 bytes como poco y múltiplo del bloque de borrado (4 KB en la
+  RP2350 y las ESP32, 8 KB en las STM32U5). La placa busca el final de la cadena, mira que quepa, lo borra y abre la
+  grabación. Contesta dónde irá (`offset`), el trozo mayor (`chunkMax`), y las dos direcciones con las que se sella un
+  pack nativo antes de grabarlo (V5/H8): `flashAddr`, la que verá la CPU, y `ramBase`, dónde irán los estáticos del
+  motor —lo primero libre por encima de los motores vivos (V7/H6)—, con `ramSize`, lo que queda desde ahí. `ramBase`
+  0: la placa no da RAM a los motores. Un `BEGIN` nuevo deja la grabación anterior sin daño: no llegó a verse.
+- `PACK_BURN_DATA`: el pack, en orden, en trozos de hasta `chunkMax` bytes, múltiplos de 16. Contesta lo recibido
+  hasta ahora.
+- `PACK_BURN_END`: comprueba el pack releyéndolo de la flash y, si cuadra, escribe su cabecera: sólo entonces existe.
+  Contesta su `offset`.
+
+Errores: `PACK_BURN_BEGIN` sin `size` y un `PACK_BURN_DATA` sin trozo (o mayor que `chunkMax`), `INVALID_PARAM`; un
+`size` menor de 128, o una cabecera que no es la de un pack, `BAD_PACK`; un `size` que no es múltiplo del bloque,
+`BAD_ALIGN`; si no cabe, o la cadena está rota, `NO_SPACE`; sin grabación abierta, un trozo que no es múltiplo de 16 o
+que se pasa del `size`, o un `PACK_BURN_END` antes de mandarlo todo, `INVALID_STATE`; lo releído que no es lo mandado,
+`VERIFY_FAIL`, con el paso en que falló; la flash que no borra o no escribe, `FLASH_ERROR`. Tras un error, el pack no
+aparece.
+
+#### `PACK_DEL` (request)
+
+Borra un pack: lo marca como borrado, y su sitio en la zona sigue ocupado (`PACK_FORMAT` la vacía entera). Sin
+`offset`, `INVALID_PARAM`; si ahí no hay un pack, `NOT_FOUND`; si ya estaba borrado, `INVALID_STATE`; la flash que no
+escribe, `FLASH_ERROR` o `VERIFY_FAIL`.
+
+Request: `{"type":"PACK_DEL","id":N,"offset":122880}`
+
+Reply: `{"type":"PACK_DEL_REPLY","id":N,"offset":122880}`
+
+#### `PACK_FORMAT` (request)
+
+Borra la zona entera, con todos sus packs: para estrenarla, o para arreglar una cadena rota. Pide `"confirm":"YES"`,
+escrito (sin él, `INVALID_PARAM`). Si había una grabación a medias, se pierde.
+
+Request: `{"type":"PACK_FORMAT","id":N,"confirm":"YES"}`
+
+Reply: `{"type":"PACK_FORMAT_REPLY","id":N,"regionSize":2621440}`
+
+#### El reinicio (V7 `#671`, 8-oct)
+
+Los motores de los packs se cargan una vez por arranque. Si un `PACK_BURN_END`, un `PACK_DEL` o un `PACK_FORMAT` cambia
+la zona con motores ya cargados, su respuesta lleva `"reinicia":true`, y la placa se reinicia: detrás manda un
+`RESET_REPLY` con el mismo `id` (§6.1) y arranca de nuevo, con los motores de ahora. Sin motores cargados, no hace
+falta: los de la zona nueva se cargan en el siguiente `INFO` o `RUN`.
 
 ---
 
@@ -921,7 +1347,7 @@ Event:
 ```
 C → S: HELLO id=1 protoVersion=1
 S → C: HELLO_REPLY id=1 protoVersion=1 serverName="bpvm-pico"
-        capabilities=["FILES","TERMINAL","DEBUG","META","BOOTSEL"]
+        capabilities=["META","FILES","TERMINAL","DEBUG","PACKS","BOOTSEL"]
 C → S: TIME id=2 epochSec=1779617006
 S → C: TIME_REPLY id=2
 C → S: INFO id=3
@@ -946,29 +1372,54 @@ S → C: EXITED session=3 status=OK exitCode=0 elapsedMs=42
 ```
 C → S: PUT id=20 path="/app/New.mod" bulk=2048
        <2048 bytes raw>
-S → C: PUT_REPLY id=20
+S → C: PUT_REPLY id=20 size=2048
 ```
 
 ### 7.4 Debug session
 
+Con la VM-Java (y, al reanudarse tras cada parada, un `RESUMED`):
+
 ```
-C → S: SET_BP id=30 session=3 file="Hello.bp" line=12
+C → S: SET_BP id=30 file="Hello.bp" line=12
 S → C: SET_BP_REPLY id=30 bpId=1
 C → S: RUN id=31 path="/app/Hello.mod"
 S → C: RUN_REPLY id=31 session=3
+S → C: BP_HIT session=3 bpId=0 frame={file="Hello.bp" line=3 function="?"} ...   ← la parada de entrada
+C → S: CONTINUE id=32
+S → C: CONTINUE_REPLY id=32
 S → C: OUTPUT session=3 data="starting...\n"
-S → C: BP_HIT session=3 bpId=1 frame={...line=12...}
-C → S: STACK id=32 session=3
-S → C: STACK_REPLY id=32 frames=[...]
-C → S: EVAL id=33 session=3 expr="n + 1"
-S → C: EVAL_REPLY id=33 result="6" type="integer"
-C → S: STEP id=34 session=3 mode="over"
+S → C: BP_HIT session=3 bpId=1 frame={file="Hello.bp" line=12 function="?"} tid=1 absPc=4252 ...
+C → S: LOCALS id=33
+S → C: LOCALS_REPLY id=33 tid=1 locals=[5,0] named=[{name="n" ... display="5"}]
+C → S: STEP id=34 mode="over"
 S → C: STEP_REPLY id=34
-S → C: STEP_DONE session=3 frame={...line=13...}
-C → S: CONTINUE id=35 session=3
+S → C: STEP_DONE session=3 frame={file="Hello.bp" line=13 function="?"} ...
+C → S: CONTINUE id=35
 S → C: CONTINUE_REPLY id=35
 S → C: OUTPUT session=3 data="done\n"
 S → C: EXITED session=3 status=OK exitCode=0
+```
+
+Con la placa, como lo hace el IDE:
+
+```
+C → S: PAUSE id=30
+S → C: PAUSE_REPLY id=30
+C → S: RUN id=31 path="/app/Hello.mod"
+S → C: RUN_REPLY id=31 session=3
+S → C: BP_HIT session=3 tid=1 pc=4104 sp=8204 bp=8204 cs=4096   ← la parada de entrada: el cs
+C → S: SET_BP id=32 pc=4252                                       ← la línea 12: relPc 156 + cs
+S → C: SET_BP_REPLY id=32 bpId=1
+C → S: CONTINUE id=33                                             (sin respuesta)
+S → C: OUTPUT session=3 data="starting...\n"
+S → C: BP_HIT session=3 tid=1 pc=4252 sp=8244 bp=8236 cs=4096
+C → S: LOCALS id=34
+S → C: LOCALS_REPLY id=34 locals=[5,0]                            ← los nombres, del .dbg
+C → S: STEP id=35 mode="into"                                     (una instrucción; sin respuesta)
+S → C: BP_HIT session=3 tid=1 pc=4256 sp=8244 bp=8236 cs=4096
+C → S: KILL id=36                                                 ← el Stop del IDE
+S → C: KILL_REPLY id=36
+S → C: EXITED session=3 status=KILLED exitCode=130
 ```
 
 ### 7.5 Prompt durante ejecución
@@ -999,11 +1450,22 @@ Los `code` de `ERROR` replies son strings estables:
 | `EXISTS` | Recurso ya existe (cuando PUT debe ser exclusivo). |
 | `INVALID_PATH` | Path mal formado. |
 | `INVALID_PARAM` | Param fuera de rango o de tipo incorrecto. |
-| `NO_SPACE` | FS lleno. |
-| `BUSY` | Recurso ocupado (RUN sobre sesión activa, multi-cliente). |
+| `NOT_EMPTY` | `RMDIR` de una carpeta que tiene algo. |
+| `NO_SPACE` | No cabe: el FS lleno, el ENV (§6.5) o la zona de packs (§6.6); en la Pico y la STM32, también un bulk mayor que su búfer. |
+| `BULK_TOO_BIG` | Las ESP32: un bulk mayor que su búfer de recepción. |
+| `SIZE_MISMATCH` | Un `PUT_END` cuyo `size` no es lo recibido (§6.2). |
+| `BUSY` | Recurso ocupado (RUN sobre sesión activa, multi-cliente; lo que una placa no atiende durante un RUN, §6.3). |
 | `MISSING_CONFIRM` | Operación destructiva sin `confirm:"YES"`. |
-| `EVAL_ERROR` | Expresión BP no compilable o evaluación falló. |
+| `EVAL_ERROR` | No lo da nadie: `EVAL` no existe (§6.4). |
 | `NO_SESSION` | sessionId no existe o ya terminó. |
+| `NOT_READY` | La placa no ha llegado al estado que hace falta: un verbo de fichero sin el FS, un `RUN` sin la VM (§6.2). |
+| `FLASH_ERROR` | La flash no borra o no escribe: el ENV (sigue el valor de antes; §6.5) o la zona de packs (§6.6). |
+| `BAD_PACK` | La imagen no es un pack que valga (§6.6). |
+| `BAD_ALIGN` | `PACK_BURN_BEGIN` con un `size` que no es múltiplo del bloque de borrado (§6.6). |
+| `INVALID_STATE` | Una grabación de pack sin su `PACK_BURN_BEGIN`, o que no cuadra con él; un `PACK_DEL` de uno ya borrado. |
+| `VERIFY_FAIL` | Lo grabado, releído de la flash, no es lo mandado; el mensaje dice en qué paso (§6.6). |
+| `BAD_ADDR` | `READ_INT` fuera de la memoria de la VM (la placa; §6.4). |
+| `BAD_REF` | `READ_STRING` con una referencia que no resuelve (§6.4). |
 | `UNSUPPORTED` | Operación no soportada por este servidor (ver capabilities). |
 | `PROTOCOL_ERROR` | Mensaje mal formado o secuencia inválida. |
 | `INTERNAL_ERROR` | Bug del servidor. Incluye `message` para diagnóstico. |
@@ -1125,43 +1587,70 @@ Anotadas aquí para no perderlas:
 | `TIME` | C→S | `TIME_REPLY` | META | – |
 | `PING` | C→S | `PONG` | META | – |
 | `RESET` | C→S | `RESET_REPLY` | META | – |
-| `BOOTSEL` | C→S | `BOOTSEL_REPLY` | META | – |
+| `BOOTSEL` | C→S | `BOOTSEL_REPLY` | META (la Pico) | – |
+| `FIND` | C→S, por UDP (§2.3) | `FIND_REPLY` | – | – |
 | `LIST` | C→S | `LIST_REPLY` | FILES | – |
+| `LIST_DIR` | C→S | `LIST_DIR_REPLY` | FILES (placa) | – |
 | `STAT` | C→S | `STAT_REPLY` | FILES | – |
 | `GET` | C→S | `GET_REPLY` | FILES | reply lleva bulk |
 | `GET_PART` / `GET_END` | S→C | trozos de un `GET` troceado | FILES | `GET_PART` lleva bulk (`#495`) |
 | `LIST_PART` / `LIST_END` | S→C | trozos de un `LIST` troceado | FILES | `#495` |
 | `PUT` | C→S | `PUT_REPLY` | FILES | request lleva bulk |
+| `PUT_BEGIN` / `PUT_DATA` / `PUT_END` | C→S | `PUT_BEGIN_REPLY` / `PUT_DATA_REPLY` / `PUT_END_REPLY` | FILES | `PUT_DATA` lleva bulk |
 | `DEL` | C→S | `DEL_REPLY` | FILES | – |
 | `MKDIR` | C→S | `MKDIR_REPLY` | FILES | – |
 | `RMDIR` | C→S | `RMDIR_REPLY` | FILES | – |
 | `RENAME` | C→S | `RENAME_REPLY` | FILES | – |
 | `FORMAT` | C→S | `FORMAT_REPLY` | FILES | – |
-| `SAVE` | C→S | `SAVE_REPLY` | FILES | – |
+| `SAVE` | C→S | `SAVE_REPLY` | FILES (placa) | – |
 | `DF` | C→S | `DF_REPLY` | FILES | – |
-| `LOG_DUMP` | C→S | `LOG_DUMP_REPLY` | FILES | – |
+| `SD_INFO` | C→S | `SD_INFO_REPLY` | FILES (placa) | – |
+| `SD_MOUNT` | C→S | `SD_MOUNT_REPLY` | FILES (placa) | – |
+| `LOG_DUMP` | C→S | `LOG_DUMP_REPLY` | FILES (placa) | – |
+| `LOG_CLEAR` | C→S | `LOG_CLEAR_REPLY` | FILES (placa) | – |
 | `RUN` | C→S | `RUN_REPLY` | TERMINAL | – |
 | `KILL` | C→S | `KILL_REPLY` | TERMINAL | – |
 | `OUTPUT` | S→C | – (event) | TERMINAL | – |
-| `PROMPT_REQUEST` | S→C | – (event) | TERMINAL | – |
+| `PROMPT_REQUEST` | S→C | – (event) | TERMINAL (VM-Java) | – |
 | `PROMPT_RESPONSE` | C→S | `PROMPT_RESPONSE_REPLY` | TERMINAL | – |
 | `EXITED` | S→C | – (event) | TERMINAL | – |
 | `SET_BP` | C→S | `SET_BP_REPLY` | DEBUG | – |
 | `CLR_BP` | C→S | `CLR_BP_REPLY` | DEBUG | – |
-| `LIST_BP` | C→S | `LIST_BP_REPLY` | DEBUG | – |
+| `LIST_BP` | C→S | `LIST_BP_REPLY` | DEBUG (VM-Java) | – |
 | `PAUSE` | C→S | `PAUSE_REPLY` | DEBUG | – |
-| `CONTINUE` | C→S | `CONTINUE_REPLY` | DEBUG | – |
-| `STEP` | C→S | `STEP_REPLY` | DEBUG | – |
-| `EVAL` | C→S | `EVAL_REPLY` | DEBUG | – |
+| `CONTINUE` | C→S | `CONTINUE_REPLY` (la placa no contesta) | DEBUG | – |
+| `STEP` | C→S | `STEP_REPLY` (la placa no contesta) | DEBUG | – |
+| `STOP` | C→S | – (el `EXITED`) | DEBUG (placa) | – |
+| `EVAL` | C→S | no existe: `UNSUPPORTED` | DEBUG | – |
 | `STACK` | C→S | `STACK_REPLY` | DEBUG | – |
 | `LOCALS` | C→S | `LOCALS_REPLY` | DEBUG | – |
-| `INSPECT` | C→S | `INSPECT_REPLY` | DEBUG | – |
+| `READ_INT` | C→S | `READ_INT_REPLY` | DEBUG | – |
+| `READ_STRING` | C→S | `READ_STRING_REPLY` | DEBUG | – |
+| `MODULE_PROPERTIES` | C→S | `MODULE_PROPERTIES_REPLY` | DEBUG (VM-Java) | – |
+| `INSPECT` | C→S | `INSPECT_REPLY` | DEBUG (VM-Java) | – |
 | `BP_HIT` | S→C | – (event) | DEBUG | – |
-| `STEP_DONE` | S→C | – (event) | DEBUG | – |
+| `STEP_DONE` | S→C | – (event) | DEBUG (VM-Java) | – |
+| `RESUMED` | S→C | – (event) | DEBUG (VM-Java) | – |
+| `STATE` | C→S | `STATE_REPLY` | BOARDMGR | – |
+| `ENV_LS` | C→S | `ENV_LS_REPLY` | BOARDMGR | – |
+| `ENV_GET` | C→S | `ENV_GET_REPLY` | BOARDMGR | – |
+| `ENV_SET` | C→S | `ENV_SET_REPLY` | BOARDMGR | – |
+| `ENV_DEL` | C→S | `ENV_DEL_REPLY` | BOARDMGR | – |
+| `PART_LS` | C→S | `PART_LS_REPLY` | BOARDMGR | – |
+| `PART_DEFAULTS` | C→S | `PART_DEFAULTS_REPLY` | BOARDMGR | – |
+| `PART_APPLY` | C→S | `PART_APPLY_REPLY` | BOARDMGR | – |
+| `PACK_LS` | C→S | `PACK_LS_REPLY` | PACKS | – |
+| `PACK_ENTRIES` | C→S | `PACK_ENTRIES_REPLY` | PACKS | – |
+| `PACK_BURN_BEGIN` | C→S | `PACK_BURN_BEGIN_REPLY` | PACKS | – |
+| `PACK_BURN_DATA` | C→S | `PACK_BURN_DATA_REPLY` | PACKS | request lleva bulk |
+| `PACK_BURN_END` | C→S | `PACK_BURN_END_REPLY` | PACKS | – |
+| `PACK_DEL` | C→S | `PACK_DEL_REPLY` | PACKS | – |
+| `PACK_FORMAT` | C→S | `PACK_FORMAT_REPLY` | PACKS | – |
 | `ERROR` | S→C | reply a request | – | – |
 | `FATAL` | S→C | – (event, cierra conn) | – | – |
 
-**Total: 38 tipos de mensaje** (incluyendo replies y eventos).
+**Total: 58 peticiones** (una, `EVAL`, que no existe) **y 12 mensajes del servidor que no son el `_REPLY` de una**:
+los eventos, los trozos de un `GET` o un `LIST` troceado, `ERROR` y `FATAL`.
 
 ---
 
