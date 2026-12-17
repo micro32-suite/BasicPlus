@@ -2756,11 +2756,13 @@ mantiene sola.»*
   de `Compress.bp`, `35833e3f`; y las copias que lleva el IDE, toolchain `977d2a9` (`af9597d2`). Las herramientas,
   después: `doc_frags`, 911 bloques en 29 documentos, 0 FALLO (y los 80 módulos JC); `enlaces_docs`, los tres rotos de
   siempre, de `V4_IDEAS.md`; `seo_paginas`, `guiones_doc` y `placas_doc`, al día.
-- **Queda, de Eduardo:** `opcodes.html` (el boceto del AOT de V3, 120 códigos, que la portada llama «vista
-  navegable»): quitarlo, dejarlo con su enlace aclarado o rehacerlo; las capturas del IDE de `docs/img/` (de junio, del
-  IDE de V2, las mismas en las dos guías): rehacerlas o dejarlas; y la copia `manual.html` que lleva el jar del IDE,
-  que nadie lee desde `#363` (la Ayuda abre los `docs/` de la instalación): quitarla. Y para las pruebas finales: la
-  tabla de los guiones dice «los dos kits» de la P4X sin haberlo probado en una P4X.
+- **`opcodes.html`**, visto: sus 104 opcodes, con el nombre y el número de `OPCODES.md`; la portada lo da por
+  «parcial: los opcodes de V1» y la página avisa de que su C es el boceto del AOT de V3, no el de hoy (los dos, desde
+  el 12-sep). Sólo exageraba su descripción para el buscador («qué hace cada instrucción»): ya no.
+- **Queda, de Eduardo:** las capturas del IDE de `docs/img/` (de junio, del IDE de V2, las mismas en las dos guías):
+  rehacerlas o dejarlas; y la copia `manual.html` que lleva el jar del IDE, que nadie lee desde `#363` (la Ayuda abre
+  los `docs/` de la instalación): quitarla. Y para las pruebas finales: la tabla de los guiones dice «los dos kits» de
+  la P4X sin haberlo probado en una P4X.
 
 #### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
 

@@ -94,8 +94,8 @@ PAGINAS = {
         "desc": "Cómo está hecho BasicPlus por dentro: el compilador, el bytecode, las dos máquinas virtuales "
                 "(Java y C), el GC, el código nativo (AOT) y el firmware de las placas."},
     "opcodes.html": {
-        "desc": "Catálogo de los opcodes de la máquina virtual de BasicPlus: qué hace cada instrucción del "
-                "bytecode."},
+        "desc": "Los opcodes de V1 de la máquina virtual de BasicPlus: qué hace cada uno, y su C en el boceto del "
+                "AOT de V3. Todos, en OPCODES.md."},
     "cheatsheet.html": {
         "desc": "BasicPlus on one page: a small, statically typed language for microcontrollers; one bytecode runs "
                 "on the PC and on RP2350, ESP32 and STM32 boards."},
