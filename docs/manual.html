@@ -920,7 +920,9 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   interfaz para que los importadores también las inlineen. Para un
   valor calculado o de tipo no-primitivo usa una <code>var</code> asignada en
   la función inicializadora del módulo. No es asignable en ningún ámbito y no
-  existen const arrays (<a href="#arrays">§4.2.1</a>).
+  existen const arrays (<a href="#arrays">§4.2.1</a>). Su tipo se puede omitir, y entonces es el del literal
+  (<a href="#literales">§3.4</a>): <code>const N := 10</code> es un <code>integer</code>, y
+  <code>const T := 1.5</code>, un <code>float</code>. Una <code>var</code>, en cambio, lo lleva siempre.
 </p>
 <p>
   Una <code>const</code> <code>string</code> es una cadena de verdad: <strong>no puede ser <code>null</code></strong>

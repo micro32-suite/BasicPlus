@@ -426,7 +426,7 @@ const DEBUG: boolean := false
 const MIN: integer := -40             // '-' on a literal, OK
 ```
 
-A module `const` requires a **primitive literal** (integer/float/long/double/boolean/string, with an optional `-`) — the value is inlined at each use, occupies no slot, and public ones travel in the interface so importers inline them too. For a computed value or a non-primitive type, use a `var` assigned in the module's initializer function. It is not assignable in any scope, and there are no const arrays ([§4.2.1](#arrays)).
+A module `const` requires a **primitive literal** (integer/float/long/double/boolean/string, with an optional `-`) — the value is inlined at each use, occupies no slot, and public ones travel in the interface so importers inline them too. For a computed value or a non-primitive type, use a `var` assigned in the module's initializer function. It is not assignable in any scope, and there are no const arrays ([§4.2.1](#arrays)). Its type can be left out, and then it is the literal's ([§3.4](#literales)): `const N := 10` is an `integer`, and `const T := 1.5`, a `float`. A `var`, on the other hand, always carries it.
 
 A `string` `const` is a real string: **it cannot be `null`** (`const NADA: string := null` is a compile error). A constant is a value, not a variable: it references nothing, so it cannot «reference no string» either, just as an `integer` cannot be `null`. A `string` *variable* can ([§5.1](#string-null); `#777`, V8).
 

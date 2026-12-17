@@ -923,7 +923,9 @@ gpio.pin[<span class="num">3</span>] := <span class="kw">true</span>        <spa
   the interface so importers inline them too. For a computed value or a
   non-primitive type, use a <code>var</code> assigned in the module's
   initializer function. It is not assignable in any scope, and there are no
-  const arrays (<a href="#arrays">§4.2.1</a>).
+  const arrays (<a href="#arrays">§4.2.1</a>). Its type can be left out, and then it is the literal's
+  (<a href="#literales">§3.4</a>): <code>const N := 10</code> is an <code>integer</code>, and
+  <code>const T := 1.5</code>, a <code>float</code>. A <code>var</code>, on the other hand, always carries it.
 </p>
 <p>
   A <code>string</code> <code>const</code> is a real string: <strong>it cannot be <code>null</code></strong>
