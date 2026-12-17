@@ -236,14 +236,15 @@
     <li class="sub"><a href="#cli-frontend">16.1 Frontend</a></li>
     <li class="sub"><a href="#cli-vm">16.2 VM (bpgenvm)</a></li>
     <li class="sub"><a href="#cli-disasm">16.3 Disasm</a></li>
-    <li class="sub"><a href="#cli-mcu">16.4 Running on microcontrollers (RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / STM32)</a></li>
+    <li class="sub"><a href="#cli-mcu">16.4 Running on microcontrollers (RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / S31 / STM32)</a></li>
     <li class="group"><a href="#artefactos">17. On-disk artifacts</a></li>
     <li class="sub"><a href="#mod">17.1 .mod (binary, MOD9)</a></li>
     <li class="sub"><a href="#bpi">17.2 Module interface (text, v9)</a></li>
-    <li class="sub"><a href="#dbg">17.3 .dbg (debug information, v4)</a></li>
+    <li class="sub"><a href="#dbg">17.3 .dbg (debug information, v5)</a></li>
     <li class="sub"><a href="#mdn">17.4 Native code (the <code>native</code> section and .mdn)</a></li>
     <li class="sub"><a href="#proyecto">17.5 .bpbuild / .bpproject (JSON)</a></li>
     <li class="group"><a href="#env">A. The ENV keys</a></li>
+    <li><a href="../referencia.html">🇪🇸 Español</a></li>
   </ul>
 </nav>
 <main>
@@ -272,7 +273,18 @@
           <code>indexOf(s, target)</code> <code>startsWith(s, pre)</code>
           <code>endsWith(s, suf)</code> <code>contains(s, sub)</code>
           <code>charAt(s, i)</code> <code>charCodeAt(s, i)</code>
-          <code>replace(s, target, repl)</code> <code>split(s, sep)</code></td></tr>
+          <code>replace(s, target, repl)</code> <code>split(s, sep)</code>
+          <code>len(s)</code> <em>&mdash; the same as <code>strlen</code></em> ·
+          <code>eol()</code> <em>&mdash; the platform's line end, the one <code>print</code> writes:
+          <code>"\r\n"</code> on Windows, <code>"\n"</code> on Linux and on the boards</em></td></tr>
+  <tr><td>Arrays</td>
+      <td><code>len(a)</code> <em>&mdash; how many elements it has</em> ·
+          <code>newByteArray(n)</code> <code>newIntArray(n)</code> <code>newLongArray(n)</code>
+          <code>newDoubleArray(n)</code> <code>newObjArray(n)</code> <em>&mdash; one of <code>n</code>, zeroed (the
+          one of objects, to <code>null</code>)</em> · <code>growObjArray(a, n)</code> <em>&mdash; one of <code>n</code>
+          with the ones of <code>a</code> in front</em> · <code>move(src, dst, srcStart, dstStart, count)</code>
+          <em>&mdash; copies <code>count</code> elements to another array of the same type, or within the same one even
+          if they overlap</em></td></tr>
   <tr><td>Integer arithmetic</td>
       <td><code>abs</code> <code>min</code> <code>max</code></td></tr>
   <tr><td>Float arithmetic</td>
@@ -287,17 +299,29 @@
           as a string (<code>+ - * /</code>, parentheses and unary; normal
           precedence) and returns a <code>float</code>: <code>eval("2 + 3*4")</code> = 14.0</td></tr>
   <tr><td>Time</td>
-      <td><code>now()</code> ms since epoch · <code>sleep(ms)</code></td></tr>
+      <td><code>now()</code> <em>&mdash; milliseconds to measure intervals (two readings are subtracted). It is not the
+          time of day: in the C VM, on the PC or on a board, they count from start-up; in the Java VM, they are the epoch
+          ones cut to 31 bits. The time of day, with <a href="#stdlib-rtc">Rtc</a></em> · <code>sleep(ms)</code>
+          <code>sleepSec(s)</code> · <code>sleepUs(us)</code> <em>&mdash; a busy wait: it yields neither the thread nor
+          the CPU</em></td></tr>
   <tr><td>Concurrency</td>
       <td><code>yield()</code> yields the CPU to the scheduler (see
           <a href="manual.html#concurrencia">§14</a>)</td></tr>
   <tr><td>System</td>
-      <td><code>gc()</code> · <code>input()</code> <em>&mdash; <code>input()</code> only in the Java VM (the one behind the IDE); the C VM —host and boards— throws a catchable <code>RuntimeError</code> «builtin 37 no soportado en esta VM (subconjunto C)»</em></td></tr>
+      <td><code>gc()</code> · <code>input()</code> <em>&mdash; <code>input()</code> only in the Java VM (the one behind the IDE); the C VM —host and boards— throws a catchable <code>RuntimeError</code> «builtin 37 not supported in this VM (C subset)»</em></td></tr>
   <tr><td>File</td>
-      <td><code>readFile(path)</code> <code>writeFile(path, content)</code>
+      <td><code>readFile(path)</code> <em>&mdash; if it is not valid UTF-8, <code>EncodingError</code></em> ·
+          <code>readFile(path, true)</code> <em>&mdash; what is not, replaced by «�»</em> ·
+          <code>writeFile(path, content)</code>
           <code>appendFile(path, content)</code> <code>fileExists(path)</code> <em>&mdash; files only: a folder gives
           <code>false</code> (for a folder, <code>IO.dirExists</code>)</em>
           <code>listDir(path)</code> <em>&mdash; names sorted by bytes; <code>RuntimeError</code> if it cannot be opened (see <a href="#stdlib-sd-list">&sect;14.17.6</a>)</em></td></tr>
+  <tr><td>Bytes</td>
+      <td><code>toBytes(s)</code> <em>&mdash; the UTF-8 bytes of <code>s</code>, in a new <code>byte[]</code></em> ·
+          <code>fromBytes(b)</code> <em>&mdash; the string of those bytes; if they are not valid UTF-8,
+          <code>EncodingError</code></em> · <code>fromBytes(b, true)</code> <em>&mdash; what is not, replaced by
+          «�»</em> · <code>readFileBytes(path)</code> <code>writeFileBytes(path, data)</code> <em>&mdash; the file, in raw
+          bytes (<a href="#bytes">&sect;14.17.7</a>)</em></td></tr>
   <tr><td>Internal (stdlib)</td>
       <td><code>__newRefArray(cap)</code> <code>__growRefArray(arr, cap)</code>
           <code>__growIntArray(arr, cap)</code> <code>__charsToString(chars, len)</code></td></tr>
@@ -325,7 +349,7 @@ l.<span class="fn">remove</span>(<span class="num">0</span>)</code></pre>
   <tr><th>member</th><th>what it does</th></tr>
   <tr><td><code>add(o: Object)</code></td><td>appends an object</td></tr>
   <tr><td><code>add(i: integer)</code> · <code>add(l: long)</code> · <code>add(d: double)</code> · <code>add(f: float)</code> · <code>add(b: boolean)</code></td>
-      <td>appends a primitive: <strong>wraps</strong> it for you in its class (§13.10)</td></tr>
+      <td>appends a primitive: <strong>wraps</strong> it for you in its class (§13.3)</td></tr>
   <tr><td><code>get(idx): Object</code></td><td>the element, untyped. Outside the list it throws a <code>RuntimeError</code>:
       it looks at its size, not its capacity (#795)</td></tr>
   <tr><td><code>set(idx, o: Object)</code></td><td>replaces it; it does not add: outside the list, the same as <code>get</code></td></tr>
@@ -575,7 +599,7 @@ sb.appendInt(<span class="num">42</span>)
   <code>Thread</code> and override <code>run()</code>. The constructor
   takes the stack size in bytes, and it is honoured (V7; <code>0</code> = the default,
   2&nbsp;KB; the program's main has 16&nbsp;KB). A call that does not fit in the thread's
-  stack throws a catchable <code>RuntimeError</code> «desbordamiento de pila (el hilo tiene N B)».
+  stack throws a catchable <code>RuntimeError</code> «stack overflow (the thread has N B)».
 </p>
 <table>
   <tr><th>Method</th><th>Description</th></tr>
@@ -614,7 +638,7 @@ m.unlock()              <span class="comment">// releases and hands off to the f
   is free for the next one. <em>Changed in V8</em>: before, it was not released until the program
   ended, and a program that created maps (<code>Collections.Map</code> carries its own
   <code>Mutex</code>) or mutexes in a loop ran out of them (on the Pico 2, at around 256:
-  «<code>mutex.lock: id inválido -1</code>»).
+  «<code>mutex.lock: invalid id -1</code>»).
 </p>
 <table>
   <tr><th>Method</th><th>Description</th></tr>
@@ -762,13 +786,15 @@ m.unlock()              <span class="comment">// releases and hands off to the f
 <p>
   <strong>A relative path</strong> (no leading <code>/</code>: <code>"readings.csv"</code>) belongs to the
   <strong>program's folder</strong>, the one of <code>App.projectPath()</code>: <code>"x"</code> (or
-  <code>"./x"</code>) is <code>App.projectPath() + "/x"</code>, what <code>IO.pathAbsolute("x")</code> says, in every
+  <code>"./x"</code>) is <code>App.projectPath() + "/x"</code> (with no folder, plain <code>"x"</code>, in the current
+  folder), what <code>IO.pathAbsolute("x")</code> says, in every
   file function, for reading and for writing (<code>readFile</code>, <code>writeFile</code>, <code>appendFile</code>,
   a <code>File</code>, <code>fileExists</code>, <code>listDir</code>, <code>mkdir</code>, <code>copyFile</code>,
   <code>rename</code>, images, <code>Gui.shot</code>, a database…). That folder is the one of its <code>.mod</code>:
   on a board and with the PC's IDE, <code>/app/&lt;project&gt;</code>, or <code>/app</code> if the program runs on its
   own (and <code>/data</code> for a <code>/data/X.mod</code>); in a PC VM launched by hand, the one of
-  <code>--workdir</code> (Java VM) or <code>--basedir</code> (C VM), and without them, the folder it is launched from.
+  <code>--workdir</code> (Java VM) or <code>--basedir</code> (C VM), and without them, the folder it is launched from
+  (with <code>bp run</code> too: it does not pass them).
   When reading, if it is not in that folder, it is looked up in the packs. One that does not fit in 255 bytes, with
   the folder in front, fails («path too long»). And one with <code>..</code> (<code>"../x"</code>,
   <code>"/data/../x"</code>) is not supported, for now: it fails («path with '..'»), also in <code>fileExists</code>
@@ -807,7 +833,8 @@ m.unlock()              <span class="comment">// releases and hands off to the f
 <table>
   <tr><th>Function</th><th>Description</th></tr>
   <tr><td><code>pathJoin(a, b): string</code></td>
-      <td>Joins two components with the OS separator.</td></tr>
+      <td>Joins two components with <code>/</code>, on every platform (a path with <code>\</code> is not
+          supported: above).</td></tr>
   <tr><td><code>pathParent(p): string</code></td>
       <td>Parent directory. <code>""</code> if there is none.</td></tr>
   <tr><td><code>pathBasename(p): string</code></td>
@@ -901,7 +928,7 @@ m.unlock()              <span class="comment">// releases and hands off to the f
           truncate; read and write), <code>"a"</code> (create if missing; cursor at the
           <em>end</em> on open — afterwards the position rules), <code>"r+"</code> (must exist;
           read and write). On failure, <code>RuntimeError</code> with the path and mode. The same
-          path already open with either side writing → <code>RuntimeError</code> «ya está abierto»
+          path already open with either side writing → <code>RuntimeError</code> «it is already open»
           (several readers are fine). A pack resource opens only in <code>"r"</code>. The
           whole-file verbs (<code>readFile</code>, <code>writeFile</code>,
           <code>removeFile</code>…) are an <code>open</code> and a <code>close</code>: the same
@@ -1103,6 +1130,10 @@ ages.put(<span class="str">"ana"</span>, Integer(<span class="num">30</span>))
           binary search inside). Thread-safe (internal Mutex).</td></tr>
   <tr><td><code>Comparator</code> / <code>Comparable</code></td>
       <td>Base classes for custom ordering (<code>Map.withComparator(c)</code>).</td></tr>
+  <tr><td><code>StringComparator</code> / <code>NaturalComparator</code></td>
+      <td>The two built-in ones: that of <code>stringMap()</code> (strings, by code points) and that of
+          <code>numericMap()</code> (<code>Comparable</code> keys, by their <code>compareTo</code>: <code>Integer</code>,
+          <code>Long</code>, <code>Double</code>…).</td></tr>
 </table>
 
 <h3 id="stdlib-stats">13.15 <code>Stats</code></h3>
@@ -1118,16 +1149,30 @@ ages.put(<span class="str">"ana"</span>, Integer(<span class="num">30</span>))
           <code>max()</code> — online accumulation.</td></tr>
   <tr><td><code>LinReg</code></td>
       <td><code>addPoint(x, y)</code> / <code>subPoint(x, y)</code> (sliding
-          window), <code>addData(xs, ys, n)</code>, <code>slope()</code>,
-          <code>intercept()</code>, <code>r()</code>,
-          <code>predict(x)</code> — incremental linear regression.</td></tr>
+          window), <code>addData(xs, ys, n)</code>, <code>clearData()</code>, <code>count()</code>,
+          <code>slope()</code>, <code>intercept()</code>, <code>r()</code>,
+          <code>predict(x)</code>, <code>meanX()</code>, <code>meanY()</code>, <code>stdDevX()</code>,
+          <code>stdDevY()</code> — incremental linear regression.</td></tr>
+  <tr><td><code>LinFit</code></td>
+      <td><code>slope()</code>, <code>intercept()</code>, <code>predict(x)</code> — what <code>linfit</code> returns
+          (below).</td></tr>
 </table>
+<p>
+  And functions over a slice of an already filled <code>double[]</code>, <code>(data, off, n)</code>: from
+  <code>data[off]</code> to <code>data[off + n - 1]</code> (they do not change it). <code>sum</code>, <code>mean</code>,
+  <code>min</code>, <code>max</code>, <code>range</code>, <code>variance</code>, <code>stdDev</code>,
+  <code>median</code> and <code>percentile(data, off, n, p)</code> (<code>p</code>, from 0 to 100); and over two,
+  paired by index, <code>covariance</code>, <code>correlation</code> and
+  <code>linfit(xs, xoff, ys, yoff, n): LinFit</code>. The variances are sample ones (divided by <code>n - 1</code>),
+  and a sample that is not enough for the calculation (empty, or of one for the variance) gives 0.0, with no exception.
+</p>
 
 <h3 id="stdlib-compress">13.16 <code>Compress</code></h3>
 <p>
-  LZSS decompressor in pure BP, for deploying compressed data in the
-  micro's flash (tables, resources). <strong>Decompression only by
-  design</strong>: the compressor is a host tool.
+  LZSS compressor and decompressor in pure BP, for keeping compressed data in the
+  micro's flash (tables, resources) and deploying it. <code>compress(src, srcLen, dst, dstCap)</code>
+  compresses with the same format <code>decompress</code> reads, and returns the same way: the bytes written into
+  <code>dst</code>, or -1 if they do not fit.
 </p>
 <pre><code><span class="kw">import</span> Compress
 
@@ -1146,21 +1191,35 @@ ages.put(<span class="str">"ana"</span>, Integer(<span class="num">30</span>))
 <table>
   <tr><th>API</th><th>Description</th></tr>
   <tr><td><code>Json.parseJson(s): JsonValue</code></td>
-      <td>Parses a JSON string; raises <code>RuntimeError</code> if it is invalid.</td></tr>
+      <td>Parses a JSON string. If it is not valid, it goes on after each error, like a compiler, and at the end
+          throws <code>AggregateError</code> with all of them (ten at most; below).</td></tr>
+  <tr><td><code>Json.readJsonFile(path): JsonValue</code><br><code>Json.writeJsonFile(path, v)</code></td>
+      <td>The same with a file: <code>readFile</code> and <code>parseJson</code>; <code>toJson</code> and
+          <code>writeFile</code>.</td></tr>
   <tr><td><code>Json.writeJson(v): string</code><br><code>Json.writeJsonPretty(v): string</code></td>
       <td>Serializes (compact / indented). A value can also be serialized with
-          <code>v.toJson()</code>.</td></tr>
+          <code>v.toJson()</code>, or with <code>v.writeTo(sb)</code>, into a <code>StringBuilder</code>.</td></tr>
   <tr><td><code>v.isObject() … v.isNull()</code></td>
       <td>Polymorphic type test: <code>isNull isBool isInt isFloat isNumber isString
           isArray isObject</code>.</td></tr>
   <tr><td><code>v.asObject() … v.asString()</code></td>
-      <td>Checked cast (raises <code>RuntimeError</code> if the type does not match).</td></tr>
+      <td>Checked cast (raises <code>RuntimeError</code> if the type does not match): <code>asBool asInt
+          asFloat asString asArray asObject</code>.</td></tr>
   <tr><td><code>JsonObject</code></td>
-      <td><code>put(key, v)</code> · <code>has(key)</code> ·
-          <code>getString/getInt/getFloat/getBool/getObject/getArray(key)</code> ·
-          <code>get…Or(key, def)</code> variants with a default value.</td></tr>
+      <td><code>put(key, v)</code> · <code>has(key)</code> · <code>find(key)</code> (<code>null</code> if it is not
+          there) · <code>req(key)</code> (raises <code>RuntimeError</code> if it is not there) ·
+          <code>indexOfKey(key)</code> (-1 if it is not there) · <code>length()</code>, <code>keyAt(i)</code>,
+          <code>valueAt(i)</code>, in the order they went in ·
+          <code>getString/getInt/getFloat/getBool/getObject/getArray(key)</code>, which raise if it is missing or the
+          type does not match · <code>getStringOr/getIntOr/getFloatOr/getBoolOr(key, def)</code>, which in that case
+          give <code>def</code>.</td></tr>
   <tr><td><code>JsonArray</code></td>
       <td><code>add(v)</code> · <code>at(i): JsonValue</code> · <code>length()</code>.</td></tr>
+  <tr><td><code>AggregateError</code></td>
+      <td>What <code>parseJson</code> throws, a child of <code>RuntimeError</code>: its <code>msg</code> says the
+          errors, one per line, and its list <code>errors</code> carries them, each one a <code>JsonError</code>.</td></tr>
+  <tr><td><code>JsonError</code></td>
+      <td>A syntax error, with its place: <code>line</code> and <code>column</code> (from 1, in characters).</td></tr>
 </table>
 <pre><code><span class="kw">import</span> Json
 
@@ -1217,7 +1276,7 @@ root.<span class="fn">put</span>(<span class="str">"age"</span>,   Json.<span cl
 <span class="kw">endif</span></code></pre>
 <p>
   <code>heapFrag()</code> and <code>heapMap()</code> remain: they return text and only exist in
-  the PC VM (on a board, «builtin not supported»), to look at memory while developing.
+  the Java VM (in the C VM, on the PC or on a board, «builtin not supported»), to look at memory while developing.
 </p>
 <h4 id="stdlib-heap-compact"><code>Heap.compact()</code>: compacting the heap</h4>
 <p>
@@ -1239,10 +1298,10 @@ workLoop()</code></pre>
 </p>
 <ul>
   <li><strong>Only from <code>Main</code></strong>, in its own code: from another function, or
-    from an event handler, <code>RuntimeError</code> «Heap.compact: sólo se puede llamar desde
+    from an event handler, <code>RuntimeError</code> «Heap.compact: it can only be called from
     Main».</li>
   <li><strong>With no other thread alive</strong>: otherwise, <code>RuntimeError</code>
-    «Heap.compact: no se puede compactar con otros hilos vivos».</li>
+    «Heap.compact: it cannot compact with other threads alive».</li>
   <li><strong>Never from a <code>native</code></strong>: it is a compile error.</li>
 </ul>
 <p>
@@ -1275,7 +1334,7 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
 <table>
   <tr><th>Function</th><th>Description</th></tr>
   <tr><td><code>Assert.equals(expected, actual)</code></td><td>That they are equal: <code>integer</code>, <code>long</code>, <code>double</code> (exact), <code>string</code> (the text; also <code>null</code>) or <code>boolean</code>. If not: «se esperaba 4, y es 5» (expected 4, it is 5).</td></tr>
-  <tr><td><code>Assert.equals(expected, actual, what)</code></td><td>The same, with what is being checked in front of the failure: «la suma: se esperaba 4, y es 5».</td></tr>
+  <tr><td><code>Assert.equals(expected, actual, what)</code></td><td>The same, with what is being checked in front of the failure: «la suma: se esperaba 4, y es 5» (the sum: expected 4, it is 5).</td></tr>
   <tr><td><code>Assert.isTrue(cond, what)</code> · <code>Assert.isFalse(cond, what)</code></td><td>That it holds, or that it does not. A <code>double</code> with a margin: <code>Assert.isTrue(a - b &lt; e and b - a &lt; e, "…")</code>.</td></tr>
   <tr><td><code>Assert.fail(what)</code></td><td>Always fails: what should not be reached.</td></tr>
 </table>
@@ -1289,7 +1348,9 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
   Assert.isTrue(l.length() &gt; <span class="num">0</span>, <span class="str">"not empty"</span>)
 <span class="kw">end</span> Main</code></pre>
 <p>
-  An expected error is tested too: catch it, and check its message
+  An expected error is tested too: catch it, and check its code (<code>e.code</code>,
+  <a href="#stdlib-rterr">§13.7</a>), because the text of the VM's errors changes with the language. Give one of your
+  own a code with <code>RuntimeError(m, c)</code>; if it has none, look at its message
   (<code>samples/pruebas/tests/PruebaPila.bp</code>).
 </p>
 
@@ -1309,7 +1370,7 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
 </p>
 <p>
   Reasons: encapsulation (the backend's opaque id lives in the
-  instance), typing (<code>var bus: Spi.Bus</code> documents what
+  instance), typing (<code>var bus: Spi.HardSPI</code> documents what
   the variable represents), and resource release: since V7 every class that takes something
   from the hardware releases it in its destructor (<a href="#stdlib-hw-soltar">«Releasing the
   resource»</a>, below).
@@ -1342,14 +1403,25 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
 </p>
 <table>
   <tr><th>Module</th><th>Class</th><th>Encapsulated resource</th></tr>
-  <tr><td><code>Gpio</code></td><td><code>Gpio.Pin</code></td>
-      <td>Pin number + mode</td></tr>
-  <tr><td><code>I2c</code></td><td><code>I2c.Bus</code></td>
+  <tr><td><code>Gpio</code></td><td><code>Gpio.Pin</code> · <code>Gpio.AnPin</code></td>
+      <td>Pin number + mode (<code>AnPin</code>: the analog pin)</td></tr>
+  <tr><td><code>I2c</code></td><td><code>I2c.HardI2C</code> (formerly <code>I2c.Bus</code>) ·
+      <code>I2c.Transaction</code></td>
       <td>busId + pins + baudrate</td></tr>
-  <tr><td><code>Spi</code></td><td><code>Spi.Bus</code></td>
-      <td>busId + pins + baudrate + mode</td></tr>
-  <tr><td><code>Uart</code></td><td><code>Uart.Port</code></td>
+  <tr><td><code>modSoftI2C</code></td><td><code>SoftI2C</code></td>
+      <td>A software I²C, on any two pins</td></tr>
+  <tr><td><code>Spi</code></td><td><code>Spi.HardSPI</code> (formerly <code>Spi.Bus</code>) ·
+      <code>Spi.Device</code> · <code>Spi.Transaction</code></td>
+      <td>busId + pins + baudrate + mode; <code>Device</code>: a slave with its CS</td></tr>
+  <tr><td><code>modSoftSpi</code></td><td><code>SoftSPI</code></td>
+      <td>A software SPI, on any pins</td></tr>
+  <tr><td><code>Uart</code></td><td><code>Uart.HardUART</code> (formerly <code>Uart.Port</code>)</td>
       <td>busId + pins + baudrate + format</td></tr>
+  <tr><td><code>modPcUart</code></td><td><code>PcUART</code></td>
+      <td>A serial port of the PC</td></tr>
+  <tr><td><code>modPio</code></td><td><code>PIO</code> · <code>StateMachine</code> · <code>Program</code> ·
+      <code>PioI2C</code> · <code>PioSPI</code> · <code>PioUART</code></td>
+      <td>A PIO of the RP2350, a machine and its program; one more bus, through a machine</td></tr>
   <tr><td><code>Pulse</code></td><td><code>Pulse.Counter</code></td>
       <td>counterSlice in input-gate mode</td></tr>
   <tr><td><code>Pwm</code></td><td><code>Pwm.Slice</code></td>
@@ -1362,6 +1434,10 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
       <td>HW watchdog (singleton)</td></tr>
   <tr><td><code>Timer</code></td><td><code>Timer.Alarm</code></td>
       <td>Period + nextFire (pure BP, no HW)</td></tr>
+  <tr><td><code>Neopixel</code></td><td><code>Neopixel.Strip</code></td>
+      <td>A strip of LEDs on a pin</td></tr>
+  <tr><td><code>Freq</code></td><td><code>Freq.Meter</code></td>
+      <td>A <code>Pulse.Counter</code> of its own, to measure a frequency</td></tr>
   <tr><td><code>Machine</code> (alias <code>Pico</code>)</td><td><em>(funcs + consts)</em></td>
       <td><em>Micro and board info, singleton with no resources — documented exception</em></td></tr>
 </table>
@@ -1371,11 +1447,14 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
   <strong>Whatever an object takes from the hardware, it releases itself</strong> (<code>#667</code>;
   Eduardo: «if a BP object consumes a resource, the object must have a destructor and release the
   resource if possible»). A <code>Pwm.Slice</code>, a <code>Pulse.Counter</code>, a
-  <code>Neopixel.Strip</code>, a <code>Uart.Port</code>, a <code>Gpio.Pin</code>, a
-  <code>Spi.Device</code> and an <code>Adc.Channel</code> have <code>release()</code> and a destructor
-  that calls it. Releasing means <strong>stopping it, leaving its unit free for someone else and
-  returning its pins to their reset state</strong> —an output stops being one—; a board LED (the Pico
-  2's GP25, the Nucleo's and the DK2's) goes back to the firmware, and a strip is switched off before
+  <code>Neopixel.Strip</code>, a UART (a <code>Uart.HardUART</code>, a <code>PcUART</code> or a
+  <code>PioUART</code>), a <code>Gpio.Pin</code> (and a <code>Gpio.AnPin</code>), a <code>Spi.Device</code>, an
+  <code>Adc.Channel</code>, a <code>SoftI2C</code>, a <code>SoftSPI</code>, a <code>PioSPI</code> and a PIO
+  <code>StateMachine</code> have <code>release()</code> and a destructor that calls it (a <code>PioI2C</code> does
+  not need one: its machine dies with it and releases its pins). Releasing means <strong>stopping it, leaving its
+  unit free for someone else and returning its pins to their reset state</strong> —an output stops
+  being one—; a board LED (the Pico 2's GP25, the Nucleo's and the DK2's) goes back to the firmware,
+  and a strip is switched off before
   it is released. The destructor runs when the object is freed, whoever frees it
   (<a href="manual.html#destructor">manual §9.4b</a>): when a <code>var owner</code> goes out of
   scope, when the GC collects it and when the program ends —also after an error or a STOP—. So
@@ -1385,13 +1464,15 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
 <p>
   <code>release()</code> releases earlier, and only once (a second call, and the destructor
   afterwards, do nothing). <strong>Using the object afterwards is a named error</strong>
-  («<code>Pwm.Slice del pin 12: ya se soltó con release()</code>»): the channel it released may
+  («<code>Pwm.Slice del pin 12: ya se soltó con release()</code>», the pin 12's Pwm.Slice: it was already
+  released with release()): the channel it released may
   already belong to another object. What no object releases —the module functions, such as
   <code>Gpio.init</code> or <code>Uart.init</code>— is released at the end of the RUN by the
   platform's safety net, which says so in the diagnostics («<code>[bpvm] fin de RUN: 1 PWM seguian
-  en marcha: se paran y sus pines vuelven al reset</code>»). <code>Wdt.Timer</code>: its destructor
-  disarms the watchdog. <code>Spi.Bus</code> and <code>I2c.Bus</code> have no destructor <em>on
-  purpose</em> —two <code>Bus</code> objects with the same id are the same bus—: their
+  en marcha: se paran y sus pines vuelven al reset</code>», end of RUN: 1 PWM was still running: they are stopped
+  and their pins go back to reset). <code>Wdt.Timer</code>: its destructor
+  disarms the watchdog. <code>Spi.HardSPI</code> and <code>I2c.HardI2C</code> have no destructor <em>on
+  purpose</em> —two of them with the same id are the same bus—: their
   <code>release()</code> or the end of the RUN releases them.
 </p>
 
@@ -1454,10 +1535,10 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
           reads the line; on RP2350, whose pad does not have it, emulated since V8.5).
           <strong>The common layer validates it against the micro's capability table</strong>
           (<a href="#stdlib-machine-caps">§Machine</a>) and the pin states, by name:
-          "el pin 99 no existe en esp32c5", "el pin 26 está en uso analógico: primero release()". And on a
-          board with the screen in the image (the P4, the DK2), its pins are the screen's from boot: "el pin 26
-          de esp32p4 es de la pantalla: no se puede usar" (<code>#669</code>). Its touch panel's I2C, instead,
-          is a board bus and is shared: "el pin 7 es del I2C 0" (below, <code>I2c</code>).</td></tr>
+          "the pin 99 does not exist on esp32c5", "the pin 26 is in analog use: release() first". And on a
+          board with the screen in the image (the P4, the DK2, the S31), its pins are the screen's from boot: "the
+          esp32p4 pin 26 belongs to the screen: it cannot be used" (<code>#669</code>). Its touch panel's I2C,
+          instead, is a board bus and is shared: "the pin 7 belongs to the I2C 0" (below, <code>I2c</code>).</td></tr>
   <tr><td><code>on()</code></td>
       <td>Drives the pin HIGH (only if it is <code>OUTPUT</code>).</td></tr>
   <tr><td><code>off()</code></td>
@@ -1479,7 +1560,8 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
           <code>~Pin()</code> calls it: with <code>var owner</code> the pin is released when it goes out of
           scope. And it goes back to its reset state (<code>#667</code>): an output stops being one; a board
           LED goes back to the firmware. Afterwards, using the <code>Pin</code> is a <code>RuntimeError</code>
-          («Gpio.Pin 13: ya se soltó con release()»).</td></tr>
+          («Gpio.Pin 13: ya se soltó con release()», Gpio.Pin 13: it was already released with
+          release()).</td></tr>
 </table>
 <p>
   Static consts, reachable without an instance:
@@ -1490,15 +1572,16 @@ sleep(<span class="num">60000</span>)          <span class="comment">// and the 
 
 <h4 id="stdlib-anpin">14.2.1b <code>Gpio.AnPin</code> — the analog pin (V7)</h4>
 <p>
-  <strong>A pin is analog or digital, never both</strong> — and the common layer now checks it, on the
-  five families and on the PC. <code>AnPin</code> <strong>descends from <code>Pin</code></strong> (a
+  <strong>A pin is analog or digital, never both</strong> — and the common layer now checks it, on
+  every family and on the PC. <code>AnPin</code> <strong>descends from <code>Pin</code></strong> (a
   physical pin may be either): <code>AnPin(num)</code> takes it in <code>Pin.ANALOG</code> mode and
   connects its ADC, taken from the <strong>micro's pin map</strong> (on an S3, GPIO 4 is channel 3 of unit
   1; on the Pico, 26 is channel 0). On an <code>AnPin</code>, <code>on()</code>/<code>off()</code>/
-  <code>value()</code> are a <code>RuntimeError</code> ("el pin 26 es analógico: no se puede escribir"); on
+  <code>value()</code> are a <code>RuntimeError</code> ("the pin 26 is analog: it cannot be written"); on
   a pin in analog use, <code>Pin(num, OUTPUT)</code>
-  too; on a pin without ADC, <code>AnPin</code> says "el pin 5 de esp32c5 no es analógico". Today the
-  images serve ADC <strong>unit 1</strong>; a pin of unit 2 (the S3 and the P4 have two) says so by name.
+  too; on a pin without ADC, <code>AnPin</code> says "the esp32c5 pin 5 is not analog". Today the
+  images serve ADC <strong>unit 1</strong>; a pin of unit 2 (the S3, the C3, the P4 and the S31 have two) says so
+  by name.
 </p>
 <pre><code><span class="kw">var</span> light: Gpio.AnPin := Gpio.AnPin(<span class="num">26</span>)
 <span class="kw">print</span> light.read(), light.readVolts(), light.channel()   <span class="comment">// 0..4095, volts, the ADC channel</span>
@@ -1617,7 +1700,8 @@ light.release()                                            <span class="comment"
   <tr><td><code>release()</code></td>
       <td>Lets the bus go: if nobody else uses it and it is not the board's, it is closed and its pins
           become free. A second time does nothing; using it afterwards is a <code>RuntimeError</code>
-          («<code>I2C 1: ya se soltó con release()</code>»).</td></tr>
+          («<code>I2C 1: ya se soltó con release()</code>», I2C 1: it was already released with
+          release()).</td></tr>
 </table>
 <p>
   <code>I2c.Bus</code> is <code>HardI2C</code> under the name it had up to V8: what is written with it
@@ -1636,7 +1720,7 @@ light.release()                                            <span class="comment"
   <li><strong>The resistors.</strong> Like any I²C bus, it needs its pull-ups to the supply (1 to 10 kΩ;
       sensor modules usually carry them). On opening, both lines are checked to rise; if not, it is a
       named error: «<code>SoftI2C 4/5: el pin 5 (scl) no sube: sin resistencia, o alguien lo
-      sujeta</code>».</li>
+      sujeta</code>» (the pin 5 (scl) does not rise: no resistor, or someone holds it).</li>
   <li><strong>The speed.</strong> The <code>baudrate</code> (100 kHz if not given) is the
       <em>maximum</em>: the interpreter makes the bits, and the real clock is around 20 kHz on the Nucleo
       and the Metro, and 10 on the S3. Plenty for a sensor; for a display or a memory, the peripheral. A device may
@@ -1683,8 +1767,9 @@ light.release()                                            <span class="comment"
   CS on SPI, the address on I²C. The bus configuration (its pins; on I²C also its speed) is set
   <b>once</b>: the board declares it in its ENV (<code>i2c0=sda:0,scl:1,khz:400</code>) or, if not, whoever opens it
   first. Opening it later with the same pins — or with <code>-1</code>, "whatever it has" —
-  attaches to it; with other pins it is a named error (<code>el I2C 0 es sda 0, scl 1 a 400 kHz (ENV i2c0): pides 100 kHz</code>). Its pins are
-  reserved: a <code>Gpio.Pin</code> on them says <code>el pin N es del I2C 0</code>.
+  attaches to it; with other pins it is a named error (<code>the I2C 0 is sda 0, scl 1 at 400 kHz (ENV i2c0): you
+  ask for 100 kHz</code>). Its pins are reserved: a <code>Gpio.Pin</code> on them says <code>the pin N belongs to the
+  I2C 0</code>.
   <code>release()</code> lets it go — except the board's own, or one that someone else is
   using — and it is released automatically when the program ends.
   <strong>The <code>count</code>.</strong> It has to fit in the array: a negative
@@ -1692,7 +1777,7 @@ light.release()                                            <span class="comment"
   throw <code>RuntimeError</code> (catchable), with the same text on the PC and on the
   board. An I²C transaction is never split —the device would take the second piece for a
   new write—, so more than 256 bytes in one call is also <code>RuntimeError</code>
-  («<code>i2c.write: count (300) supera el máximo de 256 bytes por transacción</code>»).
+  («<code>i2c.write: count (300) exceeds the maximum of 256 bytes per transaction</code>»).
   <code>count</code> 0 is valid, both writing and reading: it moves no data, it probes the address (0
   if someone answers, <code>-1</code> if not).
 </p>
@@ -1723,7 +1808,7 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
   the bus is computed (9 clocks per byte, each message's address included, at the bus speed);
   above the bus <em>limit</em> —20&nbsp;ms, or the <code>ms:</code> of its ENV line
   (<code>i2c0=…,ms:30</code>), never more than 100— it is a <code>RuntimeError</code> and
-  nothing is transferred: «<code>I2C 1: la transacción ocuparía el bus 23 ms a 100 kHz (máximo 20 ms)</code>».
+  nothing is transferred: «<code>I2C 1: the transaction would take the bus 23 ms at 100 kHz (maximum 20 ms)</code>».
 </p>
 
 <!-- =========================================================== -->
@@ -1731,7 +1816,7 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
 <h3 id="stdlib-spi">14.4 <code>Spi</code></h3>
 <p>
   Full-duplex SPI master bus over 4 wires (SCK + MOSI + MISO + CS).
-  With the free functions and with <code>Spi.Bus</code>, each slave's CS is managed by the
+  With the free functions and with <code>Spi.HardSPI</code>, each slave's CS is managed by the
   user with <code>Gpio.write(...)</code>; with <code>Spi.Device</code> (below) the module
   handles it, inside each transaction. On the Pico 2 there are 2 HW buses (<code>spi0</code>,
   <code>spi1</code>), each with several supported pin maps.
@@ -1775,8 +1860,9 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
   CS on SPI, the address on I²C. The bus configuration (its pins; on I²C also its speed) is set
   <b>once</b>: the board declares it in its ENV (<code>spi2=sck:6,mosi:7,miso:8</code>) or, if not, whoever opens it
   first. Opening it later with the same pins — or with <code>-1</code>, "whatever it has" —
-  attaches to it; with other pins it is a named error (<code>el SPI 2 es sck 6, mosi 7, miso 8 (ENV spi2): pides sck 12</code>). Its pins are
-  reserved: a <code>Gpio.Pin</code> on them says <code>el pin N es del SPI 2</code>.
+  attaches to it; with other pins it is a named error (<code>the SPI 2 is sck 6, mosi 7, miso 8 (ENV spi2): you ask
+  for sck 12</code>). Its pins are reserved: a <code>Gpio.Pin</code> on them says <code>the pin N belongs to the SPI
+  2</code>.
   <code>release()</code> lets it go — except the board's own, or one that someone else is
   using — and it is released automatically when the program ends.
   <strong>No limit on <code>count</code>.</strong> The VM sends the data in 256-byte
@@ -1789,8 +1875,10 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
 <p>
   Constants:
   <code>BUS0()</code>, <code>BUS1()</code>,
-  <code>MODE0()</code>..<code>MODE3()</code>,
-  <code>KHZ_500()</code>, <code>MHZ_1()</code>, <code>MHZ_4()</code>, <code>MHZ_10()</code>.
+  <code>MODE0()</code>, <code>MODE1()</code>, <code>MODE2()</code>, <code>MODE3()</code>,
+  <code>KHZ_500()</code>, <code>MHZ_1()</code>, <code>MHZ_4()</code>, <code>MHZ_10()</code>; and in the class, with
+  no parentheses, <code>Spi.SPI.MODE0</code> to <code>Spi.SPI.MODE3</code>, <code>Spi.SPI.MHZ_1</code>,
+  <code>Spi.SPI.MHZ_4</code> and <code>Spi.SPI.MHZ_10</code> (the same ones, in <code>Spi.Bus</code>).
 </p>
 <p>
   <b>A bus is a <code>Spi.SPI</code></b> (V9), the recommended form: the base, with the program's methods.
@@ -1828,7 +1916,8 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
   <tr><td><code>release()</code></td>
       <td>Releases the bus: if nobody else uses it and it is not the board's, it is closed and its pins go back to free.
           Again does nothing; using it afterwards (or one of its devices) is a <code>RuntimeError</code>
-          («<code>SPI 0: ya se soltó con release()</code>»).</td></tr>
+          («<code>SPI 0: ya se soltó con release()</code>», SPI 0: it was already released with
+          release()).</td></tr>
 </table>
 <p>
   A bus's <code>write</code>, <code>read</code> and <code>transfer</code>, and the free functions, use the bus's speed
@@ -1856,7 +1945,7 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
 <table>
   <tr><th>Method</th><th>Description</th></tr>
   <tr><td><code>write(data, count)</code> · <code>read(data, count)</code> · <code>transfer(tx, rx, count)</code></td>
-      <td>Like those of <code>Spi.Bus</code>, each one a transaction with the CS inside.</td></tr>
+      <td>Like those of a <code>Spi.SPI</code>, each one a transaction with the CS inside.</td></tr>
   <tr><td><code>writeRead(tx, ntx, rx, nrx)</code></td>
       <td>Command and response with the CS low all along: writes <code>ntx</code> and reads
           <code>nrx</code>.</td></tr>
@@ -1864,7 +1953,7 @@ bus.execute(<span class="num">0x76</span>, t)            <span class="comment">/
       <td>All the operations of <code>t</code> in one transaction.</td></tr>
   <tr><td><code>release()</code> · <code>~Device()</code></td>
       <td>Lets the CS go, back to its reset state (<code>#667</code>); the device no longer transfers
-          (named: <code>el CS 5 no está reservado como salida (¿release()?)</code>). The Pico's reset
+          (named: <code>the CS 5 is not reserved as an output (release()?)</code>). The Pico's reset
           state has a pull-down: without the CS pull-up, the device stays selected, as when the board
           boots.</td></tr>
 </table>
@@ -1886,7 +1975,7 @@ flash.execute(t)</code></pre>
   clocks per byte at the device's speed); above the bus <em>limit</em> —20&nbsp;ms, or the
   <code>ms:</code> of its ENV line (<code>spi2=sck:6,mosi:7,miso:8,ms:30</code>), never more than
   100— it is a <code>RuntimeError</code> and nothing is transferred:
-  «<code>SPI 2: la transacción ocuparía el bus 21 ms a 400 kHz (máximo 20 ms)</code>». An ADC
+  «<code>SPI 2: the transaction would take the bus 21 ms at 400 kHz (maximum 20 ms)</code>». An ADC
   that takes 200&nbsp;ms to convert is used with two transactions —one that starts it and one
   that reads it—, with the bus free for the others in between (a <code>sleep</code>, or its
   ready pin). The same transactions exist in C for native code (the packs' BIOS v8).
@@ -1919,7 +2008,9 @@ flash.execute(t)</code></pre>
   flow control (unsupported in v1 — 3-wire only).
 </p>
 <p>
-  There are two buses (<code>0</code> and <code>1</code>) on all five families; which
+  Each micro has its own, and all of them can be used (V9, <code>#1000</code>): <code>Machine.uarts()</code>
+  lists them (0 and 1 on the RP2350; 0 to 5 on the P4; 1 to 6 on the Nucleo…) and
+  <code>Machine.systemUarts()</code> the system's one, which is busy (<a href="#stdlib-machine-caps">§14.9</a>). Which
   pins each one takes is up to the micro. On the Pico 2 they are 2 HW UARTs
   (<code>uart0</code>, <code>uart1</code>) with several pin maps:
 </p>
@@ -1939,7 +2030,8 @@ flash.execute(t)</code></pre>
   what arrives between two <code>read</code> calls is not lost past the hardware FIFO
   (32 B on the RP2350, 8 B on the STM32). If the buffer fills up, the extra bytes are
   dropped and the log says so («<code>N bytes descartados, el buffer de 512 se
-  lleno</code>»). On the PC there is no port: the built-ins write a simulation line and
+  lleno</code>», N bytes dropped, the 512 buffer filled up). On the PC there is no port: the built-ins write a
+  simulation line and
   <code>read</code> returns zeros (for a serial port of the PC, <code>modPcUart.PcUART</code>,
   <a href="#stdlib-pcuart">§14.5.1</a>).
 </p>
@@ -1967,14 +2059,13 @@ flash.execute(t)</code></pre>
       <td>Reads up to <code>count</code> bytes from the buffer and returns the bytes
           actually read (0..count). <code>timeoutMs &gt; 0</code>: returns when it has
           <code>count</code> or when the deadline expires. <code>timeoutMs &lt; 0</code>:
-          blocks until it has them all. <code>timeoutMs == 0</code>: on RP2350 and
-          STM32 it returns <strong>at once</strong> with whatever was there
-          (non-blocking read); on ESP32 the driver treats it as «no deadline» and
-          blocks until <code>count</code>. To poll without blocking on any family, ask
-          for exactly what is there: <code>read(data, available(), 0)</code>.</td></tr>
+          blocks until it has them all. <code>timeoutMs == 0</code>: it returns
+          <strong>at once</strong> with whatever is there (non-blocking read), on every
+          family (V9, <code>#936</code>; before, on the ESP32 it waited for
+          <code>count</code>).</td></tr>
   <tr><td><code>available(bus): integer</code></td>
       <td>How many bytes are in the receive buffer, ready to be read without
-          blocking (the real count, on all five families).</td></tr>
+          blocking (the real count, on every family).</td></tr>
 </table>
 <p>
   <strong>No limit on <code>count</code>.</strong> As in <code>Spi</code>, the VM works in
@@ -2006,7 +2097,7 @@ flash.execute(t)</code></pre>
                                      <span class="num">8</span>, <span class="num">1</span>, Uart.UART.PARITY_NONE)
 port.write(tx, <span class="num">4</span>)
 <span class="kw">var</span> n: <span class="type">integer</span> := port.read(rx, <span class="num">64</span>, <span class="num">1000</span>)
-<span class="kw">var</span> got: <span class="type">integer</span> := port.available()         <span class="comment">// non-blocking poll, same on all five families:</span>
+<span class="kw">var</span> got: <span class="type">integer</span> := port.available()         <span class="comment">// non-blocking poll, same on every family:</span>
 <span class="kw">if</span> got &gt; <span class="num">0</span> <span class="kw">then</span>                            <span class="comment">// read exactly what is there</span>
   n := port.read(rx, min(got, <span class="num">64</span>), <span class="num">0</span>)
 <span class="kw">endif</span></code></pre>
@@ -2020,8 +2111,9 @@ port.write(tx, <span class="num">4</span>)
   first. With <code>Uart.UART.NO_PIN</code> as one of the pins, without it: one that only sends or only receives.
   <code>close()</code> stops it, frees its pins and discards what has not been read, and <code>open()</code> opens it
   again with what it keeps —its pins, its speed, its format and its RS-485 mode—. Closed, <code>write</code>,
-  <code>read</code> and <code>available</code> (and its streams) are «<code>UART 1: no está abierta</code>»
-  (<code>e.code</code> 70027); and open, <code>open()</code> is «<code>UART 1: ya está abierta</code>» (70031).
+  <code>read</code> and <code>available</code> (and its streams) are «<code>UART 1: no está abierta</code>» (UART 1:
+  it is not open; <code>e.code</code> 70027); and open, <code>open()</code> is «<code>UART 1: ya está abierta</code>»
+  (UART 1: it is already open; 70031).
   <code>configure(baudrate, dataBits, stopBits, parity)</code> changes the speed and the format: open, right away,
   without freeing its pins and with the buffers empty —what was written goes out first, with the old settings, and
   what arrived and has not been read, in the UART and in its input stream, is discarded: it arrived with the old
@@ -2059,7 +2151,7 @@ u.open()                                           <span class="comment">// agai
   <tr><td><code>open()</code> · <code>close()</code> · <code>isOpen(): boolean</code></td>
       <td>Opening it with what it keeps, and closing it (V9, <code>#990</code>): closed, its pins are free, what has not
           been read is discarded, and it can be opened again. Closing it when closed does nothing; opening it when
-          open is «<code>ya está abierta</code>» (70031).</td></tr>
+          open is «<code>ya está abierta</code>» (it is already open; 70031).</td></tr>
   <tr><td><code>configure(baudrate, dataBits, stopBits, parity)</code></td>
       <td>The speed and the format (V9, <code>#990</code>): open, right away and with the buffers empty (what was
           written goes out first; what was received and not read, out); closed, for the next <code>open()</code>. One
@@ -2070,8 +2162,8 @@ u.open()                                           <span class="comment">// agai
   <tr><td><code>release()</code></td>
       <td>Releases it: whatever each one holds (turning the UART and its pins off, closing the port); first, whatever is
           waiting in the buffer of its output stream, and its streams are left closed. Again does nothing; using it
-          afterwards is a <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>»; with a
-          <code>Uart.Port</code>, «<code>Uart.Port 0: …</code>»).</td></tr>
+          afterwards is a <code>RuntimeError</code> («<code>UART 0: ya se soltó con release()</code>», UART 0: it was
+          already released with release(); with a <code>Uart.Port</code>, «<code>Uart.Port 0: …</code>»).</td></tr>
 </table>
 <p>
   On a <code>HardUART</code>, <code>release()</code> —and the destructor, which calls it— turns the UART off, frees its
@@ -2149,7 +2241,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
   serial port of the PC by its name —<code>COM40</code> on Windows, <code>/dev/ttyUSB0</code> on Linux—, to talk from
   a PC program to a board, a module or whatever sits behind a USB-serial adapter. It is a <code>Uart.UART</code>: the
   same methods. Only on the PC VMs: on a board (and on the simulated microcontroller, which plays a board), opening it
-  is an error («<code>PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)</code>»). It lives in its own
+  is an error («<code>PcUART: en una placa no hay puertos del PC (usa Uart.HardUART)</code>», on a board there are no
+  PC ports: use Uart.HardUART). It lives in its own
   module so that whoever does not use it does not pay for it.
 </p>
 <pre><code><span class="kw">import</span> Uart
@@ -2166,14 +2259,14 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
 <p>
   The port belongs to whoever opens it: if it is already open —the IDE connected to that board, a serial monitor,
   another <code>PcUART</code>—, an error says so («<code>PcUART COM40: está ocupado: ya está abierto (por otro
-  programa, o por éste)</code>»); and one that does not exist, too («<code>PcUART COM99: no existe (¿está enchufado?
-  ¿es otro nombre?)</code>»). On Linux, the port belongs to the <code>dialout</code> group, and your user must be in
-  it (<code>sudo usermod -aG dialout $USER</code>, then log in again): otherwise «<code>PcUART /dev/ttyUSB0: no se
-  puede abrir</code>», and the VM says why on its error output. No flow control, and DTR and RTS at 1, like the IDE:
-  on an ESP32, another combination
-  resets the board or leaves it waiting to be flashed. If the device goes away (a USB cable unplugged),
-  <code>write</code>, <code>read</code> and <code>available</code> throw <code>RuntimeError</code>. The timeout of a
-  <code>read</code> is that of the whole read.
+  programa, o por éste)</code>», it is busy: it is already open, by another program or by this one); and one that does
+  not exist, too («<code>PcUART COM99: no existe (¿está enchufado? ¿es otro nombre?)</code>», it does not exist: is it
+  plugged in? is it another name?). On Linux, the port belongs to the <code>dialout</code> group, and your user must
+  be in it (<code>sudo usermod -aG dialout $USER</code>, then log in again): otherwise «<code>PcUART /dev/ttyUSB0: no
+  se puede abrir</code>» (it cannot be opened), and the VM says why on its error output. No flow control, and DTR
+  and RTS at 1, like the IDE: on an ESP32, another combination resets the board or leaves it waiting to be flashed.
+  If the device goes away (a USB cable unplugged), <code>write</code>, <code>read</code> and <code>available</code>
+  throw <code>RuntimeError</code>. The timeout of a <code>read</code> is that of the whole read.
 </p>
 <p>
   <strong>Opening and closing it</strong> (V9, <code>#990</code>), like the microcontroller's (<a
@@ -2199,7 +2292,8 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
   pins, or a signal that has no peripheral. It goes in its own module, so whoever does not use it does not pay for it.
 </p>
 <p>
-  Only on the RP2350: on another board it is an error («<code>modPio: esta placa no tiene PIO (es del RP2350)</code>»).
+  Only on the RP2350: on another board it is an error («<code>modPio: esta placa no tiene PIO (es del RP2350)</code>»,
+  this board has no PIO: it is the RP2350's).
   On the PC there is no PIO: each machine writes to the output what it would do —the <code>[pio] …</code> lines, the
   same in both VMs— and what is read is zero, as with I²C and SPI.
 </p>
@@ -2260,12 +2354,13 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
 </p>
 <p>
   <strong>Its pins are its own</strong>, like a bus's: when the machine starts, it checks that nobody uses them
-  («<code>PIO 0, máquina 1: el pin 2 es del SPI 0</code>»), and while it runs, whoever asks for one gets the reason
-  («<code>el pin 6 es de la PIO 0</code>»). For now, 0 to 31: with one from 32 to 47 —the extra ones of the Metro's
-  RP2350B—, the machine does not start («<code>… no se pudo arrancar</code>»; the reason, in the diagnostics). A
-  <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) uses a machine, the first free one starting with
-  PIO 0, and in that PIO its program, 4 instructions long, until its last strip there is released; the Metro's own
-  NeoPixel, one of PIO 0, from startup.
+  («<code>PIO 0, machine 1: the pin 2 belongs to the SPI 0</code>»), and while it runs, whoever asks for one gets the
+  reason («<code>the pin 6 belongs to the PIO 0</code>»). With <code>modPio.PIO(n)</code>, 0 to 31; with
+  <code>modPio.PIO(n, 16)</code>, 16 to 47 (below, «The pins of a PIO»; V9, <code>#953</code>): a pin out of its
+  reach is an error with the reason (70016). A <code>Neopixel</code> (<a href="#stdlib-neopixel">§14.13</a>) uses a
+  machine of a PIO that reaches its pin, starting with PIO 0, and in that PIO its program, 4 instructions long, until
+  its last strip there is released; the board's own, if its <code>/sys/board.json</code> declares it (the Metro does
+  not have one), on PIO 0 from startup.
 </p>
 
 <h4>Your own program: <code>Program</code>, <code>PIO</code> and <code>StateMachine</code></h4>
@@ -2349,7 +2444,7 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
       <td>The program, resolved: its codes —<code>pioasm</code>'s— and its loop.</td></tr>
 </table>
 <p>
-  <code>modPio.PIO(n)</code> is one of the three (<code>n</code>, 0 to 2): <code>stateMachine(program)</code> gives its
+  <code>modPio.PIO(n)</code> is one of the three (<code>n</code>, 0 to 2, its <code>number</code>): <code>stateMachine(program)</code> gives its
   first free machine, and <code>stateMachine(i, program)</code>, machine <code>i</code> (0 to 3), with the program
   loaded in the PIO if it was not; <code>freeInstructions()</code> and <code>freeMachines()</code>, what it has left. A
   machine is configured before starting it; once running, its configuration no longer changes.
@@ -2362,7 +2457,7 @@ bus.rs485 := <span class="kw">true</span>      <span class="comment">// on the S
   and, with none left, goes back to pins 0 to 31; while it has programs it does not change, and asking it for the
   others is an error that says why. So is, when starting a machine, a pin of it that the PIO does not reach, and in
   <code>stateMachine</code>, the pin of an <code>addWait</code> on a <code>GPIO</code>. A NeoPixel
-  (<a href="#stdlib-neopixel">§14.11</a>) also runs on a PIO, with a machine and its program, and the PIO holding it
+  (<a href="#stdlib-neopixel">§14.13</a>) also runs on a PIO, with a machine and its program, and the PIO holding it
   does not change either: the board's own, if its <code>/sys/board.json</code> declares it (on the Metro, the one on
   pin 25), on PIO 0, with pins 0 to 31.
 </p>
@@ -2401,6 +2496,8 @@ sm.active(<span class="kw">true</span>)</code></pre>
           <code>rx[i]</code>; each word going in, shifted <code>shiftOut</code> bits left, and each one coming out,
           <code>shiftIn</code> right and with <code>mask</code>. If the machine does not answer in 100&nbsp;ms, an
           error.</td></tr>
+  <tr><td><code>pio</code> · <code>index</code> · <code>program</code></td>
+      <td>Its properties: its PIO (0 to 2), its number in it (0 to 3) and the <code>Program</code> it runs.</td></tr>
   <tr><td><code>release()</code> · <code>~StateMachine()</code></td>
       <td>Stops it, removes its program from memory if nobody else uses it, and its pins go back to reset. A second
           call does nothing; using it afterwards is a named error.</td></tr>
@@ -2417,11 +2514,10 @@ sm.active(<span class="kw">true</span>)</code></pre>
   sensors, flow turbines, Geiger counters, etc.
 </p>
 <p>
-  HW constraint: the pin passed to the constructor MUST be a pin
-  that maps to channel B of some PWM slice (odd GPIOs: GP1, GP3,
-  GP5, GP7, GP9, GP11, GP13, ..., GP29). Otherwise a
-  <code>RuntimeError</code> is raised. Moreover, the associated slice CANNOT be
-  used simultaneously as a PWM output — a slice operates in ONE mode at a time.
+  The pin passed to the constructor depends on the micro. On the RP2350, channel B of a PWM slice (the odd ones: GP1,
+  GP3, GP5, …, GP29), and that slice CANNOT be used at the same time as a PWM output —a slice operates in ONE mode at a
+  time—; on the ESP32, any of the program's pins (the C3 has no counter), with a real <code>BOTH</code>; on the STM32,
+  PC6 (Nucleo) or PB7 (DK2) (V9, <code>#895</code>). With another, a <code>RuntimeError</code> is raised.
 </p>
 <pre><code><span class="kw">import</span> Pulse
 
@@ -2514,7 +2610,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
   view <strong>by pin</strong> is <a href="#stdlib-anpin"><code>Gpio.AnPin</code></a>, and both end up
   in the same place: <code>Adc.Channel(ch)</code> exists if the micro's pin map has a pin with that
   channel (S3 0..9, C5 0..5, RP2350A 0..3, RP2350B 0..7, U5 1..17), the common layer validates it by
-  name («ADC: el canal 7 no existe en rp2350a (unidad 1: 4 canales)») and that pin turns analog —a
+  name («ADC: channel 7 does not exist on rp2350a (unit 1: 4 channels)») and that pin turns analog —a
   <code>Gpio.Pin</code> on it is an error until <code>release()</code> (<code>~Channel()</code> calls
   it). On the RP2350 each channel sits on a fixed pin, and how many there are depends on the variant
   (the image is the same: it reads the variant from the silicon at boot):
@@ -2568,7 +2664,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
       <td>V7 (<code>#667</code>): the pin goes back to free and to its reset state —another object, or
           a <code>Gpio.Pin</code>, may take it—. The destructor calls it. Afterwards, using the
           <code>Channel</code> is a <code>RuntimeError</code> («Adc.Channel 0: ya se soltó con
-          release()»).</td></tr>
+          release()», Adc.Channel 0: it was already released with release()).</td></tr>
 </table>
 <p>
   Static consts: <code>Channel.CH0</code> (0), <code>CH1</code> (1),
@@ -2616,8 +2712,8 @@ sm.active(<span class="kw">true</span>)</code></pre>
       <td><strong>The chip</strong>, always real and specific: <code>"rp2350a"</code>
           (Pico 2) or <code>"rp2350b"</code> (Metro) — read from the silicon —,
           <code>"esp32s3"</code>, <code>"esp32c3"</code>, <code>"esp32c5"</code>, <code>"esp32c6"</code>,
-          <code>"esp32p4"</code>, <code>"stm32u5"</code>; on the PC, <code>"host"</code>.
-          <em>V6.</em></td></tr>
+          <code>"esp32p4"</code> (the P4X too), <code>"esp32s31"</code>, <code>"stm32u575"</code> (Nucleo) or
+          <code>"stm32u5g9"</code> (DK2); on the PC, <code>"host"</code>. <em>V6.</em></td></tr>
   <tr><td><code>getBoard(): string</code></td>
       <td><strong>The board</strong>. <code>"generic"</code> when the image does not know
           the model, which is the norm (images are built for the micro): that is what the
@@ -2703,8 +2799,8 @@ sm.active(<span class="kw">true</span>)</code></pre>
 <table>
   <tr><th>Function</th><th>Description</th></tr>
   <tr><td><code>uarts()</code> · <code>i2cs()</code> · <code>spis()</code>: <code>integer[]</code></td>
-      <td>The <strong>valid instances</strong> of each bus, as <code>Uart.Port(id, …)</code>,
-          <code>I2c.Bus(id, …)</code>, <code>Spi.Bus(id, …)</code> take them ("the count is the
+      <td>The <strong>valid instances</strong> of each bus, as <code>Uart.HardUART(id, …)</code>,
+          <code>I2c.HardI2C(id, …)</code>, <code>Spi.HardSPI(id, …)</code> take them ("the count is the
           array's length"): <code>[0, 1]</code> on RP2350; on an ESP32-S3 <code>spis() = [2, 3]</code>.
           The UARTs are all of the micro's, the one the system uses included: on an ESP32-S3,
           <code>uarts() = [0, 1, 2]</code> (0 is the IDE's cable).</td></tr>
@@ -2733,7 +2829,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
           (channel: LEDC, timer) on ESP32 and STM32 — the same thing used to be counted in two units
           without saying which.</td></tr>
   <tr><td><code>adcUnits(): integer</code> · <code>hasBreadcrumb(): boolean</code></td>
-      <td>How many ADC units the silicon has (the S3 and the P4, two), and whether the
+      <td>How many ADC units the silicon has (the S3, the C3, the P4 and the S31, two), and whether the
           <code>setMark</code> breadcrumbs really exist on this micro.</td></tr>
 </table>
 <p>
@@ -2743,7 +2839,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
   outputs, in the unit of <code>pwmUnit()</code>). And <code>MAX_CPU_MHZ()</code> /
   <code>MIN_CPU_MHZ()</code> are now <strong>per micro</strong> (300/18 on RP2350; on an ESP32, since
   V8, the highest of its chip and 80 —on the P4, 360 both; on the P4X, 400; on the S31, 320—) — they used to be the
-  RP2350's for all five families.
+  RP2350's for every family.
 </p>
 
 <!-- =========================================================== -->
@@ -2826,7 +2922,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
   boot, or enter BOOTSEL (hold the button while connecting USB).
 </p>
 <p>
-  The constructor applies a minimum of 100 ms to the timeout to minimize
+  The constructor applies a minimum of 100 ms to the timeout (<code>Wdt.Timer.MIN_TIMEOUT_MS</code>) to minimize
   accidental bricks. <code>Wdt</code> is an <em>MCU singleton</em>:
   there is only one watchdog; constructing several instances is legal but
   they all operate on the same HW (the last <code>enable</code> wins).
@@ -2837,14 +2933,14 @@ sm.active(<span class="kw">true</span>)</code></pre>
 <table>
   <tr><th>family</th><th>Wdt</th></tr>
   <tr><td>RP2350 (Pico 2, Metro)</td><td>yes, complete: <code>disable()</code> really stops it</td></tr>
-  <tr><td>ESP32 (S3, C3, C5, C6, P4)</td><td>yes, complete (Task WDT; <code>disable()</code> unsubscribes the task)</td></tr>
+  <tr><td>ESP32 (S3, C3, C5, C6, P4, S31)</td><td>yes, complete (Task WDT; <code>disable()</code> unsubscribes the task)</td></tr>
   <tr><td>STM32 (Nucleo, Discovery)</td><td><strong>no</strong>: the U5's IWDG cannot be stopped once armed, so the image does not offer it</td></tr>
   <tr><td>PC (both VMs)</td><td><strong>no</strong> (no chip to reset)</td></tr>
 </table>
 <p>
   Where there is none, <code>Wdt.Timer(…)</code>, <code>feed()</code>, <code>disable()</code>
   and <code>reenable()</code> throw a catchable <code>RuntimeError</code>
-  («<code>Wdt.enable(2000): no implementado en esta plataforma</code>»), the same on both
+  («<code>Wdt.enable(2000): not implemented on this platform</code>»), the same on both
   VMs. Wrap it in <code>try/catch</code> if the program must also run there.
 </p>
 <pre><code><span class="kw">import</span> Wdt
@@ -2973,14 +3069,15 @@ sm.active(<span class="kw">true</span>)</code></pre>
 <h3 id="stdlib-neopixel">14.13 <code>Neopixel</code></h3>
 <p>
   WS2812 ("NeoPixel") LED strip. It is driven by the PIO on the RP2350 (Pico 2 / Metro) and by the
-  RMT on the ESP32 family (S3, C3, C5, C6, P4, S31; tested with the S3's LED, on GPIO48); on the STM32 the
-  constructor raises <code>RuntimeError</code> ("no implementado en esta plataforma"). The pin is
+  RMT on the ESP32 family (S3, C3, C5, C6, P4, S31; tested with the S3's LED, on GPIO48); on the STM32 and on the
+  PC (both VMs) the constructor raises <code>RuntimeError</code> ("not implemented on this platform",
+  <code>e.code</code> 70017): a strip is only tested on the board. The pin is
   validated against the micro's table: one that does not exist, belongs to a bus, to the flash, to
   the IDE cable or to the screen raises a <code>RuntimeError</code> with the reason. As many strips fit at once as the
   micro has channels (12 on the RP2350 —the 4 machines of each of its 3 PIOs, starting with PIO 0: the same ones
   <code>modPio</code> hands out, <a href="#stdlib-pio">§14.5b</a>, so fewer with the ones it uses; each strip, on a
   PIO that reaches its pin: on the Metro, one on pins 32 to 47, on a PIO with pins 16 to 47—; 4 on the S3, the
-  P4 and the S31; 2 on the C3, C5 and C6); one more raises <code>RuntimeError</code> ("no se pudo iniciar: …").
+  P4 and the S31; 2 on the C3, C5 and C6); one more raises <code>RuntimeError</code> ("could not be started: …").
   Framebuffer pattern: the <code>set*</code> calls write to memory and <code>show()</code> flushes the whole strip,
   and returns with the frame already on the LEDs: one strip after another, each <code>show()</code> waits for its own
   (on the RP2350, a 256-LED matrix, about 8 ms).
@@ -2998,7 +3095,7 @@ strip.show()</code></pre>
   <tr><td><code>setColor(r, g, b)</code></td><td>Same color for the whole strip.</td></tr>
   <tr><td><code>clear()</code></td><td>All to 0 (does not show).</td></tr>
   <tr><td><code>show()</code></td><td>Flushes the framebuffer to the strip in one go (the WS2812 cannot take it in
-    pieces): at most 2048 LEDs (4096 on STM32); more raises <code>RuntimeError</code> with the reason.</td></tr>
+    pieces): at most 2048 LEDs; more raises <code>RuntimeError</code> with the reason.</td></tr>
   <tr><td><code>count(): integer</code></td><td>Number of LEDs.</td></tr>
   <tr><td><code>release()</code> · <code>~Strip()</code></td>
       <td>V7 (<code>#667</code>): switches the strip off (<code>clear()</code> and <code>show()</code>),
@@ -3013,7 +3110,7 @@ strip.show()</code></pre>
   signal by counting the edges arriving during a known time window
   (<em>gate time</em>) — <code>Hz = edges / window</code>. It relies on
   <code>Pulse.Counter</code> (hardware counting, no CPU cost); the pin has the same
-  channel restriction as <code>Pulse.Counter</code> (<a href="#stdlib-pulse">§14.6</a>).
+  restrictions as in <code>Pulse.Counter</code> (<a href="#stdlib-pulse">§14.6</a>).
 </p>
 <table>
   <tr><th>Member</th><th>Description</th></tr>
@@ -3037,11 +3134,11 @@ strip.show()</code></pre>
 <h3 id="stdlib-net">14.15 <code>Net</code></h3>
 <p>
   Simple TCP client (H11). Available on the <strong>PC</strong> (both VMs:
-  OS sockets) and on the boards with WiFi: the P4, the S3 and the C5 (lwIP). The
+  OS sockets) and on the boards with WiFi: the P4, the S3, the C5 and the S31 (lwIP). The
   WiFi has to be switched on first with <a href="#stdlib-air"><code>Air.Wifi</code></a>;
   while it is off, <code>connect</code> gives <code>false</code>. On the other boards any
   operation raises a <em>catchable</em> <code>RuntimeError</code>
-  (&laquo;<code>Net: sin red en esta plataforma</code>&raquo;).
+  (&laquo;<code>Net: no network on this platform</code>&raquo;).
 </p>
 <pre><code><span class="kw">import</span> Net
 
@@ -3102,11 +3199,12 @@ strip.show()</code></pre>
   the boards with an SPI display (the C5 and the C6), also the driver's, <code>DriverSpi.pack</code>,
   which reads the board's panel from its ENV. The packs' engines need their RAM block,
   <code>packRam=&lt;KB&gt;</code> in the ENV (§15.9). Without the pack, <code>Gui.Screen()</code> says
-  so: «<code>GUI: esta placa no tiene el pack 'LVGL' grabado (la GUI llega por el pack)</code>»;
-  and with the pack but without the block, «<code>GUI: el pack de la GUI esta, pero su motor no
-  cargo: falta packRam= en el ENV</code>». Board-by-board detail in the
-  <a href="gui.html#ej-pantalla">graphics guide §23.4</a>. Five displays: the DK2, the P4 (kit and Waveshare), the ESP32-C6 (ST7789 240×240 over SPI) and, new in
-  V7, the ESP32-C5 (ST7789 240×320 over SPI, with touch).
+  so: «<code>GUI: this board has no 'LVGL' pack burned (the GUI comes with the pack)</code>»;
+  and with the pack but without the block, «<code>GUI: the GUI pack is there, but its engine did not
+  load: packRam= is missing from the ENV</code>». Board-by-board detail in the
+  <a href="gui.html#ej-pantalla">graphics guide §23.4</a>. The displays: the DK2, the P4 (kit, Waveshare and P4X),
+  the ESP32-C6 (ST7789 240×240 over SPI), the ESP32-C5 (ST7789 240×320 over SPI, with touch; new in V7) and the
+  ESP32-S31 (RGB 800×480, with touch; new in V9).
 </p>
 
 <h3 id="stdlib-sd">14.17 SD card</h3>
@@ -3126,7 +3224,7 @@ strip.show()</code></pre>
   <tr><th>family</th><th>SD card</th><th>how</th></tr>
   <tr><td><strong>RP2350</strong> (Pico 2, Metro)</td><td>yes</td><td>over SPI</td></tr>
   <tr><td><strong>ESP32</strong> (C5, C6)</td><td>yes</td><td>over SPI, on the display's bus (V7)</td></tr>
-  <tr><td><strong>ESP32</strong> (P4)</td><td>yes</td><td>over SDIO, 1 or 4 bits</td></tr>
+  <tr><td><strong>ESP32</strong> (P4, S31)</td><td>yes</td><td>over SDIO, 1 or 4 bits</td></tr>
   <tr><td><strong>ESP32</strong> (S3, C3)</td><td>no</td><td>—</td></tr>
   <tr><td><strong>STM32</strong></td><td>not yet</td><td>— (no board in the lineup has a slot)</td></tr>
 </table>
@@ -3136,16 +3234,16 @@ strip.show()</code></pre>
     <strong>The card is a capability of the IMAGE, not of the board.</strong> The RP2350
     firmware is a single image for Pico 2 and Metro. What the Metro has on top is the
     <strong>soldered reader</strong>; on a Pico 2 you can wire one to whichever pins you like
-    and it works the same, with no special firmware. The same goes for the C5, C6 and P4 images;
-    the S3 and C3 ones have no reader.
+    and it works the same, with no special firmware. The same goes for the C5, C6, P4 and S31
+    images; the S3 and C3 ones have no reader.
   </p>
 </div>
 
 <p>
   The boards that come with a reader —their environment line (below) and plugging the card in is
-  all it takes—: <strong>Metro</strong> (RP2350), <strong>ESP32-P4</strong> and the Waveshare
+  all it takes—: <strong>Metro</strong> (RP2350), <strong>ESP32-P4</strong>, the Waveshare
   <strong>ESP32-C5</strong> and <strong>ESP32-C6</strong> boards (their TF slot sits on the
-  display's SPI).
+  display's SPI) and the Waveshare <strong>ESP32-S31</strong>.
 </p>
 
 <h4 id="stdlib-sd-pins">14.17.2 Telling it where the reader is</h4>
@@ -3209,7 +3307,9 @@ sd: montada en /sd por SDMMC (particion en el bloque 2048)</code></pre>
 
 <p>
   <strong>The two lines say different things and you need both.</strong> The first is the
-  CONFIGURATION: which pins and at what speed it is going to try. The second is the RESULT.
+  CONFIGURATION: which pins and at what speed it is going to try (the firmware log is in Spanish: «activo
+  bajo», active low; «por defecto», by default). The second is the RESULT: «montada en /sd … (particion en el
+  bloque 2048)», mounted at /sd, with the partition at block 2048.
   If only the first appears, the problem is wiring, power or the card itself; if the second
   appears, the card is there and whatever fails is yours.
 </p>
@@ -3217,9 +3317,10 @@ sd: montada en /sd por SDMMC (particion en el bloque 2048)</code></pre>
 <p>
   <strong>Pulling it out and putting it in with the board running</strong> (V7). On the RP2350,
   with the <em>card detect</em> in the line —the Metro's <code>cd</code>—, the firmware watches the
-  slot and says so in the log, without restarting: «<code>tarjeta RETIRADA — /sd desmontado</code>»
-  and, when you put it back, «<code>tarjeta METIDA — /sd montado</code>». On the others (the C5, the
-  C6, the P4), a card inserted after boot is mounted with <code>sd mount</code> on the IDE console
+  slot and says so in the log, without restarting: «<code>tarjeta RETIRADA — /sd desmontado</code>» (card
+  REMOVED — /sd unmounted) and, when you put it back, «<code>tarjeta METIDA — /sd montado</code>» (card
+  INSERTED — /sd mounted). On the others (the C5, the C6, the P4, the S31), a card inserted after boot is
+  mounted with <code>sd mount</code> on the IDE console
   (<a href="guia-ide.html#consola">IDE guide §7</a>).
 </p>
 
@@ -3255,10 +3356,10 @@ sd: montada en /sd por SDMMC (particion en el bloque 2048)</code></pre>
   for writing is not opened again; for reading, as many as want to. With a <code>File</code> open
   for writing, <code>writeFile</code>, <code>appendFile</code>, <code>readFile</code>,
   <code>removeFile</code>, <code>rename</code> or <code>copyFile</code> on that path give a
-  <code>RuntimeError</code> «ya está abierto»; with one open for reading, reading it
+  <code>RuntimeError</code> «it is already open»; with one open for reading, reading it
   (<code>readFile</code>, or copying from it) works, and writing it does not. And the same between
   two verbs: the first one that opens a file for writing keeps the others from opening it — if two
-  threads <code>appendFile</code> the same file at once, the second gets «ya está abierto». (They
+  threads <code>appendFile</code> the same file at once, the second gets «it is already open». (They
   used not to look: on the SD, writing a file that was open like this corrupted the volume.) A
   <strong>log</strong> that several threads write at once is not a file: it is a channel, the
   <code>Log</code> module, which takes writers at the same time and orders them (like the arbiter
@@ -3327,7 +3428,7 @@ IO.<span class="fn">mkdir</span>(<span class="str">"/sd/logs"</span>)
   <strong>In both VMs since V7</strong> (H3, 21-sep): before, only in the Java VM. It returns
   the names <strong>sorted by bytes</strong> — the order of a listing belongs to the file
   system, and this way the same program prints the same on the PC and on the board — and
-  throws a catchable <code>RuntimeError</code>, <em>«listDir('…'): no se pudo abrir»</em>, if
+  throws a catchable <code>RuntimeError</code>, <em>«listDir('…'): could not be opened»</em>, if
   the directory does not exist (the Java VM used to return an empty list silently). No
   <code>.</code> or <code>..</code>. The only limit is memory: without it for the names, it throws
   <em>«listDir: out of memory»</em> (until V9, on the board, a directory with more than 8 KB of
@@ -3480,7 +3581,7 @@ wifi.turnOff()</code></pre>
   off and the file says so, it is switched on, so the IDE can come back in over the network.
 </p>
 <p>
-  <strong>Where.</strong> The P4 (with <code>radio=c6</code> in its ENV), the S3 and the C5. Not the C3 or the C6: they
+  <strong>Where.</strong> The P4 (with <code>radio=c6</code> in its ENV), the S3, the C5 and the S31. Not the C3 or the C6: they
   have no PSRAM, and just by carrying it they would lose between 33 and 88&nbsp;KB of RAM. On the Pico 2 W, a pack, later
   on. On the <strong>PC</strong>, <code>turnOn()</code> always gives <code>true</code>, because it already has a network.
 </p>
@@ -3534,7 +3635,7 @@ bt.disconnect(d)                             // that connection; Bluetooth stays
   "devices": { "02:00:00:00:00:01": { "name": "Teclado simulado", "addressType": "random", "kind": "keyboard" } } }</code></pre>
 <p>
   <strong>Where.</strong> On the <strong>P4</strong> (with <code>radio=c6</code> in its ENV: it goes through the same C6
-  as the WiFi), the <strong>S3</strong> and the <strong>C5</strong>, with Bluetooth LE keyboards and mice: what they send
+  as the WiFi), the <strong>S3</strong>, the <strong>C5</strong> and the <strong>S31</strong>, with Bluetooth LE keyboards and mice: what they send
   reaches <a href="#stdlib-keyboards"><code>Keyboards</code></a> and <a href="#stdlib-mice"><code>Mice</code></a>, and
   in a program with a GUI, its controls. A device that is neither a keyboard nor a mouse does not stay:
   <code>connect</code> returns <code>false</code>, and the log says why. The C3 and the C6 do not carry it (they are short
@@ -3600,8 +3701,8 @@ tk.onKey := screen::key                  // one notice per press, on the thread 
   simulated one from <a href="#stdlib-air-bt"><code>Air.Bluetooth</code></a>, «Teclado simulado». Without a GUI there is
   no keyboard on the PC. The character is the system's (the PC keyboard layout). In a program with a GUI, the GUI itself
   takes the keyboard to its controls (the focus, Tab, Enter), and the screen has the keys as they come, <code>onKey</code>
-  (<a href="gui.html#ev-teclado">gui.html §22.6</a>). On the <strong>boards with Bluetooth</strong> (the P4, the C5 and
-  the S3, <a href="#stdlib-air-bt">§14.19</a>), a Bluetooth keyboard, with or without a screen; the character is the one
+  (<a href="gui.html#ev-teclado">gui.html §22.6</a>). On the <strong>boards with Bluetooth</strong> (the P4, the C5, the
+  S3 and the S31, <a href="#stdlib-air-bt">§14.19</a>), a Bluetooth keyboard, with or without a screen; the character is the one
   of the US layout (each country's, later on): a Spanish keyboard gives its <code>ñ</code> as <code>;</code>.
 </p>
 
@@ -3651,7 +3752,7 @@ mo.onWheel := screen::wheel
   window stays the same: the GUI buttons and fields respond to the PC mouse, connected or not. Without a GUI there is no
   mouse on the PC. In a program with a GUI, the GUI itself takes the mouse to its controls, with an arrow, and with «Ratón
   simulado» the PC mouse stops acting as a touch screen (<a href="gui.html#ev-teclado">gui.html §22.6</a>). On the
-  <strong>boards with Bluetooth and a screen</strong> (the P4 and the C5, <a href="#stdlib-air-bt">§14.19</a>), a
+  <strong>boards with Bluetooth and a screen</strong> (the P4, the C5 and the S31, <a href="#stdlib-air-bt">§14.19</a>), a
   Bluetooth mouse, with the GUI's arrow; on the S3, which has no screen, it connects but does nothing. When fully asleep,
   a click wakes it up.
 </p>
@@ -3661,8 +3762,8 @@ mo.onWheel := screen::wheel
   The installation brings the libraries of some devices, with their source, in <code>bpdevices/</code>. They are imported
   like those of the library (<code>import Bmp280</code>), but they do not live on the board: they belong to the program, and
   the IDE and <code>bp</code> upload them with it. On the PC, the compiler leaves their copy beside the program, in its
-  output folder (V8.5). The I2C ones ask for a bus (<a href="#stdlib-i2c">§14.3</a>): an <code>I2c.HardI2C</code> or a
-  software one; the SPI one, a <code>Spi.Device</code>, the one a bus gives with <code>openDevice</code>
+  output folder (V8.5). The I2C ones ask for a bus (<a href="#stdlib-i2c">§14.3</a>): an <code>I2c.HardI2C</code>, a
+  software one or a PIO one; the SPI one, a <code>Spi.Device</code>, the one a bus gives with <code>openDevice</code>
   (<a href="#stdlib-spi">§14.4</a>). Their whole API, with <code>bp api Bmp280</code>.
 </p>
 <table>
@@ -3670,7 +3771,7 @@ mo.onWheel := screen::wheel
   <tr><td><code>Bmp280</code></td><td>Pressure and temperature: Bosch BMP280 (and BME280, without its humidity). I2C, <code>0x76</code> or <code>0x77</code></td><td><code>Bmp280.Sensor(bus, 0x76)</code>: <code>begin(): boolean</code> (is it there?), <code>measure()</code> and then <code>temperature()</code>, in °C, and <code>pressure()</code>, in hPa (<code>double</code>)</td></tr>
   <tr><td><code>Bme688</code></td><td>Temperature, humidity, pressure and gas: Bosch BME680 and BME688. I2C, <code>0x76</code> or <code>0x77</code></td><td><code>Bme688.Sensor(bus, 0x76)</code>: the same, plus <code>humidity()</code>, in %, <code>gas()</code>, in ohms, and <code>airIndex()</code>, from 0 to 100 (approximate: it does not measure CO<sub>2</sub>)</td></tr>
   <tr><td><code>Mcp9804</code></td><td>Temperature: Microchip MCP9804. I2C, from <code>0x18</code> to <code>0x1F</code></td><td><code>Mcp9804.Sensor(bus, 0x18)</code>: <code>readTemp(): float</code>, in °C</td></tr>
-  <tr><td><code>Pca9554</code></td><td>Eight input/output pins: PCA9554, from <code>0x20</code> to <code>0x27</code>, and PCA9554A, from <code>0x38</code> to <code>0x3F</code>. I2C</td><td><code>Pca9554.Expander(bus, 0x20)</code>: <code>setDir(m)</code> (each bit a pin: 1, input; 0, output), <code>writeOut(v)</code> and <code>readIn()</code></td></tr>
+  <tr><td><code>Pca9554</code></td><td>Eight input/output pins: PCA9554, from <code>0x20</code> to <code>0x27</code>, and PCA9554A, from <code>0x38</code> to <code>0x3F</code>. I2C</td><td><code>Pca9554.Expander(bus, 0x20)</code>: <code>setDir(m)</code> (each bit a pin: 1, input; 0, output) and <code>getDir()</code>, <code>writeOut(v)</code> and <code>getOut()</code> (what is going out), <code>readIn()</code>, and <code>setInvert(m)</code> and <code>getInvert()</code> (the bits at 1, read inverted)</td></tr>
   <tr><td><code>Ad7177</code></td><td>A 24-bit converter: Analog Devices AD7177-2. SPI, mode 3</td><td><code>Ad7177.Adc(dev, sync)</code>, with a <code>Spi.Device</code> (<code>bus.openDevice(cs, baudrate, Spi.SPI.MODE3)</code>), or <code>Ad7177.Adc(bus, cs, sync)</code>, with the number of a bus already open and the CS by hand (<code>enabled()</code> and <code>disabled()</code>): <code>leerId()</code>, <code>leerPowerV()</code>, in volts, and its registers (<code>rreg</code>, <code>wreg</code>, <code>readData</code>…)</td></tr>
 </table>
 <p>
@@ -3736,7 +3837,8 @@ mo.onWheel := screen::wheel
     external symbol table and its data block go to RAM. The code, which is most of it, is not
     copied.
   </p>
-  <p>And the VM says so when loading it: <em>«'X' cargado XIP desde pack (codigo en sitio)»</em>.</p>
+  <p>And the VM says so when loading it: <em>«'X' cargado XIP desde pack (codigo en sitio)»</em> ('X' loaded
+    XIP from the pack: code in place).</p>
   <p>
     So a pack is not just «a way to distribute»: it is the difference between a large library
     fitting or not fitting. On a board with a few hundred kilobytes of RAM, a 40 KB module that
@@ -3758,7 +3860,7 @@ mo.onWheel := screen::wheel
 
 <p>
   You do not declare it: the compiler works it out and says so when building
-  (<em>«pack: LIBRERIA (el modulo raiz no tiene <code>main</code>, y no le hace falta)»</em>).
+  (<em>«pack: LIBRARY (the root module has no <code>main</code>, and it does not need one)»</em>).
 </p>
 
 <p>
@@ -3766,8 +3868,8 @@ mo.onWheel := screen::wheel
   <strong>executable</strong> pack is a container: it carries its program and everything it
   imports, standard library included, so it runs with the versions it was made with, whatever
   happens outside. A <strong>library</strong> pack carries no standard-library module at all: the
-  compiler leaves them out and says so (<em>«pack: LIBRERIA sin la stdlib (#623): Core, Str no
-  van dentro; la placa los saca del Stdlib.pack (o de /lib)»</em>), and the board takes them from
+  compiler leaves them out and says so (<em>«pack: LIBRARY without the stdlib (#623): Core, Str do not
+  go inside; the board takes them from the Stdlib.pack (or from /lib)»</em>), and the board takes them from
   the <code>Stdlib.pack</code> —without copying them to RAM— or from <code>/lib</code>. That way an
   old copy inside a library cannot shadow everyone's.
 </p>
@@ -3795,7 +3897,7 @@ mo.onWheel := screen::wheel
 <pre><code>bp build my/project.bpbuild</code></pre>
 
 <p>
-  From the IDE, <em>Project → Build Project</em>. The result is a <code>.pack</code> in the
+  From the IDE, <em>Run → Build Project</em>. The result is a <code>.pack</code> in the
   <code>outDir</code>.
 </p>
 
@@ -3836,15 +3938,16 @@ mo.onWheel := screen::wheel
 
 <p>
   In the IDE, the <strong>Packs</strong> panel. Everything you can do with the board's pack region
-  is there:
+  is there (without the IDE, <code>bp placa … packs</code> lists the ones it has and
+  <code>bp placa … pack</code> burns one, <a href="#cli">§16</a>):
 </p>
 
 <table>
   <tr><th>button</th><th>what it does</th></tr>
   <tr><td><strong>Refresh</strong></td><td>reads which packs are burned and what they carry</td></tr>
-  <tr><td><strong>Copy pack to board…</strong></td><td>burns a <code>.pack</code></td></tr>
+  <tr><td><strong>Copy Pack to the Board…</strong></td><td>burns a <code>.pack</code></td></tr>
   <tr><td><strong>Delete</strong></td><td>removes one</td></tr>
-  <tr><td><strong>Format region…</strong></td><td>leaves the pack region empty</td></tr>
+  <tr><td><strong>Format Zone…</strong></td><td>leaves the pack region empty</td></tr>
 </table>
 
 <p>
@@ -3854,9 +3957,9 @@ mo.onWheel := screen::wheel
 
 <p>
   When you burn a library pack, the panel asks the board about the standard-library modules the
-  pack uses and does not carry; if one is missing, it says so (<em>«[Packs] AVISO: 'SQLite' usa
-  Str de la stdlib, no lo lleva (un pack libreria no lleva la stdlib, #623) y la placa no lo
-  tiene: graba tambien el Stdlib.pack, o el RUN lo subira a /lib (a la RAM)»</em>). It is burned
+  pack uses and does not carry; if one is missing, it says so (<em>«[Packs] WARNING: 'SQLite' uses
+  Str from the stdlib, does not carry it (a library pack does not carry the stdlib, #623) and the board
+  does not have it: burn the Stdlib.pack too, or the RUN will upload it to /lib (to RAM)»</em>). It is burned
   anyway: it is memory, not an error.
 </p>
 
@@ -3898,15 +4001,16 @@ imported exactly like one living in <code>/lib</code>.</p>
   <strong><code>/lib</code> shadows the pack, and <code>/app</code> shadows <code>/lib</code>.</strong>
   If there is a <code>Core.mod</code> in <code>/lib</code> and a different one inside a pack, the
   <code>/lib</code> one wins — and the diagnostics say so: <em>«'Core' del FS eclipsa al del
-  pack»</em>. It is a useful rule (you can replace a pack module without re-burning) and a trap in
-  equal measure. If both copies are <strong>identical</strong> (the same size and the same CRC),
-  there is nothing to shadow: the pack's is loaded, in place, without spending RAM (V7,
-  <code>#650</code>), and the diagnostics say <em>«'Core' del FS es igual al del pack: se carga del
-  pack»</em>.<br><br>
+  pack»</em> (the FS's 'Core' shadows the pack's). It is a useful rule (you can replace a pack module
+  without re-burning) and a trap in equal measure. If both copies are <strong>identical</strong> (the
+  same size and the same CRC), there is nothing to shadow: the pack's is loaded, in place, without
+  spending RAM (V7, <code>#650</code>), and the diagnostics say <em>«'Core' del FS es igual al del
+  pack: se carga del pack»</em> (the FS's 'Core' is the same as the pack's: it is loaded from the
+  pack).<br><br>
   The most common trap is the other one: a stale copy of a stdlib module in <code>/app</code> (a
   leftover from another session) shadows the one in <code>/lib</code>, and the program behaves
   like an older version. Since V7 that <strong>is said in the program's output</strong>, not only
-  in the log: <code>aviso: 'Str' cargado desde /app, tapa al de /lib</code> (only if the two copies
+  in the log: <code>warning: 'Str' loaded from /app, it hides the one in /lib</code> (only if the two copies
   differ). When something behaves like an older version, look for that line; and if the
   <code>/app</code> module is older than the one the program needs, the version rule (§17.1)
   rejects it outright.
@@ -3964,8 +4068,8 @@ imported exactly like one living in <code>/lib</code>.</p>
 
 <ul>
   <li><strong>Native code is per architecture.</strong> An ARM <code>.npk</code> is no good on
-  RISC-V, nor is the P4's (with an FPU) on the C5, the C3 or the C6 (without one). A pack may carry
-  several, and when it is burned each board keeps its own.</li>
+  RISC-V, nor is the P4's or the S31's (with an FPU) on the C5, the C3 or the C6 (without one). A
+  pack may carry several, and when it is burned each board keeps its own.</li>
   <li><strong>It runs from flash</strong>, mapped, without being copied to RAM.</li>
   <li><strong>Pack code cannot touch the platform heap.</strong> What it needs from the system
   —files, clock, memory— the firmware lends it in a table, and its memory comes from a separate
@@ -3975,8 +4079,8 @@ imported exactly like one living in <code>/lib</code>.</p>
   the board reserves at boot: <code>packRam=&lt;KB&gt;</code> in its
   <a href="guia-ide.html#entorno">environment variables</a> (or <code>SQLite=&lt;MB&gt;</code>, 2 at
   least, if only the database goes), and a reset. Without it no engine loads, and the IDE's INFO
-  says so: <em>«RAM packs: no hay: un pack nativo no podría cargar. Añade packRam=&lt;KB&gt; …»</em>.
-  The RP2350 is the exception: without the key it has an 8 KB one («8 KB @ … (por defecto)» in
+  says so: <em>«Packs RAM: there is none: a native pack could not load. Add packRam=&lt;KB&gt; …»</em>.
+  The RP2350 is the exception: without the key it has an 8 KB one («8 KB @ … (default)» in
   the INFO), and neither the GUI nor SQLite loads there. How much each board needs is in the <a href="gui.html#ej-pantalla">graphics guide</a> and in the
   <a href="basedatos.html">databases</a> one.</li>
 </ul>
@@ -3991,7 +4095,7 @@ imported exactly like one living in <code>/lib</code>.</p>
 <p>
   <strong>A pack relocated for a different address is no good.</strong> Native code is burned
   ready for one position; if the flash layout changes, it must be re-burned. Boot says so
-  plainly — <em>«realojado para OTRA direccion — regrabalo desde el IDE»</em> — and compares the
+  plainly — <em>«relocated for ANOTHER address — burn it again from the IDE»</em> — and compares the
   stamp it expected with the one the pack carries.
 </p>
 
@@ -4025,7 +4129,8 @@ imported exactly like one living in <code>/lib</code>.</p>
   ten, or all of them with <code>--max-errores=0</code>; <code>bp run</code>
   compiles if needed and runs on the Java VM (with <code>--c</code>, on the C VM), and exits with the
   program's code (a project that comes out as a pack, in its pack: on the PC that is where its resources are,
-  §15.3); <code>bp png</code> turns a capture into a PNG (§23.5 of the graphics guide); and
+  §15.3); the program's folder, the one of its relative paths, is the folder it is launched from
+  (<a href="#stdlib-io">§13.11</a>); <code>bp png</code> turns a capture into a PNG (§23.5 of the graphics guide); and
   <code>bp help</code> tells it all. It speaks the system's language (Spanish if it is “es”; otherwise, English),
   and so does what it starts; to fix it, <code>--idioma=es|en</code> before the command:
   <code>bp --idioma=en build X.bp</code> (V9). The standard library is the one in <a href="#cli-vmcfg">BpVM.cfg</a>
@@ -4056,7 +4161,7 @@ bp run --c samples/out/Blink.mod   (on the C VM)</code></pre>
 <pre><code>bp run --sim samples/blink.bp          (on the simulated micro)
 bp run --placa=COM22 samples/blink.bp  (on the board at COM22)
 bp placa COM22 ls                      (its files: /app/Blink.mod…)
-bp placa COM22 get MyApp.shot          (a capture from Gui.shot; then, bp png MyApp.shot)
+bp placa COM22 get /app/MyApp.shot     (a capture from Gui.shot; then, bp png MyApp.shot)
 bp placa COM22 pack Stdlib             (burns the installation's Stdlib.pack on it)</code></pre>
 <p>
   The board's paths start with <code>/</code> (<code>/app/Blink.mod</code>). In Git Bash, with two
@@ -4137,11 +4242,32 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
       (<a href="#cli-vmcfg">BpVM.cfg</a>) from the given path.</li>
   <li><code>--no-config</code> ignores any auto-discovered BpVM.cfg
       and starts with defaults.</li>
+  <li><code>--stdlibDir &lt;dir&gt;</code>: the standard library; it overrides the BpVM.cfg
+      <code>stdlibDir</code>.</li>
+  <li><code>--workdir &lt;dir&gt;</code>: the program's folder, the one of its relative paths
+      (<code>App.projectPath()</code>, <a href="#stdlib-io">§13.11</a>); the VM only sees the files under
+      it.</li>
+  <li><code>--flash-dir=&lt;dir&gt;</code>: the board's flash on the PC: <code>"/sys/x"</code> is
+      <code>&lt;dir&gt;/sys/x</code> (by default, <code>~/.basicplus/flash</code>, the same as the C VM).</li>
   <li><code>--no-screen</code>: no window. The GUI runs without a screen and <code>Gui.run()</code>
       returns as soon as it has nothing to do; the same name as in the C VM. <em>V8.5.</em></li>
+  <li><code>--listen &lt;port&gt;</code>: starts the debug server (TCP and JSON, the one the IDE uses);
+      with <code>--wait-client</code>, the VM waits for it to connect before running.</li>
   <li><code>-h</code>, <code>--help</code>: the options (also in the C VM and in the simulated
       micro).</li>
 </ul>
+<p>
+  <strong>The host C VM</strong> (<code>bp run --c</code>, or <code>bpgenvm-c</code> by hand) has its own
+  (<code>bpgenvm-c --help</code>): <code>--libdir=&lt;dir&gt;</code> (the standard library, the PC's
+  <code>/lib</code>: without it, it does not find <code>Core</code>), <code>--basedir=&lt;dir&gt;</code> (the
+  program's folder, the one of its relative paths), <code>--flash-dir=&lt;dir&gt;</code> (as in the Java VM),
+  <code>--screen=WIDTHxHEIGHT</code> (the GUI's screen; 480x320 if not given) and <code>--no-screen</code>,
+  <code>--mem=N</code> (the VM's memory, in bytes; 524288 if not given), <code>--stack=KB</code>,
+  <code>--nogc</code> and <code>--quantum=N</code> (like <code>stack</code>, <code>gc=0</code> and
+  <code>quantum</code> in a board's ENV, <a href="#env">appendix A</a>), <code>--smp=N</code> (N workers in
+  parallel), <code>--trace</code> and <code>--idioma=es|en</code> (the language of its messages; otherwise, the
+  system's).
+</p>
 <p>
   <strong>The two outputs</strong> (V8.5): on standard output, only what the program prints, the
   same in both VMs, so <code>bp run X.bp &gt; a</code> and <code>bp run --c X.bp &gt; b</code> give
@@ -4154,8 +4280,8 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
 <h4 id="cli-vmcfg">BpVM.cfg — VM configuration</h4>
 <pre><code>{
   "memorySize": 524288,
-  "stackBase":  262144,
-  "stdlibDir":  "C:/lenguajes/pm/bpstdlib"
+  "stdlibDir":  "C:/lenguajes/pm/bpstdlib",
+  "devicesDir": "C:/lenguajes/pm/bpdevices"
 }</code></pre>
 <p>
   A JSON file with the VM's global configuration. All fields
@@ -4164,18 +4290,22 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
 <ul>
   <li><code>memorySize</code> (total bytes of the <code>memory</code> array;
       default 524288 = 512 KiB).</li>
-  <li><code>stackBase</code> (offset where the stacks start; default
-      256 KiB &mdash; it is validated that <code>stackBase &lt; memorySize</code> and
-      that at least <code>MAIN_STACK_BYTES</code> fit). If you set
-      <code>memorySize</code> but not <code>stackBase</code>, it is derived
-      as <code>memorySize/2</code>.</li>
+  <li><code>stackBase</code> (where the heap ends and the main stack begins; by default,
+      <code>memorySize</code> − 16 KiB, as in the C VM, also when only <code>memorySize</code> is
+      given). Better left out: with another value, the main stack is not the C VM's.</li>
   <li><code>stdlibDir</code> (the standard library's directory: the PC's <code>/lib</code>).
       The VM looks there for a dependency that is not next to the program —the whole order, the
       same as on the board, in §15.6; neither the current directory nor the import's
       <code>from</code> count (V7)—, and the compiler compiles against it.
       <code>--stdlibDir &lt;dir&gt;</code> on the command line overrides it; on the host C VM,
       <code>--libdir=&lt;dir&gt;</code> plays the same role.</li>
+  <li><code>devicesDir</code> (the <code>bpdevices</code> drivers: the compiler looks for their imports there,
+      and the IDE uploads them to the board with the program) and <code>packsDir</code> (the pack library,
+      the one of <code>import … from pack</code>).</li>
 </ul>
+<p>
+  A relative folder counts from the <code>BpVM.cfg</code> itself, not from the current directory.
+</p>
 <p>
   The parser accepts <code>// until-end-of-line</code> comments. It does not
   support arrays or nested objects (not needed today).
@@ -4190,15 +4320,14 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   <li>Otherwise, the VM looks for <code>BpVM.cfg</code> in:
     <ol>
       <li>the current directory (<code>cwd</code>);</li>
-      <li>the directory where the root <code>.mod</code> is.</li>
+      <li>the directory where the root <code>.mod</code> is and, going up, the ones above it.</li>
     </ol>
     The first one that exists is used.</li>
   <li>If there is nothing, the defaults are used.</li>
 </ol>
 <p>
-  The BpIde also respects <code>BpVM.cfg</code> when you press
-  <kbd>F5</kbd> (Run) or <kbd>F11</kbd> (Debug) &mdash; it looks first
-  in the cwd and then next to the <code>.mod</code> it is running.
+  The IDE also respects <code>BpVM.cfg</code> when it runs or debugs: the cwd's or, going up, the
+  source's; if there is none, its installation's (V9).
 </p>
 
 <h4 id="cli-vmproject">.bpproject — VM project file</h4>
@@ -4231,7 +4360,7 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   <li>The folder of the root <code>.mod</code> (and the working directory, if the VM has one) and
       each <code>modulePaths[i]/&lt;basename&gt;</code>, in order.</li>
   <li><code>stdlibDir/&lt;basename&gt;</code> (from BpVM.cfg).</li>
-  <li>If nothing exists, loading fails with «<code>falta el modulo 'X'</code>» (exit 2).</li>
+  <li>If nothing exists, loading fails with «<code>the module 'X' is missing</code>» (exit 2).</li>
 </ol>
 <p>
   The current directory no longer counts, nor does the path in the import's <code>from</code>,
@@ -4274,9 +4403,23 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   <li><code>outDir</code> (string, <strong>required</strong>):
       directory where the compiler emits the <code>.mod</code> files.
       Created on demand.</li>
-  <li><code>main</code> (string, <strong>required</strong>): the logical
-      name of the main module (without extension). The compiler looks for
-      <code>&lt;sourceDir&gt;/&lt;main&gt;.bp</code>.</li>
+  <li><code>main</code> (string, <strong>required</strong> unless there are <code>sources</code>): the
+      logical name of the main module (without extension). The compiler looks for
+      <code>&lt;sourceDir&gt;/&lt;main&gt;.bp</code>. Together with <code>sources</code>, it is the entry of
+      the executable pack; a library does not need it.</li>
+  <li><code>sources</code> (array of strings, optional): the <code>.bp</code> (or <code>.jc</code>) files that
+      are compiled, each with its path, in any folder. It is what a library publishes, since it has no
+      <code>main</code> to hang the rest from; <code>sourceDir</code> is still where imports are looked
+      for.</li>
+  <li><code>out</code> (<code>"normal"</code>, the default, or <code>"pack"</code>) and <code>pack</code>
+      (object, optional: <code>name</code>, <code>version</code>, <code>provides</code>, <code>notas</code>):
+      whether the project comes out as a pack, and its data (<a href="#packs-build">§15.3</a>).</li>
+  <li><code>aot</code> (object, optional): <code>{ "enabled": true, "target": "arm" }</code>, or
+      <code>"targets": ["arm", "riscv"]</code> for several families (<code>arm</code>, <code>riscv</code>,
+      <code>riscv-imc</code>): the <code>native</code> functions are compiled to native code
+      (<a href="#mdn">§17.4</a>).</li>
+  <li><code>database</code> (string, optional): the project's database, on the PC; it is used to check
+      the entities and it is not copied to the board (<a href="#packs-traps">§15.10</a>).</li>
   <li><code>dependencies</code> (array of strings, optional): each entry
       is a directory (looks for any <code>.mod</code> inside when resolving
       imports) or a specific <code>.mod</code> file. The one the program imports is copied to
@@ -4297,13 +4440,14 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   <li>Each <code>dependencies</code> entry in order.</li>
 </ol>
 <p>
-  <strong>Integration with the BpIde</strong>: a <code>Project</code> menu with
+  <strong>Integration with the IDE</strong>: a <code>Project</code> menu with
   entries <em>New Project...</em>, <em>Open Project...</em>,
   <em>Close Project</em>. When you open a project the top-left panel
-  shows a NetBeans-style tree with three branches:
+  shows a NetBeans-style tree with four branches:
 </p>
 <ul>
   <li><strong>Sources</strong>: all the <code>.bp</code> under <code>sourceDir</code>.</li>
+  <li><strong>Resources</strong>: the files of the project's <code>resources/</code> folder.</li>
   <li><strong>Output</strong>: <code>.mod</code> under <code>outDir</code>.</li>
   <li><strong>Dependencies</strong>: the entries of the
       <code>dependencies</code> field.</li>
@@ -4327,7 +4471,7 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   with annotations (function name, section, jumps with target).
 </p>
 
-<h3 id="cli-mcu">16.4 Running on microcontrollers (RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / STM32)</h3>
+<h3 id="cli-mcu">16.4 Running on microcontrollers (RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / S31 / STM32)</h3>
 <p>
   From the IDE, <em>Run on Device</em> runs the module on an MCU connected
   over a serial port (the &laquo;wire v1&raquo; protocol): the IDE uploads the <code>.mod</code>
@@ -4356,8 +4500,8 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
 <table>
   <tr><th>MCU</th><th>VM RAM</th><th>Notes</th></tr>
   <tr><td>RP2350 (Pico 2 / Metro RP2350)</td>
-      <td>the SRAM the system leaves (on the Pico&nbsp;2, 214 KB of heap, measured on 6 Oct, plus the
-          threads' stacks); the Metro with <code>psram=1</code> in the environment, 6 MB in PSRAM</td>
+      <td>the SRAM the system leaves (on the Pico&nbsp;2, about 246 KB of heap, with the threads'
+          stacks inside); the Metro with <code>psram=1</code> in the environment, 6 MB in PSRAM</td>
       <td>Wire v1 over USB-CDC; a single firmware image for both boards: the
           variant (A/B) is read from the silicon, and <code>/sys/board.json</code> only
           supplies the board name and its pins (LED, NeoPixel).
@@ -4369,8 +4513,8 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
           partition; pack region since V6. <code>native</code> interpreted
           (no AOT on Xtensa; out of plan).</td></tr>
   <tr><td>ESP32-C3 · ESP32-C5 · ESP32-C6 (RISC-V, single core) <em>— the C3 and the C6, new in V6; the C5, in V7</em></td>
-      <td>C3 and C6: about 128 KB of SRAM (whatever fits: the C6, 127 KB, 63 of heap; the C3, 112,
-          48 of heap); C5: ~6.5 MB in PSRAM</td>
+      <td>C3 and C6: a 128 KB block of SRAM (<code>vmheap</code>; the C6, 112 of heap; the C3, 96);
+          C5: ~6.5 MB in PSRAM</td>
       <td>A single USB connector: the wire goes over USB-Serial-JTAG and the console over
           UART0. Flashing = BOOT+RESET by hand. <code>native</code> <strong>accelerated</strong> by
           AOT since V7 (target <code>riscv-imc</code>: RV32 without FPU, <code>ilp32</code> ABI, §17.4).
@@ -4408,7 +4552,7 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
 </table>
 <p>
   The <strong>language and the bytecode are identical</strong> on all
-  platforms (PC, RP2350, ESP32-S3/C3/C5/C6/P4, STM32): the same <code>.mod</code>
+  platforms (PC, RP2350, ESP32-S3/C3/C5/C6/P4/S31, STM32): the same <code>.mod</code>
   runs on any of them. Only the hardware backend layer (GPIO, I²C,
   SPI…) and the AOT acceleration, which is architecture-specific, differ. Which
   peripheral is missing on which family is stated in each section of §14; a facade
@@ -4416,11 +4560,11 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   value up.
 </p>
 <p>
-  Exit codes are the same on both VMs and the five families:
+  Exit codes are the same on both VMs and on every family:
   0 fine · 1 uncaught BP exception (also one in a thread that is not the main one: that thread
   ends, the others go on and the program exits with 1; a stack overflow, which since V7 is a
   <code>RuntimeError</code>, and a full heap; and a link error,
-  <code>=== ERROR DE LINK: … ===</code>, §17.1) · 2 could not load (also a dependency rejected by
+  <code>=== LINK ERROR: … ===</code>, §17.1) · 2 could not load (also a dependency rejected by
   the version rule, §17.1) · 3 internal VM failure · 4 out of memory to load or start the program
   (one that fills the heap while running gets a <code>RuntimeError</code>: that is the 1) · 130
   Stop/KILL · 131 debugger. The IDE explains them with <code>help error</code>.
@@ -4458,7 +4602,8 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   <code>Machine.resetCause()</code> is <code>"fallo fatal"</code> on the RP2350, and
   <code>"panic/exception"</code> or <code>"int-watchdog"</code> on the ESP32— and <strong>does not
   launch the autorun</strong> («<code>autorun: … NO arranca: el arranque anterior acabo en un
-  fallo fatal</code>»; the ESP32 also say it on the console): a program that fails at boot would
+  fallo fatal</code>», it does not start: the previous boot ended in a fatal failure; the log is in
+  Spanish, and the ESP32 also say it on the console): a program that fails at boot would
   be a restart loop. You start it by hand from the IDE. The watchdog of the <code>Wdt</code>
   module is not a fatal failure: after it, the autorun is launched. On the STM32, a HardFault
   leaves its report in the log and the board <strong>stopped</strong>: it does not restart by
@@ -4517,14 +4662,14 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
 </p>
 <ul>
   <li>a dependency <em>older</em> than the module needs is rejected:
-      <code>'Core' (gen 6) es mas antiguo que el que 'App' necesita (gen 7): actualiza /lib o recompila</code>.
+      <code>'Core' (gen 6) is older than the one 'App' needs (gen 7): update /lib or recompile</code>.
       The generation is the <code>"version"</code> key (an integer) of the <code>.bpbuild</code> that
       compiled the dependency; V7's standard library is generation 7;</li>
   <li>if the dependency is v9, the rule looks no further: a newer one, or one with another
       interface, is decided by the late binding (below). With a v8 dependency —compiled with
       <code>--formato=8</code>— the rule still applies in full: the same generation with
       <em>another interface</em> is rejected
-      (<code>'Str' (gen 7, interfaz 3e1a...) no es la interfaz con la que se compilo 'App' (interfaz 9c02...): recompila</code>),
+      (<code>'Str' (gen 7, interface 3e1a...) is not the interface 'App' was compiled with (interface 9c02...): recompile</code>),
       and a <em>newer</em> one is accepted if it links — unless the module <strong>extends</strong>
       one of its classes: children may be newer than their parents, parents may not be newer than
       their children (the child places its fields and methods after the parent's);</li>
@@ -4548,17 +4693,17 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
       the program extends its classes—, without recompiling it;</li>
   <li><strong>what is incompatible is rejected at load time, naming the symbol</strong> —a member
       the program uses that is gone, or whose signature or type changed—:
-      <code>'App' necesita 'Lib.Base.k()s' y 'Lib' (gen 8) no lo tiene (tiene 'k()i'): recompila 'App'</code>.
+      <code>'App' needs 'Lib.Base.k()s' and 'Lib' (gen 8) does not have it (it has 'k()i'): recompile 'App'</code>.
       Nothing runs silently with the wrong member. The text is the same on both VMs and comes out
-      as <code>=== ERROR DE LINK: … ===</code> (over the wire, <code>LINK_ERROR</code>).</li>
+      as <code>=== LINK ERROR: … ===</code> (over the wire, <code>LINK_ERROR</code>).</li>
 </ul>
 <p>
   <strong>The limits of binding by name.</strong> An identifier has at most
-  <strong>63 characters</strong> (a longer one is a compile error: «<code>identificador demasiado
-  largo (70 caracteres; el maximo es 63)</code>»), and a function's signature —a class method or
+  <strong>63 characters</strong> (a longer one is a compile error: «<code>identifier too long (70
+  characters; the maximum is 63)</code>»), and a function's signature —a class method or
   a module function: its class, if it has one, the name, the parameters and the return type— at
   most <strong>160</strong> (the compiler rejects it:
-  «<code>… tiene 170 caracteres (maximo 160): acorta los nombres o divide la funcion</code>»). That
+  «<code>… has 170 characters (maximum 160): shorten the names or split the function</code>»). That
   way no name is ever truncated on one VM and not on the other.
 </p>
 <p>
@@ -4574,11 +4719,11 @@ bp test --guarda tests/PruebaGui.bp   (writes tests/PruebaGui.out)</code></pre>
   v9, and a V6 module that uses its <strong>classes</strong> —<code>List</code>,
   <code>RuntimeError</code>, <code>Gpio.Pin</code>…— does not link: what it looks up by its old
   name no longer exists, and the loader says so
-  (<code>lib 'Core' presente pero no exporta 'Core.__cls_new_List' (la usa 'App'; version vieja?)</code>):
+  (<code>lib 'Core' present but it does not export 'Core.__cls_new_List' (used by 'App'; old version?)</code>):
   that one is recompiled. Its native code does not work either: it is from another ABI (§17.4), and
   the function runs interpreted. The other way round, a v9 module that uses the classes of a v7 or
   v8 dependency is rejected, naming it
-  (<code>'Lib' es MOD8 y 'App' necesita su tabla de clases: recompila 'Lib'</code>).
+  (<code>'Lib' is MOD8 and 'App' needs its class table: recompile 'Lib'</code>).
   Backwards yes, forwards no: a V6 image does not load a v9.
 </p>
 
@@ -4671,8 +4816,8 @@ vars ...         <span class="comment">// variable name → frame slot (per func
 </p>
 <p>
   <strong>Since V6 the native code travels INSIDE the <code>.mod</code></strong> (the
-  <code>native</code> section of the v7 format, §17.1): the IDE compiles the
-  <code>native</code> functions in <em>Run on Device</em>, merges the blob into the
+  <code>native</code> section of the v7 format, §17.1): the IDE (and, since V9, <code>bp run --placa</code>)
+  compiles the <code>native</code> functions in <em>Run on Device</em>, merges the blob into the
   <code>.mod</code> and <strong>writes no loose <code>.mdn</code></strong> for the
   application (it even removes the one left by an earlier version, on the PC and on the
   board). So there are no two files that could drift apart. <strong>In V7 the
@@ -4680,21 +4825,21 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <em>Run on Device</em> and merges the one of the connected board. Taken to a board of another
   family, that blob is ignored and its <code>native</code> functions run interpreted; the
   multi-family <code>.mod</code> —one blob per family, the same file for any board— is left for
-  V8 (<code>#584</code>). The loose <code>.mdn</code> file only survives as an ingredient of
+  V10 (<code>#584</code>). The loose <code>.mdn</code> file only survives as an ingredient of
   <strong>packs</strong> (<code>SQLite.mdn.RISCV</code> and siblings, §15.4).
 </p>
 <p>
   <strong>The native ABI is 9 in V7.</strong> A blob of another ABI —that of a V6
   <code>.mod</code> or pack on a V7 image, or the other way round— does not load: the board
   rejects it with a warning and the function runs interpreted; a pack with V6 native code (the
-  <code>SQLite.pack</code>) is re-burned with V7's. The IDE's INFO states the board's ABI («ABI
-  nativo: 9»), and if it is not the one the IDE generates, the IDE does not compile the native
+  <code>SQLite.pack</code>) is re-burned with V7's. The IDE's INFO states the board's ABI («Native
+  ABI: 9»), and if it is not the one the IDE generates, the IDE does not compile the native
   code for it and states the remedy.
 </p>
 <table>
   <tr><th>family</th><th><code>native</code> — target: the family (the one in <code>aot.targets</code>) and its long name</th></tr>
   <tr><td>RP2350 · STM32U5 (Cortex-M33)</td><td>accelerated — target <code>arm</code> (<code>arm-cortex-m33</code>; <code>arm-none-eabi-gcc</code>)</td></tr>
-  <tr><td>ESP32-P4 (RV32 with FPU)</td><td>accelerated — target <code>riscv</code> (<code>riscv32-esp-p4</code>; <code>riscv32-esp-elf-gcc</code>)</td></tr>
+  <tr><td>ESP32-P4 · S31 (RV32 with FPU)</td><td>accelerated — target <code>riscv</code> (<code>riscv32-esp-p4</code>; <code>riscv32-esp-elf-gcc</code>)</td></tr>
   <tr><td>ESP32-C3 · C5 · C6 (RV32 without FPU)</td><td>accelerated since V7 — target <code>riscv-imc</code> (<code>riscv32-imc</code>; <code>ilp32</code> ABI; the same <code>riscv32-esp-elf-gcc</code>); with no FPU, every <code>float</code> or <code>double</code> operation is done by the firmware, and it speeds up less than integer code</td></tr>
   <tr><td>ESP32-S3 (Xtensa)</td><td>interpreted (no AOT; out of plan)</td></tr>
   <tr><td>PC (both VMs)</td><td>interpreted; the host has its own native path for tests only</td></tr>
@@ -4729,7 +4874,7 @@ vars ...         <span class="comment">// variable name → frame slot (per func
 <h2 id="env">A. The ENV keys</h2>
 <p>
   The ENV is the set of <code>key=value</code> settings that live in the board's flash, outside
-  the file system: the firmware reads them and the IDE edits them (<strong>Entorno</strong>
+  the file system: the firmware reads them and the IDE edits them (<strong>Environment</strong>
   on the toolbar; <a href="guia-ide.html#entorno">IDE guide §9.3</a>). A program reads any of
   them with <code>Machine.getEnv("key")</code> (<a href="#stdlib-pico">§14.9</a>), from the
   flash and without rebooting; on the PC, always <code>""</code>. This is the full list of the
@@ -4751,7 +4896,8 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <tr><td><code>packRam</code></td><td>KB, in 4 KB pages; it must leave 128 KB to the VM. Without it, no block (on the RP2350, an 8 KB one)</td><td>The RAM block for the packs' native engines —LVGL, SQLite, the screen driver—, reserved before the VM: whatever it gets is taken from the VM. It wins over <code>SQLite</code>. When it changes, the safe thing is to re-burn the engines</td><td>all</td><td>at boot</td></tr>
   <tr><td><code>SQLite</code></td><td>MB, from 2 to 4095</td><td>The same block, asked for in MB for the database; it only counts without <code>packRam</code>. It fits where 2 MB are free</td><td>the Metro with <code>psram=1</code> · S3 · C5 · P4 · S31</td><td>at boot</td></tr>
   <tr><td><code>psram</code></td><td><code>1</code> / <code>0</code> (0)</td><td>Turns on the Metro's PSRAM (fixed CS, GPIO47, which then belongs to the system) and the VM moves to it. On the Pico 2 it says so and does nothing; the ESP32s decide it by their image</td><td>RP2350</td><td>at boot</td></tr>
-  <tr><td><code>vmheap</code></td><td>KB; by default, whatever the split leaves (on the C3 and C6, 128)</td><td>The whole VM block, heap and stacks. Above the ceiling, the ceiling; below the floor —64 KB; on the P4, 2 MB, also when <code>packRam</code> or <code>SQLite</code> take the rest— there is no VM: the board boots degraded and says why —in the board panel and when you run—, and the ENV is fixed from the IDE. Without PSRAM, what the block does not take belongs to the system (<code>malloc</code>), and that is where the tables used to load and link the modules go: on the Pico 2 the block leaves 64 KB, and a program of nine modules with <code>Gui</code> and <code>Json</code> needs about 80. It does not link and says so («no hay memoria del sistema (malloc)…», no system memory); with <code>vmheap=288</code> the block leaves 96 KB and it links</td><td>all</td><td>at boot</td></tr>
+  <tr><td><code>imagen</code></td><td><code>P</code></td><td>The RP2350 image carries two firmwares: P, the usual one, and M, with the most used parts of the VM in SRAM (faster). With <code>psram=1</code>, the Metro boots M; with <code>imagen=P</code>, it stays in P: the way back, without burning. Without <code>psram=1</code>, always P</td><td>RP2350</td><td>at boot</td></tr>
+  <tr><td><code>vmheap</code></td><td>KB; by default, whatever the split leaves (on the C3 and C6, 128)</td><td>The whole VM block, heap and stacks. Above the ceiling, the ceiling; below the floor —64 KB; on the P4, 2 MB, also when <code>packRam</code> or <code>SQLite</code> take the rest— there is no VM: the board boots degraded and says why —in the board panel and when you run—, and the ENV is fixed from the IDE. Without PSRAM, what the block does not take belongs to the system (<code>malloc</code>), and that is where the tables used to load and link the modules go: on the Pico 2 the block leaves 96 KB to the system (64 before V9, <code>#931</code>), and a program of nine modules with <code>Gui</code> and <code>Json</code> needs about 80. If it is not enough, it does not link and says so («there is no system memory (malloc)…»): a smaller <code>vmheap</code> leaves it more</td><td>all</td><td>at boot</td></tr>
   <tr><td><code>stack</code></td><td>KB; by default, 16</td><td>The <code>Main</code> stack: the part of the VM block that is not heap (each thread's comes out of the heap, since V8). It is clamped between 16 KB and half the block, and it says so</td><td>all</td><td>at boot</td></tr>
   <tr><td colspan="5"><strong>Threads and cores</strong></td></tr>
   <tr><td><code>quantum</code></td><td>opcodes (1024)</td><td>How many opcodes a thread runs before yielding its turn</td><td>all</td><td>at boot</td></tr>
@@ -4806,7 +4952,7 @@ vars ...         <span class="comment">// variable name → frame slot (per func
 <p style="color:var(--fg-muted); font-size:0.85em">
   BasicPlus reference manual — generated alongside development.
   Frontend: <code>lexer-java</code> · VMs: <code>miVM</code> (Java) and
-  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / STM32) ·
+  <code>bpgenvm-c</code> (host + RP2350 / ESP32-S3 / C3 / C5 / C6 / P4 / S31 / STM32) ·
   <code>.mod</code> v9 format (late binding; embedded interface + <code>native</code> section).<br>
   BasicPlus rests on other people’s work —
   <a href="creditos.html">credits and acknowledgements</a>.
