@@ -67,7 +67,8 @@ el piso, no el techo); lo grande es headroom opcional, nunca requisito. **Fuera:
 64-bit y Linux embebido (MMU+DRAM+SO); 8/16-bit. Criterio fino en `PHILOSOPHY.md`.
 
 - **Tres familias no gráficas** (a la par): **RP2350** (Pico 2 / Metro), **ESP32-S3**, **STM32**.
-- **Con pantalla** (GUI LVGL): **ESP32-P4** y **STM32U5G9J-DK2**.
+- **Con pantalla** (GUI LVGL): **ESP32-P4** (y la P4X), **ESP32-S31**, las Waveshare **ESP32-C5** y **C6** (panel
+  SPI) y **STM32U5G9J-DK2**. Las doce placas, en `docs/PLACAS.md`.
 - Una **imagen única** por familia; variante/pines/panel se deciden en *runtime*
   (`/sys/board.json`), no con macros.
 
@@ -90,7 +91,7 @@ el piso, no el techo); lo grande es headroom opcional, nunca requisito. **Fuera:
 toolchain/        SUBMÓDULO micro32-suite/toolchain — lo de Java:
   pack/           el formato de los packs (lo usan la VM-Java y el compilador)        [Maven]
   miVM/           VM Java + debugger + daemon TCP                                     [Maven]
-  lexer-java/     compilador de BP y JC: .bp/.jc → .mod + .bpi + .dbg (+ AOT .mdn)   [Maven]
+  lexer-java/     compilador de BP y JC: .bp/.jc → .mod + .dbg (+ AOT .mdn)          [Maven]
   BpIde/          IDE Swing (fat-jar)                                                 [Maven]
   tools/packtool/ podar y sellar un pack para una placa (lo llama wire_serie.py)
 bpgenvm-c/        SUBMÓDULO micro32-suite/runtime — VM C99: host + firmwares (pico/esp32*/stm32) [make]

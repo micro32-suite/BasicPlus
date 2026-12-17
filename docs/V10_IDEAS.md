@@ -10,6 +10,7 @@
 > ratón por Bluetooth (`#956`), los ficheros lentos (`#964`), la memoria USB (`#965`), la zona de los packs (`#966`), lo
 > que sigue de los streams (`#979`) y el ARM64 (`#985`); y `#938`, cuando llegue su chip. Las dos ideas de Eduardo del
 > 11-dic, sin ficha todavía: §E2 y §E3. El 12-dic, una más: lo que sigue de `#954`, las matrices de LEDs (`#989`).
+> Y el 17-dic, del repaso de la documentación (`#1005`): §E4, la API que ve el usuario, sin los ayudantes de dentro.
 
 ---
 
@@ -190,3 +191,28 @@ limita demasiado y lo hace inviable o se puede hacer sin problemas.»*
 - **La cola, de 16:** un bucle que cambia muchas propiedades seguidas (una tabla) puede llenarla antes de que el hilo
   atienda los manejadores; con la comparación, sólo cuentan las que cambian.
 - **Las listas y las tablas,** enlazadas a una colección: lo más difícil; después.
+
+---
+
+## E4 · La API que ve el usuario, sin los ayudantes de dentro (de `#1005`, 17-dic)
+
+### Lo que se vio
+
+Al repasar la documentación de V9 (`#1005`), `bp api` dio 1 594 declaraciones públicas en la stdlib, los
+`bpdevices` y los packs, y 236 que los docs no nombran. De ésas, unas 150 no son para el usuario: son ayudantes que
+otro módulo de la stdlib necesita (y por eso son públicos), o las tripas de una clase. Por ejemplo,
+`Adc.initChannel`, las properties `ch_` y `pin_` de `Adc.Channel`, o, en los `bpdevices`, `Bme688.Sensor.compTemp` y
+`Ad7177.Adc.wreg16`. `bp api` los enseña como API, y una IA que lo lee (`AGENTS.md`) puede usarlos. Eduardo, 17-dic:
+a V10.
+
+### Con lo que ya hay
+
+- `bp api` ya esconde lo que empieza por `__` (con `--todo`, lo enseña): es la convención de la stdlib para lo de
+  dentro (`manual.html` §3.4).
+- `public` es la única visibilidad entre módulos: no hay un «de la stdlib» ni un «del paquete».
+
+### Lo que habrá que decidir
+
+- **Cómo se marca:** renombrar a `__` (cambia la interfaz: un programa que ya lo use deja de enlazar); o una
+  anotación que sólo lea `bp api`, sin tocar el lenguaje (no gastar una palabra reservada); o una visibilidad nueva.
+- **Cuáles:** el censo, módulo a módulo; con los `bpdevices` y los packs.

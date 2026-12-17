@@ -62,10 +62,10 @@ PAGINAS = {
                 "designed in JSON and touch; the same program on the PC and on the board."},
     "basedatos.html": {
         "desc": "SQLite y su ORM en microcontroladores con BasicPlus: el mismo motor, el mismo fichero .db y el "
-                "mismo código en el PC, la Metro RP2350, la ESP32-P4 y la STM32 Discovery."},
+                "mismo código en el PC, la Metro RP2350, la ESP32-P4, la ESP32-S31 y la STM32 Discovery."},
     "en/basedatos.html": {
         "desc": "SQLite and its ORM on microcontrollers with BasicPlus: the same engine, the same .db file and the "
-                "same code on the PC, the Metro RP2350, the ESP32-P4 and the STM32 Discovery."},
+                "same code on the PC, the Metro RP2350, the ESP32-P4, the ESP32-S31 and the STM32 Discovery."},
     "guia-ide.html": {
         "desc": "Guía del IDE de BasicPlus: compilar y ejecutar en el PC o en la placa —por cable o por WiFi—, el "
                 "explorador de la placa, la consola, el depurador y el micro simulado."},

@@ -2722,6 +2722,85 @@ mantiene sola.»*
 - **La nota de la 8.5** («borra su carpeta `out/`», en `RELEASES.md` y en `PENDIENTES.md`, «Para V9») vale para la
   8.5, que la prometía: *«Lo arreglaremos en la próxima versión.»* Con las notas de V9, se quita.
 
+#### 🔵 `#1005` — la documentación de V9, al día: todos los documentos repasados, en los dos idiomas (abierta el 17-dic · Eduardo: *«continuamos, la documentación. […] lo que creo que haría falta es repasar que esté completa y al día. No hace falta documentos nuevos, simplemente mantener al día lo que hay»*)
+
+- **El repaso** (17-dic). Las herramientas de siempre (`doc_frags.py`, `enlaces_docs.py`, `docs_md.py`,
+  `seo_paginas.py`, `guiones_doc.py` y `placas_doc.py`), bien, salvo la descripción de `basedatos` en la tabla de
+  `seo_paginas.py` (la página, con la S31 puesta a mano el 8-dic). La API de `bp api`, frente a la de la 8.1 y la 8.5
+  y frente a los docs. Y siete lectores, uno por documento largo, que sólo leen; cada hallazgo, comprobado a mano: unos
+  140. La lista, por documento, en `notas/V9_documentacion.md`.
+- **Lo que hay:** los nombres del IDE desde el H7 (la guía española, con los ingleses de antes; la inglesa, con los
+  españoles); la S31 y la P4X, que faltan en muchas listas; lo que V9 dejó falso (la UART, la PIO, las rutas relativas
+  de `#981`, `#665`, `#997` y `#584` todavía «para V9», la línea `[ia]`, el `exit … en 94 ms`…); lo falso de antes
+  (`now()`, `pathJoin`, el `stackBase` del `BpVM.cfg`, F5 y F11, los comentarios `/* */`…); unas 110 citas en español
+  en las páginas inglesas; y lo que no estaba: en los créditos, SQLite, sqlite-jdbc, JNA, SLF4J, FatFs y LZ4; la API
+  de antes sin documentar; las opciones de las VMs; `imagen=P`; `PENDIENTES` «Para V9»; y en el protocolo del cable,
+  las familias ENV, PACK, PART, STATE y SD y la depuración de la placa, por dirección.
+- **Decidido** (Eduardo, 17-dic, a lo propuesto): primero la lectura y después los arreglos, documento a documento y en
+  los dos idiomas a la vez; la API de antes, también; lo de `bp api` (unos 150 ayudantes internos a la vista), a
+  `V10_IDEAS.md`. Y, vista la lista: los fallos de código que salieron, cada uno con su ficha y arreglados antes de
+  publicar (`#1006`–`#1011`); en los docs, el IDE con los nombres de su idioma, sin glosa; macOS, fuera (nunca se ha
+  probado: Windows y Linux); y el protocolo del cable, completo ahora, sacado del código. La WiFi de la S31, probada
+  (Eduardo: *«primero la wifi y después el bluetooth»*). Las citas de la stdlib se quedan en español: V9 no la
+  traduce (`#927`, para V10). Lo de publicar (las notas, el nombre del ZIP, la insignia de las placas probadas, «Qué
+  trae v8.0» en la portada), al publicar.
+- **Hecho cuando:** cada documento, al día en los dos idiomas; las herramientas de los docs, bien; y `CLAUDE.md`, al
+  día.
+
+#### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** `DaoGen` lee un `boolean` con `getInt` y lo escribe con `Str.longToString` (`DaoGen.java:392` y `:407`):
+  el DAO da «no se puede asignar 'integer' a 'boolean'» y, dos veces, «argumento 1: 'boolean' no asignable a 'long'».
+  Y el mensaje del propio generador dice que `boolean` se lleva a una columna. Reproducido con `bp build`.
+- **El arreglo, pensado:** leer con `q.getInt(i) != 0` y escribir con `iif(e.ok, "1", "0")` (`iif`, de V8): sin tocar
+  la stdlib. Y, del mismo generador, su cabecera dice «lo genera `DAO build`», el nombre de antes del H7 (en el IDE
+  español, *Generar DAO*).
+- **Hecho cuando:** un `boolean` va y vuelve de su columna (0/1) en un DAO generado, con su prueba.
+
+#### 🔵 `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** la Pico sólo cuenta en el canal B de un slice, los pines impares (`pico/main.c:795`). Pero la tabla de
+  capacidades de la RP2350 y la del PC marcan el contador en todos (`pico/main.c:1080`, `bpvm_machine.c:137`):
+  `Machine.pulsePins()` da los 30 (48 en la Metro), `PLACAS.md` dice «todos los del programa», y en el PC, en las dos
+  VMs, `Pulse.Counter(12)` va. Lo que se depura en el PC falla después en la Pico («Pulse.Counter: pin 12 no es
+  contador válido»). Desde V7.
+- **Hecho cuando:** las tablas, sólo los impares; el PC rechaza un par como la Pico, en las dos VMs; y `PLACAS.md`, al
+  día.
+
+#### 🔵 `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** el PCNT de las ESP32 se crea con `high_limit = 32767` y sin acumular (`gpio_esp32.c:1250`): al llegar, la
+  cuenta vuelve a 0, y `Pulse.Counter.value()` da un número pequeño sin ningún error. La referencia dice «contador de
+  16 bits → 0..65535», y `Freq.maxHz` calcula con 65535 en todas las familias (`Freq.bp:103`): en una ESP32, una
+  medida por encima de la mitad de lo que promete sale mal.
+- **Hecho cuando:** en las ESP32, el contador llega a lo que dicen la referencia y `maxHz` (o éstos dicen el suyo), con
+  su prueba en una placa.
+
+#### 🔵 `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** busca sólo la última `/` y corta en el primer `.`, a 63 caracteres (`builtins.c:2018`). Con `bp run --c`,
+  que le pasa una ruta de Windows, da «C:\Users\…» cortado; la VM Java, el nombre del módulo. Rompe la paridad de un
+  programa (o una prueba) que lo imprima.
+- **Y en las dos** (visto el 17-dic): las dos cortan en el primer `.`, y el `.mod` de un programa con `library` lleva
+  el nombre entero (`com.ejemplo.Otro.mod`): las dos dan «com».
+- **Hecho cuando:** el nombre tras la última `/` o `\`, sin su `.mod` (y nada más), en las dos VMs; con su prueba, con
+  `library` y sin ella.
+
+#### 🔵 `#1010` — un resto del H8: «tipo no exportable», escrito a mano en español en el compilador (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** `ModuleInterface.java` (sus líneas 425, 449, 561, 660, 710, 730, 1111 y 1115) escribe «tipo no exportable»
+  a pelo: en inglés, la línea «-- left out of the interface (1): …» sale mezclada.
+- **Hecho cuando:** sus textos, en los recursos del compilador, en los dos idiomas; y la cita de `docs/en/manual.html`
+  («the reason still comes out in Spanish»), al día.
+
+#### 🔵 `#1011` — los textos de ayuda de las herramientas, al día: el `--help` del compilador habla de `.bpi` y `bp help` no nombra los puertos de Linux (abierta el 17-dic, de `#1005`)
+
+- **Hoy:** el `--help` del compilador dice que `--compile` deja «el .mod, su .dbg y su .bpi», que `--interface` escribe
+  la interfaz (.bpi) y ofrece `--prune-bpi`; no escribe `.bpi` desde V6 (probado el 17-dic: `--compile` deja el `.mod`
+  y el `.dbg`; `--interface`, nada: la interfaz, en memoria). Y `bp help` dice `--placa=<COM22 |
+  IP …>` y `bp placa <COM22 | IP | sim>`, sin `ttyUSB0` (`#921`), que sí dice el error de `bp placa`.
+- **Hecho cuando:** los dos textos, al día en los dos idiomas.
+
 #### ✅ `#1004` — ¿`check-jc`, el corpus escrito en JC, también a la red? (abierta el 13-dic · la pregunta, del 12-dic, al meter en la red los casos de C#, `#991`; hasta hoy, sólo en la conversación · **decidida** el 15-dic: sí, Eduardo, a lo propuesto, *«Seguimos con 1004»* · **hecha y CERRADA** el mismo día)
 
 - **Hoy:** la red no lo corre (`compat.sh`, desde V8: «JC es un experimento de V8, y lo que se sube al final se
