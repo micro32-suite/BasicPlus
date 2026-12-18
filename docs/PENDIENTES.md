@@ -544,6 +544,11 @@ al escribir un programa.
   cámara de la P4, y el reloj, el medidor de batería y el CAN de la S31, con sus drivers
   (`#939`, para V10). La PIO del RP2350 (`modPio`) y todas las UART del micro (`#1000`), ya
   desde V9.
+- **Los PWM que van en el mismo timer comparten la frecuencia** (`#1024`, para V10; en el RP2350, con `#1020`). El
+  que la pone —al crearse o con `setFreq`— se la cambia a los otros, sin avisar: en las ESP32, el cuarto `Pwm.Slice`
+  va en el timer del primero; en la Nucleo, el PC7 y el PC8, en el TIM3; en el RP2350, los dos pines de un slice, y
+  además crear el segundo deja al primero con el duty a 0 y el slice parado. Cuáles van juntos en cada placa, y cómo
+  apañarse, en la referencia (§14.7). En V10, el programa creará sus timers y le dará uno a cada PWM.
 
 ## 🔬 Prueba de resistencia larga (idea de Eduardo, 3-ago; hecha en V8)
 

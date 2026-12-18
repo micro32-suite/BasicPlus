@@ -2551,10 +2551,28 @@ sm.active(<span class="kw">true</span>)</code></pre>
 
 <h3 id="stdlib-pwm">14.7 <code>Pwm</code></h3>
 <p>
-  Hardware PWM signal generation. Each GPIO maps to a fixed slice +
+  Hardware PWM signal generation. On the RP2350, each GPIO maps to a fixed slice +
   channel of the PWM by hardware (even = channel A, odd = channel B). The
   two channels of the SAME slice share frequency (clkdiv + wrap) but
   can have independent duty cycles.
+</p>
+<p>
+  <strong>PWMs on the same timer share their frequency</strong>, on every board: the one that sets it —when
+  created, or with <code>setFreq</code>— changes it for the others, without warning. Which ones go together:
+</p>
+<ul>
+  <li><strong>RP2350</strong> (the Pico 2 and the Metro): the two pins of a slice. Also, creating the second one
+      leaves the first with its duty at 0 and the slice stopped, and <code>start()</code> and <code>stop()</code>
+      on either of them start and stop both: with two on one slice, create both, then give them their duty and
+      start them.</li>
+  <li><strong>ESP32</strong>: the PWM has three timers, and the <code>Pwm.Slice</code>s take them in turn: the
+      first three, one each; the fourth goes on the first one's timer, the fifth on the second's and the sixth on
+      the third's (the C3, the C5 and the C6 have four PWMs: the fourth, with the first). One that is released
+      leaves its place, and its timer, to the next one created.</li>
+  <li><strong>STM32</strong>: on the Nucleo, PC7 and PC8 (both on TIM3); the DK2 has a single PWM.</li>
+</ul>
+<p>
+  Letting the program create its timers and give one to each PWM: for V10 (<code>#1024</code>).
 </p>
 <p>
   Typical applications:
@@ -2583,8 +2601,8 @@ sm.active(<span class="kw">true</span>)</code></pre>
   <tr><td><code>setDuty(dutyPct)</code></td>
       <td>Duty cycle 0..100. Applied immediately.</td></tr>
   <tr><td><code>setFreq(freqHz)</code></td>
-      <td>Changes the frequency. Affects both channels of the slice.
-          The current duty is preserved.</td></tr>
+      <td>Changes the frequency, also that of the others on its timer
+          (above). The current duty is preserved.</td></tr>
   <tr><td><code>start()</code></td><td>Starts generation.</td></tr>
   <tr><td><code>stop()</code></td><td>Stops. The pin is left LOW.</td></tr>
   <tr><td><code>release()</code> · <code>~Slice()</code></td>

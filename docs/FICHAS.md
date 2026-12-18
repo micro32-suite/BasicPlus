@@ -3056,6 +3056,10 @@ mantiene sola.»*
   `Pwm.Slice(2, 1000)` y, con él, `Pulse.Counter(3)` (el mismo slice, a contar): bien, sin error; y
   `Pulse.Counter(19)` con el del 3 (el mismo canal): bien, sin error. Leído, sin medir (haría falta un osciloscopio):
   dos `Pwm.Slice` del mismo slice a frecuencias distintas, el segundo cambia la del primero.
+- Leído el 18-dic, sin medir (con `#1024`): crear el segundo `Pwm.Slice` de un slice hace algo más que cambiar la
+  frecuencia. `pico_pwm_init_impl` llama a `pwm_init` del SDK, que pone a 0 el nivel de los DOS canales del slice y
+  lo deja parado: el primero se queda con el duty a 0 hasta que se le vuelva a dar. Y `start()` y `stop()` son del
+  slice entero (`pwm_set_enabled`): los de uno arrancan y paran los dos. Documentado en la referencia (§14.7).
 - **Decidido** (Eduardo, 18-dic: *«3 a V10»*): para V10. Arreglarlo es un cambio de verdad: la Pico, que lo arbitre; y
   el PC, que sepa de slices, en las dos VMs.
 
@@ -3153,10 +3157,11 @@ mantiene sola.»*
   en las otras cuatro), en el PWM y en la luz de la P4 y de la S31. La S31, grabada (lo que se le pidió con la
   propuesta: el arreglo y grabarla) y medida con el cable: el 48 a 9000 Hz y el 50 a 100, y al revés, los dos (el 48,
   9010 y 8983 flancos en 1 s); 9000 y 8000, y 100 y 4000, también. A 10 Hz, 20 flancos en 2 s; a 100, 100 en 1 s y
-  500 en 5; a 9765 y 9766, bien; a 9, el error. La pantalla primero y el PWM a 9000 después: 8980 (antes, «pin 48
-  inválido»). El PWM primero y la pantalla después, recién arrancada la placa: sin error, y el PWM igual (9008 y
-  8992). Al pasar de 10 a 100 Hz en el mismo timer, el primer segundo dio 91: lo probable, que el periodo de 10 Hz
-  en curso acaba antes de que entre el divisor nuevo, como el nivel de la Pico en `#1021`; recién creado, 100 en 1 s.
+  500 en 5; a 9765, 9757 en 1 s; a 9766, ya fuera del rango, 9850, sin error (`#1022`); a 9, el error. La pantalla
+  primero y el PWM a 9000 después: 8980 (antes, «pin 48 inválido»). El PWM primero y la pantalla después, recién
+  arrancada la placa: sin error, y el PWM igual (9008 y 8992). Al pasar de 10 a 100 Hz en el mismo timer, el
+  primer segundo dio 91: lo probable, que el periodo de 10 Hz en curso acaba antes de que entre el divisor nuevo,
+  como el nivel de la Pico en `#1021`; recién creado, 100 en 1 s.
   Sin ver: la luz en ese orden inverso, que se queda como esté hasta el siguiente reinicio (se lo pido a Eduardo); y
   la P4, compilada (con la S3, la C3, la C5, la C6 y la P4X): su luz, con la imagen que se le grabe.
 
@@ -3179,6 +3184,9 @@ mantiene sola.»*
   limitaciones.»* Y después: *«Dejalo para V10»*. Queda por decidir allí cómo va en la Pico y en la STM32, donde el
   pin decide su timer, y qué hace el `Pwm.Slice(pin, freqHz)` de hoy. Hasta entonces, en V9 se queda como está: en
   una ESP32, el cuarto `Pwm.Slice` cambia la frecuencia del primero, y en la Nucleo el PC8 la del PC7, sin avisar.
+- **Documentado** (Eduardo, 18-dic: *«OK, lo documentamos y ya lo arreglaremos»*): en la referencia (§14.7, en los
+  dos idiomas), que los PWM de un mismo timer comparten la frecuencia, y cuáles van juntos en cada familia (en el
+  RP2350, con lo leído en `#1020`); y en `PENDIENTES.md`, en lo de V10 que conviene saber al programar hoy.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 

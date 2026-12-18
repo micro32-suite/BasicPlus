@@ -2519,10 +2519,27 @@ sm.active(<span class="kw">true</span>)</code></pre>
 
 <h3 id="stdlib-pwm">14.7 <code>Pwm</code></h3>
 <p>
-  Generación de señal PWM hardware. Cada GPIO mapea a un slice + canal
+  Generación de señal PWM hardware. En el RP2350, cada GPIO mapea a un slice + canal
   del PWM fijo por hardware (pares = canal A, impares = canal B). Las
   dos canales del MISMO slice comparten frecuencia (clkdiv + wrap) pero
   pueden tener duty cycle independiente.
+</p>
+<p>
+  <strong>Los PWM que van en el mismo timer comparten la frecuencia</strong>, en todas las placas: el que la pone
+  —al crearse o con <code>setFreq</code>— se la cambia a los otros, sin avisar. Cuáles van juntos:
+</p>
+<ul>
+  <li><strong>RP2350</strong> (la Pico 2 y la Metro): los dos pines de un slice. Además, crear el segundo deja al
+      primero con el duty a 0 y el slice parado, y <code>start()</code> y <code>stop()</code> de cualquiera de los
+      dos arrancan y paran los dos: con dos en un slice, crea los dos y después dales el duty y arráncalos.</li>
+  <li><strong>ESP32</strong>: el PWM tiene tres timers, y los <code>Pwm.Slice</code> los toman por turno: los tres
+      primeros, uno cada uno; el cuarto va en el del primero, el quinto en el del segundo y el sexto en el del
+      tercero (en la C3, la C5 y la C6 hay cuatro PWM: el cuarto, con el primero). El que se suelta deja su sitio,
+      y su timer, al siguiente que se crea.</li>
+  <li><strong>STM32</strong>: en la Nucleo, el PC7 y el PC8 (los dos, del TIM3); la DK2 tiene un solo PWM.</li>
+</ul>
+<p>
+  Que el programa cree sus timers y le dé uno a cada PWM, para V10 (<code>#1024</code>).
 </p>
 <p>
   Aplicaciones típicas:
@@ -2551,8 +2568,8 @@ sm.active(<span class="kw">true</span>)</code></pre>
   <tr><td><code>setDuty(dutyPct)</code></td>
       <td>Duty cycle 0..100. Aplicación inmediata.</td></tr>
   <tr><td><code>setFreq(freqHz)</code></td>
-      <td>Cambia la frecuencia. Afecta a ambos canales del slice.
-          El duty actual se preserva.</td></tr>
+      <td>Cambia la frecuencia, también la de los que van en su timer
+          (arriba). El duty actual se preserva.</td></tr>
   <tr><td><code>start()</code></td><td>Arranca la generación.</td></tr>
   <tr><td><code>stop()</code></td><td>Para. El pin queda en LOW.</td></tr>
   <tr><td><code>release()</code> · <code>~Slice()</code></td>

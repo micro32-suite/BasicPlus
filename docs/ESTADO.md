@@ -27,6 +27,28 @@
 
 ## Última sesión
 
+> **18-dic (todo el día, con Eduardo y tres placas)** — **Lo que dejó `#1005`, cerrado o a V10; mañana, las pruebas**
+> - **Por la mañana, sin placas** (`c783c35d` … `bef862db`): el DAO generado (`#1006` y `#1012`), `App.mainModule()`
+>   en las dos VMs (`#1009`), por qué un miembro se queda fuera de la interfaz (`#1010`), los textos de ayuda
+>   (`#1011`), el árbol del proyecto tras compilar (`#1014`), los ciclos de imports (`#1015`; lo que falta, `#1016`, a
+>   V10) y el proyecto de ejemplo con sus nombres completos (`#1018`). Y un cambio del compilador (`#1017`,
+>   `c52927be`): los nombres se buscan de dentro hacia fuera —el local, la clase, el módulo— y un método de la clase
+>   se llama sin `this.` (Eduardo: *«Las búsquedas siempre van de dentro hacia afuera»*); con su sample bueno y el de
+>   error, y en `Gpio.bp` la llamada a la función del módulo, con su nombre (el `.mod`, igual).
+> - **Por la tarde, con las placas:** la Metro (con un cable del A0 al A1) y la Pico 2, grabadas con la imagen de
+>   `dd5ca58` (`#1007`, `#1019` y `#1021`); la S31 (con un cable del 48 al 49), con la de `1c902f4` (`#1008` y
+>   `#1023`). Salieron tres para V10: `#1020` (en la Pico, un slice sin árbitro), `#1022` (el rango del PWM) y `#1024`
+>   (los PWM que comparten timer; el modelo de Eduardo: los timers primero, y a cada PWM, uno). La de `#1024`,
+>   documentada para quien programa hoy (Eduardo: *«lo documentamos y ya lo arreglaremos»*): en la referencia (§14.7,
+>   en los dos idiomas) y en `PENDIENTES.md`.
+> - **Sin ver:** la luz de la S31 con el PWM primero (se lo pedí a Eduardo) y la de la P4 con `#1023`; las imágenes de
+>   la S3, la C3, la C5, la C6, la P4 y la P4X, compiladas a las 17:10 con lo de hoy, sin grabar.
+> - **Lo que acecha:** la última red entera de este diario es la del 16-dic, y hoy cambió el compilador (`#1017`): va
+>   la primera en las pruebas finales. El micro simulado (`bpvm-sim.exe`) es del 17-dic, de antes de lo de hoy en la
+>   VM-C (y con LVGL: antes de la red, `make GUI=1 LVGL=0` y `… sim`).
+> - **Mañana** (Eduardo: *«Las pruebas finales las empezamos mañana»*): las pruebas finales, con las cuatro fichas que
+>   quedan abiertas en V9 (`#959`, `#982`, `#934` y `#1013`), y publicar.
+
 > **17-dic (todo el día, con Eduardo: `#1005`)** — **La documentación de V9, al día en los dos idiomas: `#1005`, CERRADA**
 > - **El repaso:** las herramientas de los docs y siete lectores, uno por documento largo, que sólo leían; unos 140
 >   hallazgos, cada uno comprobado a mano (la lista, en `notas/V9_documentacion.md`). Lo que había que decidir, lo

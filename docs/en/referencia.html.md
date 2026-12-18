@@ -1237,7 +1237,15 @@ end main
 <a id="stdlib-pwm"></a>
 ### 14.7 `Pwm`
 
-Hardware PWM signal generation. Each GPIO maps to a fixed slice + channel of the PWM by hardware (even = channel A, odd = channel B). The two channels of the SAME slice share frequency (clkdiv + wrap) but can have independent duty cycles.
+Hardware PWM signal generation. On the RP2350, each GPIO maps to a fixed slice + channel of the PWM by hardware (even = channel A, odd = channel B). The two channels of the SAME slice share frequency (clkdiv + wrap) but can have independent duty cycles.
+
+**PWMs on the same timer share their frequency**, on every board: the one that sets it —when created, or with `setFreq`— changes it for the others, without warning. Which ones go together:
+
+- **RP2350** (the Pico 2 and the Metro): the two pins of a slice. Also, creating the second one leaves the first with its duty at 0 and the slice stopped, and `start()` and `stop()` on either of them start and stop both: with two on one slice, create both, then give them their duty and start them.
+- **ESP32**: the PWM has three timers, and the `Pwm.Slice`s take them in turn: the first three, one each; the fourth goes on the first one's timer, the fifth on the second's and the sixth on the third's (the C3, the C5 and the C6 have four PWMs: the fourth, with the first). One that is released leaves its place, and its timer, to the next one created.
+- **STM32**: on the Nucleo, PC7 and PC8 (both on TIM3); the DK2 has a single PWM.
+
+Letting the program create its timers and give one to each PWM: for V10 (`#1024`).
 
 Typical applications:
 
@@ -1262,7 +1270,7 @@ end main
 |---|---|
 | `Slice(pin, freqHz)` | Constructor. Configures the pin's slice to the given frequency. Duty starts at 0. Call `start()` to make it oscillate. |
 | `setDuty(dutyPct)` | Duty cycle 0..100. Applied immediately. |
-| `setFreq(freqHz)` | Changes the frequency. Affects both channels of the slice. The current duty is preserved. |
+| `setFreq(freqHz)` | Changes the frequency, also that of the others on its timer (above). The current duty is preserved. |
 | `start()` | Starts generation. |
 | `stop()` | Stops. The pin is left LOW. |
 | `release()` · `~Slice()` | V7 (`#667`): stops the PWM, releases its channel (and the slice or the timer, if nobody else uses it) and the pin goes back to its reset state. The destructor calls it: a `Slice` that dies —its owner, the GC, the end of the program— does not leave the signal running. Afterwards, using the `Slice` is a `RuntimeError`. |
