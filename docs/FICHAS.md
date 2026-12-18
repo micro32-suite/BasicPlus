@@ -3160,7 +3160,7 @@ mantiene sola.»*
   Sin ver: la luz en ese orden inverso, que se queda como esté hasta el siguiente reinicio (se lo pido a Eduardo); y
   la P4, compilada (con la S3, la C3, la C5, la C6 y la P4X): su luz, con la imagen que se le grabe.
 
-#### 🔵 `#1024` — en las ESP32, el cuarto `Pwm.Slice` comparte el timer del primero: al crearlo, y con su `setFreq`, la frecuencia del primero cambia, sin avisar (abierta el 18-dic, de `#1023`)
+#### 🧊 `#1024` — en las ESP32, el cuarto `Pwm.Slice` comparte el timer del primero: al crearlo, y con su `setFreq`, la frecuencia del primero cambia, sin avisar (abierta el 18-dic, de `#1023` · 🧊 **para V10**)
 
 - **Hoy:** el LEDC tiene cuatro timers (una frecuencia cada uno) y seis u ocho canales (un pin cada uno). El PWM
   (`gpio_esp32.c`) deja el timer 1 para la luz de la pantalla (en todas, aunque sólo la P4 y la S31 la llevan por el
@@ -3176,8 +3176,9 @@ mantiene sola.»*
   slice, igual, y eso sí lo dice la referencia.
 - **Decidido** (Eduardo, 18-dic): *«el tema debería ir así. Primero creo un timer, se pueden crear los que hayan.
   Depues creo un PWM y le paso un timer que haya creado previamente. Así un timer lo puede utilizar varios PWM sin
-  limitaciones.»* Por decidir con él: cómo va en la Pico y en la STM32, donde el pin decide su timer; qué hace el
-  `Pwm.Slice(pin, freqHz)` de hoy; y si va en V9 o en V10.
+  limitaciones.»* Y después: *«Dejalo para V10»*. Queda por decidir allí cómo va en la Pico y en la STM32, donde el
+  pin decide su timer, y qué hace el `Pwm.Slice(pin, freqHz)` de hoy. Hasta entonces, en V9 se queda como está: en
+  una ESP32, el cuarto `Pwm.Slice` cambia la frecuencia del primero, y en la Nucleo el PC8 la del PC7, sin avisar.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
