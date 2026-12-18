@@ -36,11 +36,11 @@ con las mismas herramientas que cualquier programa de usuario.
 
 ```bash
 java -jar toolchain/lexer-java/target/basicplus-frontend.jar \
-     --project bpstdlib/Stdlib.bpbuild --backend=mivm --prune-bpi
+     --project bpstdlib/Stdlib.bpbuild --backend=mivm
 cp bpstdlib/out/Stdlib.pack packs/
 ```
 
-(o **Project → Build Project** abriendo `bpstdlib/Stdlib.bpbuild` en el IDE).
+(o **Proyecto → Construir proyecto** abriendo `bpstdlib/Stdlib.bpbuild` en el IDE).
 Esas dos órdenes, y la comprobación de después, en una:
 
 ```bash

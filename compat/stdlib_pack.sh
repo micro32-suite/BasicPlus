@@ -45,7 +45,7 @@ if [ "$REGEN" -eq 1 ]; then
   # compilador que construye lo que distribuimos), no de un empaquetado aparte.
   echo "-- regenerando packs/Stdlib.pack (bpstdlib/Stdlib.bpbuild) --"
   mkdir -p "$STD/out"
-  ( cd "$ROOT" && java -jar "$FE" --project bpstdlib/Stdlib.bpbuild --backend=mivm --prune-bpi ) \
+  ( cd "$ROOT" && java -jar "$FE" --project bpstdlib/Stdlib.bpbuild --backend=mivm ) \
       > "$STD/out/.stdlib_pack.log" 2>&1 \
     || { echo "  ✗ el proyecto de la stdlib no compila: $STD/out/.stdlib_pack.log"; exit 1; }
   cp "$STD/out/Stdlib.pack" "$ROOT/packs/Stdlib.pack"

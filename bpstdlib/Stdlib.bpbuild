@@ -2,8 +2,8 @@
   "_comentario": [
     "Proyecto de la LIBRERIA ESTANDAR. Compilarlo produce la libreria:",
     "  java -jar toolchain/lexer-java/target/basicplus-frontend.jar \\",
-    "       --project bpstdlib/Stdlib.bpbuild --backend=mivm --prune-bpi",
-    "(o Project -> Build Project desde el IDE).",
+    "       --project bpstdlib/Stdlib.bpbuild --backend=mivm",
+    "(o Proyecto -> Construir proyecto desde el IDE).",
     "",
     "Resultado: out/*.mod (todos los modulos, recien compilados) y out/Stdlib.pack,",
     "que es el pack que se copia a la libreria de packs del IDE.",

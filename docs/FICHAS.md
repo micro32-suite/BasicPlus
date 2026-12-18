@@ -2950,13 +2950,23 @@ mantiene sola.»*
   frase inglesa, falla). En el manual (§10.6, en los dos idiomas), la línea de hoy, sin «the reason still comes out
   in Spanish»; lo demás de ese párrafo, que está desfasado, con `#1015`.
 
-#### 🔵 `#1011` — los textos de ayuda de las herramientas, al día: el `--help` del compilador habla de `.bpi` y `bp help` no nombra los puertos de Linux (abierta el 17-dic, de `#1005`)
+#### ✅ `#1011` — los textos de ayuda de las herramientas, al día: el `--help` del compilador habla de `.bpi` y `bp help` no nombra los puertos de Linux (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `01fd26d`)
 
 - **Hoy:** el `--help` del compilador dice que `--compile` deja «el .mod, su .dbg y su .bpi», que `--interface` escribe
   la interfaz (.bpi) y ofrece `--prune-bpi`; no escribe `.bpi` desde V6 (probado el 17-dic: `--compile` deja el `.mod`
   y el `.dbg`; `--interface`, nada: la interfaz, en memoria). Y `bp help` dice `--placa=<COM22 |
   IP …>` y `bp placa <COM22 | IP | sim>`, sin `ttyUSB0` (`#921`), que sí dice el error de `bp placa`.
 - **Hecho cuando:** los dos textos, al día en los dos idiomas.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«OK»*): `--compile` y `--interface`, con lo que hacen hoy;
+  `--prune-bpi`, que no hace nada desde V6, fuera de la ayuda, y si se usa, un aviso, no un error; el parámetro
+  interno del compilador, igual. Y en `bp help`, los puertos como los dice el error de `bp placa`.
+- **Hecho** (18-dic), toolchain `01fd26d`: en el `--help` del compilador, en los dos idiomas, `--compile` deja «el .mod
+  y su .dbg», y `--interface` es «sólo la pasada de interfaz: sin código y sin escribir nada» (como en la referencia,
+  §16.1); `--prune-bpi`, fuera, y quien lo use lee «aviso: --prune-bpi no hace nada: el compilador no escribe .bpi
+  desde V6», y compila igual. También fuera de `compat/stdlib_pack.sh`, de `packs/README.md` y del comentario de
+  `bpstdlib/Stdlib.bpbuild` (y en los dos, de paso, el IDE con su nombre en español: *Proyecto → Construir
+  proyecto*). En `bp help`, en los dos idiomas, «COM22 —en Linux, ttyUSB0—» en `bp run --placa` y en las dos líneas
+  de `bp placa`.
 
 #### ✅ `#1004` — ¿`check-jc`, el corpus escrito en JC, también a la red? (abierta el 13-dic · la pregunta, del 12-dic, al meter en la red los casos de C#, `#991`; hasta hoy, sólo en la conversación · **decidida** el 15-dic: sí, Eduardo, a lo propuesto, *«Seguimos con 1004»* · **hecha y CERRADA** el mismo día)
 
