@@ -3105,7 +3105,7 @@ mantiene sola.»*
   vayan acumulando pulsos hasta 2^31»*. Es el mismo techo de 16 bits que el del contador de pulsos de la Pico y de la
   ESP32 (`#1008`).
 
-#### 🔵 `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005`)
+#### ✅ `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: runtime `5d1c38d`)
 
 - **Hoy:** el PCNT de las ESP32 se crea con `high_limit = 32767` y sin acumular (`gpio_esp32.c:1250`): al llegar, la
   cuenta vuelve a 0, y `Pulse.Counter.value()` da un número pequeño sin ningún error. La referencia dice «contador de
@@ -3113,6 +3113,37 @@ mantiene sola.»*
   medida por encima de la mitad de lo que promete sale mal.
 - **Hecho cuando:** en las ESP32, el contador llega a lo que dicen la referencia y `maxHz` (o éstos dicen el suyo), con
   su prueba en una placa.
+- **Decidido** (Eduardo, 18-dic: *«ok, puedes grabar»*, a lo propuesto, la A): el de las ESP32, de 16 bits como el de
+  la Pico y el de la STM32 —de 0 a 65535 y vuelta a 0—, sin tocar la referencia, `Pulse` ni `Freq`. Contar hasta 2^31
+  en todas es la idea de `#1022`, para V10.
+- **Hecho** (18-dic, runtime `5d1c38d`): `gpio_esp32.c`, la unidad del PCNT con `flags.accum_count` y el 32767 como
+  punto de vigilancia: cada vez que el PCNT llega, una interrupción del IDF suma 32767, y la cuenta entera sale de
+  `pcnt_unit_get_count`; `value()`, sus 16 bits de abajo. La S31, grabada y medida con un cable del 48 al 49, a 9000 Hz:
+  en 5 s, 45048 (antes, 12281); en 8 s, 6402 (unos 71928: en 16 bits, 6392); en 11,1 s, 34460 (34363); tras `reset()`,
+  en 1 s, 8989; y otra vez a 4500 Hz, unos 4496 Hz en ventanas de 10, 16 y 22,2 s, sin vueltas perdidas. Sus packs
+  (`Gui`, `SQLite`), sin regrabar: la zona y su bloque de RAM, en las mismas direcciones (lo dijeron los segmentos de
+  las dos imágenes antes de grabar), y los dos cargan. Compiladas la S3, la C5, la C6, la P4 y la P4X; la C3 no tiene
+  PCNT. Queda, sabido y escrito en el código: mientras se escribe en la flash, esa interrupción espera (no es
+  `PCNT_ISR_IRAM_SAFE`); si en ese rato el PCNT llegara dos veces a 32767 —una señal de cientos de kHz—, se perdería
+  una vuelta.
+
+#### 🔵 `#1023` — en las ESP32, un `Pwm.Slice` de más de unos 4900 Hz y otro de menos no pueden ir a la vez: el segundo falla con «pin N inválido»; y con la pantalla, según quién llegue antes, falla el PWM o la luz se queda sin configurar, sin avisar (abierta el 18-dic, de `#1008`)
+
+- **Hoy:** el LEDC de estos chips tiene UN reloj para todos sus timers, y el IDF no lo cambia mientras otro timer lo
+  usa («timer clock conflict»). Con `LEDC_AUTO_CLK` —el PWM (`gpio_esp32.c`) y la luz de la pantalla de la P4
+  (`gui_display_dsi.c`) y de la S31 (`gui_display_rgb.c`)— el IDF elige el primero de su lista que dé la frecuencia,
+  en las seis el XTAL (40 MHz; la C5 lo detecta al arrancar, 40 o 48), después el de 80 MHz y después el RC_FAST.
+  `Pwm.Slice` va a 13 bits: hasta 4882 Hz, el XTAL; por encima, el de 80 MHz (hasta 9765 Hz). La luz (10 bits a
+  5000 Hz), el XTAL. Y el `init` del PWM devuelve -1 por cualquier fallo, que `Pwm` da como «pin N inválido».
+- **Medido** (18-dic, en la S31, con su imagen de `#1008`):
+  - Sin GUI: el 48 a 9000 Hz y el 50 a 100 Hz, el segundo no («Pwm.Slice: pin 50 inválido»); al revés, igual («pin 48
+    inválido»). Los dos por encima (9000 y 8000 Hz) o por debajo (100 y 4000), bien.
+  - Tras un programa de GUI (la luz, encendida): `Pwm.Slice(48, 9000)`, «pin 48 inválido»; a 4500, bien. Reiniciada la
+    placa, sin GUI: a 9000, bien.
+  - Al revés, el PWM a 9000 Hz y después `Gui.Screen()`: el programa sigue, sin error, y la luz no se quedó el reloj
+    (después, 9000 Hz va, y sólo puede ser si su timer no cogió el XTAL). Si la pantalla se queda oscura, sin ver; el
+    aviso de la luz va al log, y en el de la placa no salió.
+- Leído, sin medir: en las otras cinco ESP32, la misma lista de relojes y el mismo `LEDC_AUTO_CLK`.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
