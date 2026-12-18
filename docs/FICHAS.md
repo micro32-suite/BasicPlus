@@ -3129,11 +3129,13 @@ mantiene sola.»*
 
 #### 🔵 `#1023` — en las ESP32, un `Pwm.Slice` de más de unos 4900 Hz y otro de menos no pueden ir a la vez: el segundo falla con «pin N inválido»; y con la pantalla, según quién llegue antes, falla el PWM o la luz se queda sin configurar, sin avisar (abierta el 18-dic, de `#1008`)
 
-- **Hoy:** el LEDC de estos chips tiene UN reloj para todos sus timers, y el IDF no lo cambia mientras otro timer lo
-  usa («timer clock conflict»). Con `LEDC_AUTO_CLK` —el PWM (`gpio_esp32.c`) y la luz de la pantalla de la P4
-  (`gui_display_dsi.c`) y de la S31 (`gui_display_rgb.c`)— el IDF elige el primero de su lista que dé la frecuencia,
-  en las seis el XTAL (40 MHz; la C5 lo detecta al arrancar, 40 o 48), después el de 80 MHz y después el RC_FAST.
-  `Pwm.Slice` va a 13 bits: hasta 4882 Hz, el XTAL; por encima, el de 80 MHz (hasta 9765 Hz). La luz (10 bits a
+- **Hoy:** el LEDC de estos chips tiene UNA fuente de reloj para sus cuatro timers (la guía del IDF: *«all timers
+  share one clock source»*), y cada timer, su divisor (10 bits de entero y 8 de fracción) y su resolución: frecuencias
+  distintas, sí; fuentes distintas, no. El IDF no cambia la fuente mientras otro timer la usa («timer clock
+  conflict»). Y con `LEDC_AUTO_CLK` —el PWM (`gpio_esp32.c`) y la luz de la pantalla de la P4 (`gui_display_dsi.c`) y
+  de la S31 (`gui_display_rgb.c`)— la elige por la frecuencia, cada timer la suya: la primera de su lista que la dé,
+  en las seis el XTAL (40 MHz; la C5 lo detecta al arrancar, 40 o 48), después la de 80 MHz y después el RC_FAST.
+  `Pwm.Slice` va a 13 bits: hasta 4882 Hz, el XTAL; por encima, la de 80 MHz (hasta 9765 Hz). La luz (10 bits a
   5000 Hz), el XTAL. Y el `init` del PWM devuelve -1 por cualquier fallo, que `Pwm` da como «pin N inválido».
 - **Medido** (18-dic, en la S31, con su imagen de `#1008`):
   - Sin GUI: el 48 a 9000 Hz y el 50 a 100 Hz, el segundo no («Pwm.Slice: pin 50 inválido»); al revés, igual («pin 48
@@ -3144,6 +3146,18 @@ mantiene sola.»*
     (después, 9000 Hz va, y sólo puede ser si su timer no cogió el XTAL). Si la pantalla se queda oscura, sin ver; el
     aviso de la luz va al log, y en el de la placa no salió.
 - Leído, sin medir: en las otras cinco ESP32, la misma lista de relojes y el mismo `LEDC_AUTO_CLK`.
+
+#### 🔵 `#1024` — en las ESP32, el cuarto `Pwm.Slice` comparte el timer del primero: al crearlo, y con su `setFreq`, la frecuencia del primero cambia, sin avisar (abierta el 18-dic, de `#1023`)
+
+- **Hoy:** el LEDC tiene cuatro timers (una frecuencia cada uno) y seis u ocho canales (un pin cada uno). El PWM
+  (`gpio_esp32.c`) deja el timer 1 para la luz de la pantalla (en todas, aunque sólo la P4 y la S31 la llevan por el
+  LEDC) y reparte los otros tres por turno (`idx % 3`): el cuarto `Pwm.Slice` cae en el timer del primero (y en la
+  S3, la P4 y la S31, que dan seis, el quinto en el del segundo y el sexto en el del tercero). Al crearlo, su
+  frecuencia pasa al timer, y con ella al otro pin. La referencia (§14.7) cuenta el modelo de la Pico —los dos pines
+  de un slice comparten frecuencia, y el pin dice su slice—; del de las ESP32, nada.
+- **Medido** (18-dic, en la S31, con el cable de `#1008`; los cuatro por debajo de 4882 Hz, fuera de `#1023`): el 48
+  a 1000 Hz, 1002 flancos en 1 s; con el 50 a 2000 y el 51 a 3000, el 48, 1008; con el 52 a 4000, el 48, 4028; y
+  `setFreq(250)` en el del 52: el 48, 250. Ningún error.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
