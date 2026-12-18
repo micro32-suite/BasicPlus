@@ -2798,6 +2798,20 @@ mantiene sola.»*
 - **Hecho cuando:** después de compilar o ejecutar un proyecto, «Salida» enseña lo que hay en `out/`, como después de
   *Construir*.
 
+#### 🔵 `#1015` — un ciclo entre las clases de dos módulos: el manual (§10.6) dice que compila con un aviso, y hoy el compilador para con dos errores, y el segundo se llama a sí mismo «bug del compilador» (abierta el 18-dic, de `#1010`)
+
+- **Hoy:** con el ejemplo del manual (`TA.Nodo.vecino: TB.Hoja` y `TB.Hoja.duenyo: TA.Nodo`, cada módulo importa el
+  otro), compilar `TA.bp` sale con 2 y tres líneas: «omitidas en interfaz (1): class Nodo.property vecino: tipo no
+  exportable: <error>»; «la interfaz de 'TA' PIERDE … porque su tipo no resuelve» (un error desde `#458`, 30-ago);
+  y «la interfaz de 'TA' cambió entre la pasada de interfaz (crc …) y la emisión (crc …): bug del compilador» (desde
+  el sello de MOD8, V7). El manual (§10.6, «El límite: las DEFINICIONES no pueden ser circulares», en los dos
+  idiomas, del 2-ago, V4/H12) cuenta lo de antes: *«El compilador no aborta: avisa y deja fuera de la interfaz el
+  miembro que no puede resolver»*.
+- **Eduardo** (18-dic): *«Lo de #1015 pues depende. Si es una recursividad controlada y limitada sería correcto, sino
+  es un error de programación. Si el compilador lo detecta se puede mostrar un aviso y que el programador decida.»*
+- **Por analizar** (después de `#1010`): qué ciclos puede detectar el compilador y cuáles son «controlados y
+  limitados»; con eso, la propuesta.
+
 #### ✅ `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `b5b0904`, runtime `03ee70b`)
 
 - **Hoy:** `DaoGen` lee un `boolean` con `getInt` y lo escribe con `Str.longToString` (`DaoGen.java:392` y `:407`):
@@ -2877,12 +2891,21 @@ mantiene sola.»*
   de antes, tres FAIL; con la VM Java de antes, «es». La referencia (§App), en los dos idiomas. El micro simulado y
   los firmwares lo cogen al rehacerse (el simulado, antes de la red).
 
-#### 🔵 `#1010` — un resto del H8: «tipo no exportable», escrito a mano en español en el compilador (abierta el 17-dic, de `#1005`)
+#### ✅ `#1010` — un resto del H8: «tipo no exportable», escrito a mano en español en el compilador (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `470bd6d`)
 
 - **Hoy:** `ModuleInterface.java` (sus líneas 425, 449, 561, 660, 710, 730, 1111 y 1115) escribe «tipo no exportable»
   a pelo: en inglés, la línea «-- left out of the interface (1): …» sale mezclada.
 - **Hecho cuando:** sus textos, en los recursos del compilador, en los dos idiomas; y la cita de `docs/en/manual.html`
   («the reason still comes out in Spanish»), al día.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«OK a #1010»*): todas las razones, no sólo «tipo no exportable»; en
+  español, el texto de antes; el miembro, código, sin traducir.
+- **Hecho** (18-dic), toolchain `470bd6d`: las razones de «-- omitidas en interfaz» —eran seis frases a mano: «tipo no
+  exportable», «sin AST literal accesible», «valor no es literal», «constructor (sobrecarga)», «retorno tipo no
+  exportable» y «(se exporta sin firma: …)»—, en los recursos de la interfaz (`Interfaz.properties`), en los dos
+  idiomas. El `<error>` que mira el compilador para dar el error (`#458`) sale del tipo, no de la frase: sigue en
+  los dos. Su prueba, `InterfazFueraTest`, con el ejemplo del manual, en los dos idiomas (control: sin el tipo en la
+  frase inglesa, falla). En el manual (§10.6, en los dos idiomas), la línea de hoy, sin «the reason still comes out
+  in Spanish»; lo demás de ese párrafo, que está desfasado, con `#1015`.
 
 #### 🔵 `#1011` — los textos de ayuda de las herramientas, al día: el `--help` del compilador habla de `.bpi` y `bp help` no nombra los puertos de Linux (abierta el 17-dic, de `#1005`)
 

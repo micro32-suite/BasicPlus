@@ -2422,9 +2422,8 @@ versa.</p>
   <span class="kw">public property</span> duenyo: TA.Nodo     <span class="comment">// ...and TB on TA -> circle closed</span>
 <span class="kw">end</span> Hoja</code></pre>
 <p>The compiler <strong>does not abort</strong>: it warns and <strong>leaves out of the
-interface</strong> the member it cannot resolve (the reason still comes out in Spanish:
-<em>tipo no exportable</em>, type not exportable).</p>
-<pre><code>-- left out of the interface (1): class Hoja.property duenyo: tipo no exportable</code></pre>
+interface</strong> the member it cannot resolve.</p>
+<pre><code>-- left out of the interface (1): class Hoja.property duenyo: type not exportable: &lt;error&gt;</code></pre>
 <p class="warn"><strong>Mind this warning.</strong> The module compiles, but that
 property <em>does not exist</em> for whoever imports it: the real error will show up
 later, in the module that tries to use it. If you see a &ldquo;does not expose X&rdquo;

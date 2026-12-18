@@ -2421,7 +2421,7 @@ construir: para saber qué es <code>TA.Nodo</code> hay que saber antes qué es
 <span class="kw">end</span> Hoja</code></pre>
 <p>El compilador <strong>no aborta</strong>: avisa y <strong>deja fuera de la
 interfaz</strong> el miembro que no puede resolver.</p>
-<pre><code>-- omitidas en interfaz (1): class Hoja.property duenyo: tipo no exportable</code></pre>
+<pre><code>-- omitidas en interfaz (1): class Hoja.property duenyo: tipo no exportable: &lt;error&gt;</code></pre>
 <p class="warn"><strong>Ojo con este aviso.</strong> El módulo compila, pero esa
 property <em>no existe</em> para quien lo importe: el error real aparecerá más
 tarde, en el módulo que intente usarla. Si ves un «no expone X» que no encaja con

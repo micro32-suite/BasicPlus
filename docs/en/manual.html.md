@@ -1440,10 +1440,10 @@ public class Hoja
 end Hoja
 ```
 
-The compiler **does not abort**: it warns and **leaves out of the interface** the member it cannot resolve (the reason still comes out in Spanish: *tipo no exportable*, type not exportable).
+The compiler **does not abort**: it warns and **leaves out of the interface** the member it cannot resolve.
 
 ```
--- left out of the interface (1): class Hoja.property duenyo: tipo no exportable
+-- left out of the interface (1): class Hoja.property duenyo: type not exportable: <error>
 ```
 
 > **Mind this warning.** The module compiles, but that property *does not exist* for whoever imports it: the real error will show up later, in the module that tries to use it. If you see a “does not expose X” that does not match what you wrote, check for a cycle between definitions.
