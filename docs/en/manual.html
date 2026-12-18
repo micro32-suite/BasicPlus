@@ -1638,6 +1638,42 @@ overloads <strong>or</strong> a default value, but not both covering the same ca
   directly — see <a href="#visibilidad">9.2.1</a>.
 </p>
 
+<p>
+  <strong>A method of the same class is called with <code>this.</code> or without it</strong> (V9, <code>#1017</code>):
+  <code>nombre()</code> is <code>this.nombre()</code>, also when it is inherited or <code>private</code>, and the call
+  is the same —virtual, if the method is—. Names are looked up <strong>from the inside out</strong>: the locals, the
+  class and the module, and the first that fits wins. So a method hides the module function with the same name, and a
+  property of the class, the module's. To go elsewhere, say so: <code>this.</code>, or the module's name, which inside
+  it names its own things (<a href="#encapsulacion">§10.5</a>). A local variable does not hide a call: in BP a variable
+  is not called.
+</p>
+<pre><code>module Zoo
+  public function doble(n: integer): integer
+    return n * 1000
+  end doble
+
+  class Animal
+    public function nombre(): string
+      return "Rex"
+    end nombre
+    public function doble(n: integer): integer
+      return n * 2
+    end doble
+    public function habla(): string
+      return nombre() + " " + intToString(doble(3))   // "Rex 6": the class's
+    end habla
+    public function delModulo(): integer
+      return Zoo.doble(3)                             // 3000: the module's, by its name
+    end delModulo
+  end Animal
+end Zoo</code></pre>
+<p>
+  A <strong>static</strong> method is always called with its class's name (<code>Counter.bump()</code>,
+  <a href="#static">§9.6</a>), and from one, a method of each object is not called without saying which object: there
+  is no <code>this</code>. The compiler says so on its line: «cannot call 'doble': it belongs to each object, and
+  Calc.tres belongs to the class: there is no object to call it on».
+</p>
+
 <h4 id="visibilidad">9.2.1 Visibility: the three levels</h4>
 <p>
   A class member has one of three levels. The middle one is what you get
@@ -2372,6 +2408,14 @@ inheritance</strong> (§9), which does exist and is used —in the standard libr
     <span class="kw">end</span> bad
   <span class="kw">end</span> C
 <span class="kw">end</span> M</code></pre>
+<p>
+  <strong>Inside a module, its own name names its own things</strong>, as from outside (V9, <code>#1017</code>; until
+  then, only its types): its functions, properties, constants, variables, enums and classes, with the rules of the bare
+  name —from a class, only what is <code>public</code>—. It reaches what a name from further inside hides (<a
+  href="#metodos">§9.2</a>): in a method <code>release()</code> of a class of <code>Gpio</code>, <code>release(n)</code>
+  is the method itself, and <code>Gpio.release(n)</code>, the module's function. And it only names its own things: «the
+  module 'Gpio' has no 'x'».
+</p>
 
 <!-- =========================================================== -->
 <!-- =========================================================== -->

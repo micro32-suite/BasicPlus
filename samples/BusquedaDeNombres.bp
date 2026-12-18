@@ -1,0 +1,71 @@
+// BusquedaDeNombres.bp — V9 #1017 (18-dic): los nombres se buscan de dentro hacia fuera: lo local, la clase y el
+// módulo. Un método de la propia clase se llama con `this.` o sin él (antes, sin él pasaba el análisis y el build
+// acababa con «Función no encontrada», sin línea). Lo local no tapa una llamada: en BP no se llama a una variable. Para
+// ir a otro sitio, se dice: `this.` o el nombre del módulo, que dentro de él nombra lo suyo (antes, sólo sus tipos).
+module BusquedaDeNombres
+  public const VUELTAS := 3
+  public property nivel: integer
+
+  // Una función del módulo con el nombre de un método: dentro de la clase, `doble` a secas es el método.
+  public function doble(n: integer): integer
+    return n * 1000
+  end doble
+
+  class Animal
+    private var nombre_: string
+    public property nivel: integer          // dentro de la clase, tapa a la del módulo
+    public function Animal(nombre: string)
+      this.nombre_ := nombre
+      presenta()                            // sin this.: el método, también desde el constructor
+    end Animal
+    private function presenta()
+      print "nace " + nombre()
+    end presenta
+    public function nombre(): string
+      return this.nombre_
+    end nombre
+    public function sonido(): string
+      return "..."
+    end sonido
+    public function habla(): string
+      return nombre() + " dice " + sonido()   // sonido(): el de la hija, como con this.
+    end habla
+    function dos(s: string): string
+      return s + s
+    end dos
+    public function doble(n: integer): integer
+      return n * 2
+    end doble
+  end Animal
+
+  class Perro extends Animal
+    public function Perro(nombre: string)
+      super(nombre)
+    end Perro
+    public function sonido(): string
+      return dos("guau")                    // heredado
+    end sonido
+    public function cuentas(): string
+      var nombre: string := "local"         // un local no tapa al método
+      return nombre + " " + nombre() + " " + intToString(doble(3)) + " " + intToString(BusquedaDeNombres.doble(3))
+    end cuentas
+    public function niveles(): string
+      nivel := 5                            // el de la clase
+      BusquedaDeNombres.nivel := 9          // el del módulo, con su nombre
+      return intToString(nivel) + " " + intToString(BusquedaDeNombres.nivel)
+    end niveles
+    public function fact(n: integer): integer
+      if n <= 1 then return 1
+      return n * fact(n - 1)
+    end fact
+  end Perro
+
+  function Main()
+    var p: Perro := Perro("Rex")
+    print p.habla()
+    print p.cuentas()
+    print p.niveles()
+    print intToString(p.fact(BusquedaDeNombres.VUELTAS + 2))
+    print intToString(doble(3))
+  end Main
+end BusquedaDeNombres

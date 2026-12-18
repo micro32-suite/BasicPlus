@@ -1636,6 +1636,42 @@ mismo caso.</p>
   <a href="#visibilidad">9.2.1</a>.
 </p>
 
+<p>
+  <strong>Un método de la propia clase se llama con <code>this.</code> o sin él</strong> (V9, <code>#1017</code>):
+  <code>nombre()</code> es <code>this.nombre()</code>, también si es heredado o <code>private</code>, y la llamada es la
+  misma —virtual, si el método lo es—. Los nombres se buscan <strong>de dentro hacia fuera</strong>: lo local, la clase
+  y el módulo, y vale lo primero que encaja. Así, un método tapa a la función del módulo que se llama igual, y una
+  property de la clase, a la del módulo. Para ir a otro sitio, se dice: <code>this.</code>, o el nombre del módulo, que
+  dentro de él nombra lo suyo (<a href="#encapsulacion">§10.5</a>). Una variable local no tapa una llamada: en BP no se
+  llama a una variable.
+</p>
+<pre><code>module Zoo
+  public function doble(n: integer): integer
+    return n * 1000
+  end doble
+
+  class Animal
+    public function nombre(): string
+      return "Rex"
+    end nombre
+    public function doble(n: integer): integer
+      return n * 2
+    end doble
+    public function habla(): string
+      return nombre() + " " + intToString(doble(3))   // "Rex 6": los de la clase
+    end habla
+    public function delModulo(): integer
+      return Zoo.doble(3)                             // 3000: la del módulo, por su nombre
+    end delModulo
+  end Animal
+end Zoo</code></pre>
+<p>
+  Un método <strong>estático</strong> se llama siempre con el nombre de su clase (<code>Counter.bump()</code>,
+  <a href="#static">§9.6</a>), y desde él no se llama a uno de cada objeto sin decir de cuál: no hay <code>this</code>.
+  El compilador lo dice en su línea: «no se puede llamar a 'doble': es de cada objeto, y Calc.tres es de la clase: no
+  hay un objeto con el que llamarlo».
+</p>
+
 <h4 id="visibilidad">9.2.1 Visibilidad: los tres niveles</h4>
 <p>
   Un miembro de clase tiene uno de tres niveles. El del medio es el que sale
@@ -2369,6 +2405,14 @@ estándar, de <code>SyncList extends Core.List</code> a
     <span class="kw">end</span> bad
   <span class="kw">end</span> C
 <span class="kw">end</span> M</code></pre>
+<p>
+  <strong>Dentro de un módulo, su propio nombre nombra lo suyo</strong>, como desde fuera (V9, <code>#1017</code>; hasta
+  entonces, sólo sus tipos): sus funciones, properties, constantes, variables, enums y clases, con las reglas del nombre
+  a secas —desde una clase, sólo lo <code>public</code>—. Sirve para llegar a lo que tapa un nombre de más dentro (<a
+  href="#metodos">§9.2</a>): en un método <code>release()</code> de una clase de <code>Gpio</code>,
+  <code>release(n)</code> es el propio método, y <code>Gpio.release(n)</code>, la función del módulo. Y sólo nombra lo
+  suyo: «el módulo 'Gpio' no tiene 'x'».
+</p>
 
 <!-- =========================================================== -->
 

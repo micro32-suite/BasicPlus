@@ -934,6 +934,33 @@ A field may be a fixed-size array `type[N]` if it is `private var`: it lives ins
 
 Like functions but inside the class. The implicit parameter `this` points to the instance. Non-static methods are virtual (dynamic dispatch via vtable) **except the `private` ones**, which are called directly — see [9.2.1](#visibilidad).
 
+**A method of the same class is called with `this.` or without it** (V9, `#1017`): `nombre()` is `this.nombre()`, also when it is inherited or `private`, and the call is the same —virtual, if the method is—. Names are looked up **from the inside out**: the locals, the class and the module, and the first that fits wins. So a method hides the module function with the same name, and a property of the class, the module's. To go elsewhere, say so: `this.`, or the module's name, which inside it names its own things ([§10.5](#encapsulacion)). A local variable does not hide a call: in BP a variable is not called.
+
+```
+module Zoo
+  public function doble(n: integer): integer
+    return n * 1000
+  end doble
+
+  class Animal
+    public function nombre(): string
+      return "Rex"
+    end nombre
+    public function doble(n: integer): integer
+      return n * 2
+    end doble
+    public function habla(): string
+      return nombre() + " " + intToString(doble(3))   // "Rex 6": the class's
+    end habla
+    public function delModulo(): integer
+      return Zoo.doble(3)                             // 3000: the module's, by its name
+    end delModulo
+  end Animal
+end Zoo
+```
+
+A **static** method is always called with its class's name (`Counter.bump()`, [§9.6](#static)), and from one, a method of each object is not called without saying which object: there is no `this`. The compiler says so on its line: «cannot call 'doble': it belongs to each object, and Calc.tres belongs to the class: there is no object to call it on».
+
 <a id="visibilidad"></a>
 #### 9.2.1 Visibility: the three levels
 
@@ -1393,6 +1420,8 @@ module M
   end C
 end M
 ```
+
+**Inside a module, its own name names its own things**, as from outside (V9, `#1017`; until then, only its types): its functions, properties, constants, variables, enums and classes, with the rules of the bare name —from a class, only what is `public`—. It reaches what a name from further inside hides ([§9.2](#metodos)): in a method `release()` of a class of `Gpio`, `release(n)` is the method itself, and `Gpio.release(n)`, the module's function. And it only names its own things: «the module 'Gpio' has no 'x'».
 
 <a id="dospasadas"></a>
 ### 10.6 Two passes: why modules can call each other

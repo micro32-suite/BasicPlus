@@ -142,7 +142,7 @@ module Gpio
     public function release()
       if this.tomado_ then
         this.tomado_ := false
-        release(this.num)
+        Gpio.release(this.num)   // la del módulo: `release` a secas es este método (V9 #1017)
       endif
     end release
 

@@ -2904,7 +2904,7 @@ mantiene sola.»*
   proyecto. Quien la usara con la 8.5 tiene allí copias de los `.mod` de la stdlib: se borran a mano (o la `out/`
   entera, que se rehace al compilar); mientras estén, «Salida» las enseña y el pack del proyecto las lleva.
 
-#### 🔵 `#1017` — llamar a un método de la propia clase sin `this.`: pasa el análisis, y el build acaba con «Función no encontrada: doble», sin fichero ni línea (abierta el 18-dic, de `#1015`)
+#### ✅ `#1017` — llamar a un método de la propia clase sin `this.`: pasa el análisis, y el build acaba con «Función no encontrada: doble», sin fichero ni línea (abierta el 18-dic, de `#1015` · **hecha y CERRADA** el 18-dic: toolchain `9a4788e`)
 
 - **Hoy:** dentro de un método, `return doble(3)`, con `doble` un método de la misma clase (público, protegido o
   `private`), pasa el análisis, y el build acaba con «error: Función no encontrada: doble», sin fichero ni línea y sin
@@ -2926,6 +2926,34 @@ mantiene sola.»*
   fuera cambia de sentido una llamada de la stdlib: en `Gpio`, `Pin.release()` llama a la función del módulo con
   `release(this.num)`, que tendrá que ser `Gpio.release(this.num)`; en los demás `.bp` del repositorio (566, con un
   censo aproximado), ninguna. Y en BP no se llama a una variable: lo local que no es una función no tapa la búsqueda.
+- **El nombre del módulo** (18-dic): para `Gpio`, la del módulo con su nombre, `Gpio.release(this.num)`, que hasta hoy
+  no compilaba: dentro de un módulo, su nombre sólo nombraba sus tipos (BUG-2). Eduardo, a lo propuesto: *«En general
+  no es buena práctica llamar a distintas cosas por el mismo nombre así que los programadores intentamos evitarlo. Pero
+  a veces por descuido o por que no hay mas remedio ocurre. Y si el nombre del módulo debería poder utilizarse dentro
+  del módulo.»*
+- **Hecho** (18-dic), toolchain `9a4788e`: una llamada a secas desde un método de cada objeto, un constructor o el `get`
+  y el `set` de una property, con el nombre de un método de la clase —propio o heredado, de cualquier visibilidad; un
+  constructor no cuenta: `Base(x)` construye o convierte—, la reescribe el análisis como `this.nombre(…)`, y sigue como
+  siempre: la llamada es la misma (virtual si el método lo es; la `private`, directa). El traductor a JC la escribe como
+  estaba (la marca `implicito` del `this`), y la ida y vuelta da EQUIVALENTE. Lo que no es de la clase, como antes. Las
+  properties ya iban así (probado: la de la clase tapa a la del módulo). Desde un estático, un método de cada objeto a
+  secas dice por qué no: «no se puede llamar a 'doble': es de cada objeto, y Calc.tres es de la clase: no hay un objeto
+  con el que llamarlo» (antes, «no hay ninguna función con ese nombre»: un resto de lo que se cierra, arreglado). Y el
+  nombre del módulo, dentro de él, nombra lo suyo como desde fuera: funciones, properties, constantes, variables
+  (también un elemento y `+=`), enums y clases, y los estáticos de éstas, con las reglas del nombre a secas (desde una
+  clase, sólo lo `public`; en un `case` de un `parallel`, sin las variables del módulo); lo que no tiene, «el módulo 'M'
+  no tiene 'x'». Sólo si nada de dentro se llama como el módulo; el bytecode, el del nombre a secas. En los dos idiomas.
+  En `bpstdlib/Gpio.bp`, `Pin.release()` llama a la del módulo con `Gpio.release(this.num)`: los 40 `.mod` de la stdlib,
+  iguales byte a byte (ni packs ni placas). Su prueba, `BusquedaDeNombresTest` (seis casos: el método sin `this.`
+  —propio, heredado, `private`, redefinido, recursivo y desde el constructor; un local que se llama igual no lo tapa—,
+  el nombre del propio módulo, JC, los errores en los dos idiomas y la ida y vuelta a JC), con su control: sin el
+  arreglo, fallan tres; sin la marca del traductor, la de JC. Las 508, bien. Con el compilador de antes y el de hoy, 819
+  fuentes: los 824 `.mod` de las 760 que compilan, iguales byte a byte; de las 59 que no, lo mismo dicho. Al corpus de
+  la red, `samples/BusquedaDeNombres.bp` (paridad, MOD8 y JC); a los de error,
+  `samples/errores/BusquedaDeNombresMal.bp`, con sus tres mensajes en `h13-errores.sh` (las 181, bien). En el manual
+  (§9.2 y §10.5, en los dos idiomas), cómo se llama a un método de la clase, el orden de la búsqueda, los estáticos y el
+  nombre del propio módulo, con un ejemplo que compila (`doc_frags`, 0 FALLO). La red, VERDE (27:20): la paridad, una
+  más en cada pasada (MOD9 249, MOD8 239, dos workers 249, en inglés 248 y en JC 247), sin SKIP nuevos.
 
 #### ✅ `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `b5b0904`, runtime `03ee70b`)
 

@@ -1,0 +1,27 @@
+// BusquedaDeNombresMal.bp — V9 #1017 (18-dic): los nombres se buscan de dentro hacia fuera (lo local, la clase y el
+// módulo), y lo que no puede ser es un error en su línea que dice por qué. Un método de cada objeto no se llama desde
+// uno de la clase, que no tiene objeto; dentro de la clase, un método tapa a la función del módulo que se llama igual
+// (para llegar a ella, su nombre: `BusquedaDeNombresMal.release(3)`); y el nombre del módulo sólo nombra lo suyo.
+module BusquedaDeNombresMal
+  public function release(pin: integer)
+    print pin
+  end release
+
+  class Calc
+    public function Calc()
+    end Calc
+    public function doble(n: integer): integer
+      return n * 2
+    end doble
+    public function Calc.tres(): integer
+      return doble(3)                       // ERROR: es de cada objeto, y Calc.tres es de la clase
+    end Calc.tres
+    public function release()
+      release(3)                            // ERROR: es este método, que no lleva argumentos
+    end release
+  end Calc
+
+  function Main()
+    print BusquedaDeNombresMal.noExiste     // ERROR: el módulo no lo tiene
+  end Main
+end BusquedaDeNombresMal

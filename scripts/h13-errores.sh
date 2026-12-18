@@ -206,6 +206,9 @@ UartSoloLectura|la property 'tx' de 'HardUART' es de s
 UartSoloLectura|la property 'baudrate' de 'PioUART' es de s
 UartSoloLectura|la property 'portName' de 'PcUART' es de s
 ConstConGetMal|una property const es la forma corta, sin get ni set
+BusquedaDeNombresMal|no se puede llamar a 'doble': es de cada objeto, y Calc.tres es de la clase
+BusquedaDeNombresMal|se esperaban 0, se pasaron 1
+BusquedaDeNombresMal|no tiene 'noExiste'
 "
 
 ok=0; mal=0
