@@ -3089,8 +3089,9 @@ mantiene sola.»*
   quedan al cambiar la frecuencia; y a 5 Hz, `setDuty(100)`, el 100 %: 20000 lecturas en alto de 20000, en cuanto
   acaba el periodo en curso (el nivel nuevo entra cuando el contador da la vuelta: a 8,94 Hz, hasta 112 ms). La prueba
   del cable de la mañana, `setFreq(1000)` sin `setDuty`: 996 flancos (antes, uno). Por encima de unos 300 kHz el
-  `wrap` tiene pocos pasos (63 a 2 MHz): pasar por ahí y volver deja lo que daba allí (del 50 %, un 50,8 %). La Pico 2
-  lleva la imagen de `4bb6772`: la de hoy, cuando Eduardo diga, o en el lote de las pruebas finales.
+  `wrap` tiene pocos pasos (63 a 2 MHz): pasar por ahí y volver deja lo que daba allí (del 50 %, un 50,8 %). La Pico 2,
+  grabada también con la imagen de `dd5ca58` (Eduardo: *«si, graba la pico»*): arranca, su tabla y sus errores, como
+  antes; sus packs, intactos.
 
 #### 🧊 `#1022` — `Pwm.Slice` fuera del rango de su placa sale a otra frecuencia, sin avisar: por debajo de 8,94 Hz, la Pico da 8,94 Hz (abierta el 18-dic, de `#1021` · 🧊 **para V10**)
 
