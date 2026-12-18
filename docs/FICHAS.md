@@ -2912,6 +2912,20 @@ mantiene sola.»*
   siempre `this.` (§9.2), y no dice si hace falta. Visto al probar los métodos `private` de `#1015`.
 - **Hecho cuando:** la llamada sin `this.` funciona, o es un error del análisis, en su línea, que dice que hace falta;
   y el manual lo dice. Cuál de las dos, por decidir.
+- **Decidido** (Eduardo, 18-dic): *«#1017 tiene que funcionar. Es funcionamiento básico de la encapsulación de clases.
+  A demás los métodos no estáticos por defecto se llaman así mientras que los estáticos se llaman poniendo delante el
+  nombre de la clase.»* Dónde: *«Lo normal es que se resuelva en la parte semántica.»* A lo propuesto (el análisis
+  reescribe `doble(3)` como `this.doble(3)`, y lo demás sigue igual): *«El arreglo de la 1017 es correcto, es lo mas
+  sencillo (y en informática casi siempre lo mas sencillo es lo mejor)»*. Y el orden: *«Las búsquedas siempre van de
+  dentro hacia afuera: primero en local, despues en la clase y por último en el módulo. Para buscar en otro sitio o en
+  otro orden entonces hay que poner 'this.' o lo que corresponda.»*; *«Con las propiedades pasa lo mismo, primero las
+  propiedades de la clase y despues las del módulo.»*
+- **Visto** (18-dic): JC, igual (`doble(doble(n))` en un `.jc`, el mismo error). El análisis ya encuentra el método
+  (`lookupInstance`), pero lo mira el último —el módulo, lo local y la clase—, y el emisor lo toma por una función del
+  módulo. Un nombre suelto (un campo) ya va de dentro hacia fuera (`analyzeIdentifier`). Con el orden de dentro hacia
+  fuera cambia de sentido una llamada de la stdlib: en `Gpio`, `Pin.release()` llama a la función del módulo con
+  `release(this.num)`, que tendrá que ser `Gpio.release(this.num)`; en los demás `.bp` del repositorio (566, con un
+  censo aproximado), ninguna. Y en BP no se llama a una variable: lo local que no es una función no tapa la búsqueda.
 
 #### ✅ `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `b5b0904`, runtime `03ee70b`)
 
@@ -2961,8 +2975,71 @@ mantiene sola.»*
   `Machine.pulsePins()` da los 30 (48 en la Metro), `PLACAS.md` dice «todos los del programa», y en el PC, en las dos
   VMs, `Pulse.Counter(12)` va. Lo que se depura en el PC falla después en la Pico («Pulse.Counter: pin 12 no es
   contador válido»). Desde V7.
+
+  Medido el 18-dic: en el PC, en las dos VMs, `Machine.pulsePins()` da 30 y `Pulse.Counter(12)` cuenta (el simulado);
+  en la Metro (la 8.5), `pulsePins()` da 47, y `Pulse.Counter(12)`, «RuntimeError 0: Pulse.Counter: pin 12 no es
+  contador válido» (sin código: lo lanza `Pulse.bp` al ver el -1 de la Pico); el 13 y el 41, bien. Hay una
+  comprobación común (`gpio.c`, `bpvm_gpio_reclamar`, y su espejo en miVM), con un error con código («el pin {0} de
+  {1} no puede contar pulsos», 70040), que mira la tabla antes de tocar el slice: con la tabla bien, ése es el error en
+  los tres. La red: `samples/StubParidad.bp` cuenta en el 14.
 - **Hecho cuando:** las tablas, sólo los impares; el PC rechaza un par como la Pico, en las dos VMs; y `PLACAS.md`, al
   día.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«1 y 2 OK»*, y *«Puedes grabar la metro»*): el contador, sólo en los
+  impares, en las tres tablas (la del RP2350, A y B; la del PC en la VM-C y en la VM-Java), con el error común de los
+  pines (70040) en los tres sitios; `StubParidad`, al 15; la imagen, a la Metro, y su INFO, releído para `PLACAS.md`. Y
+  con ella, `#1019`.
+- **Hecho** (18-dic; runtime `4bb6772`, toolchain `f4e8234`): las tres tablas, el contador sólo en los impares (con un
+  aserto de su tamaño); en la VM-Java, `hostPinMask`, y las listas de `Machine`, sacadas de ella, como en la VM-C. Un
+  par da el error común de los pines (70040): «el pin 12 de host no puede contar pulsos» en el PC, en las dos VMs, y
+  «the rp2350b pin 12 cannot count pulses» en la Metro (habla inglés). La Metro, grabada con la imagen nueva:
+  `pulsePins()`, 23; el 13 y el 41, bien; SQLite y los packs, bien. `StubParidad`, al 15. La red, en verde salvo la
+  cápsula V6: su `StubParidad` (el MOD7 congelado cuenta en el 14) se para ahí, en las dos VMs; su `.out`, al día con
+  las VMs de hoy (java == c), cortado donde se para, como el de `GuiWinJson` en `#774`; la cápsula, 59 de 59.
+  `PLACAS.md` (es y en), con la Metro releída (`--lee` y `--mira`); la referencia (§14.6), sin el «…, GP29».
+- **Queda:** la Pico 2, que lleva la 8.5: grabarla con la imagen nueva (con el OK de Eduardo) y releer su tabla
+  (`placas_doc.py --lee pico2 COMx`); hasta entonces, `PLACAS.md` dice de ella el contador en todos. A la tarde, con el
+  cable de `#1021`, o en el lote de las pruebas finales.
+
+#### 🔵 `#1019` — la Metro no da PWM del pin 30 en adelante, y su tabla, `Machine.pwmPins()` y `PLACAS.md` dicen que sí (abierta el 18-dic, de `#1007`)
+
+- **Hoy:** `pico_pwm_init_impl` (`pico/main.c`) devuelve -1 a todo pin de más de 29 (`if (pin < 0 || pin > 29)`, el
+  último GPIO del RP2350A); la tabla del RP2350B marca el PWM en sus 48, y `Machine.pwmPins()` y `PLACAS.md` (la
+  Metro) lo repiten. El SDK sí los lleva: del 32 al 47, los slices 8 a 11 (`PWM_GPIO_SLICE_NUM`); el contador, sin ese
+  tope, cuenta en el 41. Medido el 18-dic en la Metro (la 8.5): `Machine.pwmPins()`, 47; `Pwm.Slice(28, 1000)`, bien;
+  `Pwm.Slice(41, 1000)`, «RuntimeError 0: Pwm.Slice: pin 41 inválido» (sin código).
+- **Hecho cuando:** `Pwm.Slice` va en los pines de la Metro del 30 en adelante. Decidido (Eduardo, 18-dic: *«1 y 2
+  OK»*): con `#1007`, en la misma imagen; el tope, el del micro (`NUM_BANK0_GPIOS`), como el del contador.
+- **Hecho** (18-dic, runtime `4bb6772`): el tope, el del micro. En la Metro, grabada con la imagen nueva:
+  `Pwm.Slice(41, 1000)`, bien (antes, «pin 41 inválido»); el 28, bien.
+- **Queda:** ver la onda, con el cable de `#1021` (el PWM en el 42, el slice 9, contado en el 41): hoy sólo se ve que
+  ya no da error. Eduardo, 18-dic: a la tarde.
+
+#### 🧊 `#1020` — en la Pico, un slice lo pueden pedir a la vez un PWM y contadores de varios pines, y nadie lo arbitra: el último que lo pide lo reconfigura, sin error (abierta el 18-dic, de `#1007` · 🧊 **para V10**)
+
+- **Hoy:** en el RP2350 cada slice lleva dos canales (el pin par, el A; el impar, el B), y los GPIO del 0 al 31 dan
+  dos vueltas a los ocho primeros: el 3 y el 19 son el mismo canal B del slice 1. Un slice trabaja en un modo (sacar
+  PWM o contar) y con una frecuencia. Ni `pico_pwm_init_impl` ni `pico_pulse_init_impl` miran si el slice ya es de
+  otro (`s_slice_uso` sólo sirve para soltarlo, `#667`): el último lo reconfigura. `Pulse.bp` y `Pwm.bp` lo avisan en
+  sus comentarios; el código, no. En el PC, las dos VMs no saben de slices. Medido el 18-dic en la Metro (la 8.5):
+  `Pwm.Slice(2, 1000)` y, con él, `Pulse.Counter(3)` (el mismo slice, a contar): bien, sin error; y
+  `Pulse.Counter(19)` con el del 3 (el mismo canal): bien, sin error. Leído, sin medir (haría falta un osciloscopio):
+  dos `Pwm.Slice` del mismo slice a frecuencias distintas, el segundo cambia la del primero.
+- **Decidido** (Eduardo, 18-dic: *«3 a V10»*): para V10. Arreglarlo es un cambio de verdad: la Pico, que lo arbitre; y
+  el PC, que sepa de slices, en las dos VMs.
+
+#### 🔵 `#1021` — en la Pico, `Pwm.Slice.setFreq` no conserva el duty cuando la frecuencia nueva lleva otro `wrap`: un zumbador al 50 % que pasa de 440 a 880 Hz se queda callado (abierta el 18-dic, de `#1019`)
+
+- **Hoy:** la referencia (§14.7, `setFreq`) dice «El duty actual se preserva»; en la ESP32 (el LEDC, con sus 13 bits
+  fijos) y en la STM32 (sólo cambia el prescaler), es así. En la Pico, `pico_pwm_calc_div_wrap` (`pico/main.c`) toma
+  el `wrap` 999 mientras el divisor cabe en 256 (a 150 MHz, de unos 586 Hz a 150 kHz), y fuera de ahí lo dobla (1999,
+  3999…) o lo parte; `pico_pwm_set_freq_impl` pone el divisor y el `wrap` nuevos, y el nivel de los dos canales del
+  slice se queda en las cuentas del `wrap` de antes. Leído, sin medir: de 440 Hz al 50 % (`wrap` 1999, nivel 1000) a
+  880 Hz (`wrap` 999), el pin, fijo en alto; de 1000 Hz al 50 % a 200 Hz (`wrap` 3999, nivel 500), un 12,5 %. Los
+  samples (`PwmTest`, `PulseDemo`…) llaman a `setDuty` tras cada `setFreq`, y no se ve.
+- **Para medirlo** (Eduardo, 18-dic: a la tarde): un cable del A0 (GP41) al A1 (GP42) de la Metro; el PWM en el 42 a
+  200 Hz al 50 %, `setFreq(1000)` sin `setDuty`, y los flancos, contados en el 41: si es lo leído, ninguno. La misma
+  prueba ve la onda de `#1019`.
+- **Hecho cuando:** en la Pico, `setFreq` conserva el duty de los dos canales del slice, medido con el cable.
 
 #### 🔵 `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005`)
 

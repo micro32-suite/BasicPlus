@@ -2483,7 +2483,7 @@ sm.active(<span class="kw">true</span>)</code></pre>
 </p>
 <p>
   El pin que se pasa al constructor depende del micro. En el RP2350, el canal B de un slice PWM (los impares: GP1,
-  GP3, GP5, …, GP29), y ese slice NO puede usarse a la vez como salida PWM —un slice opera en UN modo a la vez—; en
+  GP3, GP5…), y ese slice NO puede usarse a la vez como salida PWM —un slice opera en UN modo a la vez—; en
   las ESP32, cualquiera de los del programa (la C3 no tiene contador), con <code>BOTH</code> de verdad; en las STM32,
   el PC6 (Nucleo) o el PB7 (DK2) (V9, <code>#895</code>). Con otro, se lanza <code>RuntimeError</code>.
 </p>

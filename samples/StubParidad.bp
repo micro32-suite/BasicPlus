@@ -37,7 +37,7 @@ module StubParidad
     w.stop()
 
     // ---- pulse: init / start / value / stop / reset ----
-    var c: Pulse.Counter := Pulse.Counter(14, 0)
+    var c: Pulse.Counter := Pulse.Counter(15, 0)   // impar: el canal B de su slice (V9 #1007)
     c.start()
     print "pulse value:", c.value()
     c.stop()

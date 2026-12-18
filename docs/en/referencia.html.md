@@ -1211,7 +1211,7 @@ sm.active(true)
 
 Hardware pulse counter. On the RP2350 each PWM slice can operate in "input gate edge counting" mode: the slice counter advances with each edge on pin B instead of with the system clock. Pure hardware, no CPU cost. Useful for rotary encoders, Hall sensors, flow turbines, Geiger counters, etc.
 
-The pin passed to the constructor depends on the micro. On the RP2350, channel B of a PWM slice (the odd ones: GP1, GP3, GP5, …, GP29), and that slice CANNOT be used at the same time as a PWM output —a slice operates in ONE mode at a time—; on the ESP32, any of the program's pins (the C3 has no counter), with a real `BOTH`; on the STM32, PC6 (Nucleo) or PB7 (DK2) (V9, `#895`). With another, a `RuntimeError` is raised.
+The pin passed to the constructor depends on the micro. On the RP2350, channel B of a PWM slice (the odd ones: GP1, GP3, GP5…), and that slice CANNOT be used at the same time as a PWM output —a slice operates in ONE mode at a time—; on the ESP32, any of the program's pins (the C3 has no counter), with a real `BOTH`; on the STM32, PC6 (Nucleo) or PB7 (DK2) (V9, `#895`). With another, a `RuntimeError` is raised.
 
 ```
 import Pulse
