@@ -408,17 +408,20 @@ q.<span class="fn">release</span>()</code></pre>
 
 <ul>
   <li><code>@BD{ tabla = "..." }</code> on the class — which table it maps to.</li>
-  <li><code>@BD{ pk }</code> — the primary key. The database sets it on insert, and when
-  <code>insert</code> returns your object already carries it.</li>
+  <li><code>@BD{ pk }</code> — the primary key. If it is an integer, the database sets it on insert (in the table,
+  <code>INTEGER PRIMARY KEY</code>), and when <code>insert</code> returns your object already carries it; if it is a
+  <code>string</code>, you set it before <code>insert</code>. Of any other type, the generator does not accept it.</li>
   <li><code>@BD{ columna = "..." }</code> — when the column is named differently from the
   property. Without it, the property name is used.</li>
   <li><code>@BD{}</code> on its own — stored, same name.</li>
 </ul>
 
 <p>
-  Types map like this: <code>long</code>/<code>integer</code> → <code>INTEGER</code>,
-  <code>double</code>/<code>float</code> → <code>REAL</code>, <code>string</code> →
-  <code>TEXT</code>.
+  Types map like this: <code>long</code>, <code>integer</code>, <code>word</code>, <code>byte</code>,
+  <code>int16</code> and <code>int8</code> → <code>INTEGER</code>; <code>double</code>/<code>float</code> →
+  <code>REAL</code>; <code>string</code> → <code>TEXT</code>; and a <code>boolean</code>, to an
+  <code>INTEGER</code> column, as 1 or 0. When reading, a value that does not fit its type (a 300 in a
+  <code>byte</code>) is an error, not a truncated number.
 </p>
 
 <h2 id="orm">4. The ORM: <code>Dao</code> and <code>Where</code></h2>
@@ -487,7 +490,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <tr><td><code>load(e)</code></td><td>fills <code>e</code> from the database using its key; <code>false</code> if it was not there</td></tr>
   <tr><td><code>refresh(e)</code></td><td>reloads <code>e</code> (same as <code>load</code>, named for intent)</td></tr>
   <tr><td><code>update(e)</code></td><td>saves the changes; <code>false</code> if it did not exist</td></tr>
-  <tr><td><code>delete(e)</code></td><td>deletes; the object is left with key 0</td></tr>
+  <tr><td><code>delete(e)</code></td><td>deletes; the object is left with key 0 (empty, if it is a string)</td></tr>
   <tr><td><code>deleteById(id)</code></td><td>deletes by key</td></tr>
   <tr><td><code>list(w, max)</code></td><td>the ones matching the condition</td></tr>
   <tr><td><code>listAll(max)</code></td><td>all of them</td></tr>
@@ -521,7 +524,8 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <strong>A DAO written by hand</strong> inherits from <code>Orm.Dao</code> and answers three: <code>tabla()</code>,
   <code>columnas()</code> —the order they come in— and <code>read(q)</code>, which turns the row into the entity,
   reading in that order. The rest it inherits: <code>list</code>, <code>listAll</code>, <code>uno</code>,
-  <code>selectDonde</code>, <code>deleteById</code>, <code>close</code> and the <code>db</code> property, the
+  <code>selectDonde</code>, <code>deleteById</code> (which deletes by the column <code>id</code>: if your key is named
+  otherwise, write your own, as the generated one does), <code>close</code> and the <code>db</code> property, the
   connection. What knows the entity, it writes: <code>insert</code> and <code>update</code>, which read its fields,
   and the typed <code>loadById</code>, <code>load</code> or <code>delete</code>. A whole one is in
   <code>samples/Medidas.bp</code>, used by <code>samples/DaoDemo.bp</code>.

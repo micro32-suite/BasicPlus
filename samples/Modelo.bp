@@ -1,4 +1,4 @@
-// Modelo.bp — sólo las ENTIDADES. El DAO lo genera `DAO build`.
+// Modelo.bp — sólo las ENTIDADES. El DAO lo genera «Generar DAO».
 module Modelo
 
   @BD{ tabla = "medidas" }

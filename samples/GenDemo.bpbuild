@@ -1,6 +1,6 @@
 {
   "_comentario": [
-    "GenDemo — los mismos CRUD pero con DAOs GENERADOS por `DAO build`.",
+    "GenDemo — los mismos CRUD pero con DAOs GENERADOS por «Generar DAO».",
     "Las entidades estan en Modelo.bp (del usuario) y los DAOs en ModeloDao.bp,",
     "que NO se edita: se regenera.",
     "",

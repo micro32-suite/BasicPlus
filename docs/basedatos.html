@@ -408,17 +408,20 @@ q.<span class="fn">release</span>()</code></pre>
 
 <ul>
   <li><code>@BD{ tabla = "..." }</code> sobre la clase — con qué tabla casa.</li>
-  <li><code>@BD{ pk }</code> — la clave primaria. La pone la base al insertar, y al volver
-  de <code>insert</code> tu objeto ya la lleva puesta.</li>
+  <li><code>@BD{ pk }</code> — la clave primaria. Si es un entero, la pone la base al insertar (en la tabla,
+  <code>INTEGER PRIMARY KEY</code>), y al volver de <code>insert</code> tu objeto ya la lleva puesta; si es un
+  <code>string</code>, la pones tú antes de <code>insert</code>. De otro tipo, el generador no la admite.</li>
   <li><code>@BD{ columna = "..." }</code> — cuando la columna se llama distinto que la
   property. Sin él, se usa el nombre de la property.</li>
   <li><code>@BD{}</code> a secas — se guarda, y la columna se llama igual.</li>
 </ul>
 
 <p>
-  Los tipos casan así: <code>long</code>/<code>integer</code> → <code>INTEGER</code>,
-  <code>double</code>/<code>float</code> → <code>REAL</code>, <code>string</code> →
-  <code>TEXT</code>.
+  Los tipos casan así: <code>long</code>, <code>integer</code>, <code>word</code>, <code>byte</code>,
+  <code>int16</code> e <code>int8</code> → <code>INTEGER</code>; <code>double</code>/<code>float</code> →
+  <code>REAL</code>; <code>string</code> → <code>TEXT</code>; y un <code>boolean</code>, a una columna
+  <code>INTEGER</code>, como 1 o 0. Al leer, un valor que no cabe en su tipo (un 300 en un <code>byte</code>) es un
+  error, no un número cortado.
 </p>
 
 <h2 id="orm">4. El ORM: <code>Dao</code> y <code>Where</code></h2>
@@ -467,7 +470,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
 <p>
   Lee las <code>@BD</code> del proyecto y escribe un módulo con un DAO por entidad. El
   fichero empieza avisando de que <strong>no se edita</strong>, y lleva una huella
-  <code>@generado</code>: si no ha cambiado, el generador dice <code>ya al dia</code> y no
+  <code>@generado</code>: si no ha cambiado, el generador dice <code>ya al día</code> y no
   lo reescribe. Las entidades pueden estar en BP o en JC (V8.5); el DAO se escribe en BP.
 </p>
 
@@ -489,7 +492,7 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <tr><td><code>load(e)</code></td><td>rellena <code>e</code> desde la base usando su clave; <code>false</code> si no estaba</td></tr>
   <tr><td><code>refresh(e)</code></td><td>recarga <code>e</code> (lo mismo que <code>load</code>, con nombre de intención)</td></tr>
   <tr><td><code>update(e)</code></td><td>guarda los cambios; <code>false</code> si no existía</td></tr>
-  <tr><td><code>delete(e)</code></td><td>borra; el objeto queda con la clave a 0</td></tr>
+  <tr><td><code>delete(e)</code></td><td>borra; el objeto queda con la clave a 0 (vacía, si es un texto)</td></tr>
   <tr><td><code>deleteById(id)</code></td><td>borra por clave</td></tr>
   <tr><td><code>list(w, max)</code></td><td>los que cumplen la condición</td></tr>
   <tr><td><code>listAll(max)</code></td><td>todos</td></tr>
@@ -523,7 +526,8 @@ w.<span class="fn">eq</span>(<span class="str">"sensor_id"</span>, <span class="
   <strong>Un DAO a mano</strong> hereda de <code>Orm.Dao</code> y contesta a tres: <code>tabla()</code>,
   <code>columnas()</code> —el orden en que vienen— y <code>read(q)</code>, que pasa la fila a la entidad leyendo en ese
   orden. Lo demás lo hereda: <code>list</code>, <code>listAll</code>, <code>uno</code>, <code>selectDonde</code>,
-  <code>deleteById</code>, <code>close</code> y la property <code>db</code>, la conexión. Lo que conoce la entidad lo
+  <code>deleteById</code> (que borra por la columna <code>id</code>: si tu clave se llama de otra forma, escribe el
+  tuyo, como el generado), <code>close</code> y la property <code>db</code>, la conexión. Lo que conoce la entidad lo
   escribe él: <code>insert</code> y <code>update</code>, que leen sus campos, y los <code>loadById</code>,
   <code>load</code> o <code>delete</code> con su tipo. Uno entero, en <code>samples/Medidas.bp</code>, que usa
   <code>samples/DaoDemo.bp</code>.

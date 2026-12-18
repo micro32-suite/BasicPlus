@@ -123,11 +123,11 @@ end Model
 ```
 
 - `@BD{ tabla = "..." }` on the class — which table it maps to.
-- `@BD{ pk }` — the primary key. The database sets it on insert, and when `insert` returns your object already carries it.
+- `@BD{ pk }` — the primary key. If it is an integer, the database sets it on insert (in the table, `INTEGER PRIMARY KEY`), and when `insert` returns your object already carries it; if it is a `string`, you set it before `insert`. Of any other type, the generator does not accept it.
 - `@BD{ columna = "..." }` — when the column is named differently from the property. Without it, the property name is used.
 - `@BD{}` on its own — stored, same name.
 
-Types map like this: `long`/`integer` → `INTEGER`, `double`/`float` → `REAL`, `string` → `TEXT`.
+Types map like this: `long`, `integer`, `word`, `byte`, `int16` and `int8` → `INTEGER`; `double`/`float` → `REAL`; `string` → `TEXT`; and a `boolean`, to an `INTEGER` column, as 1 or 0. When reading, a value that does not fit its type (a 300 in a `byte`) is an error, not a truncated number.
 
 <a id="orm"></a>
 ## 4. The ORM: `Dao` and `Where`
@@ -179,7 +179,7 @@ With `dao` built on a connection (`ReadingDao(db)`):
 | `load(e)` | fills `e` from the database using its key; `false` if it was not there |
 | `refresh(e)` | reloads `e` (same as `load`, named for intent) |
 | `update(e)` | saves the changes; `false` if it did not exist |
-| `delete(e)` | deletes; the object is left with key 0 |
+| `delete(e)` | deletes; the object is left with key 0 (empty, if it is a string) |
 | `deleteById(id)` | deletes by key |
 | `list(w, max)` | the ones matching the condition |
 | `listAll(max)` | all of them |
@@ -211,7 +211,7 @@ end ReadingDaoPlus
 
 That way you can regenerate whenever you like, which is exactly what it is designed for.
 
-**A DAO written by hand** inherits from `Orm.Dao` and answers three: `tabla()`, `columnas()` —the order they come in— and `read(q)`, which turns the row into the entity, reading in that order. The rest it inherits: `list`, `listAll`, `uno`, `selectDonde`, `deleteById`, `close` and the `db` property, the connection. What knows the entity, it writes: `insert` and `update`, which read its fields, and the typed `loadById`, `load` or `delete`. A whole one is in `samples/Medidas.bp`, used by `samples/DaoDemo.bp`.
+**A DAO written by hand** inherits from `Orm.Dao` and answers three: `tabla()`, `columnas()` —the order they come in— and `read(q)`, which turns the row into the entity, reading in that order. The rest it inherits: `list`, `listAll`, `uno`, `selectDonde`, `deleteById` (which deletes by the column `id`: if your key is named otherwise, write your own, as the generated one does), `close` and the `db` property, the connection. What knows the entity, it writes: `insert` and `update`, which read its fields, and the typed `loadById`, `load` or `delete`. A whole one is in `samples/Medidas.bp`, used by `samples/DaoDemo.bp`.
 
 <a id="verificar"></a>
 ## 8. Verifying your entities against the real database

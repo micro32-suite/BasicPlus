@@ -2798,7 +2798,7 @@ mantiene sola.»*
 - **Hecho cuando:** después de compilar o ejecutar un proyecto, «Salida» enseña lo que hay en `out/`, como después de
   *Construir*.
 
-#### 🔵 `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005`)
+#### ✅ `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `b5b0904`, runtime `03ee70b`)
 
 - **Hoy:** `DaoGen` lee un `boolean` con `getInt` y lo escribe con `Str.longToString` (`DaoGen.java:392` y `:407`):
   el DAO da «no se puede asignar 'integer' a 'boolean'» y, dos veces, «argumento 1: 'boolean' no asignable a 'long'».
@@ -2807,8 +2807,21 @@ mantiene sola.»*
   la stdlib. Y, del mismo generador, su cabecera dice «lo genera `DAO build`», el nombre de antes del H7 (en el IDE
   español, *Generar DAO*).
 - **Hecho cuando:** un `boolean` va y vuelve de su columna (0/1) en un DAO generado, con su prueba.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«Si»*): con `#1012`, todo en el generador (ni `Orm` ni el pack de
+  SQLite): cada tipo con su conversión, y dos clases de clave, la entera (la pone la base) y la de texto (la pone
+  quien inserta; a *«¿admitimos la clave de texto?»*, sí).
+- **Hecho** (18-dic), toolchain `b5b0904`: al probarlo, era más ancho que el `boolean`: tampoco compilaba el DAO de un
+  `word`, un `byte`, un `int16`, un `int8` o un `float` (los leía sin convertir), ni el de una clave `integer` o
+  `string`. Ahora cada tipo se lee con su conversión, que comprueba el rango (un 300 de la base en un `byte`, un
+  error), y un `boolean` va como 1 o 0. Una clave `double`, `float` o `boolean`, un error al generar que dice por
+  qué. Y una entidad con sólo la clave, que daba un SQL vacío: `DEFAULT VALUES` y `SET clave = clave`. En español,
+  «Generar DAO» en el generado, en el compilador y en la consola del IDE. Sus pruebas: en el compilador,
+  `ProyectoDaoTest` (el DAO de cada tipo y de cada clase de clave compila; control: con el `boolean` de antes,
+  falla); y de punta a punta contra SQLite, `SqlDao` en `test-sqltexto` (runtime `03ee70b`, en la red): 41
+  comprobaciones, sin FALLO ni fugas, también en el micro simulado. La guía (`basedatos.html`, en los dos idiomas),
+  con los tipos y las dos claves; y `samples/ModeloDao.bp`, regenerado (GenDemo, bien en el micro simulado).
 
-#### 🔵 `#1012` — el `delete(e)` de un DAO generado borra por la columna `id`, aunque la clave de la entidad tenga otra (abierta el 17-dic, de `#1005`: lo vio el que arreglaba `basedatos.html`; va con `#1006`, el mismo generador)
+#### ✅ `#1012` — el `delete(e)` de un DAO generado borra por la columna `id`, aunque la clave de la entidad tenga otra (abierta el 17-dic, de `#1005`: lo vio el que arreglaba `basedatos.html`; va con `#1006`, el mismo generador · **hecha y CERRADA** el 18-dic, con `#1006`)
 
 - **Hoy:** el `delete(e)` generado llama a `this.deleteById(e.<clave>)` (`DaoGen.java:555`), y `Orm.Dao.deleteById`
   borra `WHERE id = …` siempre (`Orm.bp:396`); `loadById` y `update` sí usan la columna de la clave. Con
@@ -2819,6 +2832,12 @@ mantiene sola.»*
   `bpgenvm-c/build/`, desde el 17-dic por la noche, también: rehecho así para las capturas de `#1005`.)
 - **Hecho cuando:** el `delete(e)` generado borra por la columna de su clave (y con una clave `string`), con su
   prueba en el micro simulado con SQLite (`bp run --sim`).
+- **Hecho** (18-dic), con `#1006` (toolchain `b5b0904`): cada DAO generado lleva su `deleteById`, con la columna de su
+  clave: con una entera sustituye al de `Orm.Dao`; con una de texto va al lado (`deleteById(string)`), y `delete(e)`
+  deja la clave a `""`. Probado en el micro simulado (`bp run --sim`) y en la red (`SqlDao`, runtime `03ee70b`): la
+  clave en la columna `codigo` borra su fila y deja la otra. Control: con el `deleteById` de antes, «no such column:
+  id» y la prueba en rojo. El de `Orm.Dao` sigue borrando por `id` (el pack, sin tocar): la guía lo dice, para el
+  DAO escrito a mano.
 
 #### 🔵 `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005`)
 

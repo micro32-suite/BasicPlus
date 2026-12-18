@@ -1165,6 +1165,7 @@ check_testc() {
   # una native que espera al mundo dentro de sí y la línea del bucle aparcada; con sus tres sabotajes—.
   # V8 #724 (27-oct): y test-packtexto —el texto que devuelve un pack, con uno de mentira: entero y descodificado— y
   # test-sqltexto —el de SQLite de punta a punta, con el puente que escribe el compilador de hoy—.
+  # V9 #1006 y #1012 (18-dic): test-sqltexto corre además SqlDao —un DAO generado, de cada tipo y cada clase de clave—.
   # V8/H4 (#708, 27-oct): y test-sonido —lo común del sonido, con una cintura que apunta cada muestra—.
   # V8/H2, paso 5 (11-nov): y test-hid —lo que manda un teclado o un ratón HID, con los descriptores y los informes de
   # verdad del teclado y del ratón de Eduardo: al teclado y al ratón del SO—.

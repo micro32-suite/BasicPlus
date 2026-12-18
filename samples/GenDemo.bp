@@ -1,7 +1,7 @@
 // GenDemo.bp — usa DAOs GENERADOS, no escritos a mano.
 //
 // Las entidades están en `Modelo.bp` (código del usuario) y los DAOs en
-// `ModeloDao.bp`, que produce `DAO build` y nadie edita. Este programa no
+// `ModeloDao.bp`, que produce «Generar DAO» y nadie edita. Este programa no
 // distingue: los usa igual que a los de ayer.
 module GenDemo
 

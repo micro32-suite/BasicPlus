@@ -1,11 +1,11 @@
-// ⚠️  NO EDITAR — este fichero lo genera `DAO build` a partir de las
-//     entidades de `Modelo.bp`, y se REHACE cada vez.
+// ⚠️  NO EDITAR — este fichero lo genera «Generar DAO» (o el compilador, con --dao)
+//     a partir de las entidades de `Modelo.bp`, y se REHACE cada vez.
 //
 //     Si necesitas más de lo que hay aquí, NO lo toques: crea una clase
 //     que herede de la que quieras ampliar. Así puedes regenerar sin
 //     perder tus cambios, que es para lo que está pensado.
 //
-// @generado 10c6dcf7c77d3079
+// @generado d46918f3d264050c
 
 module ModeloDao
   import SQLite
@@ -79,8 +79,13 @@ module ModeloDao
       return this.db.changes() > 0
     end update
 
-    // Por clave lo hereda de `Orm.Dao`. Éste además pone la pk a 0:
-    // tras el borrado el objeto ya no es ninguna fila.
+    // El de `Orm.Dao` borra por la columna `id`; éste, por la de la clave.
+    public function deleteById(id: long): boolean
+      this.db.exec("DELETE FROM " + this.tabla() + " WHERE id = " + Str.longToString(id))
+      return this.db.changes() > 0
+    end deleteById
+
+    // Borra su fila, y la clave queda a 0: tras el borrado el objeto ya no es ninguna fila.
     public function delete(e: Modelo.Medida): boolean
       var fue: boolean := this.deleteById(e.id)
       if fue then
@@ -164,8 +169,13 @@ module ModeloDao
       return this.db.changes() > 0
     end update
 
-    // Por clave lo hereda de `Orm.Dao`. Éste además pone la pk a 0:
-    // tras el borrado el objeto ya no es ninguna fila.
+    // El de `Orm.Dao` borra por la columna `id`; éste, por la de la clave.
+    public function deleteById(id: long): boolean
+      this.db.exec("DELETE FROM " + this.tabla() + " WHERE id = " + Str.longToString(id))
+      return this.db.changes() > 0
+    end deleteById
+
+    // Borra su fila, y la clave queda a 0: tras el borrado el objeto ya no es ninguna fila.
     public function delete(e: Modelo.Sensor): boolean
       var fue: boolean := this.deleteById(e.id)
       if fue then
