@@ -1,7 +1,9 @@
 // App.bp — main del proyecto sample.
 // Se compila con:  bp build samples/sampleproject/App.bpbuild (o, en el IDE, Construir)
+// Sus módulos, con su library: el nombre entero de cada uno es único (manual §10.1).
+library "com.example.sampleproject"
 module App
-  import Util
+  import com.example.sampleproject.Util
 
   function Main()
     print Util.greet("BasicPlus")

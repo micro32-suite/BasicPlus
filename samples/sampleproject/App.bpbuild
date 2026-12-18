@@ -1,11 +1,11 @@
-// Sample .bpbuild para BpIde / lexer-java --project.
+// .bpbuild del proyecto de ejemplo: lo compila el IDE (Construir proyecto) o bp build.
 // Estructura:
 //   sampleproject/
 //     App.bpbuild          (este fichero)
 //     src/
 //       App.bp             (módulo main)
 //       Util.bp            (módulo importado por App)
-//     out/                 (el .mod generado)
+//     out/                 (los .mod: com.example.sampleproject.App.mod y …Util.mod)
 {
   "sourceDir":    "src",
   "outDir":       "out",

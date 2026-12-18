@@ -1,4 +1,5 @@
 // Util.bp — módulo utilitario usado por App.
+library "com.example.sampleproject"
 module Util
   public function greet(name: string): string
     return "hello, " + name + "!"

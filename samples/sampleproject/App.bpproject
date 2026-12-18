@@ -1,8 +1,8 @@
 // .bpproject — proyecto de la VM para ejecutar el sample compilado.
 // Complementa al App.bpbuild (que es para el compilador):
-//   1) lexer-java --project App.bpbuild --backend=mivm   → produce out/*.mod
-//   2) bpgenvm           App.bpproject                  → ejecuta out/App.mod
+//   1) bp build App.bpbuild    → produce out/*.mod
+//   2) bp vm App.bpproject     → ejecuta out/com.example.sampleproject.App.mod
 {
-  "main":        "out/App.mod",
+  "main":        "out/com.example.sampleproject.App.mod",
   "modulePaths": ["out"]
 }

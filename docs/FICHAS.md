@@ -2855,19 +2855,54 @@ mantiene sola.»*
   miembros, y `==` con la suya no casa); y que dé igual el módulo de entrada. Y mirar los enums que se nombran entre
   módulos del ciclo (`exigirEnumsResueltos`).
 
-#### 🔵 `#1018` — *Ejecutar con ventana (VM-C)* pisa los módulos del programa con los de la stdlib que se llaman igual: con el proyecto de ejemplo, ejecuta el `App` de la stdlib y dice que el programa acabó bien (abierta el 18-dic, de `#1014`)
+#### ✅ `#1018` — *Ejecutar con ventana (VM-C)* copia la stdlib a la `out/` del proyecto: el `App` del proyecto de ejemplo, sin `library`, choca con el de la stdlib y se ejecuta el de ésta; y las copias acaban en el pack del proyecto (abierta el 18-dic, de `#1014` · **hecha y CERRADA** el 18-dic: toolchain `880c116` y `a833490`)
 
 - **Hoy:** para correr el programa en la VM-C con su ventana, el IDE copia a la `out/` del proyecto los `.mod` de la
-  stdlib (los cuarenta) y los recursos, y la VM-C corre allí (`FrmMain`, `ejecutarEnVentana`, sus pasos 1 y 2). La
-  copia pisa lo que haya: la stdlib tiene un `App.mod`, y el principal del proyecto de ejemplo se llama `App`. Medido
-  el 18-dic, con el IDE de hoy y el proyecto de ejemplo: compila `App.mod` (con su `Main`) y `Util.mod`; después, el
-  `App.mod` de `out/` es el de la stdlib (el mismo sha1), la VM-C lo ejecuta, el programa no imprime nada, y el IDE
-  dice «la ventana se cerró y el programa acabó bien». Lo mismo, con cualquier módulo del programa que se llame como
-  uno de la stdlib. Y las copias se quedan en `out/`: «Salida» las enseña (al siguiente compilar, `#1014`). Al subir a
-  una VM, en cambio, se saltan las copias de la stdlib y el principal sube siempre (`#877`). La VM-C tiene `--libdir`
-  para la stdlib.
-- **Hecho cuando:** *Ejecutar con ventana* ejecuta el programa, se llamen como se llamen sus módulos, sin dejar la
-  stdlib en `out/`. Cómo, por decidir.
+  stdlib (los cuarenta) y los recursos, y la VM-C corre allí (`FrmMain`, `ejecutarEnVentana`, sus pasos 1 y 2); la
+  copia pisa lo que haya, y se queda. Medido el 18-dic, con el IDE de hoy:
+  - con el proyecto de ejemplo, cuyo principal se llama `App`, sin `library`, como uno de la stdlib: compila su
+    `App.mod` (con su `Main`) y `Util.mod`; después, el `App.mod` de `out/` es el de la stdlib (el mismo sha1), la VM-C
+    lo ejecuta, el programa no imprime nada, y el IDE dice «la ventana se cerró y el programa acabó bien»;
+  - con su copia con `library "com.example.sampleproject"` en sus dos módulos: el programa corre («hello,
+    BasicPlus!», «5 squared = 25»), y en `out/` se quedan las cuarenta copias, que «Salida» enseña (`#1014`);
+  - y las copias acaban en el pack del proyecto: el pack de un programa lleva todo `.mod` de `out/`, y el de `out/`
+    manda (`PackStep.buildPack`). Con esa copia con `library` y `"out": "pack"`: limpio, `App`, `Util` y `Core`; con
+    las copias en `out/`, 42 módulos y 352 KB. Sin `library`, el build falla: «'App.mod' va SIN SELLAR … y la stdlib
+    lo tiene sellado».
+
+  Está en la 8.5 publicada (la misma copia en `v8.5`; su ZIP trae el `App.mod` de la stdlib y el proyecto de
+  ejemplo). La copia es de antes de `--libdir` (V7, `#493`): con él, la VM-C busca cada módulo junto al programa y,
+  si no está, en `/lib`, y si uno de junto al programa tapa a otro distinto de `/lib`, lo dice. A mano, con los `.mod`
+  del ejemplo solos y `--libdir=bpstdlib`, el programa corre; con el `Core.mod` de la 8.5 al lado, «aviso: 'Core'
+  cargado desde /app, tapa al de /lib», y corre. Al subir a una placa, en cambio, se saltan las copias de la stdlib y
+  el principal sube siempre (`#877`).
+- **Eduardo, 18-dic** (a lo propuesto, que borraba de `out/` lo que se llamara como un módulo de la stdlib): *«Ya lo
+  hemos visto otras veces. Si hay problemas de conflictos de nombre lo que hay que hacer es utilizar los nombres
+  completos que han de ser únicos.»* Es lo de `#877` (25-nov) y el manual, §10.1: uno sin `library` que se llame como
+  uno de la stdlib tiene su mismo nombre entero, y según dónde corra el programa se usa uno u otro: se le pone una.
+  Nada que decida por el nombre corto.
+- **Hecho cuando:** el proyecto de ejemplo, con sus nombres completos; y *Ejecutar con ventana*, sin copiar la stdlib
+  a `out/`.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«OK»*): (1) el proyecto de ejemplo, con sus nombres completos:
+  `library "com.example.sampleproject"` en sus dos módulos; (2) la stdlib, a la VM-C con `--libdir`, sin copiarla a
+  `out/`; (3) las copias que ya haya en `out/` (de la 8.5, o de este IDE hasta hoy), sin código: se dice en las notas
+  de V9.
+- **Hecho** (18-dic), toolchain `880c116`: *Ejecutar con ventana* pasa la stdlib a la VM-C con `--libdir`, como
+  `bp run --c`: la misma de la que copiaba (la del `BpVM.cfg` del fuente, o la del repositorio); la consola dice de
+  dónde («[vmc] la stdlib, de … (--libdir)»), o que no la hay. El proyecto de ejemplo, con su `library` en `App.bp` y
+  `Util.bp` (`import com.example.sampleproject.Util`), y su `App.bpproject`, con el `.mod` nuevo. Probado: `bp build`,
+  `bp run` en las dos VMs (la misma salida) y `bp vm App.bpproject`; con el IDE de verdad, *Ejecutar con ventana* con
+  la VM-C a la vista: el ejemplo nuevo y el de antes, sin `library`, imprimen las dos líneas del programa, `Core` sale
+  de `/lib`, y en `out/` sólo quedan los módulos del programa («Salida», dos); y las seis órdenes de `#1014`, con el
+  ejemplo nuevo. Las capturas con sus ficheros (`ide-proyecto` y `BpIde_VM_GuiColorDemo`, que los enseña en el árbol
+  de la placa; en los dos idiomas), rehechas con el arnés; las demás que hace, sin cambio de contenido (el puerto
+  enchufado, el cursor), como estaban. De paso, en el ejemplo: su `leeme.txt` decía «Run on Device» y `/app/<ruta>`
+  (es *Ejecutar en la placa*, y `/app/sampleproject/<ruta>`), y los comentarios de su `.bpbuild` y su `.bpproject`,
+  `lexer-java --project` y `bpgenvm` (hoy, `bp build` y `bp vm`). Y en el IDE, el comentario de la subida (`#877`),
+  que ponía de ejemplo al principal del ejemplo y hablaba de las copias de `out/` (toolchain `a833490`).
+- **Para las notas de V9** (al actualizar desde la 8.5): *Ejecutar con ventana* ya no copia la stdlib a la `out/` del
+  proyecto. Quien la usara con la 8.5 tiene allí copias de los `.mod` de la stdlib: se borran a mano (o la `out/`
+  entera, que se rehace al compilar); mientras estén, «Salida» las enseña y el pack del proyecto las lleva.
 
 #### 🔵 `#1017` — llamar a un método de la propia clase sin `this.`: pasa el análisis, y el build acaba con «Función no encontrada: doble», sin fichero ni línea (abierta el 18-dic, de `#1015`)
 
