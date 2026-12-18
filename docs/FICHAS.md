@@ -2996,7 +2996,7 @@ mantiene sola.»*
   id» y la prueba en rojo. El de `Orm.Dao` sigue borrando por `id` (el pack, sin tocar): la guía lo dice, para el
   DAO escrito a mano.
 
-#### 🔵 `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005`)
+#### ✅ `#1007` — `Pulse.Counter` admite un pin par en el PC y en la Pico no (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: runtime `4bb6772`, toolchain `f4e8234`)
 
 - **Hoy:** la Pico sólo cuenta en el canal B de un slice, los pines impares (`pico/main.c:795`). Pero la tabla de
   capacidades de la RP2350 y la del PC marcan el contador en todos (`pico/main.c:1080`, `bpvm_machine.c:137`):
@@ -3024,11 +3024,13 @@ mantiene sola.»*
   cápsula V6: su `StubParidad` (el MOD7 congelado cuenta en el 14) se para ahí, en las dos VMs; su `.out`, al día con
   las VMs de hoy (java == c), cortado donde se para, como el de `GuiWinJson` en `#774`; la cápsula, 59 de 59.
   `PLACAS.md` (es y en), con la Metro releída (`--lee` y `--mira`); la referencia (§14.6), sin el «…, GP29».
-- **Queda:** la Pico 2, que lleva la 8.5: grabarla con la imagen nueva (con el OK de Eduardo) y releer su tabla
-  (`placas_doc.py --lee pico2 COMx`); hasta entonces, `PLACAS.md` dice de ella el contador en todos. A la tarde, con el
-  cable de `#1021`, o en el lote de las pruebas finales.
+- **La Pico 2** (18-dic, a la tarde; Eduardo: *«ya tienes la pico2 conectada»*): grabada con la imagen de la RP2350, la
+  misma que la de la Metro (rehecha desde `4bb6772`: sólo cambia la hora de compilación). Su tabla, releída (`--lee
+  pico2 COM11`): el contador, en los impares; `Machine.pulsePins()`, 15; el 12, «the rp2350a pin 12 cannot count
+  pulses» (70040), y el 13, bien; el 41, «the pin 41 does not exist on rp2350a» (70034). Sus packs (la Stdlib),
+  intactos. `PLACAS.md` (es y en), al día.
 
-#### 🔵 `#1019` — la Metro no da PWM del pin 30 en adelante, y su tabla, `Machine.pwmPins()` y `PLACAS.md` dicen que sí (abierta el 18-dic, de `#1007`)
+#### ✅ `#1019` — la Metro no da PWM del pin 30 en adelante, y su tabla, `Machine.pwmPins()` y `PLACAS.md` dicen que sí (abierta el 18-dic, de `#1007` · **hecha y CERRADA** el 18-dic: runtime `4bb6772`)
 
 - **Hoy:** `pico_pwm_init_impl` (`pico/main.c`) devuelve -1 a todo pin de más de 29 (`if (pin < 0 || pin > 29)`, el
   último GPIO del RP2350A); la tabla del RP2350B marca el PWM en sus 48, y `Machine.pwmPins()` y `PLACAS.md` (la
@@ -3039,8 +3041,10 @@ mantiene sola.»*
   OK»*): con `#1007`, en la misma imagen; el tope, el del micro (`NUM_BANK0_GPIOS`), como el del contador.
 - **Hecho** (18-dic, runtime `4bb6772`): el tope, el del micro. En la Metro, grabada con la imagen nueva:
   `Pwm.Slice(41, 1000)`, bien (antes, «pin 41 inválido»); el 28, bien.
-- **Queda:** ver la onda, con el cable de `#1021` (el PWM en el 42, el slice 9, contado en el 41): hoy sólo se ve que
-  ya no da error. Eduardo, 18-dic: a la tarde.
+- **La onda** (18-dic, a la tarde, con un cable del A0 al A1 de la Metro: el PWM en el 42, el slice 9; en el 41, sus
+  flancos con un `Pulse.Counter` y el % de 20000 lecturas en alto con un `Gpio.Pin`): a 1000 Hz, 999 flancos en un
+  segundo; a 200, 200; a 440, 439; al 50 %, un 48 % de lecturas en alto (la lectura se queda unos dos puntos corta en
+  todos los casos). Bien.
 
 #### 🧊 `#1020` — en la Pico, un slice lo pueden pedir a la vez un PWM y contadores de varios pines, y nadie lo arbitra: el último que lo pide lo reconfigura, sin error (abierta el 18-dic, de `#1007` · 🧊 **para V10**)
 
@@ -3067,6 +3071,14 @@ mantiene sola.»*
 - **Para medirlo** (Eduardo, 18-dic: a la tarde): un cable del A0 (GP41) al A1 (GP42) de la Metro; el PWM en el 42 a
   200 Hz al 50 %, `setFreq(1000)` sin `setDuty`, y los flancos, contados en el 41: si es lo leído, ninguno. La misma
   prueba ve la onda de `#1019`.
+- **Medido** (18-dic, a la tarde, con el cable; el duty, el % de 20000 lecturas del 41 en alto, que se queda unos dos
+  puntos corto): de 1000 Hz al 50 % a 200 Hz sin `setDuty`, 200 flancos —el contador no lo ve— y un 11 % (leído en el
+  código: 12,5 %); de 200 Hz al 50 % a 1000 Hz, un flanco y el 100 %: fijo en alto; con el 42 al 30 % y el 43 (el otro
+  canal del slice 9) al 70 %, el `setFreq(200)` del 43 deja el 42 en un 7 % (leído: 7,5 %); y de 440 Hz al 50 % a
+  880, un flanco y el 100 %: el zumbador, callado. Es lo leído, en los dos canales.
+- **Al lado, medido en la misma prueba:** por debajo de unos 9,2 Hz (el `wrap` 65535), `setDuty(100)` da un 0 %: el
+  nivel, 65536, no cabe en sus 16 bits (a 5 Hz, ninguna lectura en alto); y por debajo de 8,94 Hz (el divisor, en su
+  tope), la frecuencia se queda en 8,94 Hz sin aviso: a 5 Hz, 17 flancos en 2 s; a 1 Hz, 26 en 3 s.
 - **Hecho cuando:** en la Pico, `setFreq` conserva el duty de los dos canales del slice, medido con el cable.
 
 #### 🔵 `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005`)

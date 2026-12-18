@@ -31,7 +31,7 @@ La imagen: `bpvm_pico.uf2`.
 | Los del programa | 0-29 |
 | Analógicos | 26-29 |
 | PWM | todos los del programa |
-| Contador de pulsos | todos los del programa |
+| Contador de pulsos | 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29 |
 | Colector abierto | todos los del programa |
 | I2C 0 | SCL 1, 5, 9, 13, 17, 21, 25, 29 · SDA 0, 4, 8, 12, 16, 20, 24, 28 |
 | I2C 1 | SCL 3, 7, 11, 15, 19, 23, 27 · SDA 2, 6, 10, 14, 18, 22, 26 |

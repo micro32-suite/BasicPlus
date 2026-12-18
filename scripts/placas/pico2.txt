@@ -4,7 +4,7 @@ fabricante: Raspberry Pi
 pines: 0-29
 analógicos: 26-29
 pwm: 0-29
-pulsos: 0-29
+pulsos: 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29
 colector abierto: 0-29
 sólo entrada: ninguno
 uart: 0, 1
