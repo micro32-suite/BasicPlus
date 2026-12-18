@@ -196,7 +196,6 @@ def escenas(ide, t, trabajo, salida, placa):
     # nuevo (lo es la carpeta de usuario): primero, lo de la primera vez, configurarlo.
     ide.orden(r'ventana abrir_proyecto proyecto=%s\samples\sampleproject\App.bpbuild' % w)
     ide.orden(r'ventana abrir fichero=%s\samples\sampleproject\src\App.bp' % w)
-    ide.orden('ventana construir')   # con él, el árbol del proyecto enseña lo construido (ejecutar no lo refresca)
     ide.orden('ventana micro_simulado arrancar=true', esperar=False)
     ide.orden('boton ' + t['si'])   # «Esta placa está sin configurar (estado 0 — kernel)…»
     ide.orden('boton ' + t['proponer'])

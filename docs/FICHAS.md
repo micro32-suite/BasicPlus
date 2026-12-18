@@ -2788,7 +2788,7 @@ mantiene sola.»*
   P4X no se han corrido.
 - **Hecho cuando:** los dos, corridos en la P4X de principio a fin; o, si no valen allí, la tabla corregida.
 
-#### 🔵 `#1014` — el árbol del proyecto no enseña lo que acaba de compilar «Ejecutar»: «Salida» se queda como estaba (abierta el 17-dic, de `#1005`)
+#### ✅ `#1014` — el árbol del proyecto no enseña lo que acaba de compilar «Ejecutar»: «Salida» se queda como estaba (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `dccd0e7`)
 
 - **Hoy:** con un proyecto abierto, *Compilar*, *Ejecutar* y *Ejecutar en la placa* lo construyen en `out/`
   (`FrmMain.java:3935` y `:4128`), pero no refrescan el árbol; *Construir*, sí (`:1294`, desde H3: que el `.pack`
@@ -2797,6 +2797,15 @@ mantiene sola.»*
   `#1005`: sin *Construir* antes, la del proyecto salía con «Salida» vacía.
 - **Hecho cuando:** después de compilar o ejecutar un proyecto, «Salida» enseña lo que hay en `out/`, como después de
   *Construir*.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«OK»*): no son tres órdenes, son seis: también *Ejecutar con
+  ventana (VM-C)*, *Depurar* y *Depurar en la placa* construyen en `out/` sin refrescar el árbol. Las seis, como
+  *Construir*: al acabar de compilar, bien o mal, y antes de ejecutar (un programa que no acaba, una GUI, no lo deja
+  sin refrescar), con el mismo refresco: rehace el árbol y lo despliega entero.
+- **Hecho** (18-dic), toolchain `dccd0e7`: así, en `FrmMain`; en las dos de la placa, después del AOT y antes de
+  subir. Probado con el IDE de verdad, en una carpeta de usuario nueva y con el proyecto de ejemplo copiado sin
+  `out/`: las seis, de «Salida» vacía a `App.mod` y `Util.mod` (las dos de la placa, en el micro simulado); con el IDE
+  de antes, las seis la dejaban vacía con `out/` llena; y con un error en `App.bp`, el árbol se rehace (vacío, como
+  `out/`). En `scripts/capturas_ide/capturas.py`, fuera el *Construir* que lo esquivaba. Visto de paso, `#1018`.
 
 #### ✅ `#1015` — un ciclo entre las clases de dos módulos: el manual (§10.6) dice que compila con un aviso, y hoy el compilador para con dos errores, y el segundo se llama a sí mismo «bug del compilador» (abierta el 18-dic, de `#1010` · **hecha y CERRADA** el 18-dic: toolchain `861f5d4`)
 
@@ -2845,6 +2854,20 @@ mantiene sola.»*
   un módulo reconozca su clase cuando le vuelve por la interfaz del otro (hoy es una referencia sin resolver: sin sus
   miembros, y `==` con la suya no casa); y que dé igual el módulo de entrada. Y mirar los enums que se nombran entre
   módulos del ciclo (`exigirEnumsResueltos`).
+
+#### 🔵 `#1018` — *Ejecutar con ventana (VM-C)* pisa los módulos del programa con los de la stdlib que se llaman igual: con el proyecto de ejemplo, ejecuta el `App` de la stdlib y dice que el programa acabó bien (abierta el 18-dic, de `#1014`)
+
+- **Hoy:** para correr el programa en la VM-C con su ventana, el IDE copia a la `out/` del proyecto los `.mod` de la
+  stdlib (los cuarenta) y los recursos, y la VM-C corre allí (`FrmMain`, `ejecutarEnVentana`, sus pasos 1 y 2). La
+  copia pisa lo que haya: la stdlib tiene un `App.mod`, y el principal del proyecto de ejemplo se llama `App`. Medido
+  el 18-dic, con el IDE de hoy y el proyecto de ejemplo: compila `App.mod` (con su `Main`) y `Util.mod`; después, el
+  `App.mod` de `out/` es el de la stdlib (el mismo sha1), la VM-C lo ejecuta, el programa no imprime nada, y el IDE
+  dice «la ventana se cerró y el programa acabó bien». Lo mismo, con cualquier módulo del programa que se llame como
+  uno de la stdlib. Y las copias se quedan en `out/`: «Salida» las enseña (al siguiente compilar, `#1014`). Al subir a
+  una VM, en cambio, se saltan las copias de la stdlib y el principal sube siempre (`#877`). La VM-C tiene `--libdir`
+  para la stdlib.
+- **Hecho cuando:** *Ejecutar con ventana* ejecuta el programa, se llamen como se llamen sus módulos, sin dejar la
+  stdlib en `out/`. Cómo, por decidir.
 
 #### 🔵 `#1017` — llamar a un método de la propia clase sin `this.`: pasa el análisis, y el build acaba con «Función no encontrada: doble», sin fichero ni línea (abierta el 18-dic, de `#1015`)
 
