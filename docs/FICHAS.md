@@ -3127,7 +3127,7 @@ mantiene sola.»*
   `PCNT_ISR_IRAM_SAFE`); si en ese rato el PCNT llegara dos veces a 32767 —una señal de cientos de kHz—, se perdería
   una vuelta.
 
-#### 🔵 `#1023` — en las ESP32, un `Pwm.Slice` de más de unos 4900 Hz y otro de menos no pueden ir a la vez: el segundo falla con «pin N inválido»; y con la pantalla, según quién llegue antes, falla el PWM o la luz se queda sin configurar, sin avisar (abierta el 18-dic, de `#1008`)
+#### ✅ `#1023` — en las ESP32, un `Pwm.Slice` de más de unos 4900 Hz y otro de menos no pueden ir a la vez: el segundo falla con «pin N inválido»; y con la pantalla, según quién llegue antes, falla el PWM o la luz se queda sin configurar, sin avisar (abierta el 18-dic, de `#1008` · **hecha y CERRADA** el 18-dic: runtime `1c902f4`)
 
 - **Hoy:** el LEDC de estos chips tiene UNA fuente de reloj para sus cuatro timers (la guía del IDF: *«all timers
   share one clock source»*), y cada timer, su divisor (10 bits de entero y 8 de fracción) y su resolución: frecuencias
@@ -3146,6 +3146,19 @@ mantiene sola.»*
     (después, 9000 Hz va, y sólo puede ser si su timer no cogió el XTAL). Si la pantalla se queda oscura, sin ver; el
     aviso de la luz va al log, y en el de la placa no salió.
 - Leído, sin medir: en las otras cinco ESP32, la misma lista de relojes y el mismo `LEDC_AUTO_CLK`.
+- **Decidido** (Eduardo, 18-dic: *«la 1023 si»*, a lo propuesto): una fuente fija para todo el LEDC, la de 80 MHz, y
+  cada timer con su divisor. Por debajo de unos 9,5 Hz `Pwm.Slice` ya no puede (antes, solo, bajaba a unos 2 Hz): el
+  rango es `#1022` (🧊 V10). El mensaje («pin N inválido» también ahí), sin tocar.
+- **Hecho** (18-dic, runtime `1c902f4`): `ESP32_LEDC_RELOJ`, en `hw_esp32.h` (el APB en la S3 y la C3, el PLL dividido
+  en las otras cuatro), en el PWM y en la luz de la P4 y de la S31. La S31, grabada (lo que se le pidió con la
+  propuesta: el arreglo y grabarla) y medida con el cable: el 48 a 9000 Hz y el 50 a 100, y al revés, los dos (el 48,
+  9010 y 8983 flancos en 1 s); 9000 y 8000, y 100 y 4000, también. A 10 Hz, 20 flancos en 2 s; a 100, 100 en 1 s y
+  500 en 5; a 9765 y 9766, bien; a 9, el error. La pantalla primero y el PWM a 9000 después: 8980 (antes, «pin 48
+  inválido»). El PWM primero y la pantalla después, recién arrancada la placa: sin error, y el PWM igual (9008 y
+  8992). Al pasar de 10 a 100 Hz en el mismo timer, el primer segundo dio 91: lo probable, que el periodo de 10 Hz
+  en curso acaba antes de que entre el divisor nuevo, como el nivel de la Pico en `#1021`; recién creado, 100 en 1 s.
+  Sin ver: la luz en ese orden inverso, que se queda como esté hasta el siguiente reinicio (se lo pido a Eduardo); y
+  la P4, compilada (con la S3, la C3, la C5, la C6 y la P4X): su luz, con la imagen que se le grabe.
 
 #### 🔵 `#1024` — en las ESP32, el cuarto `Pwm.Slice` comparte el timer del primero: al crearlo, y con su `setFreq`, la frecuencia del primero cambia, sin avisar (abierta el 18-dic, de `#1023`)
 
@@ -3158,6 +3171,13 @@ mantiene sola.»*
 - **Medido** (18-dic, en la S31, con el cable de `#1008`; los cuatro por debajo de 4882 Hz, fuera de `#1023`): el 48
   a 1000 Hz, 1002 flancos en 1 s; con el 50 a 2000 y el 51 a 3000, el 48, 1008; con el 52 a 4000, el 48, 4028; y
   `setFreq(250)` en el del 52: el 48, 250. Ningún error.
+- Leído, sin medir: en la Nucleo, el PC7 y el PC8 van en el TIM3 (`gpio_stm32.c`, `s_pwm_map`), y el `init` del
+  segundo reconfigura el TIM3 entero: lo mismo, por hardware, sin que lo diga nada. En la Pico, los dos pines de un
+  slice, igual, y eso sí lo dice la referencia.
+- **Decidido** (Eduardo, 18-dic): *«el tema debería ir así. Primero creo un timer, se pueden crear los que hayan.
+  Depues creo un PWM y le paso un timer que haya creado previamente. Así un timer lo puede utilizar varios PWM sin
+  limitaciones.»* Por decidir con él: cómo va en la Pico y en la STM32, donde el pin decide su timer; qué hace el
+  `Pwm.Slice(pin, freqHz)` de hoy; y si va en V9 o en V10.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
