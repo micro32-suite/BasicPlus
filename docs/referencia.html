@@ -1244,7 +1244,7 @@ root.<span class="fn">put</span>(<span class="str">"edad"</span>,   Json.<span c
 </p>
 <table>
   <tr><th>Función</th><th>Descripción</th></tr>
-  <tr><td><code>App.mainModule(): string</code></td><td>Nombre del módulo principal en ejecución.</td></tr>
+  <tr><td><code>App.mainModule(): string</code></td><td>Nombre del módulo principal en ejecución: el de su <code>.mod</code>, sin la ruta ni el <code>.mod</code>, con su <code>library</code> delante si la tiene (<code>com.ejemplo.Prog</code>). <em>V9</em>: antes, cortado en el primer punto (<code>com</code>), y en la VM-C del PC, con la ruta de Windows, la ruta entera.</td></tr>
   <tr><td><code>App.mainModulePath(): string</code></td><td>Ruta del <code>.mod</code> ejecutado (en la placa y con el IDE, la de la placa: <code>/app/Termostato/Termostato.mod</code>).</td></tr>
   <tr><td><code>App.projectPath(): string</code></td><td>La carpeta del programa: la base de las rutas relativas de todas las funciones de ficheros (<a href="#stdlib-io">§13.11</a>). En la placa y con el IDE, la de su <code>.mod</code> en la placa: <code>/app/&lt;proyecto&gt;</code>, o <code>/app</code> si va suelto (y <code>/data</code> para un <code>/data/X.mod</code>); en una VM del PC, la de <code>--workdir</code> o <code>--basedir</code>, y sin ellas, <code>""</code>. <em>V9</em>: antes, suelto o fuera de <code>/app</code>, <code>""</code>; y con el IDE, la carpeta del PC.</td></tr>
 </table>

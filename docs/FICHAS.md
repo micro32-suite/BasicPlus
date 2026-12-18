@@ -2858,7 +2858,7 @@ mantiene sola.»*
 - **Hecho cuando:** en las ESP32, el contador llega a lo que dicen la referencia y `maxHz` (o éstos dicen el suyo), con
   su prueba en una placa.
 
-#### 🔵 `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005`)
+#### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
 - **Hoy:** busca sólo la última `/` y corta en el primer `.`, a 63 caracteres (`builtins.c:2018`). Con `bp run --c`,
   que le pasa una ruta de Windows, da «C:\Users\…» cortado; la VM Java, el nombre del módulo. Rompe la paridad de un
@@ -2867,6 +2867,15 @@ mantiene sola.»*
   el nombre entero (`com.ejemplo.Otro.mod`): las dos dan «com».
 - **Hecho cuando:** el nombre tras la última `/` o `\`, sin su `.mod` (y nada más), en las dos VMs; con su prueba, con
   `library` y sin ella.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«OK»*): eso, y en la VM-C sin el búfer de 64 bytes (visto al
+  analizarla: un nombre con `library` de más de 63 caracteres salía cortado, callado); la prueba, en la red; y la
+  referencia, en los dos idiomas.
+- **Hecho** (18-dic), toolchain `06b10cb` y runtime `2f21f19`: las dos VMs, con la misma regla
+  (`nombreDelPrincipal` en la Java), dan el nombre entero: `AppTest` con `bp run` y con `bp run --c`, y el de un
+  programa con `library`, con ella delante. Su prueba, `test-mainmodule`, en la red: un programa sin `library` y otro
+  con un nombre de 71 caracteres, en las dos VMs, con la ruta con `/` y con `\`: ocho «ok». Control: con el builtin
+  de antes, tres FAIL; con la VM Java de antes, «es». La referencia (§App), en los dos idiomas. El micro simulado y
+  los firmwares lo cogen al rehacerse (el simulado, antes de la red).
 
 #### 🔵 `#1010` — un resto del H8: «tipo no exportable», escrito a mano en español en el compilador (abierta el 17-dic, de `#1005`)
 

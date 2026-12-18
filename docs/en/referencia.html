@@ -1245,7 +1245,7 @@ root.<span class="fn">put</span>(<span class="str">"age"</span>,   Json.<span cl
 </p>
 <table>
   <tr><th>Function</th><th>Description</th></tr>
-  <tr><td><code>App.mainModule(): string</code></td><td>Name of the main module in execution.</td></tr>
+  <tr><td><code>App.mainModule(): string</code></td><td>Name of the main module in execution: that of its <code>.mod</code>, without the path or the <code>.mod</code>, with its <code>library</code> in front if it has one (<code>com.example.Prog</code>). <em>V9</em>: before, cut at the first dot (<code>com</code>), and in the PC C VM, with a Windows path, the whole path.</td></tr>
   <tr><td><code>App.mainModulePath(): string</code></td><td>Path of the executed <code>.mod</code> (on a board and with the IDE, the board's: <code>/app/Thermostat/Thermostat.mod</code>).</td></tr>
   <tr><td><code>App.projectPath(): string</code></td><td>The program's folder: the base of the relative paths of every file function (<a href="#stdlib-io">§13.11</a>). On a board and with the IDE, the one of its <code>.mod</code> on the board: <code>/app/&lt;project&gt;</code>, or <code>/app</code> if it runs on its own (and <code>/data</code> for a <code>/data/X.mod</code>); in a PC VM, the one of <code>--workdir</code> or <code>--basedir</code>, and without them, <code>""</code>. <em>V9</em>: before, on its own or outside <code>/app</code>, <code>""</code>; and with the IDE, the PC folder.</td></tr>
 </table>

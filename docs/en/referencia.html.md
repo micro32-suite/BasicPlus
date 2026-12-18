@@ -569,7 +569,7 @@ Introspection of the running project (`import App`), Java `getResource()` style:
 
 | Function | Description |
 |---|---|
-| `App.mainModule(): string` | Name of the main module in execution. |
+| `App.mainModule(): string` | Name of the main module in execution: that of its `.mod`, without the path or the `.mod`, with its `library` in front if it has one (`com.example.Prog`). *V9*: before, cut at the first dot (`com`), and in the PC C VM, with a Windows path, the whole path. |
 | `App.mainModulePath(): string` | Path of the executed `.mod` (on a board and with the IDE, the board's: `/app/Thermostat/Thermostat.mod`). |
 | `App.projectPath(): string` | The program's folder: the base of the relative paths of every file function ([§13.11](#stdlib-io)). On a board and with the IDE, the one of its `.mod` on the board: `/app/<project>`, or `/app` if it runs on its own (and `/data` for a `/data/X.mod`); in a PC VM, the one of `--workdir` or `--basedir`, and without them, `""`. *V9*: before, on its own or outside `/app`, `""`; and with the IDE, the PC folder. |
 
