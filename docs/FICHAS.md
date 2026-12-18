@@ -3059,7 +3059,7 @@ mantiene sola.»*
 - **Decidido** (Eduardo, 18-dic: *«3 a V10»*): para V10. Arreglarlo es un cambio de verdad: la Pico, que lo arbitre; y
   el PC, que sepa de slices, en las dos VMs.
 
-#### 🔵 `#1021` — en la Pico, `Pwm.Slice.setFreq` no conserva el duty cuando la frecuencia nueva lleva otro `wrap`: un zumbador al 50 % que pasa de 440 a 880 Hz se queda callado (abierta el 18-dic, de `#1019`)
+#### ✅ `#1021` — en la Pico, `Pwm.Slice.setFreq` no conserva el duty cuando la frecuencia nueva lleva otro `wrap`: un zumbador al 50 % que pasa de 440 a 880 Hz se queda callado (abierta el 18-dic, de `#1019` · **hecha y CERRADA** el 18-dic: runtime `dd5ca58`)
 
 - **Hoy:** la referencia (§14.7, `setFreq`) dice «El duty actual se preserva»; en la ESP32 (el LEDC, con sus 13 bits
   fijos) y en la STM32 (sólo cambia el prescaler), es así. En la Pico, `pico_pwm_calc_div_wrap` (`pico/main.c`) toma
@@ -3080,6 +3080,29 @@ mantiene sola.»*
   nivel, 65536, no cabe en sus 16 bits (a 5 Hz, ninguna lectura en alto); y por debajo de 8,94 Hz (el divisor, en su
   tope), la frecuencia se queda en 8,94 Hz sin aviso: a 5 Hz, 17 flancos en 2 s; a 1 Hz, 26 en 3 s.
 - **Hecho cuando:** en la Pico, `setFreq` conserva el duty de los dos canales del slice, medido con el cable.
+- **Decidido** (Eduardo, 18-dic: *«OK #1021»*, a lo propuesto): en `setFreq`, el nivel de los dos canales, llevado a
+  los pasos del `wrap` nuevo, redondeado y sin estado (lo que el slice estaba dando); y el `wrap`, como mucho 65534,
+  para que quepa el 100 %. Lo de por debajo de 8,94 Hz, a `#1022` (🧊 V10).
+- **Hecho** (18-dic, runtime `dd5ca58`): `pico/main.c`, `pico_pwm_reescala` y `PICO_PWM_WRAP_MAX`. La Metro, grabada
+  con la imagen nueva y medida con el cable: donde daba un 11 % y un 100 %, el 48 % de todas (el 50 %, con la lectura
+  dos puntos corta); el otro canal, el 28 % (su 30 %); de 440 a 880 Hz, 879 flancos y el 48 %; el 100 % y el 0 % se
+  quedan al cambiar la frecuencia; y a 5 Hz, `setDuty(100)`, el 100 %: 20000 lecturas en alto de 20000, en cuanto
+  acaba el periodo en curso (el nivel nuevo entra cuando el contador da la vuelta: a 8,94 Hz, hasta 112 ms). La prueba
+  del cable de la mañana, `setFreq(1000)` sin `setDuty`: 996 flancos (antes, uno). Por encima de unos 300 kHz el
+  `wrap` tiene pocos pasos (63 a 2 MHz): pasar por ahí y volver deja lo que daba allí (del 50 %, un 50,8 %). La Pico 2
+  lleva la imagen de `4bb6772`: la de hoy, cuando Eduardo diga, o en el lote de las pruebas finales.
+
+#### 🧊 `#1022` — `Pwm.Slice` fuera del rango de su placa sale a otra frecuencia, sin avisar: por debajo de 8,94 Hz, la Pico da 8,94 Hz (abierta el 18-dic, de `#1021` · 🧊 **para V10**)
+
+- **Hoy:** el PWM de cada familia tiene un rango, y fuera de él sale otra frecuencia sin error. En la Pico (medido el
+  18-dic en la Metro, con el cable de `#1021`), el divisor (hasta 256) y el `wrap` (hasta 65534) dan un mínimo de
+  8,94 Hz a 150 MHz, y por debajo se queda ahí: a 5 Hz, 17 flancos en 2 s; a 1 Hz, 26 en 3 s. Leído, sin medir: la
+  STM32 deja el `ARR` en 999 y calcula el prescaler, de 16 bits, que por debajo de unos 2,4 Hz se desborda (a 1 Hz
+  saldrían unos 5,5 Hz, ni siquiera el mínimo); y la ESP32 no mira lo que devuelve `ledc_set_freq`. La referencia
+  (§14.7) no da el rango, y la cabecera de `Pwm.bp` dice que por debajo de 10 Hz «la resolución del duty se degrada».
+- **Decidido** (Eduardo, 18-dic): para V10, como idea: *«utilizar un timer de contador y si es posible 2 para que
+  vayan acumulando pulsos hasta 2^31»*. Es el mismo techo de 16 bits que el del contador de pulsos de la Pico y de la
+  ESP32 (`#1008`).
 
 #### 🔵 `#1008` — el contador de pulsos de las ESP32 vuelve a 0 al llegar a 32767, sin avisar, y `Freq.maxHz` cuenta con 65535 (abierta el 17-dic, de `#1005`)
 
