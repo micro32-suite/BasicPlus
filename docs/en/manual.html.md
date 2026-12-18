@@ -1424,35 +1424,79 @@ end Impar
 
 This compiles and works. **Circularity in the CODE is allowed**, and it holds equally for functions, class methods and properties.
 
-#### The limit: DEFINITIONS cannot be circular
+#### The limit: the interface cannot name types of the cycle
 
-What cannot close the circle is **the type itself**. If a public class of `TA` exposes a type from `TB`, and `TB`'s class in turn exposes a type from `TA`, the interface cannot be built: to know what `TA.Nodo` is you first need to know what `TB.Hoja` is, and vice versa.
+Building the interface of a module of the cycle needs that of the other one, which in turn needs that of the first: one of the two is built without the other. That is why, **in an import cycle, the interface of a module cannot name types of another module of the cycle**: neither in both directions nor in just one. The interface is the public part of the module (the signatures of its functions, its properties, constants and events) and, of its public classes, everything that whoever extends them from another module needs: the protected members and the private properties too, what they extend and what they implement. The code inside — the bodies of functions and methods, the `private` methods and the private part of the module — can use the other module's types.
 
 ```
 // TA.bp
 public class Nodo
-  public property vecino: TB.Hoja      // TA depends on TB...
+  public property vecino: TB.Hoja      // the interface of TA names a type of TB...
 end Nodo
 
 // TB.bp
 public class Hoja
-  public property duenyo: TA.Nodo     // ...and TB on TA -> circle closed
+  public property duenyo: TA.Nodo     // ...and that of TB, one of TA (one alone already fails)
 end Hoja
 ```
 
-The compiler **does not abort**: it warns and **leaves out of the interface** the member it cannot resolve.
+The compiler says so with an error that names the cycle, the type and what the interface loses, and stops there, leaving no `.mod`:
 
 ```
--- left out of the interface (1): class Hoja.property duenyo: type not exportable: <error>
+error: import cycle (TA → TB → TA): the interface of 'TA' is built without that of 'TB', and it names 'TB.Hoja': it loses 'class Nodo.property vecino: type not exportable: <error>'. In a cycle, …
 ```
 
-> **Mind this warning.** The module compiles, but that property *does not exist* for whoever imports it: the real error will show up later, in the module that tries to use it. If you see a “does not expose X” that does not match what you wrote, check for a cycle between definitions.
+If what goes round is inheritance (`HA.A` extends `HB.B`, which extends `HA.A`), the error is that of an inheritance cycle, as within one module:
+
+```
+HA.bp:3:10: semantic error: inheritance cycle across modules: 'HA.A' extends 'HB.B', which extends 'HA.A'
+```
+
+> **One direction alone may compile, depending on where you enter.** Which of the two interfaces is built without the other depends on the module the compilation starts from: if it is that of the one that names nothing of the other, it compiles, but with a warning. In that module, its class, when it comes back through the other's interface, is not recognised as its own, and its members cannot be used:
+
+```
+warning: import cycle: the interface of 'PA' names 'PB.Hoja', a class of 'PB', and when compiling 'PB' it is not its 'Hoja': …
+```
+
+Do not count on it: compiled from the other module, the same pair gives the error.
 
 How to break it, in order of preference:
 
-- **A third module** with the common types, imported by both. It is the clean solution and it usually reveals that those types were a separate piece all along.
-- **Invert one of the two dependencies**: normally one of the two directions is the natural one, and the other can be solved by passing the datum as a parameter instead of storing it as a field.
+- **A third module** with the common types, imported by both. The two can still call each other: their interfaces name types of the third one, which is not in the cycle. It is the clean solution and it usually reveals that those types were a separate piece all along.
+- **Invert one of the two dependencies**: let the lower module declare what it needs from the other with an interface ([§9.8](#interfaces-clase)), and let the upper one implement it. Only one imports the other, and there is no cycle any more.
 - **Put both classes in one module**, if they really are a single thing split across two files.
+
+The second one, with the example above: `TB` says what it needs from its owner, and `TA` fulfils it.
+
+```
+module TB
+  public interface Duenyo
+    function nombre(): string
+  end Duenyo
+
+  public class Hoja
+    public property duenyo: Duenyo        // a type of TB: TB no longer imports TA
+  end Hoja
+end TB
+
+module TA
+  import TB
+  public class Nodo implements TB.Duenyo
+    public property vecino: TB.Hoja
+    @implement{ Duenyo }
+    public function nombre(): string
+      return "nodo"
+    end nombre
+  end Nodo
+
+  function Main()
+    var n: Nodo := Nodo()
+    n.vecino := TB.Hoja()
+    n.vecino.duenyo := n
+    print n.vecino.duenyo.nombre()        // nodo
+  end Main
+end TA
+```
 
 Remember the limit applies only to *types that cross the module boundary*. Within one module, two classes may refer to each other with no problem.
 

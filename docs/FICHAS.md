@@ -2798,7 +2798,7 @@ mantiene sola.»*
 - **Hecho cuando:** después de compilar o ejecutar un proyecto, «Salida» enseña lo que hay en `out/`, como después de
   *Construir*.
 
-#### 🔵 `#1015` — un ciclo entre las clases de dos módulos: el manual (§10.6) dice que compila con un aviso, y hoy el compilador para con dos errores, y el segundo se llama a sí mismo «bug del compilador» (abierta el 18-dic, de `#1010`)
+#### ✅ `#1015` — un ciclo entre las clases de dos módulos: el manual (§10.6) dice que compila con un aviso, y hoy el compilador para con dos errores, y el segundo se llama a sí mismo «bug del compilador» (abierta el 18-dic, de `#1010` · **hecha y CERRADA** el 18-dic: toolchain `861f5d4`)
 
 - **Hoy:** con el ejemplo del manual (`TA.Nodo.vecino: TB.Hoja` y `TB.Hoja.duenyo: TA.Nodo`, cada módulo importa el
   otro), compilar `TA.bp` sale con 2 y tres líneas: «omitidas en interfaz (1): class Nodo.property vecino: tipo no
@@ -2809,8 +2809,51 @@ mantiene sola.»*
   miembro que no puede resolver»*.
 - **Eduardo** (18-dic): *«Lo de #1015 pues depende. Si es una recursividad controlada y limitada sería correcto, sino
   es un error de programación. Si el compilador lo detecta se puede mostrar un aviso y que el programador decida.»*
-- **Por analizar** (después de `#1010`): qué ciclos puede detectar el compilador y cuáles son «controlados y
-  limitados»; con eso, la propuesta.
+- **Lo analizado** (18-dic), con trece casos de dos y tres módulos, compilados por cada módulo de entrada: la regla
+  de hoy es más estricta que la del manual. Las llamadas entre los módulos del ciclo compilan y funcionan (Par e
+  Impar); los tipos, no: la interfaz de uno se hace sin la del otro (el corte que evita la recursión), y si nombra un
+  tipo de ése, lo pierde. Basta con una dirección, y cuál de las dos interfaces se corta depende del módulo de entrada
+  (`PA.Nodo.vecino: PB.Hoja`, y `PB` sólo llama a `PA`: compila entrando por `PB`; por `PA`, no). Lo que salía, una
+  cascada que no decía la causa («PIERDE… si el tipo es de Core», «'==' incompatible: 'TA.Nodo' vs 'Nodo'», «el tipo
+  'MB.Hoja' no tiene miembros», el «cambió… bug del compilador»); y con una herencia que daba la vuelta entre dos
+  módulos (`HA.A extends HB.B` y `HB.B extends HA.A`), sólo el «cambió»: los `.mod` salían, y la VM paraba al
+  enlazar («ciclo de herencia en 'HA.A'»). Que el ciclo compilara (rehacer la interfaz cortada en cuanto existe la
+  otra, y que un módulo reconozca su clase cuando le vuelve por la del otro) toca las pasadas y los sellos.
+- **Decidido** (Eduardo, 18-dic, a lo propuesto: *«B»*): en V9, lo pequeño, sin cambiar qué compila y qué no: un error
+  honesto, uno solo, que diga el ciclo, qué lo causa y cómo romperlo, sin «bug del compilador»; en la herencia, «ciclo
+  de herencia»; y el manual, con la regla real. Que el ciclo compile, a V10: `#1016`.
+- **Hecho** (18-dic), toolchain `861f5d4`: un error con el ciclo (`TA → TB → TA`), el tipo del otro módulo que nombra
+  la interfaz, lo que pierde y dónde se explica cómo romperlo; el build se para ahí, sin cascada y sin `.mod`. La
+  herencia que cruza el ciclo y vuelve, «ciclo de herencia entre módulos», en su sitio (`HA.bp:3:10`), como dentro de
+  un módulo. Lo que compilaba, igual, ya sin el aviso «sin interfaz para import» del módulo cortado; y si un ciclo en
+  una sola dirección compila, un aviso: su clase (o su base), cuando le vuelve por la interfaz del otro, no es la suya.
+  El «cambió», si saliera en un ciclo, lo dice; y el traductor a JC da el error del ciclo, no «los imports no se
+  cargan». En los dos idiomas. Lo que lleva la interfaz, medido: lo público y, de las clases públicas, lo que necesita
+  quien herede de ellas, también lo protegido y las properties privadas; los métodos `private`, no. Su prueba,
+  `CicloImportsTest` (siete casos), e `InterfazFueraTest` (`#1010`), con un tipo que no existe en vez del ciclo; las
+  502, bien. Con el compilador de antes y el de hoy, 819 fuentes (los 824 `.mod` de las 760 que compilan, iguales
+  byte a byte; de las 59 que no, lo mismo dicho, y ninguna con un ciclo) y la stdlib (sus 40 `.mod`, iguales). En el
+  manual (§10.6, en los dos idiomas), la regla real, los errores que se ven, el aviso de una sola dirección y, para
+  romper el ciclo, invertir una dependencia con un ejemplo que compila (una interfaz en el módulo de abajo;
+  `doc_frags`, 0 FALLO). Visto al probarlo, `#1017`.
+
+#### 🧊 `#1016` — para V10: que un ciclo de imports compile aunque las interfaces de sus módulos se nombren (abierta el 18-dic, de `#1015`; Eduardo, a lo propuesto: *«B»*, con esto a V10)
+
+- **Hoy** (`#1015`): en un ciclo de imports, la interfaz de un módulo no puede nombrar tipos de otro módulo del ciclo,
+  ni en una sola dirección; el compilador lo dice con un error y se para.
+- **Lo que haría falta** (visto en `#1015`): rehacer la interfaz cortada en cuanto existe la otra, con sus sellos; que
+  un módulo reconozca su clase cuando le vuelve por la interfaz del otro (hoy es una referencia sin resolver: sin sus
+  miembros, y `==` con la suya no casa); y que dé igual el módulo de entrada. Y mirar los enums que se nombran entre
+  módulos del ciclo (`exigirEnumsResueltos`).
+
+#### 🔵 `#1017` — llamar a un método de la propia clase sin `this.`: pasa el análisis, y el build acaba con «Función no encontrada: doble», sin fichero ni línea (abierta el 18-dic, de `#1015`)
+
+- **Hoy:** dentro de un método, `return doble(3)`, con `doble` un método de la misma clase (público, protegido o
+  `private`), pasa el análisis, y el build acaba con «error: Función no encontrada: doble», sin fichero ni línea y sin
+  `.mod`; con `this.doble(3)`, compila y funciona en las dos VMs. En un solo módulo, sin ciclos. El manual escribe
+  siempre `this.` (§9.2), y no dice si hace falta. Visto al probar los métodos `private` de `#1015`.
+- **Hecho cuando:** la llamada sin `this.` funciona, o es un error del análisis, en su línea, que dice que hace falta;
+  y el manual lo dice. Cuál de las dos, por decidir.
 
 #### ✅ `#1006` — un DAO generado no compila si su entidad tiene una property `boolean` (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `b5b0904`, runtime `03ee70b`)
 

@@ -2406,39 +2406,84 @@ other one to compile:</p>
 <p>This compiles and works. <strong>Circularity in the CODE is allowed</strong>, and it
 holds equally for functions, class methods and properties.</p>
 
-<h4>The limit: DEFINITIONS cannot be circular</h4>
-<p>What cannot close the circle is <strong>the type itself</strong>. If a public class
-of <code>TA</code> exposes a type from <code>TB</code>, and <code>TB</code>'s class in
-turn exposes a type from <code>TA</code>, the interface cannot be built: to know what
-<code>TA.Nodo</code> is you first need to know what <code>TB.Hoja</code> is, and vice
-versa.</p>
+<h4>The limit: the interface cannot name types of the cycle</h4>
+<p>Building the interface of a module of the cycle needs that of the other one, which
+in turn needs that of the first: one of the two is built without the other. That is
+why, <strong>in an import cycle, the interface of a module cannot name types of
+another module of the cycle</strong>: neither in both directions nor in just one. The
+interface is the public part of the module (the signatures of its functions, its
+properties, constants and events) and, of its public classes, everything that whoever
+extends them from another module needs: the protected members and the private
+properties too, what they extend and what they implement. The code inside &mdash; the
+bodies of functions and methods, the <code>private</code> methods and the private part
+of the module &mdash; can use the other module's types.</p>
 <pre data-bp="skip"><code><span class="comment">// TA.bp</span>
 <span class="kw">public class</span> Nodo
-  <span class="kw">public property</span> vecino: TB.Hoja      <span class="comment">// TA depends on TB...</span>
+  <span class="kw">public property</span> vecino: TB.Hoja      <span class="comment">// the interface of TA names a type of TB...</span>
 <span class="kw">end</span> Nodo
 
 <span class="comment">// TB.bp</span>
 <span class="kw">public class</span> Hoja
-  <span class="kw">public property</span> duenyo: TA.Nodo     <span class="comment">// ...and TB on TA -> circle closed</span>
+  <span class="kw">public property</span> duenyo: TA.Nodo     <span class="comment">// ...and that of TB, one of TA (one alone already fails)</span>
 <span class="kw">end</span> Hoja</code></pre>
-<p>The compiler <strong>does not abort</strong>: it warns and <strong>leaves out of the
-interface</strong> the member it cannot resolve.</p>
-<pre><code>-- left out of the interface (1): class Hoja.property duenyo: type not exportable: &lt;error&gt;</code></pre>
-<p class="warn"><strong>Mind this warning.</strong> The module compiles, but that
-property <em>does not exist</em> for whoever imports it: the real error will show up
-later, in the module that tries to use it. If you see a &ldquo;does not expose X&rdquo;
-that does not match what you wrote, check for a cycle between definitions.</p>
+<p>The compiler says so with an error that names the cycle, the type and what the
+interface loses, and stops there, leaving no <code>.mod</code>:</p>
+<pre><code>error: import cycle (TA → TB → TA): the interface of 'TA' is built without that of 'TB', and it names 'TB.Hoja': it loses 'class Nodo.property vecino: type not exportable: &lt;error&gt;'. In a cycle, …</code></pre>
+<p>If what goes round is inheritance (<code>HA.A</code> extends <code>HB.B</code>,
+which extends <code>HA.A</code>), the error is that of an inheritance cycle, as within
+one module:</p>
+<pre><code>HA.bp:3:10: semantic error: inheritance cycle across modules: 'HA.A' extends 'HB.B', which extends 'HA.A'</code></pre>
+<p class="warn"><strong>One direction alone may compile, depending on where you
+enter.</strong> Which of the two interfaces is built without the other depends on the
+module the compilation starts from: if it is that of the one that names nothing of
+the other, it compiles, but with a warning. In that module, its class, when it comes
+back through the other's interface, is not recognised as its own, and its members
+cannot be used:</p>
+<pre><code>warning: import cycle: the interface of 'PA' names 'PB.Hoja', a class of 'PB', and when compiling 'PB' it is not its 'Hoja': …</code></pre>
+<p>Do not count on it: compiled from the other module, the same pair gives the
+error.</p>
 <p>How to break it, in order of preference:</p>
 <ul>
-  <li><strong>A third module</strong> with the common types, imported by both. It is the
-      clean solution and it usually reveals that those types were a separate piece all
-      along.</li>
-  <li><strong>Invert one of the two dependencies</strong>: normally one of the two
-      directions is the natural one, and the other can be solved by passing the datum as
-      a parameter instead of storing it as a field.</li>
+  <li><strong>A third module</strong> with the common types, imported by both. The two
+      can still call each other: their interfaces name types of the third one, which is
+      not in the cycle. It is the clean solution and it usually reveals that those types
+      were a separate piece all along.</li>
+  <li><strong>Invert one of the two dependencies</strong>: let the lower module declare
+      what it needs from the other with an interface
+      (<a href="#interfaces-clase">§9.8</a>), and let the upper one implement it. Only
+      one imports the other, and there is no cycle any more.</li>
   <li><strong>Put both classes in one module</strong>, if they really are a single thing
       split across two files.</li>
 </ul>
+<p>The second one, with the example above: <code>TB</code> says what it needs from its
+owner, and <code>TA</code> fulfils it.</p>
+<pre><code><span class="kw">module</span> TB
+  <span class="kw">public interface</span> Duenyo
+    <span class="kw">function</span> nombre(): <span class="type">string</span>
+  <span class="kw">end</span> Duenyo
+
+  <span class="kw">public class</span> Hoja
+    <span class="kw">public property</span> duenyo: Duenyo        <span class="comment">// a type of TB: TB no longer imports TA</span>
+  <span class="kw">end</span> Hoja
+<span class="kw">end</span> TB
+
+<span class="kw">module</span> TA
+  <span class="kw">import</span> TB
+  <span class="kw">public class</span> Nodo <span class="kw">implements</span> TB.Duenyo
+    <span class="kw">public property</span> vecino: TB.Hoja
+    @implement{ Duenyo }
+    <span class="kw">public function</span> <span class="fn">nombre</span>(): <span class="type">string</span>
+      <span class="kw">return</span> <span class="str">"nodo"</span>
+    <span class="kw">end</span> nombre
+  <span class="kw">end</span> Nodo
+
+  <span class="kw">function</span> <span class="fn">Main</span>()
+    <span class="kw">var</span> n: Nodo := Nodo()
+    n.vecino := TB.Hoja()
+    n.vecino.duenyo := n
+    <span class="kw">print</span> n.vecino.duenyo.nombre()        <span class="comment">// nodo</span>
+  <span class="kw">end</span> Main
+<span class="kw">end</span> TA</code></pre>
 <p>Remember the limit applies only to <em>types that cross the module boundary</em>.
 Within one module, two classes may refer to each other with no problem.</p>
 
