@@ -3188,6 +3188,45 @@ mantiene sola.»*
   dos idiomas), que los PWM de un mismo timer comparten la frecuencia, y cuáles van juntos en cada familia (en el
   RP2350, con lo leído en `#1020`); y en `PENDIENTES.md`, en lo de V10 que conviene saber al programar hoy.
 
+#### 🔵 `#1025` — un pack con código nativo hecho con `bp build` o con «Construir» lleva el nativo dos veces, fundido en su `.mod` y suelto en un `.mdn`: en la placa se carga dos veces, y el log dice que no engancha (abierta el 19-dic, en las pruebas finales · **hecha** el 19-dic: toolchain `ccb8005`, runtime `18dff74`; falta verla en dos placas)
+
+- **Visto** (19-dic, al rehacer el `SQLite.pack` de la 9.0): con `./bp build bpstdlib/sqlite/SQLite.bpbuild` (lleva
+  `"aot": {"enabled": true}`), el pack pesaba 1 122 304 B; con la receta de su LEEME (el compilador con `--project`,
+  que no da el paso del AOT, y los `.mdn` de `nativo/` copiados a `out/`), 1 114 112: el mismo `SQLite.mod`, sin la
+  sección `native`, y los dos `.mdn` sueltos, como el de la 8.5. El publicado se hacía con la receta.
+- **Por qué:** desde el 25-ago, el nativo de una aplicación va fundido en su `.mod` (la sección `native`); para un
+  pack, `AotBuild` escribía además los `.mdn` sueltos, con su sufijo. `bp build` y «Construir» dan el paso del AOT,
+  y el pack llevaba las dos cosas.
+- **En la placa** (leído en el código): `loader.c` carga la sección `native` del `.mod`; y luego el RUN
+  (`bpvm_mdn_escanear`, sin mirar si ese módulo ya tiene sus thunks) carga encima el `.mdn` del pack. `aot_registry`
+  los sobrescribe (`nuevos=0`), y el log dice que «NO engancho NI UN thunk», que es falso: el nativo va. Se pierde la
+  copia de la arena (3–4 KB).
+- **Decidido** (Eduardo, 19-dic): *«A mi modo de ver los .mdn del pack sobran, los nativos en el .mod es lo que
+  pensamos. […] Para v9 lo que haría es quitar los .mdn del pack.»* Y a lo propuesto, *«OK»*: (1) en los packs, el
+  nativo, sólo dentro del `.mod`, y los `.mdn.<SUF>` que queden de antes se retiran; (2) un `.mdn` suelto en `out/`
+  es un error que dice qué hacer; (3) un pack con `native` de pack (sin su nativo, lanzan) al que le falta el de una
+  familia —sin su compilador cruzado, o un módulo que no compila— no se construye; (4) SQLite, con `bp build`, y sin
+  los `.mdn` de `nativo/`; (5) la red mira los bloques de dentro de los `.mod`; y (6) la placa, sin cambios: sigue
+  leyendo los `.mdn` sueltos de los packs de antes. Lo de dejar en cada `.mod`, al grabar, sólo el nativo de su
+  micro, a V10: `#1027`.
+- **Hecho** (19-dic). Toolchain `ccb8005`: (1), (2) y (3), en `AotBuild` y `PackStep`; `PackAot`, al día; y sus
+  pruebas (`PackStepTest`, y los casos 4 y 7 de `AotDeBpSmoke`): el compilador, 509 pruebas, 0 fallos;
+  `AotDeBpSmoke` y `AotRiscvPicSmoke`, TODO OK. Runtime `18dff74`: los dos `.mdn` de SQLite, datos de `test-mdnscan` y
+  `test-modhdr` (`test/fixtures/mdn/`, los mismos bytes); las dos, en verde. Y aquí: (4), el `SQLite.pack` con
+  `bp build` (1 114 112 B: su `SQLite.mod` con los dos nativos dentro, el de ARM y el de RISC-V, `Orm.mod`, los dos
+  `.npk` y el manifiesto) y su LEEME; (5), `packs_abi.py` (6 nativos, 0 problemas: mira también los `.mdn`
+  versionados del runtime); y la referencia (§15.4 y §17.1), en los dos idiomas.
+- **Falta:** en las pruebas finales, con el ZIP nuevo, `SqlDemo` en una placa ARM y en una RISC-V, igual que en el
+  micro simulado, y en su log, «1 bloque nativo desde el propio .mod».
+
+#### 🧊 `#1027` — al grabar un pack, cada `.mod` lleva los nativos de todas sus familias, y en la placa sólo sirve el de su micro (abierta el 19-dic, de `#1025` · 🧊 **para V10**)
+
+- **Hoy** (desde `#1025`): el nativo de un pack va dentro de su `.mod`, un bloque por familia (en el `SQLite.mod`, el
+  de ARM, 3276 B, y el de RISC-V, 4176). Al grabar, `PackBurn` poda los `.npk` de las otras familias, pero los `.mod`
+  van enteros: en la placa, el bloque de la otra ISA ocupa flash y no sirve.
+- **Decidido** (Eduardo, 19-dic): *«¿Se podría dejar dentro de cada .mod solamente el nativo que corresponde al micro
+  a la hora de grabar el pack? Si se podría pero es una mejora que estaría pendiente y ahora no vamos a hacer.»*
+
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
 - **Hoy:** busca sólo la última `/` y corta en el primer `.`, a 63 caracteres (`builtins.c:2018`). Con `bp run --c`,

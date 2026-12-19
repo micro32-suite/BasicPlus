@@ -3932,8 +3932,12 @@ mo.onWheel := screen::wheel
 <p>When the project says <code>"out": "pack"</code>, this is packed:</p>
 
 <ul>
-  <li>the <strong><code>.mod</code></strong> files from <code>outDir</code> — the compiled modules;</li>
-  <li>any <strong><code>.mdn</code></strong> — the AOT bridges, one per architecture;</li>
+  <li>the <strong><code>.mod</code></strong> files from <code>outDir</code> — the compiled modules,
+  each with its <code>native</code> functions inside: the AOT bridge of each family in
+  <code>aot.targets</code>, which the AOT compiles and fuses into the <code>.mod</code> when
+  building (with <code>bp build</code> or <em>Build Project</em>; since V9, <code>#1025</code>:
+  they used to travel loose, one <code>.mdn</code> per architecture, and a loose <code>.mdn</code>
+  in the <code>outDir</code> is now an error that says what to do);</li>
   <li>and the <strong>resources</strong>, whatever is in <code>resources/</code>: images, fonts,
   <code>.win</code> forms, data files.</li>
 </ul>
@@ -3947,8 +3951,11 @@ mo.onWheel := screen::wheel
   <p>
     <strong>The <code>.npk</code> files are an ingredient, not an output.</strong> If the pack
     carries native code, its binary is copied to the <code>outDir</code> <em>before</em> building:
-    the compiler generates <code>.mod</code> and <code>.mdn</code>, but you supply the native code.
-    It is all in <code>bpstdlib/sqlite/LEEME.md</code>, which is the complete example.
+    the compiler generates the <code>.mod</code> files, but you supply the native code. And if the
+    pack has native functions of a pack (<code>import vN from pack</code>), which do not work
+    without their bridge, the cross compilers of all its families are needed: without them, the
+    pack is not built, and it says so. It is all in <code>bpstdlib/sqlite/LEEME.md</code>, which is
+    the complete example.
   </p>
 </div>
 
@@ -4843,8 +4850,11 @@ vars ...         <span class="comment">// variable name → frame slot (per func
   <em>Run on Device</em> and merges the one of the connected board. Taken to a board of another
   family, that blob is ignored and its <code>native</code> functions run interpreted; the
   multi-family <code>.mod</code> —one blob per family, the same file for any board— is left for
-  V10 (<code>#584</code>). The loose <code>.mdn</code> file only survives as an ingredient of
-  <strong>packs</strong> (<code>SQLite.mdn.RISCV</code> and siblings, §15.4).
+  V10 (<code>#584</code>). In <strong>packs</strong> it is already so since V9 (<code>#1025</code>):
+  the pack step fuses into each <code>.mod</code> the bridge of each family in
+  <code>aot.targets</code>, and the board loads its own (§15.4). They used to travel loose, one
+  <code>.mdn</code> per family (<code>SQLite.mdn.RISCV</code> and siblings), and the board still
+  reads them in the packs of that time.
 </p>
 <p>
   <strong>The native ABI is 9 in V7.</strong> A blob of another ABI —that of a V6

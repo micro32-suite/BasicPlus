@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""packs_abi.py — V7/H6 G5.b0 (#575): los `.mdn` de los packs, en la ABI que habla la VM.
+"""packs_abi.py — V7/H6 G5.b0 (#575): los nativos de los packs, en la ABI que habla la VM.
 
 POR QUE EXISTE. La VM rechaza un `.mdn` cuya ABI no sea EXACTAMENTE la suya
 (`mdn_loader.c`: `h->abi_version != MDN_ABI_VERSION`), y las `native` externas de
@@ -17,16 +17,23 @@ QUE COMPRUEBA
   2. Cada `.mdn` VERSIONADO (los ingredientes de `bpstdlib/**/nativo/`: de ahí se
      rehace cada pack) está en esa ABI.
   3. Cada `.pack` que se puede grabar —`packs/`, los `out/` de los proyectos de pack
-     y los versionados— lleva sus entradas `mdn` en esa ABI. Se leen por el ÍNDICE
+     y los versionados— lleva sus nativos en esa ABI. Se leen por el ÍNDICE
      del pack (cabecera de 128 B, entradas de 48 B, big-endian: bpvm_pack.h), no
      buscando la marca a ciegas.
+  4. V9 #1025 (Eduardo, 19-dic: «quitar los .mdn del pack»): el nativo va DENTRO de su
+     `.mod` (su sección native, recorrida como la recorre el cargador de la VM), y un pack
+     no lleva `.mdn` sueltos (la placa aún los lee: los packs de antes). Y un `.mod` con
+     funciones native de pack (`import vN from pack`: sin su nativo, lanzan «falta el
+     codigo nativo del pack») lleva el de cada familia de los motores (`npk`) del pack:
+     si no, en esas placas no funciona, que es el fallo de #504 y #575 por otro camino.
 
     python compat/packs_abi.py              la comprobación (0 = al día, 1 = no, 2 = no se pudo leer)
-    python compat/packs_abi.py --listar P   las entradas del pack P (tipo, nombre, bytes, ABI si es mdn)
+    python compat/packs_abi.py --listar P   las entradas del pack P (tipo, nombre, bytes; la ABI de un mdn y los
+                                            nativos de cada mod)
 
-REMEDIO cuando falla: regenerar los `.mdn` con PackAot (el mismo paso que el IDE) y
-reconstruir los packs — la receta está en bpstdlib/sqlite/LEEME.md y en el
-comentario de cada .bpbuild.
+REMEDIO cuando falla: reconstruir el pack con el AOT (`bp build` de su .bpbuild, o
+Construir en el IDE: compila los nativos y los funde en su .mod) — la receta de SQLite,
+en bpstdlib/sqlite/LEEME.md.
 """
 import glob
 import os
@@ -43,6 +50,13 @@ PACK_MAGIC = 0x4250414B        # 'BPAK'
 PACK_VERFMT = 1
 PACK_HEADER = 128
 ENTRY_HSIZE = 48
+
+# V9 #1025 — la cabecera de un .mod con sección native (ModFormat.headerSizeDe): MOD7, MOD8 y MOD9
+MOD_CABECERA = {0x4D4F4437: 36, 0x4D4F4438: 44, 0x4D4F4439: 44}
+# el sufijo de un motor (`sqlite.npk.ARMV8`) y la arquitectura de sus nativos (mdn_format.h: MDN_ARCH_*)
+ARCH_DE_FAMILIA = {'ARMV8': 40, 'RISCV': 243, 'RV32IMC': 243}
+# el cuerpo de una native de pack sin su nativo (Parser.java y JcParser.java): así se sabe que el .mod las tiene
+AVISO_NATIVE_DE_PACK = b'falta el codigo nativo del pack'
 
 
 def rel(p):
@@ -75,6 +89,30 @@ def abi_mdn(b):
     return abi if 1 <= ver <= mdn_version_max() else None
 
 
+def bloques_mod(b):
+    """V9 #1025 — los nativos fundidos en un .mod: [(arch, abi)], uno por bloque de su sección native, recorrida como
+    la recorre el cargador de la VM-C (loader.c): el primero, en el múltiplo de 4 del fichero; cada uno mide lo que dice
+    su cabecera (mdn_format.h), redondeado a 4. [] si no lleva sección; ValueError si no se deja recorrer."""
+    cabecera = MOD_CABECERA.get(struct.unpack('>I', b[0:4])[0]) if len(b) >= 4 else None
+    if cabecera is None or len(b) < cabecera:
+        return []                                   # MOD6 o anterior: no hay sección native
+    _data, _main, imp, exp, _code, lib, iface, nat = struct.unpack('>8I', b[4:36])
+    ini = cabecera + lib + imp + exp + iface
+    if ini + nat > len(b):
+        raise ValueError('su sección native se sale del .mod')
+    out, pos, fin = [], (ini + 3) & ~3, ini + nat
+    while pos + 20 <= fin:
+        if b[pos:pos + 4] != b'MDN\x00':
+            raise ValueError('un bloque de su sección native no empieza por MDN (en el byte %d)' % pos)
+        ver, abi, codigo, simbolos, arch = struct.unpack('<HHIII', b[pos + 4:pos + 20])
+        tam = (24 if ver >= 2 else 20) + simbolos * 36 + codigo
+        if pos + tam > fin:
+            raise ValueError('un bloque de su sección native se sale de ella')
+        out.append((arch, abi if 1 <= ver <= mdn_version_max() else None))
+        pos += (tam + 3) & ~3
+    return out
+
+
 def entradas(b):
     """Las entradas de un .pack, recorriendo su índice: [(tipo, nombre, bytes)]. ValueError si no es un pack."""
     if len(b) < PACK_HEADER or struct.unpack('>I', b[0:4])[0] != PACK_MAGIC:
@@ -99,11 +137,13 @@ def entradas(b):
     return out
 
 
-def versionados(patron):
+def versionados(patron, sub=''):
+    # sub: un submódulo ('bpgenvm-c'), que el ls-files de la raíz no recorre.
+    raiz = os.path.join(RAIZ, sub) if sub else RAIZ
     try:
-        r = subprocess.run(['git', '-C', RAIZ, 'ls-files', patron], capture_output=True, text=True)
+        r = subprocess.run(['git', '-C', raiz, 'ls-files', patron], capture_output=True, text=True)
         if r.returncode == 0:
-            return [os.path.join(RAIZ, l) for l in r.stdout.splitlines() if l.strip()]
+            return [os.path.join(raiz, l) for l in r.stdout.splitlines() if l.strip()]
     except OSError:
         pass
     return []
@@ -112,7 +152,9 @@ def versionados(patron):
 def listar(p):
     for tipo, nombre, datos in entradas(open(p, 'rb').read()):
         a = abi_mdn(datos) if tipo == 'mdn' else None
-        print('  %-4s %-32s %8d B%s' % (tipo, nombre, len(datos), ('   ABI %d' % a) if a is not None else ''))
+        nat = bloques_mod(datos) if tipo == 'mod' else []
+        print('  %-4s %-32s %8d B%s%s' % (tipo, nombre, len(datos), ('   ABI %d' % a) if a is not None else '',
+              ('   nativos: ' + ', '.join('arch %d ABI %s' % x for x in nat)) if nat else ''))
 
 
 def main(argv):
@@ -134,12 +176,17 @@ def main(argv):
     if vm != pc:
         malos.append('las dos puntas no dicen lo mismo: la VM habla la ABI %d y MdnPack escribe la %d' % (vm, pc))
 
-    # 2 — los ingredientes versionados.
-    for f in sorted(set(versionados('*.mdn.*') + versionados('*.mdn'))):
+    # 2 — los .mdn versionados. Desde #1025 ya no hay ingredientes de pack: quedan los de las pruebas de la VM-C
+    #     (bpgenvm-c/test/fixtures/mdn/, porque la placa sigue leyendo los .mdn sueltos de los packs de antes).
+    sueltos = []
+    for sub in ('', 'bpgenvm-c'):
+        sueltos += versionados('*.mdn.*', sub) + versionados('*.mdn', sub)
+    for f in sorted(set(sueltos)):
         vistos += 1
         a = abi_mdn(open(f, 'rb').read())
         if a != vm:
-            malos.append('%s: ABI %s, la VM habla la %d — regeneralo con PackAot' % (rel(f), a, vm))
+            malos.append('%s: ABI %s, la VM habla la %d — rehazlo con el bloque de su arch de la sección native '
+                         'del SQLite.mod que hace bp build (#1025)' % (rel(f), a, vm))
 
     # 3 — los packs que se pueden grabar.
     packs = glob.glob(os.path.join(RAIZ, 'packs', '*.pack'))
@@ -152,18 +199,40 @@ def main(argv):
         except ValueError as e:
             malos.append('%s: no se puede leer (%s)' % (rel(p), e))
             continue
+        # 4 — las familias de sus motores, por el sufijo de cada `npk`: un .mod con natives de pack necesita las suyas
+        familias = sorted({nombre.rsplit('.', 1)[1] for tipo, nombre, _ in es if tipo == 'npk' and '.' in nombre})
         for tipo, nombre, datos in es:
-            if tipo != 'mdn':
+            if tipo == 'mdn':
+                malos.append('%s: lleva un .mdn suelto (%s); desde V9 (#1025) el nativo va dentro de su .mod — '
+                             'reconstruye el pack con el AOT (bp build)' % (rel(p), nombre))
                 continue
-            vistos += 1
-            a = abi_mdn(datos)
-            if a != vm:
-                malos.append('%s: su %s.mdn va en la ABI %s y la VM habla la %d — reconstruye el pack'
-                             % (rel(p), nombre, a, vm))
+            if tipo != 'mod':
+                continue
+            try:
+                nat = bloques_mod(datos)
+            except ValueError as e:
+                malos.append('%s: %s.mod — %s' % (rel(p), nombre, e))
+                continue
+            for arch, abi in nat:
+                vistos += 1
+                if abi != vm:
+                    malos.append('%s: el nativo de %s.mod (arch %d) va en la ABI %s y la VM habla la %d — '
+                                 'reconstruye el pack' % (rel(p), nombre, arch, abi, vm))
+            if AVISO_NATIVE_DE_PACK not in datos:
+                continue
+            hay = [arch for arch, _ in nat]
+            pide = [ARCH_DE_FAMILIA.get(f) for f in familias]
+            for f, arch in zip(familias, pide):
+                if arch is None:
+                    malos.append('%s: no sé la arquitectura de la familia %s (ARCH_DE_FAMILIA)' % (rel(p), f))
+                elif hay.count(arch) < pide.count(arch):
+                    malos.append('%s: %s.mod tiene funciones native del pack y no lleva el nativo de %s (lleva: %s) '
+                                 '— sin él, en esas placas no funciona: reconstruye el pack con el AOT (bp build)'
+                                 % (rel(p), nombre, f, hay or 'ninguno'))
 
     for m in malos:
         print('  ✗ ' + m)
-    print('  packs-abi: %d .mdn mirados, %d fuera de la ABI %d' % (vistos, len(malos), vm))
+    print('  packs-abi: %d nativo(s) mirado(s), %d problema(s); la VM habla la ABI %d' % (vistos, len(malos), vm))
     return 1 if malos else 0
 
 

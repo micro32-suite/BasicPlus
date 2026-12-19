@@ -2029,13 +2029,12 @@ From the IDE, *Run → Build Project*. The result is a `.pack` in the `outDir`.
 
 When the project says `"out": "pack"`, this is packed:
 
-- the **`.mod`** files from `outDir` — the compiled modules;
-- any **`.mdn`** — the AOT bridges, one per architecture;
+- the **`.mod`** files from `outDir` — the compiled modules, each with its `native` functions inside: the AOT bridge of each family in `aot.targets`, which the AOT compiles and fuses into the `.mod` when building (with `bp build` or *Build Project*; since V9, `#1025`: they used to travel loose, one `.mdn` per architecture, and a loose `.mdn` in the `outDir` is now an error that says what to do);
 - and the **resources**, whatever is in `resources/`: images, fonts, `.win` forms, data files.
 
 That last one is what makes a pack self-contained: a graphics library can carry its own font and ask nothing of whoever uses it.
 
-> **The `.npk` files are an ingredient, not an output.** If the pack carries native code, its binary is copied to the `outDir` *before* building: the compiler generates `.mod` and `.mdn`, but you supply the native code. It is all in `bpstdlib/sqlite/LEEME.md`, which is the complete example.
+> **The `.npk` files are an ingredient, not an output.** If the pack carries native code, its binary is copied to the `outDir` *before* building: the compiler generates the `.mod` files, but you supply the native code. And if the pack has native functions of a pack (`import vN from pack`), which do not work without their bridge, the cross compilers of all its families are needed: without them, the pack is not built, and it says so. It is all in `bpstdlib/sqlite/LEEME.md`, which is the complete example.
 
 <a id="packs-burn"></a>
 ### 15.5 Burning and managing them
@@ -2482,7 +2481,7 @@ On the device, a line's breakpoint goes where the line starts: at each of its en
 
 Machine code of a module's `native function`s (see [§8.3](manual.html.md#funciones-native)). It is **additive**: the `.mod` always carries the bytecode; if the runtime finds a blob for its architecture, it registers those functions as native (zero-copy load, data aligned to 4). Otherwise, everything runs interpreted.
 
-**Since V6 the native code travels INSIDE the `.mod`** (the `native` section of the v7 format, §17.1): the IDE (and, since V9, `bp run --placa`) compiles the `native` functions in *Run on Device*, merges the blob into the `.mod` and **writes no loose `.mdn`** for the application (it even removes the one left by an earlier version, on the PC and on the board). So there are no two files that could drift apart. **In V7 the `.mod` carries the blob of ONE family**: the IDE recompiles it on every *Run on Device* and merges the one of the connected board. Taken to a board of another family, that blob is ignored and its `native` functions run interpreted; the multi-family `.mod` —one blob per family, the same file for any board— is left for V10 (`#584`). The loose `.mdn` file only survives as an ingredient of **packs** (`SQLite.mdn.RISCV` and siblings, §15.4).
+**Since V6 the native code travels INSIDE the `.mod`** (the `native` section of the v7 format, §17.1): the IDE (and, since V9, `bp run --placa`) compiles the `native` functions in *Run on Device*, merges the blob into the `.mod` and **writes no loose `.mdn`** for the application (it even removes the one left by an earlier version, on the PC and on the board). So there are no two files that could drift apart. **In V7 the `.mod` carries the blob of ONE family**: the IDE recompiles it on every *Run on Device* and merges the one of the connected board. Taken to a board of another family, that blob is ignored and its `native` functions run interpreted; the multi-family `.mod` —one blob per family, the same file for any board— is left for V10 (`#584`). In **packs** it is already so since V9 (`#1025`): the pack step fuses into each `.mod` the bridge of each family in `aot.targets`, and the board loads its own (§15.4). They used to travel loose, one `.mdn` per family (`SQLite.mdn.RISCV` and siblings), and the board still reads them in the packs of that time.
 
 **The native ABI is 9 in V7.** A blob of another ABI —that of a V6 `.mod` or pack on a V7 image, or the other way round— does not load: the board rejects it with a warning and the function runs interpreted; a pack with V6 native code (the `SQLite.pack`) is re-burned with V7's. The IDE's INFO states the board's ABI («Native ABI: 9»), and if it is not the one the IDE generates, the IDE does not compile the native code for it and states the remedy.
 

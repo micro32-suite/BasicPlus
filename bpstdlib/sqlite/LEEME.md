@@ -48,10 +48,12 @@ ORM) y `notas/p4/` (el proyecto), y eso costaba dos cosas concretas:
             ▼
     nativo/sqlite.npk.ARMV8   464.399 B     ← el motor, con su tabla de relocs
     nativo/sqlite.npk.RISCV   618.168 B
-    nativo/SQLite.mdn.ARMV8     3.276 B     ← el puente AOT (lo emite el
-    nativo/SQLite.mdn.RISCV     4.176 B        compilador, pero necesita el
-                                               toolchain cruzado para enlazar)
-            │  + SQLite.bp y Orm.bp compilados. Y NADA de la stdlib (V7 #623,
+            │  + SQLite.bp y Orm.bp compilados, y el PUENTE AOT de cada familia
+            │    (las `native` de SQLite.bp) DENTRO de SQLite.mod: lo compila el
+            │    AOT con los dos toolchains cruzados y lo funde en el .mod (V9
+            │    #1025, 19-dic; hasta entonces iba también suelto, un .mdn por
+            │    familia, y la placa cargaba el mismo código dos veces).
+            │    Y NADA de la stdlib (V7 #623,
             │    8-oct): Core y Str los saca la placa del Stdlib.pack. Hasta
             │    entonces iban copias dentro, y una rancia (12-sep: un Str.mod
             │    MOD6 del 20-ago) tapaba la del firmware para TODOS los
@@ -60,43 +62,46 @@ ORM) y `notas/p4/` (el proyecto), y eso costaba dos cosas concretas:
             ▼
     out/SQLite.pack          1.114.112 B   (con Core y Str, 1.138.688)
 
-**Son DOS por familia**: el binario (`.npk`) y el puente (`.mdn`). Los cuatro
-están versionados a propósito, por la misma razón por la que lo están los `.mod`
-de la stdlib: hacen falta para trabajar y **no todo el mundo puede regenerarlos**
-—hacen falta dos toolchains cruzados—. Lo que no se guarda es lo que sale de
-ellos (`out/`, y el `.elf` intermedio).
+**El motor, uno por familia** (`.npk`). Los dos están versionados a propósito, por la
+misma razón por la que lo están los `.mod` de la stdlib: hacen falta para trabajar y
+**no todo el mundo puede regenerarlos** —hacen falta la amalgama y dos toolchains
+cruzados—. Lo que no se guarda es lo que sale de ellos (`out/`, y el `.elf`
+intermedio). El puente, tampoco (desde `#1025`): lo escribe el compilador en cada
+build, en la ABI del día, dentro de `SQLite.mod`.
 
 ## Cómo se construye
 
-    copy nativo\*.* out\
-    java -jar toolchain/lexer-java/target/basicplus-frontend.jar \
-         --project bpstdlib/sqlite/SQLite.bpbuild --backend=mivm
+    copy nativo\sqlite.npk.* out\
+    bp build bpstdlib/sqlite/SQLite.bpbuild
 
-El copiado NO es un descuido: el pack recoge del `outDir` los tipos
-`mod`/`mdn`/`npk` (`PackStep.OUTDIR_TYPES`) y el compilador sólo genera los dos
-primeros. El nativo es un ingrediente, no una salida.
+El copiado NO es un descuido: el pack recoge del `outDir` los `.mod` y los `.npk`
+(`PackStep.OUTDIR_TYPES`) y el compilador sólo genera los primeros. El motor es un
+ingrediente, no una salida.
 
-⚠️ **El AOT es MUDO por línea de comandos**: si no puede generar los `.mdn` —por
-ejemplo, sin toolchain— no dice nada, y el pack sale 8 KB más pequeño sin una
-sola advertencia. Por eso los `.mdn` están en `nativo/`. Si tocas `SQLite.bp` o
-`Orm.bp` **o sube `MDN_ABI_VERSION`** (#504: los del 20-ago eran de ABI 4 y la VM
-hablaba 6 — SQLite rota en todas las placas sin que nadie lo viera), hay que
-**regenerarlos con toolchain** y actualizarlos aquí. Por línea de comandos, el
-mismo paso que da el IDE:
+Y con `bp build` (o *Construir proyecto* en el IDE), no con el compilador a secas:
+es `bp` quien hace el AOT —compila el puente de cada familia de `aot.targets` y lo
+funde en `SQLite.mod`—. El compilador solo (`java -jar basicplus-frontend.jar
+--project …`) no lo hace, y el pack saldría sin puente: SQLite lanzaría «falta el
+codigo nativo del pack» en todas las placas. La red lo para (`packs-abi`, abajo).
 
-    java -cp "toolchain/BpIde/target/classes;toolchain/lexer-java/target/classes;toolchain/pack/target/classes;toolchain/miVM/target/classes;bpgenvm-c/build/packtool"          PackAot bpstdlib/sqlite <outDir> bpstdlib/sqlite arm,riscv bpstdlib/sqlite/SQLite.bp
+⚠️ **Sin los dos toolchains, no hay pack** (V9 `#1025`): las `native` de `SQLite.bp` son
+de pack (`import v1 from pack "SQLI"`), y sin su puente no corren interpretadas, LANZAN.
+Así que si el AOT no puede compilarlo para alguna familia —sin toolchain, o un fallo—,
+`bp build` lo dice y no construye el pack. Hasta el 19-dic era al revés: el AOT era MUDO
+por línea de comandos, y por eso los `.mdn` estaban versionados aquí, y había que
+regenerarlos a mano cada vez que cambiaba `SQLite.bp`, `Orm.bp` o `MDN_ABI_VERSION`
+(#504: los del 20-ago eran de ABI 4 y la VM hablaba 6 — SQLite rota en todas las placas
+sin que nadie lo viera). Ahora el puente sale de cada build.
 
-(`toolchain/tools/packtool/PackAot.java`, compilado a `bpgenvm-c/build/packtool/`).
-Comprueba la cabecera: bytes 4-8 del `.mdn` son versión y **ABI** (`struct '<HH'`).
-
-**Desde `#575` (26-sep) hay red**: pasó otra vez —la VM subió a la ABI 9 y estos `.mdn` se
+**Desde `#575` (26-sep) hay red**: pasó otra vez —la VM subió a la ABI 9 y los `.mdn` se
 quedaron en la 8, con SQLite sin natives en toda placa con imagen nueva— y ahora `compat.sh
-check` (el frente `packs-abi`, `compat/packs_abi.py`) se pone en ROJO si un `.mdn` versionado o
-una entrada `mdn` de un pack grabable (`packs/`, los `out/`) va en otra ABI que la de la VM.
+check` (el frente `packs-abi`, `compat/packs_abi.py`) se pone en ROJO si un nativo de un pack
+grabable (`packs/`, los `out/`) va en otra ABI que la de la VM; y desde `#1025`, también si un
+pack lleva un `.mdn` suelto, o si `SQLite.mod` no lleva el puente de cada familia de sus motores.
 
 **El texto (V8, `#724`, 27-oct)**: el puente trae el texto de SQLite entero (antes lo cortaba en 512 bytes) y
 `getStr` lo descodifica —`EncodingError` si no es UTF-8 válido, o «�» con `getStr(i, true)`—: SQLite guarda los bytes
-que le den sin mirarlos. Los `.mdn` de arriba son los de ese día. En el PC lo prueba `make test-sqltexto` (bpgenvm-c),
+que le den sin mirarlos. En el PC lo prueba `make test-sqltexto` (bpgenvm-c),
 con el puente que escribe el compilador en cada vuelta, y está en la red.
 
 ## Cómo se comprueba que un cambio no rompió nada
@@ -107,8 +112,8 @@ diferencia (16 KB) lo cantó antes de que nadie lo grabara en una placa.
 
 Desde `#623` (8-oct) `Core.mod` y `Str.mod` ya NO van, a propósito: un pack librería no lleva la
 stdlib, la placa la saca del `Stdlib.pack` (y quien graba lo avisa si la placa no lo tiene). Lo que
-tiene que llevar: `SQLite.mod`, `Orm.mod`, los dos `.mdn`, los dos `.npk` y el manifest
-(`python compat/packs_abi.py --listar bpstdlib/sqlite/out/SQLite.pack`).
+tiene que llevar: `SQLite.mod` (desde `#1025`, con el puente de las dos familias dentro), `Orm.mod`, los
+dos `.npk` y el manifest (`python compat/packs_abi.py --listar bpstdlib/sqlite/out/SQLite.pack`).
 
 Los `.mod` sí pueden cambiar de tamaño legítimamente cuando cambia el compilador
 —al regenerar el 15-ago, `Orm.mod` pasó de tener `any` en su interfaz a tener

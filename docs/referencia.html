@@ -3896,8 +3896,12 @@ ra.onWheel := pant::rueda
 <p>Cuando el proyecto dice <code>"out": "pack"</code>, se empaqueta:</p>
 
 <ul>
-  <li>los <strong><code>.mod</code></strong> del <code>outDir</code> — los módulos compilados;</li>
-  <li>los <strong><code>.mdn</code></strong> que haya — los puentes AOT, uno por arquitectura;</li>
+  <li>los <strong><code>.mod</code></strong> del <code>outDir</code> — los módulos compilados, cada uno
+  con sus funciones <code>native</code> dentro: el puente AOT de cada familia de
+  <code>aot.targets</code>, que el AOT compila y funde en el <code>.mod</code> al construir (con
+  <code>bp build</code> o <em>Construir proyecto</em>; desde V9, <code>#1025</code>: antes iban
+  sueltos, un <code>.mdn</code> por arquitectura, y un <code>.mdn</code> suelto en el
+  <code>outDir</code> es ahora un error que dice qué hacer);</li>
   <li>y los <strong>recursos</strong>, lo que tengas en <code>resources/</code>: imágenes,
   fuentes, formularios <code>.win</code>, ficheros de datos.</li>
 </ul>
@@ -3911,9 +3915,11 @@ ra.onWheel := pant::rueda
   <p>
     <strong>Los <code>.npk</code> son un ingrediente, no una salida.</strong> Si el pack
     lleva código nativo, su binario se copia al <code>outDir</code> <em>antes</em> de
-    construir: el compilador genera <code>.mod</code> y <code>.mdn</code>, pero el nativo
-    lo pones tú. Está contado en <code>bpstdlib/sqlite/LEEME.md</code>, que es el ejemplo
-    completo.
+    construir: el compilador genera los <code>.mod</code>, pero el nativo lo pones tú. Y
+    si el pack tiene funciones <code>native</code> de pack (<code>import vN from pack</code>),
+    que sin su puente no funcionan, hacen falta los compiladores cruzados de todas sus
+    familias: sin ellos, el pack no se construye, y se dice. Está contado en
+    <code>bpstdlib/sqlite/LEEME.md</code>, que es el ejemplo completo.
   </p>
 </div>
 
@@ -4815,9 +4821,11 @@ vars ...         <span class="comment">// nombre de variable → slot del frame 
   <em>Ejecutar en la placa</em> y funde el de la placa conectada. Llevado a una placa de otra
   familia, ese blob se ignora y sus <code>native</code> corren interpretadas; el
   <code>.mod</code> multifamilia —un blob por familia, el mismo fichero para cualquier
-  placa— queda para V10 (<code>#584</code>). El fichero <code>.mdn</code> suelto sólo sigue
-  existiendo como ingrediente de los <strong>packs</strong> (<code>SQLite.mdn.RISCV</code> y
-  hermanos, §15.4).
+  placa— queda para V10 (<code>#584</code>). En los <strong>packs</strong> ya es así desde V9
+  (<code>#1025</code>): el paso del pack funde en cada <code>.mod</code> el puente de cada familia
+  de <code>aot.targets</code>, y la placa carga el suyo (§15.4). Antes iban sueltos, un
+  <code>.mdn</code> por familia (<code>SQLite.mdn.RISCV</code> y hermanos), y la placa los sigue
+  leyendo en los packs de entonces.
 </p>
 <p>
   <strong>La ABI del nativo es la 9 en V7.</strong> Un blob de otra ABI —el de un
