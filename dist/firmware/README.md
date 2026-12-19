@@ -11,7 +11,7 @@ Los directorios de compilación (`pico/build`, `esp32*/build`, los `Debug/` de C
 son de trabajo: de ahí sale la imagen **una vez**, se copia aquí, y a partir de ese
 momento manda esta copia.
 
-## Las 9 imágenes (11 placas), y el firmware de la C6
+## Las 10 imágenes (12 placas), y el firmware de la C6
 
 | Fichero | Placas | Cómo se genera |
 |---|---|---|
@@ -22,6 +22,7 @@ momento manda esta copia.
 | `bpvm_esp32c6_merged.bin` | ESP32-C6 / C6-LCD-1.3 (b5, V6) | `idf.py build` + `merge-bin` en `bpgenvm-c/esp32c6` |
 | `bpvm_esp32p4_merged.bin` | P4 Kit (b2) · P4 Waveshare (b3): la P4 v1.x | `idf.py build` + `merge-bin` en `bpgenvm-c/esp32p4` |
 | `bpvm_esp32p4x_merged.bin` | P4X Kit (V8, `#846`): la P4 v3.x | en `bpgenvm-c/esp32p4`, `idf.py -B build-p4x -D SDKCONFIG=sdkconfig.p4x -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.p4x" -DBPVM_P4_WIRE=usbjtag build` + `merge-bin` en `build-p4x` |
+| `bpvm_esp32s31_merged.bin` | Waveshare ESP32-S31-Touch-LCD-4.3C (V9, el H9) | `idf.py --preview build` + `merge-bin` en `bpgenvm-c/esp32s31` |
 | `bpvm_stm32_nucleo.bin` | Nucleo-U575 (c1) | STM32CubeIDE |
 | `bpvm_stm32_dk2.bin` | Discovery U5G9J (c2) | STM32CubeIDE |
 | `p4_c6_esp_hosted_3.0.9_merged.bin` | la C6 de la P4 Waveshare (su radio): NO es de BasicPlus | el coprocesador de ESP-Hosted 3.0.9, de Espressif; no se recompila (`V8_IDEAS` §E3, «Paso 1») |
@@ -30,9 +31,9 @@ momento manda esta copia.
 en runtime. En RP2350 el micro se identifica solo (A/B: 30 o 48 GPIO, PSRAM); en el P4
 el panel sale del **ENV** (`display=st7701`), no de la imagen (#311). La P4X, en cambio,
 lleva la suya: el IDF no deja que una imagen sirva a las dos revisiones del chip. En V7
-eran **ocho ficheros**; en V8, **diez** (las nueve imágenes y el firmware de la C6): el
+eran **ocho ficheros**; en V8, **diez** (las nueve imágenes y el firmware de la C6); en V9, **once** (con la S31): el
 empaquetador copia `*.uf2` y `*.bin` sin contar, así que se cuentan a mano
-(`ls *.uf2 *.bin | wc -l` → 10).
+(`ls *.uf2 *.bin | wc -l` → 11).
 
 **En V8 (18-nov) la ronda se grabó desde los directorios de compilación** (el lote final,
 `compat/informes/lote_v8_18nov.md`), y las imágenes de aquí se hicieron después, **de esos
@@ -50,6 +51,10 @@ WiFi.
 ronda**, que las graba de aquí. Cada una lleva dentro su versión (`#907`): que todas digan
 la 8.5 y que sus módulos embebidos sean los de `bpstdlib` lo comprueba
 `python bpgenvm-c/scripts/check_mods_embebidos.py --imagenes dist/firmware`.
+
+**En la 9.0 (19-dic), las diez, igual: de una vez y del mismo árbol** (`2638a431`), antes de la ronda, que las
+graba de aquí; todas dicen la 9.0, con sus módulos de `bpstdlib` (18; las STM32, 17), y en cada `_merged` de las
+ESP32 la aplicación es, en 0x10000, byte a byte la del build. `sha256sum -c SHA256SUMS.txt`: 11 OK.
 
 Desde V7 LVGL, el motor de la GUI, no va en ninguna imagen —la P4 y la DK2 llevan en la
 suya sólo el driver de su panel; la C5 y la C6, ni eso—: llega en los packs de la GUI, que
