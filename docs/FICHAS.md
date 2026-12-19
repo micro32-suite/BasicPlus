@@ -3219,6 +3219,46 @@ mantiene sola.»*
 - **Falta:** en las pruebas finales, con el ZIP nuevo, `SqlDemo` en una placa ARM y en una RISC-V, igual que en el
   micro simulado, y en su log, «1 bloque nativo desde el propio .mod».
 
+#### 🔵 `#1026` — con la flash llena, borrar un fichero colgó la Nucleo: una aserción de littlefs (`lfs.c:263`); y en la STM32, una aserción de la C deja la placa colgada, sin reiniciarse ni decir nada (abierta el 19-dic, en las pruebas finales · **hecha** el 19-dic: runtime `ced2fca`; falta verla en la Nucleo)
+
+- **Visto** (19-dic, la tanda de 45 en la Nucleo, con la imagen del ZIP de la 9.0): `ListDirGrande` DIFIERE (su
+  `IOError` al escribir el fichero 194: el FS, lleno), y después `DosBarras` y `ModuloPrincipal`, ERROR («PUT sin
+  respuesta»): la placa, colgada.
+- **Por SWD, sin reiniciarla:** el PC, en el `_exit` de `syscalls.c` (un `while (1) {}`); la pila: `abort` ←
+  `__assert_func` (`lfs.c:263`, en `lfs_bd_prog`: «pcache->block == ((lfs_block_t)-1)») ← el commit y la
+  compactación de littlefs ← `lfs_remove` ← el DEL del cable (`repl_del`). La imagen, la del ZIP, byte a byte; la
+  caché de programación de littlefs, a medias (el bloque 9), y su lookahead, vacío: el FS, lleno. Con un reset por el
+  pin, HELLO 9.0 y el FS al 100 %; en el log, la `IOError` de la prueba, y de la aserción, nada.
+- **Por qué:** un fallo de littlefs 2.11 (su issue #760, abierta desde 2022; para su mantenedor, «a known but low
+  priority issue»). Con el FS lleno, un directorio que se tiene que partir no encuentra bloque, la compactación que
+  intenta en su lugar no cabe, y `lfs_dir_compact` devuelve NOSPC con su caché de programación a medio escribir; el
+  commit siguiente, a otro bloque, salta en la aserción. Lo arregla su PR #1257 (del 14-dic, sin revisar ni
+  publicar): soltar esa caché antes de devolver el error. Reproducido en el PC con la geometría de la Nucleo: con 40
+  a 50 ficheros de 3000 B en `/app`, la aserción; con el parche, nada se pierde.
+- **Y dos más, vistos al analizarlo:** (1) a un fichero nuevo que no cabe, littlefs no le dice NOSPC sino
+  NAMETOOLONG (en `lfs_file_opencfg`), y la placa contestaba «nombre demasiado largo» con el FS lleno; y (2) en la
+  STM32, una aserción de la C (`__assert_func` de newlib → `abort` → `_exit`, un bucle) deja la placa colgada: sin el
+  perro, sin reinicio y sin una línea en el log, al revés que un HardFault (V8). En la Pico, la del SDK la escribe por
+  el cable y acaba en un HardFault: el log dice «HardFault», no la aserción. (Las ESP32: pánico y reinicio, con su
+  causa en el log.)
+- **Decidido** (Eduardo, 19-dic, a lo propuesto: *«OK al parche de 1026»*): (a) el parche del PR #1257 en nuestra
+  copia de littlefs, marcado y anotado en su README; (b) en `fs_lfs.c`, un NAMETOOLONG al crear un fichero cuyo
+  nombre cabe es «sin espacio»; (c) en la STM32, la aserción, al camino fatal (el perro, la aserción en el log y el
+  reinicio), y en la Pico, la aserción en el log; y (d) sus pruebas: la del PC, en la red; `prueba.fallo=2`; y en la
+  Nucleo, con la imagen nueva, la misma tanda. Y lo que eso trae: imágenes nuevas, un ZIP de prueba nuevo y las
+  pruebas finales otra vez (Eduardo: *«las pruebas yo las detendría»*).
+- **Hecho** (19-dic), runtime `ced2fca`: (a) las diez líneas del PR, cada una con `// V9 #1026: el PR #1257`, y
+  la nota en `third_party/README.md`; (b) `abrir_creando`, en las cinco aperturas de `fs_lfs.c` que crean; (c)
+  `__assert_func` y `abort` en `platform_stm32.c`, para los dos proyectos (el `_exit` de `syscalls.c` no se toca: lo
+  genera CubeIDE), y `__assert_func` en la Pico, por su `bpvm_pico_panic`; `prueba.fallo=2`, en la STM32 y en la
+  Pico; y (d) `test-lfslleno`, en la red: A, littlefs con la geometría de la Nucleo, de 40 a 50 ficheros; B, la
+  fachada (el camino del DEL de la placa) y el motivo: 60 «ok». Los controles: con el `lfs.c` de antes, la aserción
+  mata el proceso; con el `fs_lfs.c` de antes, los seis motivos, NAME_TOO_LONG. Las demás pruebas del FS, en verde
+  (con la inyección de fallos de littlefs: todos los cortes y los bloques malos). La Pico y la Nucleo compilan, y en
+  sus ELF, `__assert_func` es el nuestro.
+- **Falta:** con las imágenes nuevas, en la Nucleo, la tanda (su FS, lleno desde el cuelgue, se limpia antes) y
+  `prueba.fallo=2`: la aserción en el log, el reinicio y el arranque siguiente sin autorun.
+
 #### 🧊 `#1027` — al grabar un pack, cada `.mod` lleva los nativos de todas sus familias, y en la placa sólo sirve el de su micro (abierta el 19-dic, de `#1025` · 🧊 **para V10**)
 
 - **Hoy** (desde `#1025`): el nativo de un pack va dentro de su `.mod`, un bloque por familia (en el `SQLite.mod`, el
