@@ -43,9 +43,10 @@
 >   en los dos idiomas) y en `PENDIENTES.md`.
 > - **Sin ver:** la luz de la S31 con el PWM primero (se lo pedí a Eduardo) y la de la P4 con `#1023`; las imágenes de
 >   la S3, la C3, la C5, la C6, la P4 y la P4X, compiladas a las 17:10 con lo de hoy, sin grabar.
-> - **Lo que acecha:** la última red entera de este diario es la del 16-dic, y hoy cambió el compilador (`#1017`): va
->   la primera en las pruebas finales. El micro simulado (`bpvm-sim.exe`) es del 17-dic, de antes de lo de hoy en la
->   VM-C (y con LVGL: antes de la red, `make GUI=1 LVGL=0` y `… sim`).
+> - **Lo que acecha:** la red entera pasó con `#1017`, en VERDE (27:20, acabada a las 14:13); los jars son de las
+>   14:15, rehechos después: va la primera en las pruebas finales. El micro simulado (`bpvm-sim.exe`) es del 17-dic,
+>   de antes de lo de hoy en la VM-C (y con LVGL: antes de la red, `make GUI=1 LVGL=0` y `… sim`). *(Corregido el
+>   19-dic: aquí decía que la última red era la del 16-dic.)*
 > - **Mañana** (Eduardo: *«Las pruebas finales las empezamos mañana»*): las pruebas finales, con las cuatro fichas que
 >   quedan abiertas en V9 (`#959`, `#982`, `#934` y `#1013`), y publicar.
 
