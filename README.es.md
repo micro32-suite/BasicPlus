@@ -263,7 +263,7 @@ bpgenvm-c/build/bpgenvm-c --libdir=bpstdlib samples/Blink.mod
 
 # 4. (Opcional) el IDE
 mvn -f toolchain/BpIde/pom.xml package
-java -jar toolchain/BpIde/target/BpIde-8.5.jar
+java -jar toolchain/BpIde/target/BpIde-9.0.jar
 ```
 
 Los firmwares se compilan con sus toolchains habituales (pico-sdk + ninja,

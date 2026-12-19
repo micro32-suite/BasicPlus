@@ -755,7 +755,7 @@ Formatting also wipes the `Stdlib.pack`: it goes first.
 
 ## Which version is on my board?
 
-On connecting, the IDE says it in the panel's bar: «bpvm-esp32p4, image 8.5».
+On connecting, the IDE says it in the panel's bar: «bpvm-esp32p4, image 9.0».
 If it is not the installation's, it warns in the Console and says what
 to do: with an older image, new things may not link or not work, and you flash this
 package's; if the image is newer, bring the installation up to date. An image

@@ -741,7 +741,7 @@ también el `Stdlib.pack`: va el primero.
 
 ## ¿Qué versión tengo en la placa?
 
-Al conectar, el IDE lo dice en la barra del panel: «bpvm-esp32p4, imagen 8.5».
+Al conectar, el IDE lo dice en la barra del panel: «bpvm-esp32p4, imagen 9.0».
 Si no es la de la instalación, lo avisa en la Consola y dice qué hacer: con una
 imagen más vieja, lo nuevo puede no enlazar o no ir, y se graba la de este
 paquete; si la imagen es más nueva, se pone al día la instalación. Una imagen

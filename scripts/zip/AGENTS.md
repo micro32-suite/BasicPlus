@@ -118,7 +118,7 @@ Files on the PC: only inside the folder the user allowed.
   cannot start it: use PowerShell; on Linux, `@INSTALACION@bpide --ia=<…>`). The IDE first asks the user, and writes
   how it went in one line of its output, always in English: `[ia] AI server at …, its folder: …` if allowed, another
   `[ia] …` line if not. Then connect (or reconnect).
-- **Connecting says the version of the board's firmware** (`image 8.5`) and warns if it is not this installation's; one
+- **Connecting says the version of the board's firmware** (`image 9.0`) and warns if it is not this installation's; one
   that does not say it is older than 8.5 (`image earlier than 8.5`). With an older one, new things may not link or not
   work: the user has to flash this installation's (`@INSTALACION@docs/en/INSTALAR_FIRMWARE.md`).
 - **A board keeps its standard library** (its `Stdlib.pack`), and the IDE does not upload a library the board already

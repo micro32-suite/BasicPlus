@@ -47,7 +47,7 @@ del proyecto.
 
 ```sh
 mvn -f toolchain/BpIde/pom.xml package
-java -jar toolchain/BpIde/target/BpIde-8.5.jar     # o bpide.bat, en la raíz (cambia antes su ruta)
+java -jar toolchain/BpIde/target/BpIde-9.0.jar     # o bpide.bat, en la raíz (cambia antes su ruta)
 ```
 
 Abre `samples/blink.bp`, botón **Compilar**, menú **Ejecutar** — la salida

@@ -190,7 +190,7 @@ responde con `HELLO_REPLY` antes de aceptar ningún otro mensaje.
  "protoVersion":1,
  "serverName":"bpvm-pico",
  "serverBuild":"May 24 2026 12:23:07",
- "version":"8.5",
+ "version":"9.0",
  "capabilities":["META","FILES","TERMINAL","DEBUG","PACKS","BOOTSEL"]}
 ```
 
