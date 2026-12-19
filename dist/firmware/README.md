@@ -56,6 +56,14 @@ la 8.5 y que sus módulos embebidos sean los de `bpstdlib` lo comprueba
 graba de aquí; todas dicen la 9.0, con sus módulos de `bpstdlib` (18; las STM32, 17), y en cada `_merged` de las
 ESP32 la aplicación es, en 0x10000, byte a byte la del build. `sha256sum -c SHA256SUMS.txt`: 11 OK.
 
+**Y otra vez el 19-dic, por `#1026`, las diez de una vez y del mismo árbol** (runtime `2305510`): la ronda las
+grababa desde las 12:00, y en la Nucleo, con la flash llena, el DEL de un fichero colgó la placa (una aserción de
+littlefs; y en la STM32, una aserción de la C dejaba la placa colgada y callada). Con su arreglo, imágenes nuevas
+para las doce placas y la ronda otra vez desde el principio (Eduardo: *«las pruebas yo las detendría»*). Las
+comprobaciones, las de la mañana: todas dicen la 9.0, con sus módulos de `bpstdlib` (18; las STM32, 17); en cada
+`_merged` de las ESP32, la aplicación, en 0x10000, byte a byte la del build; `sha256sum -c SHA256SUMS.txt`: 11 OK (el
+firmware de la C6 de la P4, el mismo).
+
 Desde V7 LVGL, el motor de la GUI, no va en ninguna imagen —la P4 y la DK2 llevan en la
 suya sólo el driver de su panel; la C5 y la C6, ni eso—: llega en los packs de la GUI, que
 no se sellan aquí. Viven en `packs/` y los vigila el empaquetador
