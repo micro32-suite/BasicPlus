@@ -10,21 +10,23 @@ This page goes through them all: what each one checks, how many cases it has and
 
 ## By the numbers
 
-Measured on 26 and 27 November 2026, in the pre-release check of 8.5 (the net and the compiler's tests, on the 26th; the boards, on the 27th). The numbers are redone each time a version is published.
+Measured on 19 and 20 December 2026, in the pre-release check of 9.0 (the boards, on the 19th; the net and the compiler's tests, on the 20th). The numbers are redone each time a version is published.
 
 | Test | What it checks | Result |
 |---|---|---|
-| The corpus, on both VMs | 221 programs: the same output, byte for byte | 221 of 221 |
-| … in MOD8 | the same ones, compiled to MOD8, the module format before MOD9 | 212 of 212 (9 use what only the new format has) |
-| … with two worker threads | the same ones, with two worker threads at once | 221 of 221 |
+| The corpus, on both VMs | 249 programs: the same output, byte for byte | 249 of 249 |
+| … in MOD8 | the same ones, compiled to MOD8, the module format before MOD9 | 239 of 239 (10 use what only the new format has) |
+| … with two worker threads | the same ones, with two worker threads at once | 249 of 249 |
+| … in English | the same ones, with both VMs in English | 248 of 248 (1 compares its errors with the Spanish texts) |
+| … written in JC | the same ones, written in JC: the output they give in BP | 247 of 247 (2 use what JC does not have: a `for` step in a variable) |
 | The V6 capsule | 59 programs compiled by the published V6 compiler | 59 of 59 |
-| The C tests | inside the C VM | 117 of 117 |
-| The simulated micro · shadowing · the version rule | the IDE's simulator · the order in which modules are looked up · module versions | 16 · 15 · 9, all |
-| The compiler and the Java VM | their own tests | 463 and 75, all |
-| All the samples | 421 sample programs, compiled | 421 of 421 |
-| The error programs | 40 programs that must fail, with what each error says | 165 of 165 |
-| The documentation's examples | every code snippet in the manuals, compiled | 381 of 381, and 80 JC modules |
-| The test round on the boards | 28 programs on all eleven boards, with the image that is published and its packs | as on the PC, except for what differs on purpose |
+| The C tests | inside the C VM | 138 of 138 |
+| The simulated micro · shadowing · the version rule | the IDE's simulator · the order in which modules are looked up · module versions | 18 · 15 · 9, all |
+| The compiler and the Java VM | their own tests | 509 and 98, all |
+| All the samples | 455 sample programs, compiled | 455 of 455 |
+| The error programs | 44 programs that must fail, with what each error says | 181 of 181 |
+| The documentation's examples | every code snippet in the manuals, compiled | 406 of 406, and 80 JC modules |
+| The test round on the boards | 45 programs on all twelve boards, with the image that is published and its packs | as on the PC, except for what differs on purpose and, on the Nucleo, one that does not fit in its file system |
 | The endurance test | 48 hours straight, on four boards (for V8) | without a single error or reboot |
 
 ## The golden rule: two machines, the same output
@@ -41,7 +43,7 @@ No change to the virtual machines, the compiler or the standard library goes in 
 
 ### The corpus, on both VMs
 
-221 programs — the samples, and many written while fixing a bug, so that it does not come back — are compiled and run on both VMs, and their output has to be identical. And twice more: compiled to MOD8, the module format before MOD9, because the VMs still load it, and with two worker threads at once, because the same program has to say the same thing with one as with two. And the corpus grows with each version: in V7 there were 149 programs; today, 221.
+249 programs — the samples, and many written while fixing a bug, so that it does not come back — are compiled and run on both VMs, and their output has to be identical. And four more times: compiled to MOD8, the module format before MOD9, because the VMs still load it; with two worker threads at once, because the same program has to say the same thing with one as with two; with both VMs in English, which also have to say the same thing in the other language; and written in JC, which have to print what they print in BP. And the corpus grows with each version: in V7 there were 149 programs; in 8.5, 221; today, 249.
 
 ### What came before keeps working
 
@@ -53,10 +55,10 @@ No change to the virtual machines, the compiler or the standard library goes in 
 
 ### Inside the C VM
 
-117 tests written in C exercise what a sample program cannot reach: the debugger core (pauses, steps, a Stop at a breakpoint, several threads), the native functions compiled to C against their interpreted version (a single one of those tests makes 494 comparisons), the filesystems and the SD card, the flash, the garbage collector, the threads and their scheduler, the packs and tight memory. Alongside them:
+138 tests written in C exercise what a sample program cannot reach: the debugger core (pauses, steps, a Stop at a breakpoint, several threads), the native functions compiled to C against their interpreted version (a single one of those tests makes 494 comparisons), the filesystems and the SD card, the flash, the garbage collector, the threads and their scheduler, the packs and tight memory. Alongside them:
 
 - **The stress tests:** the object table growing without end, a tight heap with one, two and four worker threads on both VMs, and threads yielding their turn to one another. On 15 November they caught a race: two threads ran out of room in the object table at the same time; one of them collected the garbage, and when the other tried again, the other threads had already used up the freed space, and it gave up with a false «out of memory». Now, before giving up, that thread collects the garbage itself.
-- **The simulated micro,** the one the IDE uses when there is no board: it is built and tested with its 16 cases.
+- **The simulated micro,** the one the IDE uses when there is no board: it is built and tested with its 18 cases.
 - **Shadowing:** the order in which modules are looked up (the program's folder, the library, the packs) is the same on both VMs, and if one of your modules shadows one in the library, you are warned. 15 cases.
 
 ## The tests that test the tests
@@ -67,18 +69,18 @@ And two rules: a test that is skipped counts as a failure, and so does one that 
 
 ## The compiler
 
-- **Their own tests:** 463 for the compiler and 75 for the Java VM.
-- **The error programs.** 40 programs that must fail, with 165 checks. Failing is not enough: each error has to say what it is supposed to say. If one that should fail starts compiling, a rule of the language has been lost; if the message changes, the diagnosis has got worse — or better, and then it is updated deliberately.
-- **All the samples:** the 421 sample programs are compiled with today's compiler. While V6 was being prepared, this sweep found six published samples that no longer compiled.
-- **The documentation.** Every example in the manuals is compiled (381 BP snippets and 80 JC modules, across 29 pages): an example that does not compile is a documentation bug, and a line the manual shows as an error (`// compile error: …`) has to produce it. And when the package is put together, it is checked that no link in the help is left broken.
+- **Their own tests:** 509 for the compiler and 98 for the Java VM.
+- **The error programs.** 44 programs that must fail, with 181 checks. Failing is not enough: each error has to say what it is supposed to say. If one that should fail starts compiling, a rule of the language has been lost; if the message changes, the diagnosis has got worse — or better, and then it is updated deliberately.
+- **All the samples:** the 455 sample programs are compiled with today's compiler. While V6 was being prepared, this sweep found six published samples that no longer compiled.
+- **The documentation.** Every example in the manuals is compiled (406 BP snippets and 80 JC modules, across 29 pages): an example that does not compile is a documentation bug, and a line the manual shows as an error (`// compile error: …`) has to produce it. And when the package is put together, it is checked that no link in the help is left broken.
 
 ## On the boards
 
 ### The test round
 
-Before a release, each board is flashed with the image from the ZIP that is about to be published — the same one you will install — and is put through the test round: a series of programs that run on the PC and on the board. The PC's output is the reference, and the board's has to match it, except for what differs on purpose (a filesystem with no modification date, or a screen test on a board that has no screen). For V7, 50 programs on ten boards; for V8, in the final batch of 18 November, the 24 new programs on nine boards of three architectures: ARM, Xtensa and RISC-V; on the 19th, on the new board, the ESP32-P4X; and on the 20th, on the P4 kit: all eleven. For 8.5, on 27 November, 28 programs on all eleven, each with its packs burnt by the IDE, with the installation's scripts.
+Before a release, each board is flashed with the image from the ZIP that is about to be published — the same one you will install — and is put through the test round: a series of programs that run on the PC and on the board. The PC's output is the reference, and the board's has to match it, except for what differs on purpose (a filesystem with no modification date, or a screen test on a board that has no screen). For V7, 50 programs on ten boards; for V8, in the final batch of 18 November, the 24 new programs on nine boards of three architectures: ARM, Xtensa and RISC-V; on the 19th, on the new board, the ESP32-P4X; and on the 20th, on the P4 kit: all eleven. For 8.5, on 27 November, 28 programs on all eleven, each with its packs burnt by the IDE, with the installation's scripts. For 9.0, on 19 December, 45 programs on all twelve, with the new one, the ESP32-S31.
 
-What the test round catches, the PC does not see. In the batch of 15 November, the new ESP32-C6 image had moved its memory block by 4 KB, and the graphical interface engines would not load until their packs were burned again.
+What the test round catches, the PC does not see. In the batch of 15 November, the new ESP32-C6 image had moved its memory block by 4 KB, and the graphical interface engines would not load until their packs were burned again. And in the one for 9.0, the Nucleo, with its file system full, hung when deleting a file: a bug in littlefs, the file system library, fixed before publishing.
 
 ### The endurance test
 
@@ -127,4 +129,4 @@ The test round (`bpgenvm-c/tools/tanda.py`) and the endurance test need boards; 
 
 If you find a bug, [tell us](https://github.com/micro32-suite/BasicPlus/issues): it is the best help there is.
 
-Measured on 26 and 27 November 2026, for 8.5. The numbers are redone in the pre-release check of each version.
+Measured on 19 and 20 December 2026, for 9.0. The numbers are redone in the pre-release check of each version.

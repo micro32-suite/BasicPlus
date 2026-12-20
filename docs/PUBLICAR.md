@@ -1,4 +1,4 @@
-# Checklist de publicación — Micro32 Suite v8.5 (BasicPlus)
+# Checklist de publicación — Micro32 Suite v9.0 (BasicPlus)
 
 Doc de mantenedor (no enlazado desde la portada). Los repositorios públicos **ya existen**:
 `micro32-suite/BasicPlus` (hasta la V8.1, `legio-e/BasicPlus`), con `micro32-suite/toolchain` y
@@ -51,6 +51,34 @@ una suma, una cosa que verificar.**
 ⚠️ Si algún día se vuelven a soltar, hay que revisar `docs/INSTALAR_FIRMWARE.md`
 (las dos versiones): dice de dónde se saca la imagen, y esa frase depende de esta
 decisión.
+
+---
+
+## ✅ PRE-FLIGHT DE V9.0 (pasado el 19 y el 20-dic)
+
+Lo de V9: los diez hitos y las sueltas de `docs/FICHAS.md`, sin ninguna ficha de V9 abierta (lo demás, a V10). Las
+placas, el 19-dic, con las imágenes de `dist/firmware` y los packs del ZIP de prueba; lo que no necesita placas, otra
+vez el 20-dic, sobre el árbol de `23e06956` (toolchain `ccb8005`, runtime `2305510`). Como en la 8.5, esta tabla,
+completa, entra en el commit de después de la etiqueta.
+
+| comprobación | resultado |
+|---|---|
+| Suites `lexer-java` · `miVM` | 20-dic: **509/509** · **98/98** (contadas en `surefire-reports`) |
+| `compat/compat.sh check` | 20-dic, con la 9.0: **VERDE** en 29:13 —paridad 249/249 en MOD9, 239 y 10 SKIP en MOD8, 249/249 con dos workers; en inglés 248 y 1 SKIP; en JC 247 y 2 SKIP (los 13 SKIP, los mismos que en la red del 19-dic); C 138/138 (con `test-lfslleno`, de `#1026`); cápsula V6 59; sim 18/18, sombra 15/15, norma 9/9; C# 63; el estrés, `packs-abi` (6 nativos, ABI 9) y la stdlib embebida (pico 18, esp32 18, stm32 17), con la versión de las imágenes y la del producto, la 9.0; ninguna línea `!! stderr:`— |
+| `samples_sweep.py` | 20-dic: **455 OK, 0 FALLO** (56 fuera; los 2 avisos de import omitido de siempre); `bp test` sobre `samples/pruebas`, todas bien |
+| `h13-errores.sh` | 20-dic: **181/181** |
+| `doc_frags.py` · `enlaces_docs.py` | 20-dic: **0 FALLO** en 29 documentos —919 bloques; 406 de BP compilados (225 OK, 178 trozos, 3 errores esperados) y **80** módulos de JC—; los enlaces internos, **1 985** en 99 documentos, y 0 rotos en lo que se publica (los 3 de `V4_IDEAS.md` de siempre) |
+| `seo_paginas.py --comprobar` · `docs_md.py --comprobar` | 20-dic: por cambiar, 0 (21 páginas) · los 11 ficheros, al día |
+| Las **10** imágenes en `dist/firmware/` (y el firmware de la C6: 11 ficheros) | 19-dic, por la tarde: las diez de una vez, con `#1026` (`90e91939`, runtime `2305510`); `sha256sum -c`, **11 OK** (otra vez el 20-dic); `check_mods_embebidos.py --imagenes`: todas dicen **la 9.0** y llevan los módulos de `bpstdlib` (18; las STM32, 17) |
+| Los **5** packs | 19-dic: `Gui`, `GuiMini` y `DriverSpi`, rehechos con el compilador de la 9.0: entrada a entrada, los de la 8.5 salvo el sello de `Core` en cada `.mod` (su interfaz, `8032dedb` → `29491c4e`; con un dueño MOD9, sólo un aviso: §13.5 de `MOD_FORMAT.md`). `SQLite`, con `bp build` y su AOT regenerado, después de `#1025`: el nativo, dentro de su `.mod`, y sin `.mdn` sueltos. El `Stdlib.pack`, del 16-dic: sus 40 módulos, byte a byte los de `bpstdlib` (`compat/stdlib_pack.sh`, otra vez el 20-dic) |
+| `tanda.py` en las placas | 19-dic, dos rondas. La primera (`compat/informes/lote_v9_19dic.md`), con las imágenes de la mañana, sacó `#1025` y `#1026`, arreglados ese día. La segunda (`lote_v9_19dic_b.md`), las **doce**, cada una con su imagen de `dist/firmware` y sus packs grabados por los guiones del IDE del ZIP de prueba (los lanzaba la IA; el formateo lo confirmaba Eduardo); la tanda de 45, sin un ERROR: en las siete con pantalla, 38 idénticas, 5 por aserciones y 2 no-peta (`MachineId` y `GuiShot`); en la Pico 2, la Metro y la C3, 37, 5 y 1, y las 2 de pantalla, saltadas; en la S3, además, las 2 nativas (Xtensa, sin motor); y en la Nucleo, en dos mitades, 36, 5 y 1, las 2 de pantalla saltadas y `ListDirGrande` DIFIERE (no cabe en su FS: ahora, en `PLACAS.md`). Las siete capturas, miradas (en las de 240×320 el programa se solapa, como en la 8.5). Los once guiones, corridos en una placa suya (`#891`) |
+| Micro simulado y VM-C con LVGL | 19-dic: `make aot-sqlite`, `make sim LVGL=1 SQLITE=1` y `make LVGL=1`: **2 075** `lv_` y **300** `sqlite3_` en el simulado (los 279 distintos, los mismos que en la 8.5); la VM-C, 2 075 `lv_`. Después, `make` y `make sim`, al sabor de la red (`gui1-lvgl0`). Para el ZIP final, otra vez: … |
+| Capturas del IDE | 19-dic: `capturas.py --placa COM4`, las 14 (la Metro con la 9.0): sólo cambia de verdad el INFO, que dice la 9.0 (`f18546a7`); las demás, ruido (un tiempo, el cursor, la barra de título de Windows): se quedan las del 17 y el 18-dic |
+| Binarios de Linux | 19-dic, 14:39: `linux_bin.py`, en la Ubuntu 22.04 de WSL: `bpgenvm-c` y `bpvm-sim` con la ventana, x86-64, glibc 2.34 o posterior, de las fuentes de la segunda ronda |
+| El ZIP de prueba, en una carpeta limpia | 19-dic, por la tarde: `Micro32-Suite-9.0-prueba.zip`, 44 MB (45 862 011 B), sha256 `9a2884cc…`, 945 entradas, sus guardianes en verde, también el de Linux (la Ubuntu 22.04.5 de WSL, glibc 2.35: `unzip` con los permisos, `bp run` con las dos VMs y una GUI sin pantalla, y `bp test`); desplegado en `C:\tmp\prueba_Ia\v90b`: con su IDE, los packs de las doce. (El de la mañana, `ba9fbcb0…`, con la primera ronda.) Las pruebas manuales del IDE, de Eduardo, el 20-dic, con éste: lo que salió, `#1030` (el árbol de la placa y una carpeta de nombre largo), a V10 y documentado en las notas y en `PENDIENTES.md` (Eduardo: *«Ok, podemos publicar como está»*) |
+| `pruebas.html`, las notas y las portadas | 20-dic: `pruebas.html` con estos números, en los dos idiomas (y su cabecera, «las doce placas»); la descarga, para Windows y Linux, en `llms.txt` y en los README de los submódulos; las notas de la 9.0, vistas por Eduardo (*«OK, vale perfectamente»*), en `RELEASES.md`, y `#1030`, también en `PENDIENTES.md`; las cuatro portadas (la insignia, la tarjeta de las notas, las doce placas, el ZIP de Windows y Linux, el párrafo de la 9.0 y el «Estado» de los README) y su guarda: **4 OK** —18 838 / 19 414 / 29 090 / 28 829 B; 22 / 22 / 7 / 7—; las cabeceras, al día (`seo_paginas`, 0 por cambiar; `docs_md`, los 11 al día); los enlaces internos, 1 993 en 99 documentos, sin rotos en lo que se publica |
+| ZIP montado y verificado por dentro | … |
+| Publicación | … |
 
 ---
 
@@ -544,24 +572,24 @@ abrió el fichero: se miró que «anunciara V5», y lo anunciaba. Por eso:
       `docs/` a propósito (para que no viaje en el ZIP). Si lo quieres en la web,
       hay que copiarlo o enlazarlo a mano.
 
-## 4 · Release v8.1
+## 4 · Release v9.0
 
-- [ ] Las etiquetas `v8.1`, en los tres (arriba, «la suite»): `toolchain` y `runtime` sobre los commits a los
+- [ ] Las etiquetas `v9.0`, en los tres (arriba, «la suite»): `toolchain` y `runtime` sobre los commits a los
       que apunta BasicPlus, y BasicPlus sobre el suyo; y el push de dentro afuera.
 - [ ] Cuerpo de la release: **bilingüe, español y luego inglés**, con el molde de la
-      anterior (`dist/release-v7.0.md`; el de V8, `dist/release-v8.0.md`): intro ·
-      Lo nuevo · **Al actualizar** · Descarga (tabla de las **ocho** imágenes +
-      `sha256` del ZIP) · Documentación · Limitaciones. El título, «BasicPlus v7.0»:
+      anterior (`dist/release-v8.5.md`): intro ·
+      Lo nuevo · **Al actualizar** · Descarga (tabla de las **diez** imágenes +
+      `sha256` del ZIP) · Documentación · Limitaciones. El título, «Micro32 Suite v9.0»:
       sin lema (Eduardo, 13-oct; las anteriores lo llevaban).
       ⚠️ **No es un copia-pega de `RELEASES.md`**: aquel es sólo español y va por
       temas, no por release. Esto se escribió mal en el checklist y se descubrió el
       22-ago comparando con lo que V4 publicó de verdad.
       ℹ️ El enlace «English below ↓» de la primera línea no salta: GitHub no pone
       anclas a los encabezados de una release (visto en v7.0; en v6.0, igual).
-- [ ] `gh release create v8.1 dist/Micro32-Suite-8.1-win.zip --repo micro32-suite/BasicPlus
-      --title "Micro32 Suite v8.1" --notes-file dist/release-v8.1.md` — **el ZIP y nada
-      más** (ver arriba: las imágenes van dentro). Hasta V8.0, `BasicPlus-X-win.zip` y
-      «BasicPlus vX».
+- [ ] `gh release create v9.0 dist/Micro32-Suite-9.0.zip --repo micro32-suite/BasicPlus
+      --title "Micro32 Suite v9.0" --notes-file dist/release-v9.0.md` — **el ZIP y nada
+      más** (ver arriba: las imágenes van dentro). Hasta la 8.5, `Micro32-Suite-X.Y-win.zip`;
+      hasta V8.0, `BasicPlus-X-win.zip` y «BasicPlus vX».
 - [ ] Comprobar desde la propia release: descargar el ZIP y verificar el
       `sha256` contra el que anotaste al montarlo.
 

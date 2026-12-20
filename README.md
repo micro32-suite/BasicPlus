@@ -71,17 +71,18 @@ one syntax to the other.
 
 </details>
 
-## Try it (Windows, nothing to build)
+## Try it (Windows or Linux, nothing to build)
 
 1. Have **Java 8 or later** installed.
-2. Download **`Micro32-Suite-8.5-win.zip`** from the
+2. Download **`Micro32-Suite-9.0.zip`** from the
    [latest release](https://github.com/micro32-suite/BasicPlus/releases/latest)
    and unzip it anywhere.
-3. Run **`bpide.bat`**. Open `samples/blink.bp`, press **Compile** and then
-   **Run**: the output shows up in the console. For the graphical interface, do
-   the same with `samples/GuiColorDemo.bp`, using **Run Window**.
+3. Run **`bpide.bat`** (on Linux, **`./bpide`**). Open `samples/blink.bp`, press
+   **Compile** and then **Run**: the output shows up in the console. For the
+   graphical interface, do the same with `samples/GuiColorDemo.bp`, using
+   **Run Window**.
 4. Or from the command line, in the same folder: **`bp run samples/blink.bp`**
-   compiles and runs, and `bp help` tells the rest.
+   (on Linux, `./bp`) compiles and runs, and `bp help` tells the rest.
 
 No board is needed to start. When you have one, the ZIP also carries the ten
 firmware images and the packs: **[Installing the
@@ -117,7 +118,7 @@ the **Run on Device** button does the rest.
   interpreter on compute kernels.
 - **Two syntaxes, one compiler**: BasicPlus, and **JC** for those who come from
   Java or C#.
-- **Tested on real hardware**: the 8.5 test round passed on all eleven boards,
+- **Tested on real hardware**: the 9.0 test round passed on all twelve boards,
   and, for V8, four of them ran a program that touches everything for 48 hours
   in a row, without a single error or restart. Every test, with its numbers, in
   **[How BasicPlus is tested](https://micro32-suite.github.io/BasicPlus/en/pruebas.html)**.
@@ -338,13 +339,15 @@ In **English** and **[Spanish](README.es.md)**, also on the
 
 ## Status
 
-**Version 8.5** (November 2026). V1 proved the idea; V2 hardened and broadened
+**Version 9.0** (December 2026). V1 proved the idea; V2 hardened and broadened
 it; V3 gave it a face; V4 fixed its foundations; V5 gave it somewhere to put
 things; V6 put the microcontroller code in order; V7 left one image per micro;
 **V8 connects it**: WiFi and Bluetooth, JC and one more board, the ESP32-P4X.
 V8.1 changed nothing in the product: it reorganized the project as a suite;
 **8.5 hands it to an AI**: the IDE speaks MCP, and an AI can program a board
-directly.
+directly; and **9.0, the devices**: I2C, SPI and UART, also in software,
+through the PIO and on the PC; one more board, the ESP32-S31; and the IDE, in
+English and in Spanish, and on Linux too.
 
 Each version, in the [releases](https://github.com/micro32-suite/BasicPlus/releases)
 and the [release notes](docs/RELEASES.md) *(Spanish)*.

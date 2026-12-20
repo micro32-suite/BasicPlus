@@ -1,8 +1,128 @@
 # Notas de versión — BasicPlus
 
 > Borrador del cuerpo de la *release* de GitHub. La etiqueta propuesta es
-> `v8.5` (v1 cerró en `v1.0`, v2 en `v2.0`, v3 en `v3.0`/`v3.0.1`, v4 en `v4.0`, v5 en
-> `v5.0`, v6 en `v6.0`, v7 en `v7.0`, v8 en `v8.0`, la suite en `v8.1`). Ajusta versión/fecha al publicar.
+> `v9.0` (v1 cerró en `v1.0`, v2 en `v2.0`, v3 en `v3.0`/`v3.0.1`, v4 en `v4.0`, v5 en
+> `v5.0`, v6 en `v6.0`, v7 en `v7.0`, v8 en `v8.0`, la suite en `v8.1`, la IA en `v8.5`). Ajusta versión/fecha al
+> publicar.
+
+---
+
+## v9.0 — diciembre 2026 · los dispositivos
+
+Nueva versión, la 9.0. Lo principal son los dispositivos: el I2C, el SPI y la UART tienen ahora una clase base, y se
+usan igual por el periférico del micro, por software (el I2C y el SPI), por la PIO de la Pico 2 o, la UART, desde un
+puerto serie del PC. Y un programa puede usar todas las UART del micro, menos la del cable del IDE.
+
+Además, una placa nueva, la ESP32-S31 con su pantalla; el IDE y los mensajes, en inglés y en español; y el IDE,
+también en Linux. Y la IA, que en la 8.5 aprendió a programar la placa, ahora también la depura.
+
+### Los dispositivos
+
+- **Una clase base por bus**, como el I2C de la 8.5: `Spi.SPI` y `Uart.UART`. Pasar del periférico a otra forma de
+  hacerlo es cambiar el constructor.
+- **El SPI por software** (`modSoftSpi.SoftSPI`), en los pines que quieras; y `bus.openDevice(cs, baudrate, mode)` para
+  cada dispositivo del bus.
+- **La PIO de la Pico 2 y la Metro** (`modPio`): programas cortos en sus máquinas de estados; y encima, `PioSPI`,
+  `PioI2C` y `PioUART`, con las mismas bases ([referencia, §14.5b](referencia.html#stdlib-pio)).
+- **La UART del PC** (`modPcUart.PcUART`): un puerto serie de Windows o de Linux, por su nombre, con los mismos métodos
+  que la del micro.
+- **Todas las UART del micro**, también las de bajo consumo (la LP UART de las ESP32 y la LPUART1 de las STM32). El IDE,
+  `bp placa info` y la IA dicen cuántas tiene cada placa y cuáles.
+- **La UART, más completa:** se crea abierta o no (`open()`, `close()`, `isOpen()`), se cambia con `configure()`, toma
+  sus pines por defecto de la placa (su ENV) o del micro, y comprueba y reserva los suyos. En las ESP32, el RS-485: ella
+  maneja el pin de dirección.
+- **Los streams** (`IO.InputStream` e `IO.OutputStream`): los dan las UART y los sockets TCP.
+- **El NeoPixel de la Pico 2 y la Metro**, hasta 12 tiras.
+
+### Las placas
+
+- **La ESP32-S31** (la Waveshare ESP32-S31-Touch-LCD-4.3C): la pantalla de 800 × 480 con su táctil, la SD, el sonido,
+  la WiFi y el Bluetooth; con su imagen y sus dos guiones. Ya son doce placas, con diez imágenes
+  ([las placas y sus pines](PLACAS.md)).
+
+### El IDE y las herramientas
+
+- **En inglés y en español** (**Ayuda → Idioma**): el IDE, y los mensajes del compilador y de las VMs. En la placa, con
+  `language=es` en su ENV.
+- **También en Linux:** un solo ZIP, `Micro32-Suite-9.0.zip`, para Windows y Linux; en Linux, `./bpide` y `./bp`.
+- **La IA depura:** pone puntos de parada, da pasos y lee las variables, las locales y las globales, en el PC, en el
+  micro simulado y en la placa.
+- **«En la placa» contra la VM Java del panel**, que en la 8.5 no funcionaba.
+- **El depurador en la placa** para donde para en el PC; una línea sin código no admite un punto, y lo dice.
+- **El árbol del proyecto**, al día después de compilar; y el IDE, con su icono.
+- **`bp run --placa`** compila las `native`, como el IDE.
+
+### El lenguaje y las bibliotecas
+
+- **Los errores, con su código** (`e.code`): un número por grupos —la compilación, la ejecución, la GUI, la base de
+  datos, los ficheros, la red…—, para que un programa, o una prueba, mire el código y no el texto
+  ([manual, §11](manual.html#excepciones)).
+- **Propiedades de sólo lectura:** una property sin `set` no se asigna desde fuera de su clase; y la forma corta,
+  `property const`.
+- **Un método de la propia clase se llama sin `this.`:** los nombres se buscan de dentro afuera —lo local, la clase, el
+  módulo—.
+- **Las rutas relativas**, desde la carpeta del programa, en el PC y en la placa.
+- **El DAO generado**, con todos los tipos y la clave entera o de texto.
+- **La traza** empieza donde nació el error; y un ciclo de imports lo dice, en vez de un «bug del compilador».
+- **JC:** el traductor de C# a JC traduce más (el `switch` sobre `T?`, los inicializadores, las tuplas, los operadores,
+  los indexadores, `??` y `?.`). De las pruebas de C# de Mono, funcionan 943 (en V8, 848).
+
+### Fallos corregidos
+
+Los que venían de versiones publicadas:
+
+- Un proyecto compilado con una versión anterior daba, al ejecutarlo, un error de enlace («¿version vieja?»): ahora se
+  recompila solo (lo prometía la 8.5).
+- *Con ventana* copiaba la biblioteca estándar a la `out/` del proyecto (8.5).
+- En la P4, el Bluetooth no encendía si antes no se había encendido la WiFi (V8 y 8.5).
+- `Pulse.Counter`: el PC admitía un pin par que la Pico no admite (desde V7).
+- En la Metro, el PWM no salía por los pines del 30 en adelante (8.5).
+- Tras compilar las `native`, el IDE decía «sin funciones native que compilar»; y el código nativo de un módulo que no
+  se recompilaba se sumaba en cada build, y su `.mod` crecía.
+- Del depurador: un `finally` en la placa; `elseif`, `case` y `catch`, que tomaban la línea de lo anterior; y el PC,
+  que paraba en una línea que no se ejecuta.
+- La traza de un error que se vuelve a lanzar empezaba donde se relanzaba.
+
+Y lo que salió al preparar esta versión, entre otras cosas: en la UART, lo último escrito se cortaba al soltarla, y en
+la Pico llegaba un 0xFF que nadie había mandado; en las ESP32, el SPI en el modo 3, el PWM con frecuencias distintas y
+el contador; con el sistema de ficheros lleno, la imagen dejaba módulos vacíos en `/lib`, y borrar un fichero colgaba
+la Nucleo; y un pack con código nativo, hecho con `bp build` o con *Construir*, lo llevaba dos veces.
+
+### Al actualizar desde la 8.5
+
+- **Graba en cada placa la imagen de la 9.0** (en `firmware/`; [cómo](INSTALAR_FIRMWARE.md)) **y vuelve a grabar sus
+  packs**: la biblioteca estándar ha cambiado, y con ella los packs. Lo más fácil, con el guion de tu placa.
+- **La placa habla inglés:** sus mensajes, salvo que su ENV diga `language=es`.
+- **Las copias de la biblioteca estándar** que *Con ventana* de la 8.5 dejó en la `out/` de tus proyectos: bórralas, o
+  la `out/` entera, que se rehace al compilar. Mientras estén, el pack del proyecto las lleva.
+- **Lo que cambia para un programa:**
+  - una property sin `set` ya no se asigna desde fuera de su clase; las de la UART se cambian con `configure()`;
+  - abrir dos veces la misma UART da «ocupada»;
+  - en la placa, una ruta relativa va a la carpeta del programa, no a la raíz; y una ruta con `..` o con `\` da error;
+  - una llamada sin `this.` va primero al método de la clase;
+  - `App.mainModule()` devuelve el nombre entero del módulo;
+  - en el PC, `Pulse.Counter` en un pin par es un error, como en la Pico; y en las ESP32, el PWM no baja de unos 9,5 Hz.
+- **El ZIP se llama `Micro32-Suite-9.0.zip`**, sin `-win`: es el mismo para Windows y Linux.
+
+### Lo que todavía no
+
+En las ESP32, los PWM que comparten timer: el cuarto cambia la frecuencia del primero
+([referencia, §14.7](referencia.html#stdlib-pwm)); en el IDE, las carpetas de la placa: el árbol no entra en una cuya
+ruta pase de 63 caracteres, ni en más de 16 (las del sistema, incluidas), y sólo avisa de que el listado está
+incompleto; el `dir` de la consola corta, sin avisar, un nombre de más de 63; y el IDE no borra carpetas (un programa,
+sí: `IO.rmdir`); el depurador no enseña por dentro los objetos ni las listas; los mensajes de la biblioteca estándar y
+el log de la placa, sólo en español; los streams de ficheros; algunos periféricos de las placas (el IMU, la cámara de la
+P4, el CAN de la S31, el control de flujo de la UART); el RS-485 en la Pico 2 y las STM32; la documentación de la API
+sacada de los comentarios del código; y un Linux ARM64, como el de la Raspberry Pi.
+
+### Lo verificado antes de publicar
+
+La red de siempre (la paridad de las dos VMs, 249 de 249 programas; MOD8, 239; con dos hilos de trabajo, 249; con las
+dos VMs en inglés, 248; escritos en JC, 247; las 138 pruebas de C; el micro simulado, 18 de 18), las suites (509 del
+compilador y 98 de la VM Java), los 455 programas de ejemplo, los 181 casos de error y los fragmentos de la
+documentación (406 de BP y 80 módulos de JC), sin un fallo. Las doce placas, cada una con la imagen y los packs de la
+9.0 (los packs, por el IDE y con sus guiones) y la tanda de 45 programas: en la Nucleo, uno no cabe en su sistema de
+ficheros, que es pequeño; lo demás, como en el PC.
 
 ---
 

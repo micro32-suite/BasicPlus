@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BasicPlus — Cómo se prueba</title>
 <!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->
-<meta name="description" content="Cómo se prueba BasicPlus: la salida, byte a byte la misma en la VM Java y en la VM C; las pruebas en las once placas; y una prueba de 48 horas sin un error ni un reinicio.">
+<meta name="description" content="Cómo se prueba BasicPlus: la salida, byte a byte la misma en la VM Java y en la VM C; las pruebas en las doce placas; y una prueba de 48 horas sin un error ni un reinicio.">
 <link rel="canonical" href="https://micro32-suite.github.io/BasicPlus/pruebas.html">
 <link rel="alternate" hreflang="es" href="https://micro32-suite.github.io/BasicPlus/pruebas.html">
 <link rel="alternate" hreflang="en" href="https://micro32-suite.github.io/BasicPlus/en/pruebas.html">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BasicPlus · Micro32 Suite">
 <meta property="og:title" content="BasicPlus — Cómo se prueba">
-<meta property="og:description" content="Cómo se prueba BasicPlus: la salida, byte a byte la misma en la VM Java y en la VM C; las pruebas en las once placas; y una prueba de 48 horas sin un error ni un reinicio.">
+<meta property="og:description" content="Cómo se prueba BasicPlus: la salida, byte a byte la misma en la VM Java y en la VM C; las pruebas en las doce placas; y una prueba de 48 horas sin un error ni un reinicio.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/pruebas.html">
 <meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="es_ES">
@@ -84,39 +84,46 @@
 
 <h2>En números</h2>
 <p>
-  Medido el 26 y el 27 de noviembre de 2026, en la comprobación previa de la 8.5 (la red y las
-  pruebas del compilador, el 26; las placas, el 27). Los números se rehacen al publicar cada
+  Medido el 19 y el 20 de diciembre de 2026, en la comprobación previa de la 9.0 (las placas, el
+  19; la red y las pruebas del compilador, el 20). Los números se rehacen al publicar cada
   versión.
 </p>
 <table>
   <tr><th>Prueba</th><th>Qué comprueba</th><th>Resultado</th></tr>
   <tr><td>El corpus, en las dos VMs</td>
-      <td>221 programas: la misma salida, byte a byte</td><td class="num">221 de 221</td></tr>
+      <td>249 programas: la misma salida, byte a byte</td><td class="num">249 de 249</td></tr>
   <tr><td>… en MOD8</td>
       <td>los mismos, compilados en MOD8, el formato de módulo anterior a MOD9</td>
-      <td>212 de 212 (9 usan lo que sólo tiene el formato nuevo)</td></tr>
+      <td>239 de 239 (10 usan lo que sólo tiene el formato nuevo)</td></tr>
   <tr><td>… con dos hilos de trabajo</td>
-      <td>los mismos, con dos hilos de trabajo a la vez</td><td class="num">221 de 221</td></tr>
+      <td>los mismos, con dos hilos de trabajo a la vez</td><td class="num">249 de 249</td></tr>
+  <tr><td>… en inglés</td>
+      <td>los mismos, con las dos VMs en inglés</td>
+      <td>248 de 248 (1 compara sus errores con los textos en español)</td></tr>
+  <tr><td>… escritos en JC</td>
+      <td>los mismos, escritos en JC: la salida que dan en BP</td>
+      <td>247 de 247 (2 usan lo que JC no tiene: el paso del <code>for</code> en una variable)</td></tr>
   <tr><td>La cápsula de V6</td>
       <td>59 programas compilados por el compilador publicado de V6</td><td class="num">59 de 59</td></tr>
   <tr><td>Las pruebas de C</td>
-      <td>la VM-C por dentro</td><td class="num">117 de 117</td></tr>
+      <td>la VM-C por dentro</td><td class="num">138 de 138</td></tr>
   <tr><td>El micro simulado · la sombra · la norma</td>
       <td>el simulador del IDE · el orden en que se buscan los módulos · las versiones de los módulos</td>
-      <td class="num">16 · 15 · 9, todas</td></tr>
+      <td class="num">18 · 15 · 9, todas</td></tr>
   <tr><td>El compilador y la VM-Java</td>
-      <td>sus pruebas propias</td><td class="num">463 y 75, todas</td></tr>
+      <td>sus pruebas propias</td><td class="num">509 y 98, todas</td></tr>
   <tr><td>Todos los samples</td>
-      <td>421 programas de ejemplo, compilados</td><td class="num">421 de 421</td></tr>
+      <td>455 programas de ejemplo, compilados</td><td class="num">455 de 455</td></tr>
   <tr><td>Los programas de error</td>
-      <td>40 programas que tienen que fallar, con lo que dice cada error</td>
-      <td class="num">165 de 165</td></tr>
+      <td>44 programas que tienen que fallar, con lo que dice cada error</td>
+      <td class="num">181 de 181</td></tr>
   <tr><td>Los ejemplos de la documentación</td>
       <td>cada fragmento de código de los manuales, compilado</td>
-      <td class="num">381 de 381, y 80 módulos de JC</td></tr>
+      <td class="num">406 de 406, y 80 módulos de JC</td></tr>
   <tr><td>La tanda en las placas</td>
-      <td>28 programas en las once placas, con la imagen que se publica y sus packs</td>
-      <td>como en el PC, salvo lo que difiere a propósito</td></tr>
+      <td>45 programas en las doce placas, con la imagen que se publica y sus packs</td>
+      <td>como en el PC, salvo lo que difiere a propósito y, en la Nucleo, uno que no cabe en su
+      sistema de ficheros</td></tr>
   <tr><td>La prueba de resistencia</td>
       <td>48 horas seguidas, en cuatro placas (para V8)</td><td>sin un error ni un reinicio</td></tr>
 </table>
@@ -151,12 +158,13 @@
 
 <h3>El corpus, en las dos VMs</h3>
 <p>
-  221 programas —los ejemplos, y muchos escritos al arreglar un fallo, para que no vuelva— se
-  compilan y se ejecutan en las dos VMs, y su salida tiene que ser idéntica. Y dos veces más:
-  compilados en MOD8, el formato de módulo anterior a MOD9, porque las VMs siguen cargándolo, y
+  249 programas —los ejemplos, y muchos escritos al arreglar un fallo, para que no vuelva— se
+  compilan y se ejecutan en las dos VMs, y su salida tiene que ser idéntica. Y cuatro veces más:
+  compilados en MOD8, el formato de módulo anterior a MOD9, porque las VMs siguen cargándolo;
   con dos hilos de trabajo a la vez, porque el mismo programa tiene que decir lo
-  mismo con uno que con dos. Y el corpus crece con cada versión: en V7 eran 149 programas; hoy,
-  221.
+  mismo con uno que con dos; con las dos VMs en inglés, que también tienen que decir lo mismo
+  en el otro idioma; y escritos en JC, que tienen que imprimir lo mismo que en BP. Y el corpus
+  crece con cada versión: en V7 eran 149 programas; en la 8.5, 221; hoy, 249.
 </p>
 
 <h3>Lo de antes sigue funcionando</h3>
@@ -181,7 +189,7 @@
 
 <h3>La VM-C por dentro</h3>
 <p>
-  117 pruebas escritas en C ejercitan lo que un programa de ejemplo no alcanza: el núcleo del
+  138 pruebas escritas en C ejercitan lo que un programa de ejemplo no alcanza: el núcleo del
   depurador (las pausas, los pasos, un Stop en un breakpoint, varios hilos), las funciones nativas
   compiladas a C contra su versión interpretada (una sola de esas pruebas hace 494 comparaciones),
   los sistemas de ficheros y la tarjeta SD, la flash, el recolector de basura, los hilos y su
@@ -195,7 +203,7 @@
       habían gastado el sitio liberado, y se rendía con un «no queda memoria» falso. Ahora, antes
       de rendirse, ese hilo recoge la basura él mismo.</li>
   <li><strong>El micro simulado,</strong> el que usa el IDE cuando no hay placa: se construye y se
-      prueba con sus 16 casos.</li>
+      prueba con sus 18 casos.</li>
   <li><strong>La sombra:</strong> el orden en que se buscan los módulos (la carpeta del programa,
       la biblioteca, los packs) es el mismo en las dos VMs, y si un módulo tuyo tapa a uno de la
       biblioteca, se avisa. 15 casos.</li>
@@ -218,15 +226,15 @@
 
 <h2>El compilador</h2>
 <ul>
-  <li><strong>Sus pruebas propias:</strong> 463 del compilador y 75 de la VM-Java.</li>
-  <li><strong>Los programas de error.</strong> 40 programas que tienen que fallar, con 165
+  <li><strong>Sus pruebas propias:</strong> 509 del compilador y 98 de la VM-Java.</li>
+  <li><strong>Los programas de error.</strong> 44 programas que tienen que fallar, con 181
       comprobaciones. No basta con que fallen: cada error tiene que decir lo que tiene que decir.
       Si uno que debía fallar empieza a compilar, se ha perdido una regla del lenguaje; si el
       mensaje cambia, el diagnóstico ha empeorado —o ha mejorado, y se actualiza a conciencia—.</li>
-  <li><strong>Todos los samples:</strong> los 421 programas de ejemplo se compilan con el
+  <li><strong>Todos los samples:</strong> los 455 programas de ejemplo se compilan con el
       compilador de hoy. Al preparar V6, este barrido encontró seis ejemplos publicados que ya no
       compilaban.</li>
-  <li><strong>La documentación.</strong> Cada ejemplo de los manuales se compila —381 fragmentos
+  <li><strong>La documentación.</strong> Cada ejemplo de los manuales se compila —406 fragmentos
       de BP y 80 módulos de JC, en 29 páginas—: un ejemplo que no compila es un fallo de la documentación, y una línea que el
       manual enseña como un error (<code>// error: …</code>) tiene que darlo. Y al montar el
       paquete se comprueba que ningún enlace de la ayuda queda roto.</li>
@@ -243,12 +251,14 @@
   pantalla en una placa que no la tiene). Para V7, 50 programas en diez placas; para V8, en el lote
   final del 18 de noviembre, los 24 programas nuevos en nueve placas de tres arquitecturas: ARM,
   Xtensa y RISC-V; el 19, en la placa nueva, la ESP32-P4X; y el 20, en la P4 del kit: las once. Para la 8.5, el 27 de noviembre, 28 programas en las once, cada
-  una con sus packs grabados por el IDE, con los guiones de la instalación.
+  una con sus packs grabados por el IDE, con los guiones de la instalación. Para la 9.0, el 19 de diciembre, 45
+  programas en las doce, con la nueva, la ESP32-S31.
 </p>
 <p>
   Lo que caza la tanda no lo ve el PC. En el lote del 15 de noviembre, la imagen nueva de la ESP32-C6 había
   movido 4 KB su bloque de memoria, y los motores de la interfaz gráfica no cargaban hasta volver
-  a grabar sus packs.
+  a grabar sus packs. Y en la de la 9.0, la Nucleo, con su sistema de ficheros lleno, se colgó al borrar un
+  fichero: un fallo de littlefs, la biblioteca del sistema de ficheros, arreglado antes de publicar.
 </p>
 
 <h3>La prueba de resistencia</h3>
@@ -354,7 +364,7 @@ python scripts/doc_frags.py                # los ejemplos de la documentación</
 </p>
 
 <footer>
-  Medido el 26 y el 27 de noviembre de 2026, para la 8.5. Los números se rehacen en la comprobación previa de
+  Medido el 19 y el 20 de diciembre de 2026, para la 9.0. Los números se rehacen en la comprobación previa de
   cada versión.
 </footer>
 

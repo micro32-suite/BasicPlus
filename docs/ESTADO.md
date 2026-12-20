@@ -27,6 +27,39 @@
 
 ## Última sesión
 
+> **20-dic (con Eduardo; él, con las pruebas manuales del IDE)** — **La comprobación previa de la 9.0, hecha; las
+> notas, a la espera de su OK; y de las pruebas del IDE, `#1030`**
+> - **Lo primero, con su OK:** el commit de ayer (`23e06956`) y el «(ensayo)» del arranque, a V10 (`#1029`).
+> - **La comprobación previa** (`PUBLICAR.md`, la sección de la 9.0): las suites, 509 y 98, sin un fallo; la red,
+>   VERDE (29:13, con los 13 SKIP de ayer); `samples_sweep`, 455; `h13`, 181; `doc_frags`, sin fallos; `enlaces`, los
+>   3 rotos de siempre (`V4_IDEAS.md`); seo y `docs_md`, al día; `dist/firmware`, las 11 sumas; el `Stdlib.pack`, sus
+>   40 módulos byte a byte.
+> - **Los docs de la 9.0, sin commit:** `pruebas.html` (ES y EN: las fechas, las 138 pruebas en C, las 509 del
+>   compilador, la tanda de 45 en las doce placas y el cuelgue de la Nucleo); de las portadas, lo mecánico (Windows o
+>   Linux, el nombre del ZIP, la ronda en las doce placas; la guarda de las cuatro, bien); `PUBLICAR.md`;
+>   `seo_paginas.py` y `docs_md.py` (las doce placas; la descarga, Windows y Linux), y los README de los dos
+>   submódulos. Esperan al OK de las notas (el borrador, enviado a Eduardo): el párrafo «Nuevo en la 9.0» de las
+>   portadas, el «Estado» de los README y la sección de `RELEASES.md`.
+> - **Las pruebas manuales del IDE** (Eduardo, con el ZIP de prueba): en la Pico 2, el aviso «LISTADO INCOMPLETO»
+>   seguía con `/app` ya sin ficheros. Era una carpeta de nombre largo que ni el árbol ni el `dir` enseñan, y que el
+>   IDE no puede borrar: `#1030`, apuntada (Eduardo: *«De momento lo apuntas»*). Para seguir,
+>   `C:\tmp\prueba_Ia\QuitaRutaLarga.bp`, que la borra desde la placa.
+> - **La memoria, en el INFO de la P4** («heap 24.0 MB + stack 16 KB»): Eduardo esperaba 512 KB de pila, y son los 16
+>   del `Main` desde `#740` (las de los hilos, del heap). Repasado con él lo que cambió en el modelo (`#451`, `#605`,
+>   `#610` y `#740`, cada uno con su OK) y dónde van los 32 MB de la PSRAM: 4 de los packs, 24 de la VM y 4 libres
+>   para la pantalla y el sistema (su reparto del 19-jul). Lo que confunde es el INFO. **Decidido** (Eduardo: *«Mejor
+>   no tocar nada»*): ni el INFO ni el modelo, y sin ficha.
+> - **Visto y sin probar:** el margen de 256 B del muro de la pila (`#605`, `BPVM_PILA_ZONA_ROJA`) tiene que cubrir
+>   lo que una función apila entre dos `ENTER`, y nadie lo garantiza: una llamada con más de unos 60 argumentos, en el
+>   borde de la pila, escribiría fuera antes del muro (en un hilo, sobre el bloque siguiente del heap). Y dos
+>   comentarios viejos: el del INFO en `PicoExplorer.java` («tope 512K») y el de `MemInfo.bp` (que un desbordamiento
+>   de pila puede no atraparse; se atrapa desde `#605`). Sin tocar, por lo decidido.
+> - **Lo que acecha:** `FICHAS.md` (`#1030` y la línea de lo que queda) y los docs de la 9.0, sin commit. La Pico 2,
+>   con `/app` vacío salvo `p931` y `p990` (Eduardo borró los ficheros de las pruebas), y la carpeta larga si no
+>   corrió `QuitaRutaLarga`.
+> - **Lo siguiente** (Eduardo: *«Hacemos una pausa»*): las pruebas manuales del IDE; el OK de las notas; el commit;
+>   el ZIP final, comparado con el de prueba; y publicar, con su OK.
+
 > **19-dic (todo el día, con Eduardo y las doce placas)** — **Las pruebas finales de la 9.0 en las placas, hechas;
 > quedan las pruebas manuales del IDE y publicar**
 > - **Por la mañana** (`2638a431`, `f18546a7`): la versión 9.0 (toolchain `97805a2`, runtime `17c04a8`) y la primera

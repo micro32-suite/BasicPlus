@@ -186,7 +186,7 @@
     <strong>identically</strong> on the PC and on the micro.
   </p>
   <div class="badges">
-    <span class="badge">V8.5</span>
+    <span class="badge">V9.0</span>
     <span class="badge">RP2350 · ESP32 S3/C3/C5/C6/P4/S31 · STM32</span>
     <span class="badge">Two VMs · one byte-identical output</span>
     <span class="badge">Handle-based memory</span>
@@ -252,6 +252,16 @@
 
 
 <p style="margin-top:1.4rem">
+  <strong>New in 9.0: the devices.</strong> I2C, SPI and UART, with a base class, and the same through
+  the micro's peripheral, in software (I2C and SPI), through the Pico 2's PIO or, the UART, from a serial
+  port of the PC; and every UART of the micro. A new board, the <strong>ESP32-S31</strong>, with its 4.3"
+  display; the IDE and the messages, in English and in Spanish; the IDE, on Linux too; and the AI, which
+  now also debugs. Details in the
+  <a href="https://github.com/micro32-suite/BasicPlus/releases/tag/v9.0">v9.0 release</a> and the
+  <a href="../RELEASES.md">release notes</a> <em>(Spanish)</em>; the download,
+  <code>Micro32-Suite-9.0.zip</code>.
+</p>
+<p style="margin-top:1.4rem">
   <strong>New in 8.5: an AI programs the board.</strong> The IDE speaks MCP: an AI — Claude Code, for
   one — opens the sources, compiles, runs on the PC, on the simulated micro or on the board, and
   burns its packs and its settings, on your PC only and asking you first before anything that
@@ -260,8 +270,7 @@
   (<a href="guia-ide.html#ia-ejemplo">the example, in the IDE guide</a>). And a good number of bugs
   fixed, some of them from published versions. Details in the
   <a href="https://github.com/micro32-suite/BasicPlus/releases/tag/v8.5">v8.5 release</a> and the
-  <a href="../RELEASES.md">release notes</a> <em>(Spanish)</em>; the download,
-  <code>Micro32-Suite-8.5-win.zip</code>.
+  <a href="../RELEASES.md">release notes</a> <em>(Spanish)</em>.
 </p>
 <p style="margin-top:1.4rem">
   <strong>New in V8.</strong> This version brings three big things:
@@ -373,7 +382,7 @@
   </a>
   <a class="card" href="../RELEASES.md">
     <span class="t">Release notes → <small>(Spanish)</small></span>
-    <span class="d">What v8.0 brings, what changes when upgrading from v7, the downloadable artifacts and what is not there yet.</span>
+    <span class="d">What 9.0 brings, what changes when upgrading from 8.5 and what is not there yet.</span>
   </a>
 </div>
 
@@ -485,10 +494,10 @@
   variant is detected at runtime. V6 added the <strong>ESP32-C3</strong> and
   <strong>ESP32-C6</strong> (and the UART gained a 512-byte receive ring), V7 the
   <strong>ESP32-C5</strong>, V8 the <strong>ESP32-P4X</strong> and V9 the
-  <strong>ESP32-S31</strong>. The V8 test round passed,
-  with the images being released, on <strong>all eleven boards and three
-  architectures</strong>: Pico 2, Metro, S3, C3, C5, C6, the three P4s (the Function-EV kit, the
-  Waveshare and the P4X kit), Nucleo and DK2.
+  <strong>ESP32-S31</strong>. The 9.0 test round passed,
+  with the images being released, on <strong>all twelve boards and three
+  architectures</strong>: Pico 2, Metro, S3, S31, C3, C5, C6, the three P4s (the Function-EV kit,
+  the Waveshare and the P4X kit), Nucleo and DK2.
 </p>
 
 <p>

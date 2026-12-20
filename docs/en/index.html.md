@@ -6,7 +6,7 @@
 
 A general-purpose language for 32-bit microcontrollers: modern BASIC syntax, object orientation, a **graphical interface** and a first-class debugger. It compiles to bytecode that runs **identically** on the PC and on the micro.
 
-- V8.5
+- V9.0
 - RP2350 · ESP32 S3/C3/C5/C6/P4/S31 · STM32
 - Two VMs · one byte-identical output
 - Handle-based memory
@@ -56,7 +56,9 @@ var cold: List := dao.list(w.lt("value", 22.0d))
 
 The engine does not live inside the VM: it is burned separately, in a **pack**, so only those who use it pay for it — and it runs from flash without eating RAM. [How it works, in full →](basedatos.html.md)
 
-**New in 8.5: an AI programs the board.** The IDE speaks MCP: an AI — Claude Code, for one — opens the sources, compiles, runs on the PC, on the simulated micro or on the board, and burns its packs and its settings, on your PC only and asking you first before anything that cannot be undone. It is surprisingly fast: someone who cannot program ordered a weather station for an ESP32-P4, and the AI built it in 26 minutes, from the blank board to the working station ([the example, in the IDE guide](guia-ide.html.md#ia-ejemplo)). And a good number of bugs fixed, some of them from published versions. Details in the [v8.5 release](https://github.com/micro32-suite/BasicPlus/releases/tag/v8.5) and the [release notes](../RELEASES.md) *(Spanish)*; the download, `Micro32-Suite-8.5-win.zip`.
+**New in 9.0: the devices.** I2C, SPI and UART, with a base class, and the same through the micro's peripheral, in software (I2C and SPI), through the Pico 2's PIO or, the UART, from a serial port of the PC; and every UART of the micro. A new board, the **ESP32-S31**, with its 4.3" display; the IDE and the messages, in English and in Spanish; the IDE, on Linux too; and the AI, which now also debugs. Details in the [v9.0 release](https://github.com/micro32-suite/BasicPlus/releases/tag/v9.0) and the [release notes](../RELEASES.md) *(Spanish)*; the download, `Micro32-Suite-9.0.zip`.
+
+**New in 8.5: an AI programs the board.** The IDE speaks MCP: an AI — Claude Code, for one — opens the sources, compiles, runs on the PC, on the simulated micro or on the board, and burns its packs and its settings, on your PC only and asking you first before anything that cannot be undone. It is surprisingly fast: someone who cannot program ordered a weather station for an ESP32-P4, and the AI built it in 26 minutes, from the blank board to the working station ([the example, in the IDE guide](guia-ide.html.md#ia-ejemplo)). And a good number of bugs fixed, some of them from published versions. Details in the [v8.5 release](https://github.com/micro32-suite/BasicPlus/releases/tag/v8.5) and the [release notes](../RELEASES.md) *(Spanish)*.
 
 **New in V8.** This version brings three big things:
 
@@ -91,7 +93,7 @@ And also: what was pending from V7 and what came up along the way, fixed; string
 - [Project philosophy → (Spanish) What BasicPlus is and what it does not want to be.](../PHILOSOPHY.md)
 - [How BasicPlus is tested → Every test each version passes, on the PC and on the boards: what each one checks, its numbers and the bugs they caught.](pruebas.html.md)
 - [Known limitations → (Spanish) What the language does not do yet, said plainly, and why.](../PENDIENTES.md)
-- [Release notes → (Spanish) What v8.0 brings, what changes when upgrading from v7, the downloadable artifacts and what is not there yet.](../RELEASES.md)
+- [Release notes → (Spanish) What 9.0 brings, what changes when upgrading from 8.5 and what is not there yet.](../RELEASES.md)
 
 Low-level specs *(Spanish)*:
 
@@ -135,7 +137,7 @@ This is not desk theory: the full stack has been exercised on silicon. On a **Ra
 | Watchdog | feed / timeout / disable ✅ |
 | Timers | hardware alarms (polling, synchronized, stopwatch) ✅ |
 
-On the **STM32** (Nucleo-U575ZI-Q) the **four critical buses** were also validated on the board with real sensors: GPIO, **SPI** (BME688), **UART** (loopback) and **I2C** (BME280, T/P). And on the **ESP32-S3** (DevKitC) those **same four buses** were validated on the board with real sensors (BME688 over SPI, BME280 over I2C, GPIO and UART loopbacks) — the **three families are on par**. On STM32 and ESP32 the non-critical peripherals work too (PWM, ADC and RTC; the STM32's external ADC since V7); the watchdog, on the ESP32s — the STM32 has none, on purpose: its IWDG cannot be stopped once started. The **Metro RP2350B** shares the firmware image with the Pico — one `.uf2` for both, the variant is detected at runtime. V6 added the **ESP32-C3** and **ESP32-C6** (and the UART gained a 512-byte receive ring), V7 the **ESP32-C5**, V8 the **ESP32-P4X** and V9 the **ESP32-S31**. The V8 test round passed, with the images being released, on **all eleven boards and three architectures**: Pico 2, Metro, S3, C3, C5, C6, the three P4s (the Function-EV kit, the Waveshare and the P4X kit), Nucleo and DK2.
+On the **STM32** (Nucleo-U575ZI-Q) the **four critical buses** were also validated on the board with real sensors: GPIO, **SPI** (BME688), **UART** (loopback) and **I2C** (BME280, T/P). And on the **ESP32-S3** (DevKitC) those **same four buses** were validated on the board with real sensors (BME688 over SPI, BME280 over I2C, GPIO and UART loopbacks) — the **three families are on par**. On STM32 and ESP32 the non-critical peripherals work too (PWM, ADC and RTC; the STM32's external ADC since V7); the watchdog, on the ESP32s — the STM32 has none, on purpose: its IWDG cannot be stopped once started. The **Metro RP2350B** shares the firmware image with the Pico — one `.uf2` for both, the variant is detected at runtime. V6 added the **ESP32-C3** and **ESP32-C6** (and the UART gained a 512-byte receive ring), V7 the **ESP32-C5**, V8 the **ESP32-P4X** and V9 the **ESP32-S31**. The 9.0 test round passed, with the images being released, on **all twelve boards and three architectures**: Pico 2, Metro, S3, S31, C3, C5, C6, the three P4s (the Function-EV kit, the Waveshare and the P4X kit), Nucleo and DK2.
 
 **Boards with a screen (since V3).** The GUI (LVGL) has been verified on hardware on all seven: **STM32U5G9J-DK2** (LTDC 800×480 + GT911 touch), **ESP32-P4-Function-EV** (EK79007 1024×600), since V8 the **ESP32-P4X-Function-EV** (the same panel), **Waveshare ESP32-P4** (ST7701 480×800), **Waveshare ESP32-C6-LCD-1.3** (ST7789 240×240 over SPI), since V7, **Waveshare ESP32-C5-Touch-LCD-2.8** (ST7789 240×320 over SPI + touch) and, since V9, **Waveshare ESP32-S31-Touch-LCD-4.3C** (RGB 800×480 + GT911 touch) — widget catalogue, colour, `.win` forms, touch and screen capture (`Gui.shot`), with the same bytecode on all of them. Since V7, with LVGL from a pack. The program's screen is the size of the panel.
 

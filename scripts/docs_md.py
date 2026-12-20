@@ -460,9 +460,9 @@ def llms_txt():
            "bytecode (`.mod`) runs the same on the PC, in two independent virtual machines (Java and C), and on the "
            "boards: what a program prints on the PC is what it prints on the board. It comes with a graphical "
            "interface (LVGL), SQLite with an ORM, an IDE with a debugger and a simulated micro. Part of Micro32 Suite; "
-           "MIT licence. The download (Windows): https://github.com/micro32-suite/BasicPlus/releases/latest. The "
-           "installation carries `AGENTS.md`, a guide for AI assistants, and `bp`, the command line (`bp build`, "
-           "`bp run`, and `bp api <Module>`: the API of a library module, in BasicPlus).",
+           "MIT licence. The download (Windows and Linux): https://github.com/micro32-suite/BasicPlus/releases/"
+           "latest. The installation carries `AGENTS.md`, a guide for AI assistants, and `bp`, the command line "
+           "(`bp build`, `bp run`, and `bp api <Module>`: the API of a library module, in BasicPlus).",
            "", "## Documentation", ""]
     out += [linea(r, nombre) for r, nombre in ORDEN if r not in OPCIONALES]
     out += ["- [%s](%s%s): %s" % (nombre, web, ruta, desc[0].upper() + desc[1:]) for ruta, nombre, desc in EN_MD]

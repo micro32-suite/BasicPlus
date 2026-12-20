@@ -549,6 +549,11 @@ al escribir un programa.
   va en el timer del primero; en la Nucleo, el PC7 y el PC8, en el TIM3; en el RP2350, los dos pines de un slice, y
   además crear el segundo deja al primero con el duty a 0 y el slice parado. Cuáles van juntos en cada placa, y cómo
   apañarse, en la referencia (§14.7). En V10, el programa creará sus timers y le dará uno a cada PWM.
+- **El IDE y las carpetas de la placa** (`#1030`, para V10). El árbol de la placa no entra en una carpeta cuya ruta
+  pase de 63 caracteres, ni en más de 16 carpetas (contando la raíz, `/sys`, `/lib`, `/app` y `/data`, y las vacías):
+  avisa de que el listado está incompleto, pero no dice qué falta. El `dir` de la consola corta, sin avisar, un nombre
+  de más de 63 caracteres, y con el nombre cortado no se entra en la carpeta. Y el IDE no borra carpetas («Borrar» se
+  las salta); un programa, sí, con `IO.rmdir`, una vez vacía. Mientras, nombres cortos.
 
 ## 🔬 Prueba de resistencia larga (idea de Eduardo, 3-ago; hecha en V8)
 

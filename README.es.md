@@ -71,17 +71,18 @@ programa de una sintaxis a la otra.
 
 </details>
 
-## Pruébalo (Windows, sin compilar nada)
+## Pruébalo (Windows o Linux, sin compilar nada)
 
 1. Ten instalado **Java 8 o posterior**.
-2. Descarga **`Micro32-Suite-8.5-win.zip`** de la
+2. Descarga **`Micro32-Suite-9.0.zip`** de la
    [última versión](https://github.com/micro32-suite/BasicPlus/releases/latest)
    y descomprímelo donde quieras.
-3. Ejecuta **`bpide.bat`**. Abre `samples/blink.bp`, pulsa **Compilar** y
-   después **Ejecutar**: la salida aparece en la consola. Para la interfaz
-   gráfica, lo mismo con `samples/GuiColorDemo.bp` y el botón **Con ventana**.
+3. Ejecuta **`bpide.bat`** (en Linux, **`./bpide`**). Abre `samples/blink.bp`,
+   pulsa **Compilar** y después **Ejecutar**: la salida aparece en la consola.
+   Para la interfaz gráfica, lo mismo con `samples/GuiColorDemo.bp` y el botón
+   **Con ventana**.
 4. O desde la línea de órdenes, en la misma carpeta: **`bp run samples/blink.bp`**
-   compila y ejecuta, y `bp help` cuenta lo demás.
+   (en Linux, `./bp`) compila y ejecuta, y `bp help` cuenta lo demás.
 
 Para empezar no hace falta placa. Cuando la tengas, el ZIP trae también las
 diez imágenes de firmware y los packs: **[Instalar el
@@ -116,7 +117,7 @@ botón **En la placa** hace el resto.
   40-90× sobre el intérprete en kernels de cómputo.
 - **Dos sintaxis, un compilador**: BasicPlus, y **JC** para quien viene de
   Java o de C#.
-- **Probado en hardware real**: la ronda de pruebas de la 8.5 pasó en las once
+- **Probado en hardware real**: la ronda de pruebas de la 9.0 pasó en las doce
   placas, y, para V8, cuatro de ellas corrieron 48 horas seguidas un programa que
   lo toca todo, sin un error ni un reinicio. Todas las pruebas, con sus números, en
   **[Cómo se prueba BasicPlus](https://micro32-suite.github.io/BasicPlus/pruebas.html)**.
@@ -336,13 +337,16 @@ En **español** y en **[inglés](README.md)**, también en la
 
 ## Estado
 
-**Versión 8.5** (noviembre 2026). La V1 demostró la idea; la V2 la endureció y
+**Versión 9.0** (diciembre 2026). La V1 demostró la idea; la V2 la endureció y
 la amplió; la V3 le puso cara; la V4 le arregló los cimientos; la V5 le dio
 dónde guardar cosas; la V6 puso orden en el código de los microcontroladores;
 la V7 dejó una imagen por micro; **la V8 lo conecta**: la WiFi y el Bluetooth,
 JC y una placa más, la ESP32-P4X. La V8.1 no cambió nada del producto:
 reorganizó el proyecto como una suite; **la 8.5 se lo da a una IA**: el IDE
-habla MCP, y una IA puede programar una placa directamente.
+habla MCP, y una IA puede programar una placa directamente; y **la 9.0, los
+dispositivos**: el I2C, el SPI y la UART, también por software, por la PIO y en
+el PC; una placa más, la ESP32-S31; y el IDE, en inglés y en español, y también
+en Linux.
 
 Cada versión, en las [releases](https://github.com/micro32-suite/BasicPlus/releases)
 y en las [notas de versión](docs/RELEASES.md).

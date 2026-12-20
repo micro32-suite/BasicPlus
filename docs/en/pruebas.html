@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BasicPlus — How it is tested</title>
 <!-- seo: lo escribe scripts/seo_paginas.py; no editar a mano -->
-<meta name="description" content="How BasicPlus is tested: the output, byte-identical on the Java VM and on the C VM; the tests on all eleven boards; and a 48-hour run without a single error or restart.">
+<meta name="description" content="How BasicPlus is tested: the output, byte-identical on the Java VM and on the C VM; the tests on all twelve boards; and a 48-hour run without a single error or restart.">
 <link rel="canonical" href="https://micro32-suite.github.io/BasicPlus/en/pruebas.html">
 <link rel="alternate" hreflang="es" href="https://micro32-suite.github.io/BasicPlus/pruebas.html">
 <link rel="alternate" hreflang="en" href="https://micro32-suite.github.io/BasicPlus/en/pruebas.html">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BasicPlus · Micro32 Suite">
 <meta property="og:title" content="BasicPlus — How it is tested">
-<meta property="og:description" content="How BasicPlus is tested: the output, byte-identical on the Java VM and on the C VM; the tests on all eleven boards; and a 48-hour run without a single error or restart.">
+<meta property="og:description" content="How BasicPlus is tested: the output, byte-identical on the Java VM and on the C VM; the tests on all twelve boards; and a 48-hour run without a single error or restart.">
 <meta property="og:url" content="https://micro32-suite.github.io/BasicPlus/en/pruebas.html">
 <meta property="og:image" content="https://micro32-suite.github.io/BasicPlus/img/en/BpIde_VM_GuiColorDemo.png">
 <meta property="og:locale" content="en_US">
@@ -85,39 +85,46 @@
 
 <h2>By the numbers</h2>
 <p>
-  Measured on 26 and 27 November 2026, in the pre-release check of 8.5 (the net and the compiler's
-  tests, on the 26th; the boards, on the 27th). The numbers are redone each time a version is
+  Measured on 19 and 20 December 2026, in the pre-release check of 9.0 (the boards, on the 19th;
+  the net and the compiler's tests, on the 20th). The numbers are redone each time a version is
   published.
 </p>
 <table>
   <tr><th>Test</th><th>What it checks</th><th>Result</th></tr>
   <tr><td>The corpus, on both VMs</td>
-      <td>221 programs: the same output, byte for byte</td><td class="num">221 of 221</td></tr>
+      <td>249 programs: the same output, byte for byte</td><td class="num">249 of 249</td></tr>
   <tr><td>… in MOD8</td>
       <td>the same ones, compiled to MOD8, the module format before MOD9</td>
-      <td>212 of 212 (9 use what only the new format has)</td></tr>
+      <td>239 of 239 (10 use what only the new format has)</td></tr>
   <tr><td>… with two worker threads</td>
-      <td>the same ones, with two worker threads at once</td><td class="num">221 of 221</td></tr>
+      <td>the same ones, with two worker threads at once</td><td class="num">249 of 249</td></tr>
+  <tr><td>… in English</td>
+      <td>the same ones, with both VMs in English</td>
+      <td>248 of 248 (1 compares its errors with the Spanish texts)</td></tr>
+  <tr><td>… written in JC</td>
+      <td>the same ones, written in JC: the output they give in BP</td>
+      <td>247 of 247 (2 use what JC does not have: a <code>for</code> step in a variable)</td></tr>
   <tr><td>The V6 capsule</td>
       <td>59 programs compiled by the published V6 compiler</td><td class="num">59 of 59</td></tr>
   <tr><td>The C tests</td>
-      <td>inside the C VM</td><td class="num">117 of 117</td></tr>
+      <td>inside the C VM</td><td class="num">138 of 138</td></tr>
   <tr><td>The simulated micro · shadowing · the version rule</td>
       <td>the IDE's simulator · the order in which modules are looked up · module versions</td>
-      <td class="num">16 · 15 · 9, all</td></tr>
+      <td class="num">18 · 15 · 9, all</td></tr>
   <tr><td>The compiler and the Java VM</td>
-      <td>their own tests</td><td class="num">463 and 75, all</td></tr>
+      <td>their own tests</td><td class="num">509 and 98, all</td></tr>
   <tr><td>All the samples</td>
-      <td>421 sample programs, compiled</td><td class="num">421 of 421</td></tr>
+      <td>455 sample programs, compiled</td><td class="num">455 of 455</td></tr>
   <tr><td>The error programs</td>
-      <td>40 programs that must fail, with what each error says</td>
-      <td class="num">165 of 165</td></tr>
+      <td>44 programs that must fail, with what each error says</td>
+      <td class="num">181 of 181</td></tr>
   <tr><td>The documentation's examples</td>
       <td>every code snippet in the manuals, compiled</td>
-      <td class="num">381 of 381, and 80 JC modules</td></tr>
+      <td class="num">406 of 406, and 80 JC modules</td></tr>
   <tr><td>The test round on the boards</td>
-      <td>28 programs on all eleven boards, with the image that is published and its packs</td>
-      <td>as on the PC, except for what differs on purpose</td></tr>
+      <td>45 programs on all twelve boards, with the image that is published and its packs</td>
+      <td>as on the PC, except for what differs on purpose and, on the Nucleo, one that does not fit
+      in its file system</td></tr>
   <tr><td>The endurance test</td>
       <td>48 hours straight, on four boards (for V8)</td><td>without a single error or reboot</td></tr>
 </table>
@@ -153,12 +160,13 @@
 
 <h3>The corpus, on both VMs</h3>
 <p>
-  221 programs — the samples, and many written while fixing a bug, so that it does not come
-  back — are compiled and run on both VMs, and their output has to be identical. And twice more:
-  compiled to MOD8, the module format before MOD9, because the VMs still load it, and with two
+  249 programs — the samples, and many written while fixing a bug, so that it does not come
+  back — are compiled and run on both VMs, and their output has to be identical. And four more
+  times: compiled to MOD8, the module format before MOD9, because the VMs still load it; with two
   worker threads at once, because the same program has to say the same
-  thing with one as with two. And the corpus grows with each version: in V7 there were 149
-  programs; today, 221.
+  thing with one as with two; with both VMs in English, which also have to say the same thing
+  in the other language; and written in JC, which have to print what they print in BP. And the
+  corpus grows with each version: in V7 there were 149 programs; in 8.5, 221; today, 249.
 </p>
 
 <h3>What came before keeps working</h3>
@@ -184,7 +192,7 @@
 
 <h3>Inside the C VM</h3>
 <p>
-  117 tests written in C exercise what a sample program cannot reach: the debugger core (pauses,
+  138 tests written in C exercise what a sample program cannot reach: the debugger core (pauses,
   steps, a Stop at a breakpoint, several threads), the native functions compiled to C against
   their interpreted version (a single one of those tests makes 494 comparisons), the filesystems
   and the SD card, the flash, the garbage collector, the threads and their scheduler, the packs
@@ -198,7 +206,7 @@
       other threads had already used up the freed space, and it gave up with a false «out of
       memory». Now, before giving up, that thread collects the garbage itself.</li>
   <li><strong>The simulated micro,</strong> the one the IDE uses when there is no board: it is
-      built and tested with its 16 cases.</li>
+      built and tested with its 18 cases.</li>
   <li><strong>Shadowing:</strong> the order in which modules are looked up (the program's folder,
       the library, the packs) is the same on both VMs, and if one of your modules shadows one in
       the library, you are warned. 15 cases.</li>
@@ -221,15 +229,15 @@
 
 <h2>The compiler</h2>
 <ul>
-  <li><strong>Their own tests:</strong> 463 for the compiler and 75 for the Java VM.</li>
-  <li><strong>The error programs.</strong> 40 programs that must fail, with 165 checks. Failing
+  <li><strong>Their own tests:</strong> 509 for the compiler and 98 for the Java VM.</li>
+  <li><strong>The error programs.</strong> 44 programs that must fail, with 181 checks. Failing
       is not enough: each error has to say what it is supposed to say. If one that should fail
       starts compiling, a rule of the language has been lost; if the message changes, the
       diagnosis has got worse — or better, and then it is updated deliberately.</li>
-  <li><strong>All the samples:</strong> the 421 sample programs are compiled with today's
+  <li><strong>All the samples:</strong> the 455 sample programs are compiled with today's
       compiler. While V6 was being prepared, this sweep found six published samples that no
       longer compiled.</li>
-  <li><strong>The documentation.</strong> Every example in the manuals is compiled (381 BP
+  <li><strong>The documentation.</strong> Every example in the manuals is compiled (406 BP
       snippets and 80 JC modules, across 29 pages): an example that does not compile is a documentation bug, and a line the
       manual shows as an error (<code>// compile error: …</code>) has to produce it. And when the
       package is put together, it is checked that no link in the help is left broken.</li>
@@ -247,12 +255,14 @@
   V8, in the final batch of 18 November, the 24 new programs on nine boards of three
   architectures: ARM, Xtensa and RISC-V; on the 19th, on the new board, the ESP32-P4X; and on
   the 20th, on the P4 kit: all eleven. For 8.5, on 27 November, 28 programs on all eleven, each
-  with its packs burnt by the IDE, with the installation's scripts.
+  with its packs burnt by the IDE, with the installation's scripts. For 9.0, on 19 December, 45
+  programs on all twelve, with the new one, the ESP32-S31.
 </p>
 <p>
   What the test round catches, the PC does not see. In the batch of 15 November, the new ESP32-C6
   image had moved its memory block by 4 KB, and the graphical interface engines would not load
-  until their packs were burned again.
+  until their packs were burned again. And in the one for 9.0, the Nucleo, with its file system full, hung
+  when deleting a file: a bug in littlefs, the file system library, fixed before publishing.
 </p>
 
 <h3>The endurance test</h3>
@@ -357,7 +367,7 @@ python scripts/doc_frags.py                # the documentation's examples</pre>
 </p>
 
 <footer>
-  Measured on 26 and 27 November 2026, for 8.5. The numbers are redone in the pre-release check of each
+  Measured on 19 and 20 December 2026, for 9.0. The numbers are redone in the pre-release check of each
   version.
 </footer>
 

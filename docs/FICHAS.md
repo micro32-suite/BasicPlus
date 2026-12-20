@@ -105,6 +105,8 @@ sueltas; el H10, después.
 
 **Lo que queda** (Eduardo, 19-dic, acabadas las pruebas finales en las doce placas): *«Con esto solamente quedan 2
 cosas: unas pruebas manuales sobre todo el IDE y publicar.»* Ninguna ficha de V9 abierta: lo demás, cerrado o 🧊 a V10.
+Y de las pruebas manuales del IDE (20-dic), una: `#1030`, el árbol de la placa y una carpeta de nombre largo,
+a V10 y documentada (Eduardo: *«Ok, podemos publicar como está»*).
 
 🏁 **Los hitos de V9** (los nombra Eduardo; los dos primeros, el 22-nov, a la vista del análisis de otra sesión: *«Lo
 que veas que se puede aprovechar apúntalo como mejoras pendientes y le dedicamos un hito»*; del nombre, *«OK, puede ser
@@ -5192,6 +5194,38 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   compilar esas tres, grabarlas otra vez y repetir su tanda.
 - **Hecho cuando:** las tres, con su nombre sin «(ensayo)», y el mensaje de la consola sin el «(H4.3 — wire v1)», en las
   imágenes de V10.
+
+#### 🧊 `#1030` — el árbol de la placa avisa «LISTADO INCOMPLETO» por una carpeta de nombre largo, y el IDE no la puede ver ni borrar: el `dir` corta su nombre a 63 caracteres, sin avisar (abierta el 20-dic · vista por Eduardo en las pruebas manuales del IDE, con la Pico 2 · Eduardo: *«De momento lo apuntas»* · 🧊 **para V10**, Eduardo, 20-dic: *«podemos publicar como está»*)
+
+- **Lo visto** (20-dic, la Pico 2 con el IDE del ZIP de prueba): al conectar, el Explorer avisa «⚠ LISTADO INCOMPLETO:
+  el árbol enseña N entrada(s) y en la placa hay 1 más que no caben en el recorrido (topes del listado plano). Usa
+  `dir <carpeta>` en la consola para ver esa carpeta entera». Eduardo fue borrando los ficheros de `/app` y el aviso
+  siguió, con N de 58 a 0 (*«El primer mensaje era correcto pero los de despues no»*). Lo que faltaba era una carpeta
+  de una prueba, `/app/t_ruta_larga_…`: `dir` la enseña con 63 caracteres, y un `cd` a ese nombre y `dir` dan «cannot
+  list»: el nombre, cortado, no existe.
+- **Por qué** (reproducido en el micro simulado, que lleva el mismo `bpvm_repl.c` y `bpvm_listdir.c` que las placas):
+  - el LIST, el del árbol, no entra en una carpeta cuya ruta no cabe en sus 64 bytes (`REPL_LIST_NAME_MAX`): la
+    declara (`#456`) y el IDE lo dice, pero como «entradas» que «no caben», sin decir cuál —su nombre, sólo en el log
+    de la placa— y mandando a un `dir` que no sirve;
+  - el LIST_DIR, el del `dir`, guarda cada nombre en 64 bytes (`LISTDIR_NAME_MAX`, `bpvm_listdir.c`) y corta los
+    largos sin contarlos en `omitidas`: lo que `#456` quitó del LIST («emitirlo recortado es lo peor de los tres
+    desenlaces»), aquí sigue, y en silencio;
+  - el IDE no puede borrar una carpeta: «Borrar» se salta las carpetas, la consola no tiene `rmdir`, y el `DEL` de una
+    carpeta responde «no existe» (`repl_del` sólo mira `bpvm_fs_exists`), que es falso. El `RMDIR` de la placa la
+    borra, vacía, pero el IDE no lo usa (aparcado desde V8, `#444`);
+  - y el otro tope del LIST, de V8 (`#816`, 13-nov): recorre como mucho 16 carpetas en total, la raíz, `/sys`, `/lib`,
+    `/app` y `/data` incluidas (su cola no reutiliza los huecos, aunque el comentario dice «pendientes»), y una carpeta
+    vacía cuenta aunque el árbol no la enseñe (las carpetas no se emiten).
+
+  Todo, de antes: también en la 8.5 publicada. En la documentación de quien usa BasicPlus, nada.
+- **Para seguir las pruebas** (Eduardo, 20-dic: *«Ahora necesito quitar el error para continuar las pruebas»*): un
+  programa en la placa, `C:\tmp\prueba_Ia\QuitaRutaLarga.bp`, que borra de `/app` las carpetas `t_ruta_larga_…`, con
+  lo que tengan dentro. Probado antes en la VM-C, con una carpeta de 185 caracteres y otra dentro.
+- **Decidido** (Eduardo, 20-dic: *«Ok, podemos publicar como está»*): la 9.0 sale sin arreglarlo, y va a V10.
+  Documentado para quien usa BasicPlus, como `#1024`: en las notas de la 9.0 («Lo que todavía no») y en
+  `PENDIENTES.md` («Para V10»).
+- **Hecho cuando:** el árbol y el `dir` enseñan lo que hay en la placa, o dicen qué no y por qué —una carpeta de nombre
+  largo, las vacías—, y el IDE puede borrar una carpeta.
 
 #### ✅ `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»* · el modo RS-485 de la UART, `rs485` y `dirPin`, **hecho y probado el 12-dic**: en la S31 con el adaptador, en los dos sentidos · **CERRADA** el 12-dic: toolchain `6f2889c` y `981301c`, runtime `1b83cfd`, BasicPlus `0f4529b1` · lo demás de lo decidido el 11-dic: reconfigurar al cambiar la velocidad, en `#990` (`configure`), y el control de flujo y el RTS y el DTR a mano, a V10, en `#939`)
 

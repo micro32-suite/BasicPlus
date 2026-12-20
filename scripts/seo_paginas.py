@@ -81,10 +81,10 @@ PAGINAS = {
                 "what it is in BasicPlus and how a program is translated from one to the other."},
     "pruebas.html": {
         "desc": "Cómo se prueba BasicPlus: la salida, byte a byte la misma en la VM Java y en la VM C; las pruebas "
-                "en las once placas; y una prueba de 48 horas sin un error ni un reinicio."},
+                "en las doce placas; y una prueba de 48 horas sin un error ni un reinicio."},
     "en/pruebas.html": {
         "desc": "How BasicPlus is tested: the output, byte-identical on the Java VM and on the C VM; the tests on "
-                "all eleven boards; and a 48-hour run without a single error or restart."},
+                "all twelve boards; and a 48-hour run without a single error or restart."},
     "creditos.html": {
         "desc": "Créditos de BasicPlus: el trabajo de otros en el que se apoya —sistemas de ficheros, bibliotecas "
                 "gráficas, una base de datos, un sistema operativo en tiempo real, los SDK y las herramientas—."},
