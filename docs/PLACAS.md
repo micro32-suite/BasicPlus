@@ -322,6 +322,8 @@ La imagen: `bpvm_stm32_nucleo.bin`.
 | UART 6 | TX PA2, PB11, PC1, PG7 · RX PA3, PB10, PC0, PG8 |
 | Del sistema: no son para el programa | PA9-PA10: el cable del IDE (el wire) |
 
+Su sistema de ficheros es pequeño: 504 KB, en 63 bloques de 8 KB (la página de borrado de su flash). Cada fichero de más de 256 bytes ocupa al menos un bloque entero, y cada carpeta, dos: caben unos 50 ficheros. Los de hasta 256 bytes van dentro de su carpeta.
+
 Su documentación:
 
 - [Los pines de la placa, en texto (Zephyr)](https://docs.zephyrproject.org/latest/boards/st/nucleo_u575zi_q/doc/index.html)
@@ -359,7 +361,7 @@ La imagen: `bpvm_stm32_dk2.bin`.
 | UART 7 | TX PA2, PB11, PC1 · RX PA3, PB10, PC0 |
 | Del sistema: no son para el programa | PA9-PA10: el cable del IDE (el wire); PB2, PB9, PC6-PC9, PD0-PD1, PD3, PD6, PD8-PD15, PE0, PE4-PE15: la pantalla |
 
-El I2C 2 es de la placa (el táctil), en PF0 (SDA) y PF1 (SCL), a 100 kHz, y se comparte; los demás, del programa.
+El I2C 2 es de la placa (el táctil), en PF0 (SDA) y PF1 (SCL), a 100 kHz, y se comparte; los demás, del programa. Su sistema de ficheros, de 1008 KB, va en bloques de 8 KB, como el de la Nucleo: cada fichero de más de 256 bytes ocupa al menos un bloque, y caben más de 100.
 
 Su documentación:
 

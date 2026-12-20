@@ -103,6 +103,9 @@ adelante; y al final, como en las versiones anteriores, la documentación, las p
 pendientes y dejamos H10 para unos dias mas adelante. Con eso tendremos la V9 a poco para acabar.»* Ahora, las fichas
 sueltas; el H10, después.
 
+**Lo que queda** (Eduardo, 19-dic, acabadas las pruebas finales en las doce placas): *«Con esto solamente quedan 2
+cosas: unas pruebas manuales sobre todo el IDE y publicar.»* Ninguna ficha de V9 abierta: lo demás, cerrado o 🧊 a V10.
+
 🏁 **Los hitos de V9** (los nombra Eduardo; los dos primeros, el 22-nov, a la vista del análisis de otra sesión: *«Lo
 que veas que se puede aprovechar apúntalo como mejoras pendientes y le dedicamos un hito»*; del nombre, *«OK, puede ser
 el hito 1»*; y de `#728`, *«lo puedes meter dentro o lo puedes poner como hito 2, y sí, se complementan»*). El detalle,
@@ -2250,6 +2253,12 @@ mantiene sola.»*
     P4 de Waveshare, `gui-bd-esp32p4-waveshare` (186 s: el cable), y la DK2, `gui-stm32-dk2` (105 s). En las tres, `GuiShot` y
     su captura; en la P4, además, SQLite. El de la C5, con la `Stdlib` también, como la llevaba la suya (y la tabla de
     `INSTALAR_FIRMWARE`). Sin probar en su placa: los de la C6, los del kit de la P4, `gui-esp32p4-waveshare` y `bd-stm32-dk2`.
+  - **En las pruebas finales de la 9.0** (19-dic, el IDE del ZIP de prueba, por la IA): `gui-esp32c6` en la C6 (9
+    pasos), los dos del kit de la P4 en la P4X (`#1013`) y `bd-stm32-dk2` en la DK2 (6 pasos en 93 s: Stdlib y
+    SQLite, 784 KB de los 1536 de su zona; `SqlDemo`, como en el micro simulado); y después, `gui-stm32-dk2`, para
+    dejarla como estaba; y `gui-esp32p4-waveshare` en la P4 de Waveshare (8 pasos en 150 s). Con eso, los once de
+    `guiones/`, corridos en una placa suya; también los dos de la S31, del H9, por primera vez en ella (13 y 14
+    pasos). Cada placa, con el que la deja como estaba.
 - **Instalar la GUI o la BD con sus variables (de `#876`; Eduardo, 23-nov):** *«Cuando se instala el pack de LVGL o el de BD
   además hay que crear las variables de entorno correspondientes»*. Es poner las que falten, reiniciar (la placa aparta el
   bloque de RAM de los motores al arrancar, y el motor se sella para él) y grabar los packs, en su orden: un guion por placa,
@@ -2781,12 +2790,16 @@ mantiene sola.»*
   gris, y el INFO en inglés, con el título en gris), cambiadas por las suyas. En `PUBLICAR.md` §1, su paso. Lo que
   vio al probarla, `#1014`.
 
-#### 🔵 `#1013` — los guiones del kit de la P4 en una P4X: `INSTALAR_FIRMWARE` dice «los dos kits» y en la P4X no se han corrido (abierta el 17-dic, de `#1005`; para las pruebas finales)
+#### ✅ `#1013` — los guiones del kit de la P4 en una P4X: `INSTALAR_FIRMWARE` dice «los dos kits» y en la P4X no se han corrido (abierta el 17-dic, de `#1005`; para las pruebas finales · **CERRADA** el 19-dic: los dos, corridos en la P4X)
 
 - **Hoy:** las dos tablas de los guiones de `INSTALAR_FIRMWARE.md` (en los dos idiomas: sin y con la interfaz
   gráfica) dan `gui-esp32p4-kit` y `gui-bd-esp32p4-kit` para «los dos kits», el EV y el de la P4X (`31ba0c14`); en la
   P4X no se han corrido.
 - **Hecho cuando:** los dos, corridos en la P4X de principio a fin; o, si no valen allí, la tabla corregida.
+- **Corridos los dos, de principio a fin** (19-dic, en las pruebas finales de la 9.0, con el IDE del ZIP de prueba):
+  `gui-esp32p4-kit` por la mañana (8 pasos, con la imagen y el ZIP de entonces) y `gui-bd-esp32p4-kit` por la tarde
+  (9 pasos en 28 s, con los de `#1026`): la zona de packs, formateada; el entorno, como lo quiere el kit; y Stdlib, el
+  `SQLite.pack` nuevo y Gui, grabados y podados para ella. Valen para los dos kits, como dice la tabla.
 
 #### ✅ `#1014` — el árbol del proyecto no enseña lo que acaba de compilar «Ejecutar»: «Salida» se queda como estaba (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `dccd0e7`)
 
@@ -3188,7 +3201,7 @@ mantiene sola.»*
   dos idiomas), que los PWM de un mismo timer comparten la frecuencia, y cuáles van juntos en cada familia (en el
   RP2350, con lo leído en `#1020`); y en `PENDIENTES.md`, en lo de V10 que conviene saber al programar hoy.
 
-#### 🔵 `#1025` — un pack con código nativo hecho con `bp build` o con «Construir» lleva el nativo dos veces, fundido en su `.mod` y suelto en un `.mdn`: en la placa se carga dos veces, y el log dice que no engancha (abierta el 19-dic, en las pruebas finales · **hecha** el 19-dic: toolchain `ccb8005`, runtime `18dff74`; falta verla en dos placas)
+#### ✅ `#1025` — un pack con código nativo hecho con `bp build` o con «Construir» lleva el nativo dos veces, fundido en su `.mod` y suelto en un `.mdn`: en la placa se carga dos veces, y el log dice que no engancha (abierta el 19-dic, en las pruebas finales · **hecha y CERRADA** el 19-dic: toolchain `ccb8005`, runtime `18dff74`; vista en la Metro y en la P4X)
 
 - **Visto** (19-dic, al rehacer el `SQLite.pack` de la 9.0): con `./bp build bpstdlib/sqlite/SQLite.bpbuild` (lleva
   `"aot": {"enabled": true}`), el pack pesaba 1 122 304 B; con la receta de su LEEME (el compilador con `--project`,
@@ -3216,10 +3229,12 @@ mantiene sola.»*
   `bp build` (1 114 112 B: su `SQLite.mod` con los dos nativos dentro, el de ARM y el de RISC-V, `Orm.mod`, los dos
   `.npk` y el manifiesto) y su LEEME; (5), `packs_abi.py` (6 nativos, 0 problemas: mira también los `.mdn`
   versionados del runtime); y la referencia (§15.4 y §17.1), en los dos idiomas.
-- **Falta:** en las pruebas finales, con el ZIP nuevo, `SqlDemo` en una placa ARM y en una RISC-V, igual que en el
-  micro simulado, y en su log, «1 bloque nativo desde el propio .mod».
+- **Vista en dos placas** (19-dic, el ZIP de prueba nuevo, con los packs de sus guiones): `SqlDemo`, en la Metro (ARM)
+  y en la P4X (RISC-V), la misma salida que en el micro simulado, sus 25 líneas; y en el log de las dos, «[mdn] 1
+  bloque(s) nativo(s) desde el propio .mod», sin el falso «NO enganchó». El `SQLite.pack`, de 1 114 112 B, podado al
+  grabarlo: 450 560 en la Metro y 565 248 en la P4X.
 
-#### 🔵 `#1026` — con la flash llena, borrar un fichero colgó la Nucleo: una aserción de littlefs (`lfs.c:263`); y en la STM32, una aserción de la C deja la placa colgada, sin reiniciarse ni decir nada (abierta el 19-dic, en las pruebas finales · **hecha** el 19-dic: runtime `ced2fca`; falta verla en la Nucleo)
+#### ✅ `#1026` — con la flash llena, borrar un fichero colgó la Nucleo: una aserción de littlefs (`lfs.c:263`); y en la STM32, una aserción de la C deja la placa colgada, sin reiniciarse ni decir nada (abierta el 19-dic, en las pruebas finales · **hecha y CERRADA** el 19-dic: runtime `ced2fca`; vista en la Nucleo y en la Pico 2)
 
 - **Visto** (19-dic, la tanda de 45 en la Nucleo, con la imagen del ZIP de la 9.0): `ListDirGrande` DIFIERE (su
   `IOError` al escribir el fichero 194: el FS, lleno), y después `DosBarras` y `ModuloPrincipal`, ERROR («PUT sin
@@ -3256,8 +3271,17 @@ mantiene sola.»*
   mata el proceso; con el `fs_lfs.c` de antes, los seis motivos, NAME_TOO_LONG. Las demás pruebas del FS, en verde
   (con la inyección de fallos de littlefs: todos los cortes y los bloques malos). La Pico y la Nucleo compilan, y en
   sus ELF, `__assert_func` es el nuestro.
-- **Falta:** con las imágenes nuevas, en la Nucleo, la tanda (su FS, lleno desde el cuelgue, se limpia antes) y
-  `prueba.fallo=2`: la aserción en el log, el reinicio y el arranque siguiente sin autorun.
+- **Vista en las placas** (19-dic, con las imágenes y el ZIP de prueba nuevos). **La Nucleo**, con el FS al 100 % (lo
+  que dejó el cuelgue): borrar un fichero, bien (0,27 s); y `prueba.fallo=2`: la aserción en el log, el reinicio
+  («fallo fatal») y el arranque siguiente sin autorun; quitada la clave, el RUN, bien. Después, sus `ldg` y `ldp`,
+  borrados (Eduardo: *«Sí, borra ldg y ldp»*), y la tanda, en dos mitades (lo pidió Eduardo), sin un ERROR:
+  `DosBarras` y `ModuloPrincipal`, bien, y `ListDirGrande` DIFIERE, con su `IOError` («No more free space»): no
+  cabe. Pide 20 bloques libres de 8 KB y quedan 13 (las pruebas se quedan en `/app`); en el PC, con su geometría,
+  con 12 o 13 libres escribe 194 ficheros, como la placa. Y con el FS lleno, la tanda borró los ficheros de cada
+  prueba, y yo los 194 de `ldg`, sin un fallo: la placa, sin reiniciarse en toda la tarde. En la DK2, la otra
+  STM32, `ListDirGrande`, idéntica. **La Pico 2:** `prueba.fallo=2`, «PANIC: assert prueba.fallo=2 (repl_v1.c:544,
+  pico_run_antes)» en el log, el perro la reinicia (~4 s, «fallo fatal») y arranca sin autorun; detrás del PANIC,
+  «FALLO HardFault … HFSR=80000000»: el `bkpt` con el que acaba su pánico (`#447`).
 
 #### 🧊 `#1027` — al grabar un pack, cada `.mod` lleva los nativos de todas sus familias, y en la placa sólo sirve el de su micro (abierta el 19-dic, de `#1025` · 🧊 **para V10**)
 
@@ -3266,6 +3290,9 @@ mantiene sola.»*
   van enteros: en la placa, el bloque de la otra ISA ocupa flash y no sirve.
 - **Decidido** (Eduardo, 19-dic): *«¿Se podría dejar dentro de cada .mod solamente el nativo que corresponde al micro
   a la hora de grabar el pack? Si se podría pero es una mejora que estaría pendiente y ahora no vamos a hacer.»*
+- **Y en el log** (la DK2, 19-dic, con `log=1`): al cargar el `SQLite.mod`, el bloque de la otra ISA sale como «MDN:
+  arch mismatch .mdn=243 firmware=40 — RECHAZADO», junto a «1 bloque(s) nativo(s) desde el propio .mod»; sin
+  `log=1` (la Metro y la P4X), sólo la segunda. Con el bloque de su micro solo, no saldría.
 
 #### ✅ `#1009` — `App.mainModule()` en la VM-C, con la ruta de Windows que le pasa `bp run --c`, da la ruta en vez del nombre (abierta el 17-dic, de `#1005` · **hecha y CERRADA** el 18-dic: toolchain `06b10cb`, runtime `2f21f19`)
 
@@ -4355,7 +4382,7 @@ mantiene sola.»*
   SD, y la imagen con «..», sin cargar, en los cinco sitios de `RutasPlaca`. Y `RutaFueraFlash`, por `bp run --placa`:
   los mismos códigos que en el PC, línea a línea (136 líneas; el texto, en inglés: la placa no tiene `language`).
 
-#### 🔵 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812` · el 12-dic, mirada, y no se reproduce: el caso G dice ya lo de cada RUN, `eb48077` de `runtime`; **pendiente** de la próxima vez que salga rojo · Eduardo, 15-dic: abierta **hasta las pruebas finales**)
+#### 🧊 `#982` — el caso G de `run_tarea_smoke` otra vez en ROJO, y ahora tres de tres: 200 RUN de un programa vacío, ~1,5 s con la tarea `run` contra ~0,54 con `--run-viejo` (el tope, el doble más 0,3) (abierta el 10-dic, en la red de `#980` · viene de `#812` · el 12-dic, mirada, y no se reproduce: el caso G dice ya lo de cada RUN, `eb48077` de `runtime`; **pendiente** de la próxima vez que salga rojo · Eduardo, 15-dic: abierta **hasta las pruebas finales** · 🧊 **para V10**, Eduardo, 19-dic)
 
 - **Lo visto** (10-dic, 22:38, en la red de `#980`): el sim, 15/16, ROJO sólo por el caso G (1,48 s contra 0,52). Solo,
   dos veces seguidas, con la máquina quieta (la CPU en reposo; el temporizador de Windows, en 15,625 ms): 1,53 contra
@@ -4387,6 +4414,8 @@ mantiene sola.»*
 - **Hasta las pruebas finales** (15-dic; a cerrarla por no haber vuelto a salir, recordado su criterio del 14-nov, que
   ninguna se cierra por no repetirse, Eduardo: *«OK, las dejamos de momento, al menos hasta las pruebas finales»*):
   abierta. Desde el 12-dic, el caso G, verde en todas las redes.
+- **A V10** (Eduardo, 19-dic, al acabar las placas de las pruebas finales: *«#934 y #982 a V10»*): abierta, como
+  todo lo que no se ha vuelto a ver; si sale rojo, su línea dice dónde se va el tiempo.
 
 #### ✅ `#981` — `IO.pathAbsolute` en la placa: de una ruta relativa dice `/app/<proyecto>/x`, y `writeFile` la escribe en la raíz, `/x` (abierta el 10-dic, de paso, con `#980` · Eduardo, 11-dic: una ruta relativa, relativa a la carpeta del programa, en todas partes, en V9 · **hecha y CERRADA el 11-dic**, en las dos VMs, el micro simulado y una placa, la S31: `d9bd0c1` y `4c96ecf` de `runtime`, `d65d9a3` de `toolchain`; a la P4, cuando `Estacion` abra `/estacion.db`)
 
@@ -5114,7 +5143,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **A V10** (15-dic; Eduardo, al repasar lo que quedaba abierto en V9: *«#960 a V10»*): es una mejora de
   rendimiento, por medir, y no un fallo.
 
-#### 🔵 `#959` — las demás ESP32 con el IDF 6.1.1 (la S3, la C3, la C5 y la C6, compiladas todavía con el 6.1), y la flash en QIO donde se pueda, también en la P4 (abierta el 8-dic, al acabar la imagen del H9 · Eduardo: *«Lo de las imágenes, también se puede probar mas adelante»* · **pendiente**, con las pruebas finales)
+#### ✅ `#959` — las demás ESP32 con el IDF 6.1.1 (la S3, la C3, la C5 y la C6, compiladas todavía con el 6.1), y la flash en QIO donde se pueda, también en la P4 (abierta el 8-dic, al acabar la imagen del H9 · Eduardo: *«Lo de las imágenes, también se puede probar mas adelante»* · **CERRADA** el 19-dic, en las pruebas finales; QIO, a `#1028`)
 
 - **Lo de la S31** (el bloque del H9): con el 6.1.1, un 30 % más rápida que con el 6.1; con QIO, `AllocBench` −28 % y
   la pantalla −20 %, sin gastar RAM.
@@ -5130,8 +5159,39 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Hecho, el 16-dic** (con la 4b de `#990`): las cuatro, grabadas con el 6.1.1 (las imágenes de esa mañana) y con la
   tanda de la parte 7 de `#931`, bien; y en la C5, `Gui` y `DriverSpi`, sellados otra vez (Eduardo: *«OK»*): su GUI
   vuelve, 12 de 12. Falta lo demás: su RAM, su batería de rendimiento y QIO; y en la P4, su flash.
+- **Las pruebas finales** (19-dic, las imágenes de `#1026`). **La tanda** de 45, sin un DIFIERE ni un ERROR: la C5 y
+  la C6 (15:09), la S3 (15:58) y la C3 (16:09). **Su RAM**, la del lote del 18-nov: en la C6, el heap de BP, 112 KB;
+  el bloque de los packs, 136 KB, y el mínimo del heap del sistema, 95 692 B (95 680); en la C3, 96 KB y 119 792 B
+  (120 144). **La batería**, en DIO (`compat/informes/rendimiento/*_idf611.json`): la C5, 12 de 12; la C6, 11:
+  `BenchMem` no cabe (pide un array de 128 KB, y su heap es de 112): «No space in heap», como debe —es para las
+  placas con PSRAM—; la S3, 12 de 12 (`PrintBench`, 21 s: el cable, su UART, como el 5-sep); la C3, 11: `BenchMem`,
+  igual que en la C6 (su heap, 96 KB). Las de la mañana en la S3 y la C3, cortadas al desenchufarlas, no cuentan.
+- **QIO:** en la C5, medido el 19-dic con una imagen de ensayo (`rendimiento_esp32c5_idf611_idf611_qio.md`): un 1 %
+  (`AllocBench`, un 13 %). La S31 ya va en QIO, desde el H9. **Decidido** (Eduardo, 19-dic): *«DIO en la 9.0; QIO, a
+  V10»*: a `#1028`, y con ella la flash de la P4.
 - **Hecho cuando:** las cuatro, compiladas y probadas con el 6.1.1 (la tanda y la batería), y QIO, medido en las que lo
   admitan y decidido por Eduardo; en la P4, lo mismo con su flash.
+
+#### 🧊 `#1028` — la flash en QIO en las ESP32 que no la llevan (la S3, la C3, la C5 y la C6), y en la P4, QIO a 80 MHz (abierta el 19-dic, de `#959` · 🧊 **para V10**)
+
+- **Hoy:** la S31 va en QIO (desde el H9: `AllocBench` −28 % y la pantalla −20 %, sin gastar RAM); las demás, en DIO,
+  el modo por defecto del IDF. En la C5 (19-dic, una imagen QIO de ensayo y la batería entera): un 1 % más rápida
+  (`AllocBench`, un 13 %). La P4 va en DIO a 40 MHz: el IDF no deja más mientras la revisión mínima del chip sea la 0
+  (con la 1.0, 80 MHz y QIO), y una imagen con la mínima 1.0 no arranca en un chip anterior.
+- **Decidido** (Eduardo, 19-dic): *«DIO en la 9.0; QIO, a V10»*.
+- **Por medir:** la S3, la C3 y la C6 en QIO (si su flash lo admite: el bit QE), con su batería; y en la P4, la
+  revisión de las nuestras.
+
+#### 🧊 `#1029` — el arranque de la C3, la C5 y la C6 dice «(ensayo)», y el de las ESP32 del arranque común, «(H4.3 — wire v1)»: los nombres de cuando eran ports de prueba (abierta el 20-dic, en las pruebas finales de la 9.0 · 🧊 **para V10**, Eduardo, 20-dic)
+
+- **Qué:** el `CHIP_NOMBRE` de `esp32c3/main/chip_cfg.h` (y el de la C5 y la C6) es «ESP32-C3 (ensayo)», desde la V6,
+  cuando eran ports de prueba. Sale al arrancar por la consola, en `esp32/common/main.c` («=== BasicPlus VM en
+  ESP32-C3 (ensayo) (H4.3 — wire v1) ===»; el «(H4.3 — wire v1)», también en la S3 y la S31), y en el log («=== boot
+  ESP32-C3 (ensayo) ===»; visto el 19-dic, al arrancar la batería de la C3). No cambia nada del funcionamiento.
+- **Decidido** (Eduardo, 20-dic): a V10. La 9.0 sale con las imágenes probadas en las doce placas: quitarlo obligaba a
+  compilar esas tres, grabarlas otra vez y repetir su tanda.
+- **Hecho cuando:** las tres, con su nombre sin «(ensayo)», y el mensaje de la consola sin el «(H4.3 — wire v1)», en las
+  imágenes de V10.
 
 #### ✅ `#958` — el RS485 de la S31: la UART toma el TX 6 y el RX 7, pero nadie maneja la dirección (el 61, el RS485_EN, que es también el botón BOOT), y sin ella el bus no va en los dos sentidos (abierta el 8-dic, al acabar la imagen del H9 · era el paso 3 de los pines · Eduardo, 8-dic: *«RS485 a parte, si . No nos llevará mucho tiempo y seguro que funciona pero hay que verficarlo. Con las pruebas finales servirá.»* · el modo RS-485 de la UART, `rs485` y `dirPin`, **hecho y probado el 12-dic**: en la S31 con el adaptador, en los dos sentidos · **CERRADA** el 12-dic: toolchain `6f2889c` y `981301c`, runtime `1b83cfd`, BasicPlus `0f4529b1` · lo demás de lo decidido el 11-dic: reconfigurar al cambiar la velocidad, en `#990` (`configure`), y el control de flujo y el RTS y el DTR a mano, a V10, en `#939`)
 
@@ -5966,7 +6026,7 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
   en la Nucleo): a ver con el contrato, como aquí. No explica `#934`: aquel id se leyó en el modo 0, sin cambio de
   reposo.
 
-#### 🔵 `#934` — el SPI del periférico de la Nucleo leyó una vez el id del BME688 con un bit corrido: 194 (0xC2) por 97 (0x61) (abierta el 5-dic · vista en el H3, `#884`, en el contrato del SPI · una prueba razonable, sin repetirse · **un error esporádico, una vez: apuntada por si vuelve** · Eduardo, 15-dic: abierta **hasta las pruebas finales**)
+#### 🧊 `#934` — el SPI del periférico de la Nucleo leyó una vez el id del BME688 con un bit corrido: 194 (0xC2) por 97 (0x61) (abierta el 5-dic · vista en el H3, `#884`, en el contrato del SPI · una prueba razonable, sin repetirse · **un error esporádico, una vez: apuntada por si vuelve** · Eduardo, 15-dic: abierta **hasta las pruebas finales** · 🧊 **para V10**, Eduardo, 19-dic)
 
 - **Lo visto** (5-dic, la Nucleo con el BME688: el SPI 1 en PA5, PA7 y PA6, y el CS en PD14): `SpiContrato`, en la
   primera de dos vueltas. El id leído por el periférico (un `writeRead` de un `Spi.Device`, en el modo 0; antes,
@@ -5986,6 +6046,8 @@ suficiente y la extensión a los archivos lo podemos dejar para V10.»*
 - **Hasta las pruebas finales** (15-dic; Eduardo: *«OK, las dejamos de momento, al menos hasta las pruebas finales»*):
   abierta. En la Nucleo ya no puede salir: el BME688 está en la S31 desde el 5-dic (en la parte 7 de `#931`, el
   contrato del SPI, sin él, leyó ceros por los dos buses).
+- **A V10** (Eduardo, 19-dic, al acabar las placas de las pruebas finales: *«#934 y #982 a V10»*): abierta, como
+  todo lo que no se ha vuelto a ver; para buscarlo, el BME688, otra vez en la Nucleo.
 
 #### ✅ `#933` — el IDE no conectaría con una placa detrás de un pseudoterminal de Linux: `BpvmClient.connectSerial` pone DTR y RTS, y en un pseudoterminal purejavacomm lanza (abierta el 5-dic · vista en el código al arreglar lo mismo en la VM-Java, en el H5 · Eduardo: *«Abre ficha y lo dejamos como pendiente»* · **hecha y CERRADA** el 7-dic, `11ec30e` de `toolchain`)
 

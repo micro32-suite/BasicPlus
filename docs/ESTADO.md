@@ -27,6 +27,33 @@
 
 ## Última sesión
 
+> **19-dic (todo el día, con Eduardo y las doce placas)** — **Las pruebas finales de la 9.0 en las placas, hechas;
+> quedan las pruebas manuales del IDE y publicar**
+> - **Por la mañana** (`2638a431`, `f18546a7`): la versión 9.0 (toolchain `97805a2`, runtime `17c04a8`) y la primera
+>   ronda (`lote_v9_19dic`). Salieron dos fallos, arreglados el mismo día: `#1025` (el nativo de un pack, dos veces;
+>   `fe53775c`) y `#1026` (con la flash llena, borrar colgaba la Nucleo: littlefs; y una aserción de la C, al camino
+>   fatal; `1a19e7ac`, runtime `ced2fca`).
+> - **Por la tarde, la segunda ronda** (`90e91939`, runtime `2305510`): las diez imágenes con `#1026`, un ZIP de prueba
+>   nuevo (`C:\tmp\prueba_Ia\v90b\`) y las doce placas grabadas otra vez; cada una, con sus packs por los guiones del
+>   IDE de ese ZIP (los lanzaba la IA; el formateo lo confirmaba Eduardo) y la tanda de 45 (`lote_v9_19dic_b`): ningún
+>   ERROR, y el único DIFIERE, `ListDirGrande` en la Nucleo (no cabe en su FS; ahora, en `PLACAS.md`). Los once guiones,
+>   corridos en una placa suya (`#891`); `prueba.fallo=2`, en la Nucleo y en la Pico 2.
+> - **FICHAS:** cerradas `#1013`, `#1025`, `#1026` y `#959` (las baterías DIO de la S3, la C3, la C5 y la C6, con el
+>   6.1.1); a V10, `#934`, `#982` y la nueva `#1028` (QIO, y la flash de la P4). Ninguna 🔵: lo de V9, cerrado o a V10.
+> - **Sin commit** (para mañana, con el OK de Eduardo): FICHAS; el informe `lote_v9_19dic_b`; las cinco baterías
+>   (`compat/informes/rendimiento/esp32{c3,c5,c5_qio,c6,s3}_idf611.json`) y la comparación QIO de la C5; y la nota del
+>   FS de la Nucleo y de la DK2 (`scripts/placas/placas.json` y los dos `PLACAS.md`). Y `pruebas.html` (ES y EN), a
+>   medias: sus cifras, de la red de la comprobación previa (las pruebas en C, 138 con `test-lfslleno`); la tanda, con
+>   las doce placas y los 45 programas; las fechas; y en `seo_paginas.py`, «las once placas».
+> - **Por decidir, mañana:** el «(ensayo)» del arranque de la C3, la C5 y la C6 (`CHIP_NOMBRE`, en sus `chip_cfg.h`,
+>   desde el 31-ago; ha salido así desde la V6): a V10, o quitarlo ya (tres imágenes nuevas, dist y el ZIP, y su tanda).
+> - **Lo que acecha:** las placas, como quedaron: la imagen de dist (`90e91939`) y los packs de hoy; la Nucleo, sin
+>   `ldg` ni `ldp` y con 13 bloques libres. Los JSON de la mañana de la S3 y la C3, cortados al desenchufarlas,
+>   apartados (no cuentan).
+> - **Mañana** (Eduardo: *«solamente quedan 2 cosas: unas pruebas manuales sobre todo el IDE y publicar. El resto lo
+>   hacemos mañana.»*): el commit, lo del «(ensayo)», las pruebas manuales del IDE y la comprobación previa
+>   (`PUBLICAR.md`: la red, `pruebas.html`, las portadas y las notas de la 9.0); publicar, con su OK.
+
 > **18-dic (todo el día, con Eduardo y tres placas)** — **Lo que dejó `#1005`, cerrado o a V10; mañana, las pruebas**
 > - **Por la mañana, sin placas** (`c783c35d` … `bef862db`): el DAO generado (`#1006` y `#1012`), `App.mainModule()`
 >   en las dos VMs (`#1009`), por qué un miembro se queda fuera de la interfaz (`#1010`), los textos de ayuda

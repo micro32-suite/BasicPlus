@@ -322,6 +322,8 @@ Image: `bpvm_stm32_nucleo.bin`.
 | UART 6 | TX PA2, PB11, PC1, PG7 · RX PA3, PB10, PC0, PG8 |
 | The system's: not for the program | PA9-PA10: the IDE's cable (the wire) |
 
+Its file system is small: 504 KB, in 63 blocks of 8 KB (its flash's erase page). Each file over 256 bytes takes at least a whole block, and each folder, two: about 50 files fit. Those up to 256 bytes go inside their folder.
+
 Its documentation:
 
 - [The board's pins, as text (Zephyr)](https://docs.zephyrproject.org/latest/boards/st/nucleo_u575zi_q/doc/index.html)
@@ -359,7 +361,7 @@ Image: `bpvm_stm32_dk2.bin`.
 | UART 7 | TX PA2, PB11, PC1 · RX PA3, PB10, PC0 |
 | The system's: not for the program | PA9-PA10: the IDE's cable (the wire); PB2, PB9, PC6-PC9, PD0-PD1, PD3, PD6, PD8-PD15, PE0, PE4-PE15: the display |
 
-I2C 2 is the board's (the touch), on PF0 (SDA) and PF1 (SCL), at 100 kHz, and it is shared; the others are the program's.
+I2C 2 is the board's (the touch), on PF0 (SDA) and PF1 (SCL), at 100 kHz, and it is shared; the others are the program's. Its file system, 1008 KB, uses 8 KB blocks, like the Nucleo's: each file over 256 bytes takes at least one block, and over 100 fit.
 
 Its documentation:
 
