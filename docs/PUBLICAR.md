@@ -516,7 +516,10 @@ es el mismo en Linux, donde el IDE se arranca con `./bpide` (hasta la 8.5, sólo
 *Notas de versión* en las dos portadas de Pages («Qué trae v8.0, qué cambia al actualizar desde v7…»); la
 línea de la descarga de `docs/llms.txt`, que escribe `scripts/docs_md.py` («The download (Windows)»); y «la
 descarga para Windows» de los README de los submódulos, `bpgenvm-c/README*.md` y `toolchain/README*.md`. Desde
-la 9.0, el ZIP es también el de Linux.
+la 9.0, el ZIP es también el de Linux. Y en la cabecera de los dos README (vistas por Eduardo el 20-dic, con la
+9.0 ya publicada): la insignia «Tested on N boards» / «Probado en N placas», que lleva la cifra y no la palabra (el
+`grep` de «once» no la ve), y el enlace «Download for Windows» / «Descarga para Windows». La de la versión no se
+toca: la lee shields.io de la última release (con una caché de 5 minutos).
 
 ⚠️ **Por eso el número de versión de las portadas se sube ANTES de montar el
 ZIP.** El 22-ago se hizo al revés: las cuatro portadas seguían en `v4.0`, se

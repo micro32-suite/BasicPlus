@@ -6,10 +6,10 @@ Pi Pico 2, an ESP32 or an STM32 — no recompiling, no `#ifdef`.
 
 [![Latest release](https://img.shields.io/github/v/release/micro32-suite/BasicPlus?label=release)](https://github.com/micro32-suite/BasicPlus/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Tested on 11 boards](https://img.shields.io/badge/tested%20on-11%20boards-brightgreen)](https://micro32-suite.github.io/BasicPlus/en/pruebas.html)
+[![Tested on 12 boards](https://img.shields.io/badge/tested%20on-12%20boards-brightgreen)](https://micro32-suite.github.io/BasicPlus/en/pruebas.html)
 [![Docs in English and Spanish](https://img.shields.io/badge/docs-English%20%C2%B7%20Espa%C3%B1ol-informational)](https://micro32-suite.github.io/BasicPlus/en/)
 
-**[⬇️ Download for Windows](https://github.com/micro32-suite/BasicPlus/releases/latest)** ·
+**[⬇️ Download for Windows and Linux](https://github.com/micro32-suite/BasicPlus/releases/latest)** ·
 **[📖 Documentation](https://micro32-suite.github.io/BasicPlus/en/)** ·
 **[🚀 Quick start](docs/en/QUICKSTART.md)** ·
 🇪🇸 **[Versión en español](README.es.md)**
