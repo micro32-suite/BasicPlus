@@ -182,17 +182,17 @@ Antes de bucear en el código, el doc correcto suele ahorrar el viaje:
 ## Convenciones de trabajo
 
 - **Idioma:** español (código, docs, commits, conversación).
-- **Versión actual:** **V8.5, publicada el 27-nov-2026: la IA** (tag `v8.5` en los tres repositorios de
-  `micro32-suite`; su ZIP, `dist/Micro32-Suite-8.5-win.zip`, es el oráculo de «¿lo he roto yo hoy?»): lo
-  hecho de V9 hasta el 25-nov —el IDE habla MCP y una IA programa la placa (H1 y H2), el I2C por software
-  (H3)— y los arreglos, algunos de lo publicado. Antes, la V8.1 (21-nov, tag `v8.1`): la suite (`#802`),
-  sin cambios del producto de V8 (20-nov, tag `v8.0`: la red y el Bluetooth, JC y la ESP32-P4X; nueve
-  imágenes, once placas). **En curso: V9, desde el 21-nov** (Eduardo: *«Lo de la versión 8 ya es
-  historia»*; sus hitos los nombra él): lo que queda, en `docs/FICHAS.md` §ABIERTAS, y sólo allí
-  (Eduardo, 13-dic: *«hasta que no estén en fichas no es oficial»*); el cuaderno de V8,
-  `docs/V8_IDEAS.md`. Con V9 abierta, nada se
-  sube a GitHub hasta cerrarla (salvo el parche de un fallo de lo publicado, o una versión intermedia
-  como la 8.5, con el OK de Eduardo). V7 se publicó el 13-oct (tag `v7.0`).
+- **Versión actual:** **V9.0, publicada el 20-dic-2026: los dispositivos** (tag `v9.0` en los tres repositorios
+  de `micro32-suite`; su ZIP, `dist/Micro32-Suite-9.0.zip`, uno para Windows y Linux, es el oráculo de «¿lo he
+  roto yo hoy?»): el I2C, el SPI y la UART con una clase base, también por software, por la PIO y en el PC; la
+  ESP32-S31 (doce placas, diez imágenes); el IDE y los mensajes en inglés y en español, y el IDE también en
+  Linux; y la IA, que también depura. Antes, la 8.5 (27-nov, tag `v8.5`: la IA programa la placa), la V8.1
+  (21-nov, tag `v8.1`: la suite, `#802`) y V8 (20-nov, tag `v8.0`: la red y el Bluetooth, JC y la ESP32-P4X).
+  **Lo siguiente: V10** (Eduardo, 11-dic: la última con novedades; la abre él, y sus hitos los nombra él): lo
+  que va a ella, las fichas 🧊 de `docs/FICHAS.md` §ABIERTAS, y sólo allí (Eduardo, 13-dic: *«hasta que no
+  estén en fichas no es oficial»*); su cuaderno, `docs/V10_IDEAS.md`. Con una versión abierta, nada se sube
+  a GitHub hasta cerrarla (salvo el parche de un fallo de lo publicado, o una versión intermedia como la 8.5,
+  con el OK de Eduardo). V7 se publicó el 13-oct (tag `v7.0`).
   **El proyecto entra en su madurez** (Eduardo, 20-nov): cada vez menos cambios internos;
   mejorar librerías y soportar más dispositivos, poco a poco, sin prisas.
 - **`docs/FICHAS.md` es la fuente única de verdad.** Decisión de Eduardo (17-ago):

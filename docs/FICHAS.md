@@ -48,7 +48,33 @@
 
 ---
 
-## 🟢 V9, EN CURSO — desde el 21-nov-2026
+## 🚀 V9.0 PUBLICADA — 20-dic-2026 · los dispositivos
+
+V9 empezó el 21-nov (Eduardo: *«Lo de la versión 8 ya es historia»*), con la 8.5 publicada por el camino (27-nov); sus
+diez hitos, cerrados, y las fichas sueltas, cerradas o 🧊 a V10. La recta final —la documentación, las pruebas finales
+en las doce placas (19-dic) y las pruebas manuales del IDE de Eduardo (20-dic)—, hecha. **Lo siguiente, V10** (Eduardo,
+11-dic: la última con novedades; la abre él): lo que va a ella, las fichas 🧊 de §ABIERTAS y su cuaderno,
+`docs/V10_IDEAS.md`.
+
+| qué | dónde |
+|---|---|
+| commits publicados | BasicPlus `6f3a27ee`, `toolchain` `33f3649`, `runtime` `77292d9` · el del traspaso, después |
+| etiquetas | `v9.0` (anotada, «Micro32 Suite v9.0») en los tres |
+| release | https://github.com/micro32-suite/BasicPlus/releases/tag/v9.0 («Micro32 Suite v9.0», Latest) |
+| artefacto **único** | `Micro32-Suite-9.0.zip`, para Windows y Linux — 45.854.749 B, `sha256 3b52c98f…beff` |
+| web | https://micro32-suite.github.io/BasicPlus/ y `/en/`, build `built` sobre `6f3a27ee` |
+
+**Verificado, no supuesto:** el ZIP **bajado de la release** es, byte a byte, el de `dist`; y frente al de prueba, con
+el que se grabaron las doce placas y Eduardo hizo sus pruebas del IDE, 931 de sus 944 ficheros son iguales —el IDE, el
+compilador, las VMs, los packs y el firmware—: cambian los documentos de ese día, `PLACAS.md` y la hora de compilación
+de los dos micros simulados. La web sirve lo de la 9.0 (las portadas, `pruebas.html`, las notas y `PENDIENTES`), con
+los volúmenes en ES y EN y la captura, todos con 200. Lo que salió de las pruebas manuales del IDE, `#1030`, a V10 y
+documentado (*«Ok, podemos publicar como está»*); la prueba de una IA sin contexto (`PUBLICAR` §1), sin hacer, por lo
+mismo. Eduardo, las notas: *«OK, vale perfectamente»*; y para publicar: *«si»*.
+
+---
+
+## ✅ V9 — del 21-nov al 20-dic-2026 (publicada: la 9.0)
 
 Eduardo: *«Lo de la versión 8 ya es historia. A partir de ahora trabajaremos sobre la versión 9.»* Sus hitos los nombra
 él (los dos primeros, el 22-nov: abajo). Lo que V8 le pasó, en `PENDIENTES` («Para V9»); sus fichas, archivadas el
@@ -276,7 +302,7 @@ para publicar: *«OK, adelante»*.
   la UART leen lo que dice `available()`). Con un run, lo que funciona hoy: mirar `available()` y, si no hay nada,
   `sleep`.
 
-### ═══ V9 — EN CURSO DESDE EL 21-NOV-2026 ═══
+### ═══ V9 — DEL 21-NOV AL 20-DIC-2026 (PUBLICADA: LA 9.0) ═══
 
 > Lo que se abre en V9, aquí, por hitos. Lo que V8 le pasaba (con la primera tanda de V9, `#845`–`#851`, cerrada el
 > 22-nov), en el archivo (arriba, «El archivo»). Los hitos los nombra Eduardo; su tabla, en el registro de V9, arriba

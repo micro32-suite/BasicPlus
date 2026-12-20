@@ -27,6 +27,21 @@
 
 ## Última sesión
 
+> **20-dic, por la tarde (con Eduardo)** — **🚀 V9.0 PUBLICADA: los dispositivos**
+> - **Las notas**, vistas por Eduardo (*«OK, vale perfectamente»*), en `RELEASES.md`; `#1030`, a V10 y documentado
+>   en las notas y en `PENDIENTES.md` (*«Ok, podemos publicar como está»*). Las portadas y los README, con su guarda
+>   (4 OK); los enlaces, sin rotos en lo que se publica. Commits: BasicPlus `6f3a27ee`, toolchain `33f3649` y runtime
+>   `77292d9` (los README de los submódulos: la descarga, para Windows y Linux).
+> - **El ZIP final**, `Micro32-Suite-9.0.zip` (45 854 749 B, `3b52c98f…beff`), con sus guardianes en verde. El primer
+>   montaje paró: el commit de los README de runtime cambió el árbol de `bpgenvm-c`, que es la huella de los binarios
+>   de Linux (`linux_bin.py`); rehechos, la VM-C de Linux sale igual byte a byte. Frente al ZIP de prueba, 931 de 944
+>   ficheros iguales; los 13 que cambian, explicados en `PUBLICAR.md`.
+> - **Publicado** (Eduardo: *«si»*): `v9.0` en los tres; el push, de dentro afuera; la release «Micro32 Suite v9.0»,
+>   Latest, con el ZIP bajado igual byte a byte; Pages, `built` sobre `6f3a27ee`, sirviendo la 9.0. Después, este
+>   commit: la publicación en `PUBLICAR`, `FICHAS` (V9, cerrada) y `CLAUDE.md`, y la suma del ZIP en `dist/`.
+> - **Sin hacer:** la prueba de una IA sin contexto con el ZIP (`PUBLICAR` §1), por el «como está» de Eduardo.
+> - **Lo siguiente:** V10, cuando Eduardo la abra: sus fichas 🧊, en `FICHAS`; su cuaderno, `V10_IDEAS.md`.
+
 > **20-dic (con Eduardo; él, con las pruebas manuales del IDE)** — **La comprobación previa de la 9.0, hecha; las
 > notas, a la espera de su OK; y de las pruebas del IDE, `#1030`**
 > - **Lo primero, con su OK:** el commit de ayer (`23e06956`) y el «(ensayo)» del arranque, a V10 (`#1029`).
